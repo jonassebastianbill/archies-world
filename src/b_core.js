@@ -34,7 +34,7 @@ function setLang(l){LANG=l;try{localStorage.setItem('svea-lang',l)}catch(e){}app
 
 // ================= world data =================
 // Units are metres. x = east, y = south (three.js: X = x, Z = y, Y = up). Origin: Vaxholm harbour.
-let REG,STR,CW,CHH,COV,EW,EH,ELV,HG,RDIST,BMASK;
+let REG,STR,CW,CHH,COV,EW,EH,ELV,HG,RDIST,BMASK,SHD;
 const CS=5; // cover / height grid cell size (m)
 const C_WATER=0,C_FOREST=1,C_GRASS=2,C_RES=3,C_ROCK=4,C_FARM=5,C_WET=6,C_SAND=7,C_SCRUB=8,C_PAVED=9,C_NAT=10;
 let BLD=[],ROADS=[],PIERS=[],BRIDGES=[],FERRYL=[],SHOPS=[],FUELS=[],BUSSTOPS=[],PLACES=[],TERMS=[],CHURCH=[];
@@ -49,6 +49,8 @@ const sAt=i=>i>=0?STR[i]:'';
 function covAt(x,y){const i=Math.floor((x-REG.x0)/CS),j=Math.floor((y-REG.y0)/CS);if(i<0||j<0||i>=CW||j>=CHH)return 0;return COV[j*CW+i]}
 function elevAt(x,y){const fx=clamp((x-REG.x0)/20,0,EW-1.001),fy=clamp((y-REG.y0)/20,0,EH-1.001);const i=fx|0,j=fy|0,u=fx-i,v=fy-j,k=j*EW+i;return lerp(lerp(ELV[k],ELV[k+1],u),lerp(ELV[k+EW],ELV[k+EW+1],u),v)}
 // terrain height (bilinear on the 5 m grid; samples sit at cell centres)
+// signed distance to the waterline in metres (+ on land, - on water)
+function shoreD(x,y){const fx=clamp((x-REG.x0)/CS-0.5,0,CW-1.001),fy=clamp((y-REG.y0)/CS-0.5,0,CHH-1.001);const i=fx|0,j=fy|0,u=fx-i,v=fy-j,k=j*CW+i;return lerp(lerp(SHD[k],SHD[k+1],u),lerp(SHD[k+CW],SHD[k+CW+1],u),v)}
 function groundAt(x,y){const fx=clamp((x-REG.x0)/CS-0.5,0,CW-1.001),fy=clamp((y-REG.y0)/CS-0.5,0,CHH-1.001);const i=fx|0,j=fy|0,u=fx-i,v=fy-j,k=j*CW+i;return lerp(lerp(HG[k],HG[k+1],u),lerp(HG[k+CW],HG[k+CW+1],u),v)}
 function rdistAt(x,y){const i=Math.floor((x-REG.x0)/CS),j=Math.floor((y-REG.y0)/CS);if(i<0||j<0||i>=CW||j>=CHH)return 255;return RDIST[j*CW+i]}
 function bmaskAt(x,y){const i=Math.floor((x-REG.x0)/CS),j=Math.floor((y-REG.y0)/CS);if(i<0||j<0||i>=CW||j>=CHH)return 0;return BMASK[j*CW+i]}
@@ -89,9 +91,12 @@ function decodeWorld(d,progress){
     HG=new Float32Array(N);
     for(let j=0;j<CHH;j++)for(let i=0;i<CW;i++){const k=j*CW+i,x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;
       if(COV[k]!==0){const dl=land[k]*CS;const e=Math.max(elevAt(x,y),0.3);let h=0.3+(e-0.3)*sstep(0,28,dl)+Math.min(dl,6)*0.06;
-        const c=COV[k];if(c===C_FOREST||c===C_NAT||c===C_ROCK||c===C_SCRUB){const rd=RDIST[k];h+=(nt(x*0.09,y*0.09)-0.5)*1.6*sstep(4,14,rd)*sstep(3,14,dl)}
+        const c=COV[k];if(c===C_FOREST||c===C_NAT||c===C_ROCK||c===C_SCRUB){const rd=RDIST[k];h+=(nt(x*0.09,y*0.09)-0.5)*1.6*sstep(4,14,rd)*sstep(3,14,dl);
+          // granite shores: humped slabs rising out of the water instead of a smooth lawn-like slope
+          if(dl<30&&rd>4){const hump=Math.max(0,nt(x*0.13+7,y*0.13+3)-0.35)*2.4*sstep(2,9,dl)*(1-sstep(18,30,dl));h+=hump}}
         HG[k]=h}
       else{const dw=wat[k]*CS;HG[k]=-Math.min(7,0.55+dw*0.09+dw*dw*0.0008)}}
+    SHD=new Float32Array(N);for(let k=0;k<N;k++)SHD[k]=COV[k]!==0?land[k]*CS-CS/2:-(wat[k]*CS-CS/2);
     // Söderhamnen: the harbour front is a low stone quay with a paved square in front of Waxholms Hotell
     for(let j=0;j<CHH;j++)for(let i=0;i<CW;i++){const k=j*CW+i;if(COV[k]===0)continue;const x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;if(x<100||x>345||y<-50||y>160)continue;
       const bw=Math.min(x-140,305-x,y+10,118-y);const dl=land[k]*CS;const w=(1-sstep(70,110,dl))*sstep(-30,0,bw);if(w>0)HG[k]=lerp(HG[k],1.5,w);if(bw>0&&dl<30&&y>-5)COV[k]=C_PAVED}}

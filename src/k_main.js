@@ -29,9 +29,9 @@ async function boot(){try{
   loadStage=tr('Formar öarna …','Shaping the islands …');updateLoadMsg();await tick();
   decodeWorld(d);
   loadStage=tr('Lägger ut vägar, bryggor och hus …','Laying out roads, jetties and houses …');updateLoadMsg();await tick();
-  initWater();buildFar();indexBCells();buildBridges();buildPiers();buildLampsAndFlags();
+  initWater();buildFar();indexBCells();buildBridges();genShoreJetties();buildPiers();buildLampsAndFlags();
   loadStage=tr('Parkerar bilar och båtar …','Parking cars and boats …');updateLoadMsg();await tick();
-  populate();buildWildlife();buildBarriers();buildGraphs();buildFerries();buildWaxLines();buildPOIMeshes();initDisc();
+  populate();buildWildlife();buildBarriers();buildGraphs();buildFerries();buildWaxLines();buildPOIMeshes();buildShoreExtras();initDisc();
   karl=makeKarl();scene.add(karl);loadArchie();
   P.x=START.x;P.y=START.y;P.a=START.a;P.h=surfAt(P.x,P.y,5);reveal(P.x,P.y,220);
   CAM.yawOff=-0.5;applyTime();updateEnv(true);dataReady=true;updateLoadMsg();

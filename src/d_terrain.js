@@ -3,7 +3,7 @@
 const PAL={
   forest:[[46,60,34],[66,84,42],[80,70,50]],nat:[[78,104,46],[112,122,64],[88,84,60]],grass:[[78,114,44],[98,126,54]],
   res:[[80,112,46],[100,124,56],[142,132,112]],farm:[[150,144,80],[120,128,62]],wet:[[76,86,54],[52,60,52]],sand:[[194,180,146]],
-  scrub:[[78,92,46],[104,98,62]],paved:[[96,96,94],[136,130,118]],rock:[[134,126,116],[150,144,122],[104,98,92]],sea:[[124,116,94],[64,70,56]]};
+  scrub:[[78,92,46],[104,98,62]],paved:[[96,96,94],[136,130,118]],rock:[[140,132,124],[164,154,142],[98,94,88]],sea:[[124,116,94],[64,70,56]]};
 function mix3(o,a,b,t){o[0]=a[0]+(b[0]-a[0])*t;o[1]=a[1]+(b[1]-a[1])*t;o[2]=a[2]+(b[2]-a[2])*t;return o}
 const _pc=[0,0,0],_pc2=[0,0,0];
 function groundColor(x,y,c,h,slope){const n1=nt(x*0.7,y*0.7),n2=nt(x*0.07+31,y*0.07+17),n3=nt(x*0.23+70,y*0.23+9);const o=_pc;
@@ -23,8 +23,14 @@ function groundColor(x,y,c,h,slope){const n1=nt(x*0.7,y*0.7),n2=nt(x*0.07+31,y*0
     default:mix3(o,PAL.nat[0],PAL.nat[1],n1)}
   if(c!==C_PAVED&&c!==C_SAND&&c!==C_FARM){rock=Math.max(rock,sstep(0.45,0.8,slope));
     // archipelago shore: bare granite slabs with the dark lichen band at the waterline
-    if(h<1.4)rock=Math.max(rock,sstep(1.4,0.7,h)*(c===C_RES||c===C_GRASS?0.5:0.95));
-    if(rock>0){mix3(_pc2,PAL.rock[0],PAL.rock[1],sstep(0.45,0.75,n1));if(n3<0.32)mix3(_pc2,_pc2,PAL.rock[2],0.55);mix3(o,o,_pc2,rock)}
+    // band width follows the shore type: wide bare rock on wild shores, a thin stony edge below lawns, almost none in reed bays
+    {const sd=shoreD(x,y);if(sd<12){const nat=c===C_FOREST||c===C_NAT||c===C_ROCK||c===C_SCRUB,town=c===C_RES||c===C_GRASS;const nb=nt(x*0.045+11,y*0.045+3);
+      const wb=nat?2+7*nb:town?0.6+3.4*sstep(0.4,0.85,nb):c===C_WET?0.4:1.6;rock=Math.max(rock,sstep(wb+1.4,wb-0.5,sd)*(town?0.9:0.97));
+      if(h<1.4)rock=Math.max(rock,sstep(1.4,0.7,h)*(town?0.6:0.95))}}
+    if(rock>0){mix3(_pc2,PAL.rock[0],PAL.rock[1],sstep(0.45,0.75,n1));if(n3<0.32)mix3(_pc2,_pc2,PAL.rock[2],0.55);
+      // crust lichen: grey-black patches, orange flecks just above the waterline
+      const n4=nt(x*1.7+5,y*1.7+9);if(n4>0.72)mix3(_pc2,_pc2,[74,72,66],0.5);if(h<1.2&&n4<0.12)mix3(_pc2,_pc2,[176,124,58],0.45);
+      mix3(o,o,_pc2,rock)}
     if(h<0.62&&h>-0.2){const k=sstep(0.62,0.4,h)*0.75;mix3(o,o,[44,42,36],k)}}
   const k=0.88+n1*0.2;o[0]*=k;o[1]*=k;o[2]*=k;return o}
 
@@ -98,6 +104,7 @@ function buildFar(){farGrp=new THREE.Group();const FX=Math.floor((REG.x1-REG.x0)
   const TW=Math.floor((REG.x1-REG.x0)/10),TH=Math.floor((REG.y1-REG.y0)/10);const c=document.createElement('canvas');c.width=TW;c.height=TH;const g=c.getContext('2d');const img=g.createImageData(TW,TH),D=img.data;
   for(let py=0;py<TH;py++)for(let px=0;px<TW;px++){const x=REG.x0+(px+0.5)*10,y=REG.y0+(py+0.5)*10;const cl=covAt(x,y);const h=groundAt(x,y);let col;
     if(cl===C_FOREST)col=mix3([0,0,0],[38,52,32],[54,66,38],nt(x*0.05,y*0.05));else if(cl===C_NAT)col=mix3([0,0,0],[64,78,44],[100,104,70],nt(x*0.05,y*0.05));else col=groundColor(x,y,cl,h,0).slice();
+    if(cl!==C_WATER){const sd=shoreD(x,y);if(sd<9)mix3(col,col,[146,138,126],sstep(9,2,sd)*(cl===C_PAVED?0.25:cl===C_RES||cl===C_GRASS?0.45:0.75))}
     const k=4*(py*TW+px);D[k]=col[0];D[k+1]=col[1];D[k+2]=col[2];D[k+3]=255}
   g.putImageData(img,0,0);g.lineCap='round';
   for(const rd of ROADS){if(!rd.drive||rd.tunnel)continue;g.strokeStyle=rd.paved?'#57575a':'#8a7c62';g.lineWidth=Math.max(0.6,rd.w/10);strokePoly(g,rd.pts,REG.x0,REG.y0,0.1)}

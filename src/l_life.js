@@ -286,7 +286,7 @@ function eatBerries(b){BER_PICKED.add(b.k);BER_EATEN++;updateBerries(true);blip(
   const l=BER_EATEN===10?['Din tunga är helt blå nu.','Your tongue is completely blue now.']:BER_EATEN===25?['Du har ätit en hel liter blåbär. Magen kurrar oroväckande.','You have eaten a whole litre of blueberries. Your stomach makes worrying noises.']:L[(BER_EATEN-1)%L.length];
   toast(tr('Blåbär','Blueberries'),tr(l[0],l[1]),'#6a7aff')}
 
-function updateLife(dt){updateGrass();updateRocks();updateBerries();updateBarriers();updateEggs(dt);updateHeaven(dt);updateWildlife(dt);updateBirds(dt);updateFish(dt);updateAmbience(dt);updateTorch();updateSauna(dt);if(typeof updateItems==='function')updateItems(dt)}
+function updateLife(dt){updateGrass();updateRocks();updateReeds();updateBerries();updateBarriers();updateEggs(dt);updateHeaven(dt);updateWildlife(dt);updateBirds(dt);updateFish(dt);updateAmbience(dt);updateTorch();updateSauna(dt);if(typeof updateItems==='function')updateItems(dt)}
 
 // ---------- grass tufts and wildflowers around the player ----------
 // a field of alpha-tested tufts within ~42 m, laid on a fixed 1.1 m world grid so nothing pops as you move
@@ -418,16 +418,22 @@ function initRocks(){const geo=new THREE.IcosahedronGeometry(1,3);const p=geo.at
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
   const m=new THREE.MeshStandardMaterial({color:0xd8d4cc,roughness:0.92,metalness:0});ENV_MATS.push(m);
   new THREE.TextureLoader().load('nature/rock.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;m.map=t;m.needsUpdate=true},undefined,()=>{});
-  ROCKS=new THREE.InstancedMesh(geo,m,900);ROCKS.count=0;ROCKS.castShadow=true;ROCKS.receiveShadow=true;ROCKS.frustumCulled=false;ROCKS.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(900*3),3);scene.add(ROCKS)}
+  ROCKS=new THREE.InstancedMesh(geo,m,1600);ROCKS.count=0;ROCKS.castShadow=true;ROCKS.receiveShadow=true;ROCKS.frustumCulled=false;ROCKS.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(1600*3),3);scene.add(ROCKS)}
 const _re=new THREE.Euler();
 function updateRocks(){if(!ROCKS)initRocks();if(Math.hypot(P.x-rocksAt.x,P.y-rocksAt.y)<30)return;rocksAt={x:P.x,y:P.y};
   const G=7,R=240,cx=Math.round(P.x/G),cy=Math.round(P.y/G),n=Math.ceil(R/G);let c=0;
-  for(let j=-n;j<=n&&c<900;j++)for(let i=-n;i<=n;i++){if(i*i+j*j>n*n)continue;const gx=cx+i,gy=cy+j;let h=(gx*92837111^gy*689287499)>>>0;h=(h^(h>>>15))*2246822519>>>0;const r1=(h&1023)/1024,r2=((h>>>10)&1023)/1024,r3=((h>>>20)&1023)/1024;
-    const x=(gx+r1)*G,y=(gy+r2)*G;const cv=covAt(x,y);const gh=groundAt(x,y);const shore=gh>0.2&&gh<2.2;
-    const dens=cv===C_ROCK?0.5:shore&&cv!==C_RES&&cv!==C_PAVED?0.28:cv===C_FOREST?0.12:cv===C_NAT?0.1:cv===C_SCRUB?0.08:0;if(r3>dens)continue;
-    if(gh<0.1||rdistAt(x,y)<5||bmaskAt(x,y)||onPier(x,y))continue;
-    const s=0.4+Math.pow(r1,2.2)*(cv===C_ROCK||shore?2.6:1.6);_re.set((r2-0.5)*0.5,r3*TAU,(r1-0.5)*0.4);_gq.setFromEuler(_re);_gs.set(s*(0.9+r2*0.5),s*(0.7+r3*0.5),s*(0.9+r1*0.4));_gp.set(x,gh-s*0.18,y);_gm.compose(_gp,_gq,_gs);ROCKS.setMatrixAt(c,_gm);
-    _gc.setRGB(0.85+r2*0.25,0.85+r2*0.22,0.85+r3*0.2);ROCKS.setColorAt(c,_gc);if(++c>=900)break}
+  for(let j=-n;j<=n&&c<1600;j++)for(let i=-n;i<=n;i++){if(i*i+j*j>n*n)continue;const gx=cx+i,gy=cy+j;let h=(gx*92837111^gy*689287499)>>>0;h=(h^(h>>>15))*2246822519>>>0;const r1=(h&1023)/1024,r2=((h>>>10)&1023)/1024,r3=((h>>>20)&1023)/1024;
+    const x=(gx+r1)*G,y=(gy+r2)*G;const cv=covAt(x,y);const gh=groundAt(x,y);const sd=shoreD(x,y);const nat=cv===C_FOREST||cv===C_NAT||cv===C_ROCK||cv===C_SCRUB;
+    const shore=sd>-0.6&&sd<5&&gh>-0.4;const off=!shore&&sd<=-0.6&&sd>-10&&gh>-1.3&&!(x>130&&x<320&&y>-20&&y<130);
+    const patch=nt(x*0.025+5,y*0.025+9);
+    const dens=cv===C_ROCK?0.5:shore?(cv===C_PAVED?0:nat?0.5:cv===C_WET?0.06:0.22*sstep(0.3,0.6,patch)):off?0.2*sstep(0.45,0.7,patch):cv===C_FOREST?0.12:cv===C_NAT?0.1:cv===C_SCRUB?0.08:0;if(r3>dens)continue;
+    if((!shore&&!off&&gh<0.1)||rdistAt(x,y)<5||bmaskAt(x,y)||onPier(x,y)||onPier(x+3,y)||onPier(x-3,y)||onPier(x,y+3)||onPier(x,y-3))continue;
+    if(shore&&nat&&r2<0.42){// a granite slab: broad, low and smooth, sloping into the water
+      const sx=2.4+r1*4.5,sy=0.4+r3*0.55,sz=2+r2*3.5;_re.set((r2-0.5)*0.25,r3*TAU,(r1-0.5)*0.2);_gq.setFromEuler(_re);_gs.set(sx,sy,sz);_gp.set(x,Math.max(gh,-0.3)-sy*0.25,y)}
+    else if(off){const s=0.45+Math.pow(r1,1.6)*1.5;_re.set((r2-0.5)*0.5,r3*TAU,(r1-0.5)*0.4);_gq.setFromEuler(_re);_gs.set(s*(0.9+r2*0.5),s*(0.6+r3*0.4),s*(0.9+r1*0.4));_gp.set(x,Math.max(gh,-0.15-s*0.45),y)}
+    else{const s=0.4+Math.pow(r1,2.2)*(cv===C_ROCK||shore?2.6:1.6);_re.set((r2-0.5)*0.5,r3*TAU,(r1-0.5)*0.4);_gq.setFromEuler(_re);_gs.set(s*(0.9+r2*0.5),s*(0.7+r3*0.5),s*(0.9+r1*0.4));_gp.set(x,gh-s*0.18,y)}
+    _gm.compose(_gp,_gq,_gs);ROCKS.setMatrixAt(c,_gm);
+    _gc.setRGB(0.85+r2*0.25,0.85+r2*0.22,0.85+r3*0.2);ROCKS.setColorAt(c,_gc);if(++c>=1600)break}
   ROCKS.count=c;ROCKS.instanceMatrix.needsUpdate=true;ROCKS.instanceColor.needsUpdate=true}
 
 // ---------- hedges and fences: OSM barriers plus garden boundaries around houses ----------

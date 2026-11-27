@@ -49,9 +49,12 @@ new THREE.TextureLoader().load('nature/leaves.webp',t=>{t.colorSpace=THREE.SRGBC
 function placeTrees(ci,cj){const x0=ci*TS,y0=cj*TS;const r=mulberry32(hashStr('t'+ci+','+cj));const out=[];const G=5,n=TS/G;
   for(let gy=0;gy<n;gy++)for(let gx=0;gx<n;gx++){const x=x0+(gx+r())*G,y=y0+(gy+r())*G;const rr=r(),rs=r(),rz=r();if(!inReg(x,y,3))continue;const c=covAt(x,y);
     let dens=0;switch(c){case C_FOREST:dens=0.62;break;case C_NAT:dens=0.2;break;case C_SCRUB:dens=0.34;break;case C_WET:dens=0.16;break;case C_RES:dens=0.075;break;case C_GRASS:dens=0.035;break;case C_ROCK:dens=0.04;break;case C_FARM:dens=0.004;break}
+    // shore fringe: alder, willow scrub and birch crowd the waterline wherever the shore isn't bare rock or quay
+    let fringe=false;if(c===C_GRASS||c===C_RES||c===C_NAT||c===C_WET||c===C_SCRUB||c===C_FARM){const sd=shoreD(x,y);if(sd>1.2&&sd<10){const add=0.24*(1-sstep(5,10,sd))*sstep(0.3,0.55,nt(x*0.02+40,y*0.02+8));if(rr>dens&&rr<dens+add)fringe=true;dens+=add}}
     const boulder=(c===C_FOREST||c===C_NAT||c===C_ROCK)&&rz<0.018;if(rr>dens&&!boulder)continue;
     const h=groundAt(x,y);if(h<0.7)continue;const rd=rdistAt(x,y);if(rd<(boulder?5:6.5))continue;if(bmaskAt(x,y))continue;if(onPier(x,y))continue;if(inField(x,y,4))continue;
     let sp,sc;if(boulder){sp=6;sc=0.7+rs*1.8}
+    else if(fringe){sp=rs<0.45?4:rs<0.8?5:3;sc=sp===5?1.6+r()*1.8:sp===4?6+r()*5:7+r()*6}
     else if(c===C_FOREST){const pine=h>6?0.66:0.42;sp=rs<pine?(rz<0.5?0:1):rs<0.86?2:3;sc=sp<2?13+r()*9:sp===2?11+r()*9:9+r()*6}
     else if(c===C_NAT||c===C_ROCK){sp=rs<0.45?(rz<0.5?0:1):rs<0.65?3:rs<0.72?2:5;sc=sp===5?1.2+r()*1.6:sp<2?7+r()*9:7+r()*7}
     else if(c===C_SCRUB||c===C_WET){sp=rs<0.5?5:rs<0.8?3:2;sc=sp===5?1.2+r()*1.4:5+r()*7}
