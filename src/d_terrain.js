@@ -3,7 +3,7 @@
 const PAL={
   forest:[[46,60,34],[66,84,42],[80,70,50]],nat:[[78,104,46],[112,122,64],[88,84,60]],grass:[[78,114,44],[98,126,54]],
   res:[[80,112,46],[100,124,56],[142,132,112]],farm:[[150,144,80],[120,128,62]],wet:[[76,86,54],[52,60,52]],sand:[[194,180,146]],
-  scrub:[[78,92,46],[104,98,62]],paved:[[96,96,94],[136,130,118]],rock:[[140,132,124],[164,154,142],[98,94,88]],sea:[[124,116,94],[64,70,56]]};
+  scrub:[[78,92,46],[104,98,62]],paved:[[78,78,78],[104,102,98]],rock:[[116,113,108],[138,133,126],[86,84,80]],sea:[[124,116,94],[64,70,56]]};
 function mix3(o,a,b,t){o[0]=a[0]+(b[0]-a[0])*t;o[1]=a[1]+(b[1]-a[1])*t;o[2]=a[2]+(b[2]-a[2])*t;return o}
 const _pc=[0,0,0],_pc2=[0,0,0];
 function groundColor(x,y,c,h,slope){const n1=nt(x*0.7,y*0.7),n2=nt(x*0.07+31,y*0.07+17),n3=nt(x*0.23+70,y*0.23+9);const o=_pc;
@@ -11,7 +11,7 @@ function groundColor(x,y,c,h,slope){const n1=nt(x*0.7,y*0.7),n2=nt(x*0.07+31,y*0
   let rock=0;
   switch(c){
     case C_FOREST:mix3(o,PAL.forest[0],PAL.forest[1],sstep(0.45,0.8,n1)*0.8);if(n3<0.35)mix3(o,o,PAL.forest[2],0.5);rock=sstep(0.68,0.8,n2);break;
-    case C_NAT:mix3(o,PAL.nat[0],PAL.nat[1],sstep(0.35,0.7,n3));if(n1<0.3)mix3(o,o,PAL.nat[2],0.6);rock=sstep(0.55,0.68,n2);break;
+    case C_NAT:mix3(o,PAL.nat[0],PAL.nat[1],sstep(0.35,0.7,n3));if(n1<0.3)mix3(o,o,PAL.nat[2],0.6);rock=sstep(0.6,0.74,n2);break;
     case C_GRASS:mix3(o,PAL.grass[0],PAL.grass[1],n1);break;
     case C_RES:mix3(o,PAL.res[0],PAL.res[1],n1);if(n3>0.72)mix3(o,o,PAL.res[2],0.7);rock=sstep(0.78,0.86,n2)*0.8;break;
     case C_ROCK:mix3(o,PAL.rock[0],PAL.rock[1],sstep(0.5,0.8,n1));if(n3<0.3)mix3(o,o,PAL.rock[2],0.6);break;
@@ -104,7 +104,7 @@ function buildFar(){farGrp=new THREE.Group();const FX=Math.floor((REG.x1-REG.x0)
   const TW=Math.floor((REG.x1-REG.x0)/10),TH=Math.floor((REG.y1-REG.y0)/10);const c=document.createElement('canvas');c.width=TW;c.height=TH;const g=c.getContext('2d');const img=g.createImageData(TW,TH),D=img.data;
   for(let py=0;py<TH;py++)for(let px=0;px<TW;px++){const x=REG.x0+(px+0.5)*10,y=REG.y0+(py+0.5)*10;const cl=covAt(x,y);const h=groundAt(x,y);let col;
     if(cl===C_FOREST)col=mix3([0,0,0],[38,52,32],[54,66,38],nt(x*0.05,y*0.05));else if(cl===C_NAT)col=mix3([0,0,0],[64,78,44],[100,104,70],nt(x*0.05,y*0.05));else col=groundColor(x,y,cl,h,0).slice();
-    if(cl!==C_WATER){const sd=shoreD(x,y);if(sd<9)mix3(col,col,[146,138,126],sstep(9,2,sd)*(cl===C_PAVED?0.25:cl===C_RES||cl===C_GRASS?0.45:0.75))}
+    if(cl!==C_WATER){const sd=shoreD(x,y);if(sd<9)mix3(col,col,[124,120,114],sstep(9,2,sd)*(cl===C_PAVED?0.25:cl===C_RES||cl===C_GRASS?0.45:0.75))}
     const k=4*(py*TW+px);D[k]=col[0];D[k+1]=col[1];D[k+2]=col[2];D[k+3]=255}
   g.putImageData(img,0,0);g.lineCap='round';
   for(const rd of ROADS){if(!rd.drive||rd.tunnel)continue;g.strokeStyle=rd.paved?'#57575a':'#8a7c62';g.lineWidth=Math.max(0.6,rd.w/10);strokePoly(g,rd.pts,REG.x0,REG.y0,0.1)}

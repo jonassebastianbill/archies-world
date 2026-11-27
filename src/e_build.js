@@ -63,13 +63,17 @@ M_FACADE_UNI.tFacade.value=facadeTexture();M_ROOF.map=roofTexture();
 const M_LAMP=new THREE.MeshStandardMaterial({color:0xfff0d0,emissive:0xffc27a,emissiveIntensity:0,roughness:0.4});
 
 // ================= building styles =================
-const WALLC={falu:0x8a2c20,yellow:0xd6b25e,ochre:0xc5964a,white:0xe6e4da,cream:0xe2d6b8,grey:0xb2b4ae,lblue:0xa6b8c4,green:0x98a888,pink:0xd8ae9c,brown:0x4e3a2c,brick:0x9c5036,plaster:0xd6ccb6,metal:0x8e908c,stone:0xc9b48e,salmon:0xb8644c,sage:0x9aa48e,teal:0x3f6a6a};
+const WALLC={falu:0x8a2c20,yellow:0xd6b25e,ochre:0xc5964a,white:0xe6e4da,cream:0xe2d6b8,grey:0xb2b4ae,lblue:0xa6b8c4,green:0x98a888,pink:0xd8ae9c,brown:0x4e3a2c,brick:0x9c5036,plaster:0xd6ccb6,metal:0x8e908c,stone:0xc9b48e,salmon:0xb8644c,sage:0x9aa48e,teal:0x3f6a6a,blush:0xe9d6cb};
 const ROOFC={black:0x3c3e42,dgrey:0x55575a,tile:0x86392a,redm:0x76281f,greenm:0x4a5948,brown:0x553c2c,grey:0x6a6b6c,patina:0x6f9682,slate:0x3a3d42};
 function wpick(r,list){let s=0;for(const [,w] of list)s+=w;let x=r()*s;for(const [k,w] of list){x-=w;if(x<=0)return k}return list[0][0]}
 const OLDTOWN=(x,y)=>Math.hypot(x-60,y+20)<700&&x>-1300&&x<700&&y>-500&&y<600;
 // Jonas's place: the red houses are really yellow with red roofs, and the little white building is a round gazebo (drawn in l_life.js)
 const HOUSE_OV=[{x:1200,y:-733,skip:true},{x:1213,y:-732,skip:true},{x:1189,y:-677,wall:'ochre',roofc:'tile',wallH:3.6,pitch:42,kind:'house'},{x:1214,y:-682,wall:'yellow',roofc:'tile'},{x:1229,y:-696,wall:'yellow',roofc:'tile'},{x:1195,y:-711,skip:true},
-  {x:1055,y:-654,wall:'falu',roofc:'tile',wallH:5.6,pitch:34},{x:1203,y:-776,skip:true},{x:896,y:-124,wall:'yellow',roofc:'dgrey'},{x:862,y:-104,wall:'yellow',roofc:'dgrey'},{x:820,y:-128,wall:'white',roofc:'dgrey',kind:'house',wallH:3.2,pitch:26},{x:245,y:52,wall:'cream',roofc:'slate',pitch:40,roof:'hip'}];
+  {x:1055,y:-654,wall:'falu',roofc:'tile',wallH:5.6,pitch:34},{x:1203,y:-776,skip:true},{x:896,y:-124,wall:'yellow',roofc:'dgrey'},{x:862,y:-104,wall:'yellow',roofc:'dgrey'},{x:820,y:-128,wall:'white',roofc:'dgrey',kind:'house',wallH:3.2,pitch:26},{x:245,y:52,wall:'cream',roofc:'slate',pitch:40,roof:'hip'},
+  {x:112,y:102,wall:'blush',roofc:'dgrey',kind:'apt',wallH:8.75,pitch:36,balc:[1,0.15]},{x:101,y:123,wall:'blush',roofc:'dgrey',kind:'apt',wallH:8.75,pitch:36,balc:[0.8,0.6]},{x:116,y:64,wall:'white',roofc:'dgrey',kind:'apt',wallH:8.75,pitch:36,balc:[1,0.3]},{x:81,y:83,wall:'plaster',roofc:'dgrey',kind:'apt',wallH:8.75,pitch:30},{x:76,y:120,wall:'cream',roofc:'dgrey'},
+  {x:3575,y:1088,wall:'falu',roofc:'black',kind:'house',wallH:3.6,pitch:44,noChim:1},
+  {x:1093,y:-769,wall:'cream',roofc:'dgrey',kind:'house',wallH:5.6,pitch:46},{x:1173,y:-790,wall:'white',roofc:'black'},{x:1140,y:-788,wall:'white',roofc:'dgrey',pitch:22},{x:1119,y:-784,wall:'white',roofc:'dgrey'},
+  {x:76,y:14,wall:'stone',roofc:'dgrey',kind:'apt',wallH:8.75,pitch:10},{x:85,y:-12,wall:'lblue',roofc:'black',kind:'house',wallH:5.6,pitch:32},{x:101,y:-9,wall:'grey',roofc:'black',kind:'house',wallH:5.6,pitch:32},{x:62,y:-32,wall:'white',roofc:'black',kind:'house',wallH:5.6,pitch:32}];
 function houseOv(b){for(const o of HOUSE_OV)if(Math.hypot(b.cx-o.x,b.cy-o.y)<4)return o;return null}
 function styleOf(b){const r=mulberry32(b.seed);const t=b.type,A=b.area;const s={kind:'house',wallH:2.8,pitch:30,roof:'gable',flag:1,wall:0,roofc:0};
   const shed=/shed|garage|carport|hut|^roof$|shelter|farm_auxiliary|bunker|boathouse/.test(t)||A<24;const old=OLDTOWN(b.cx,b.cy);
@@ -86,7 +90,7 @@ function styleOf(b){const r=mulberry32(b.seed);const t=b.type,A=b.area;const s={
   if(b.levels>0&&s.kind!=='shed'){s.wallH=b.levels*2.85+0.2}
   if(b.height>0){const rh=b.height-s.wallH;if(rh<0)s.wallH=Math.max(2.2,b.height*0.75)}
   if(b.roof==='flat')s.pitch=0;else if(b.roof==='hipped'||b.roof==='pyramidal')s.roof='hip';else if(b.roof==='gabled')s.roof='gable';
-  {const ov=houseOv(b);if(ov){if(ov.skip)s.kind='skip';if(ov.wall){s.wall=ov.wall;s.roofc=ov.roofc;if(s.kind==='shed')s.kind='house'}if(ov.kind)s.kind=ov.kind;if(ov.wallH)s.wallH=ov.wallH;if(ov.pitch)s.pitch=ov.pitch;if(ov.roof)s.roof=ov.roof}}
+  {const ov=houseOv(b);if(ov){if(ov.skip)s.kind='skip';if(ov.wall){s.wall=ov.wall;s.roofc=ov.roofc;if(s.kind==='shed')s.kind='house'}if(ov.kind)s.kind=ov.kind;if(ov.wallH)s.wallH=ov.wallH;if(ov.pitch)s.pitch=ov.pitch;if(ov.roof)s.roof=ov.roof;if(ov.noChim)s.noChim=1}}
   s.wc=lin(WALLC[s.wall]||WALLC.white);s.rc=lin(ROOFC[s.roofc]||ROOFC.black);
   // slight per-house colour variation
   const v=0.92+r()*0.14;s.wc=s.wc.map(x=>x*v);s.rr=r;return s}
@@ -127,7 +131,7 @@ function addBuilding(b,W,Rf){const s=styleOf(b);const r=s.rr;const P=b.pts,n=b.n
     if(!rectish)flatCap(Rf,b,top-0.05,s.rc)}
   else{flatCap(Rf,b,top,s.rc.map(x=>x*0.8));const parapet=s.kind==='big'||s.kind==='apt'?0.5:0.25;for(let i=0;i<n;i++){const j=(i+1)%n;const ax=P[2*i],ay=P[2*i+1],bx=P[2*j],by=P[2*j+1];const L=Math.hypot(bx-ax,by-ay);if(L<0.05)continue;W.quad([ax,top,ay],[bx,top,by],[bx,top+parapet,by],[ax,top+parapet,ay],s.wc.map(x=>x*0.9),[0,0],[L,0],[L,0],[0,0],[1e3,0,seed,0],[(by-ay)/L,0,-(bx-ax)/L])}}
   // chimney
-  if(s.kind==='house'&&rects&&r()<0.65){const R=rects[0];const along=(R.u1-R.u0)>=(R.v1-R.v0);const cu=lerp(R.u0,R.u1,along?0.3+r()*0.4:0.5),cv=lerp(R.v0,R.v1,along?0.5:0.3+r()*0.4);const half=(along?(R.v1-R.v0):(R.u1-R.u0))/2;const ridge=top+half*Math.tan(s.pitch*Math.PI/180);
+  if(s.kind==='house'&&rects&&!s.noChim&&r()<0.65){const R=rects[0];const along=(R.u1-R.u0)>=(R.v1-R.v0);const cu=lerp(R.u0,R.u1,along?0.3+r()*0.4:0.5),cv=lerp(R.v0,R.v1,along?0.5:0.3+r()*0.4);const half=(along?(R.v1-R.v0):(R.u1-R.u0))/2;const ridge=top+half*Math.tan(s.pitch*Math.PI/180);
     const cx=cu*o.ux-cv*o.uy,cy=cu*o.uy+cv*o.ux;box(W,cx,cy,0.55,0.55,top,ridge+0.8,o,r()<0.5?lin(0x8e4a34):lin(0xcfcac0))}}
 function box(W,cx,cy,sx,sy,y0,y1,o,col){const ux=o.ux,uy=o.uy,vx=-o.uy,vy=o.ux;const c=[];for(const [a,bb] of [[-1,-1],[1,-1],[1,1],[-1,1]])c.push([cx+ux*a*sx/2+vx*bb*sy/2,cy+uy*a*sx/2+vy*bb*sy/2]);
   for(let i=0;i<4;i++){const p=c[i],q=c[(i+1)%4];W.quad([p[0],y0,p[1]],[q[0],y0,q[1]],[q[0],y1,q[1]],[p[0],y1,p[1]],col,[500,0],[500,0],[500,0],[500,0],NOEX,[(p[0]+q[0])/2-cx,0,(p[1]+q[1])/2-cy])}

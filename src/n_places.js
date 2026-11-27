@@ -164,29 +164,148 @@ function addCustomPlaces(){
     const kx=814,ky=-114;const kg=new THREE.Group();const post=mat(0x2a2a2c);kg.add(bx(0.1,2.4,0.1,post,-1.6,1.2,0));kg.add(bx(0.1,2.4,0.1,post,1.6,1.2,0));
     const board=new THREE.Mesh(new THREE.BoxGeometry(3.6,0.9,0.06),[post,post,post,post,new THREE.MeshStandardMaterial({map:labelTex2('#123a72','#ffffff',['Restaurang & Pub','KAJKANTEN'],3.6,0.9),roughness:0.5}),post]);board.position.y=2.1;kg.add(board);
     kg.position.set(kx,groundAt(kx,ky),ky);kg.rotation.y=Math.atan2(fx-kx,fy-ky);scene.add(kg)}
+  // Vaxholms kastell
+  scene.add(mergeStatic(makeFortress()));
   // football pitch(es)
   for(const f of FIELDS){const pg=makePitch(f.L,f.W);pg.position.set(f.x,f.h,f.y);pg.rotation.y=-f.a;scene.add(pg)}
   // Söderhamnen quay and the Waxholms Hotell turret on its harbour corner
   scene.add(mergeStatic(makeQuay()));
+  scene.add(mergeStatic(makeBalconies()));
+  // the red cottage on the Vega plot by Rindövägen: chimney with smoke, lawn, apple trees, lilacs, woodpile and white garden furniture
+  try{makeVega()}catch(e){console.error('vega',e)}
+  try{addGardens()}catch(e){console.error('gardens',e)}
+  // the old wooden ship at anchor off Rindö (59.40746 N, 18.39709 E), bow into the south-westerly
+  try{makeWoodenShip(2640,-529,Math.PI*0.75)}catch(e){console.error('ship',e)}
   { const tx=272.6,ty=66.4;const h=BLD.find(b=>Math.hypot(b.cx-245,b.cy-52)<5);const H=h?styleOf(h).wallH:8.75;const t=makeTurret(H+0.4);t.position.set(tx,groundAt(tx,ty)-0.3,ty);scene.add(mergeStatic(t))}
 }
 // Söderhamnen quay: a granite wall traced along the waterline, with a flat cap and iron bollards
-function makeQuay(){const X0=140,X1=305,Y0=-8,Y1=118,G=2.5,ISO=-0.25,TOP=1.45,BOT=-2.2,CAP=2.4;const nx=Math.round((X1-X0)/G),ny=Math.round((Y1-Y0)/G);const v=[];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)v.push(groundAt(X0+i*G,Y0+j*G));
+function makeQuay(){const X0=118,X1=305,Y0=-8,Y1=142,G=2.5,ISO=-0.25,TOP=1.45,BOT=-2.2,CAP=2.4;const nx=Math.round((X1-X0)/G),ny=Math.round((Y1-Y0)/G);const v=[];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)v.push(groundAt(X0+i*G,Y0+j*G));
   const segs=[];const V=(i,j)=>v[j*(nx+1)+i];const ip=(ax,ay,av,bx,by,bv)=>{const t=(ISO-av)/(bv-av);return [ax+(bx-ax)*t,ay+(by-ay)*t]};
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=X0+i*G,y=Y0+j*G;const a=V(i,j),b=V(i+1,j),c=V(i+1,j+1),d=V(i,j+1);const P=[];
     if((a>ISO)!==(b>ISO))P.push(ip(x,y,a,x+G,y,b));if((b>ISO)!==(c>ISO))P.push(ip(x+G,y,b,x+G,y+G,c));if((c>ISO)!==(d>ISO))P.push(ip(x+G,y+G,c,x,y+G,d));if((d>ISO)!==(a>ISO))P.push(ip(x,y+G,d,x,y,a));
     if(P.length>=2)segs.push([P[0],P[1]]);if(P.length===4)segs.push([P[2],P[3]])}
   const pos=[],uv=[];let acc=0;const quad=(p0,p1,p2,p3,u0,u1,v0,v1)=>{pos.push(...p0,...p1,...p2,...p0,...p2,...p3);uv.push(u0,v0,u1,v0,u1,v1,u0,v0,u1,v1,u0,v1)};
-  const bol=[];for(const [A,B] of segs){const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy);if(L<0.05)continue;let nx2=-dy/L,ny2=dx/L;const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;if(groundAt(mx+nx2*2,my+ny2*2)<groundAt(mx-nx2*2,my-ny2*2)){nx2=-nx2;ny2=-ny2}
+  const bol=[],rail=[];for(const [A,B] of segs){const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy);if(L<0.05)continue;let nx2=-dy/L,ny2=dx/L;const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;if(groundAt(mx+nx2*2,my+ny2*2)<groundAt(mx-nx2*2,my-ny2*2)){nx2=-nx2;ny2=-ny2}
     // n points inland; push the face a little out over the water
     const ax=A[0]-nx2*0.9,ay=A[1]-ny2*0.9,bx2=B[0]-nx2*0.9,by2=B[1]-ny2*0.9;const u0=acc/2,u1=(acc+L)/2;acc+=L;
     quad([ax,BOT,ay],[bx2,BOT,by2],[bx2,TOP,by2],[ax,TOP,ay],u0,u1,0,1.8);
     quad([ax,TOP,ay],[bx2,TOP,by2],[bx2+nx2*CAP,TOP,by2+ny2*CAP],[ax+nx2*CAP,TOP,ay+ny2*CAP],u0,u1,1.8,2.6);
-    if(acc%14<L)bol.push([mx+nx2*0.5,my+ny2*0.5])}
+    if(acc%14<L)bol.push([mx+nx2*0.5,my+ny2*0.5]);if(mx<162&&my>60)rail.push([ax+nx2*0.35,ay+ny2*0.35,bx2+nx2*0.35,by2+ny2*0.35])}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
   const tex=graniteTex();tex.repeat.set(1,1);const m=new THREE.MeshStandardMaterial({map:tex,color:0xe6e2da,roughness:0.92,side:THREE.DoubleSide});const grp=new THREE.Group();const mesh=new THREE.Mesh(g,m);mesh.receiveShadow=true;grp.add(mesh);
   const iron=new THREE.MeshStandardMaterial({color:0x1e1f21,roughness:0.6,metalness:0.4});for(const [x,y] of bol){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.2,0.55,10),iron);c.position.set(x,TOP+0.27,y);grp.add(c);const h=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,6),iron);h.position.set(x,TOP+0.55,y);grp.add(h)}
+  // the steel railing along the quay edge where the road Söderhamnen runs right beside the water
+  {const rm=new THREE.MeshStandardMaterial({color:0x5c6266,roughness:0.5,metalness:0.6});const rg=new THREE.Group();let carry=0;
+    for(const [ax,ay,bx,by] of rail){const L=Math.hypot(bx-ax,by-ay);if(L<0.05)continue;const a=Math.atan2(by-ay,bx-ax);
+      for(const hh of [1.0,0.55]){const r=new THREE.Mesh(new THREE.BoxGeometry(L+0.04,0.05,0.05),rm);r.position.set((ax+bx)/2,TOP+hh,(ay+by)/2);r.rotation.y=-a;rg.add(r)}
+      carry+=L;if(carry>2){carry=0;const po=new THREE.Mesh(new THREE.BoxGeometry(0.06,1.02,0.06),rm);po.position.set(ax,TOP+0.51,ay);rg.add(po)}}
+    grp.add(rg)}
   return grp}
+// balconies on the blocks that have them (HOUSE_OV balc: the direction they face): concrete slab, white panels, dark handrail
+function makeBalconies(){const g=new THREE.Group();const slab=new THREE.MeshStandardMaterial({color:0xd8d6d0,roughness:0.85}),pan=new THREE.MeshStandardMaterial({color:0xf2f0ea,roughness:0.6}),rail=new THREE.MeshStandardMaterial({color:0x3a3d40,roughness:0.5,metalness:0.5});
+  for(const o of HOUSE_OV){if(!o.balc)continue;const b=BLD.find(q=>Math.hypot(q.cx-o.x,q.cy-o.y)<4);if(!b)continue;const st=styleOf(b);const P=b.pts,n=b.n;
+    let gmin=1e9,gmax=-1e9;for(let i=0;i<n;i++){const h=groundAt(P[2*i],P[2*i+1]);gmin=Math.min(gmin,h);gmax=Math.max(gmax,h)}gmax=Math.max(gmax,0.6);const f0=Math.max(0.7,(gmin+gmax)/2+0.35);
+    const fl=Math.round((st.wallH-0.2)/2.85);const dl=Math.hypot(o.balc[0],o.balc[1]),dx=o.balc[0]/dl,dy=o.balc[1]/dl;
+    for(let i=0;i<n;i++){const j=(i+1)%n;const ax=P[2*i],ay=P[2*i+1],bx=P[2*j],by=P[2*j+1];const L=Math.hypot(bx-ax,by-ay);if(L<7)continue;const ux=(bx-ax)/L,uy=(by-ay)/L;let nx=uy,ny=-ux;const mx=(ax+bx)/2,my=(ay+by)/2;if(pip(P,n,mx+nx*0.6,my+ny*0.6)){nx=-nx;ny=-ny}
+      if(nx*dx+ny*dy<0.45)continue;const cnt=Math.max(1,Math.floor((L-2)/6.2));const step=L/cnt;const rot=-Math.atan2(uy,ux);
+      for(let c=0;c<cnt;c++){const t=step*(c+0.5);const cx=ax+ux*t+nx*0.7,cy=ay+uy*t+ny*0.7;
+        for(let f=1;f<fl;f++){const y=f0+f*2.85-0.1;const W=3.2,Dp=1.4;
+          const sl=new THREE.Mesh(new THREE.BoxGeometry(W,0.16,Dp),slab);sl.position.set(cx,y,cy);sl.rotation.y=rot;g.add(sl);
+          const fp=new THREE.Mesh(new THREE.BoxGeometry(W,0.95,0.05),pan);fp.position.set(cx+nx*0.68,y+0.55,cy+ny*0.68);fp.rotation.y=rot;g.add(fp);
+          for(const sd of [-1,1]){const sp=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.95,Dp),pan);sp.position.set(cx+ux*sd*W/2,y+0.55,cy+uy*sd*W/2);sp.rotation.y=rot;g.add(sp)}
+          const hr=new THREE.Mesh(new THREE.BoxGeometry(W+0.04,0.05,0.07),rail);hr.position.set(cx+nx*0.68,y+1.05,cy+ny*0.68);hr.rotation.y=rot;g.add(hr)}}}}
+  return g}
+// ---------- gardens by the houses: clipped hedges along the road, apple trees and lilacs in the yard, now and then a flagpole with a pennant ----------
+// instanced per 400 m chunk so that only nearby gardens are drawn
+const GARDEN_CH=[];
+function addGardens(){const CHS=700;const chunks=new Map();const ch=(x,y)=>{const k=Math.floor(x/CHS)+','+Math.floor(y/CHS);let c=chunks.get(k);if(!c){c={x:(Math.floor(x/CHS)+0.5)*CHS,y:(Math.floor(y/CHS)+0.5)*CHS,hedge:[],trunk:[],crown:[],lilac:[],pole:[],pen:[]};chunks.set(k,c)}return c};
+  const free=(x,y,r)=>!buildingAt(x,y,r)&&groundAt(x,y)>0.6&&!onPier(x,y)&&!(nearRoad(x,y,r+3,null)&&nearRoad(x,y,r+3,null).d<r);
+  for(const b of BLD){if(b.area<40||b.area>280)continue;const st=styleOf(b);if(st.kind!=='house')continue;if(inGarden(b.cx,b.cy,6)||Math.hypot(b.cx-1205,b.cy+735)<70)continue;
+    const c0=covAt(b.cx,b.cy);const town=c0===C_RES||c0===C_GRASS||c0===C_PAVED;const rx=mulberry32(b.seed+911);const nr=nearRoad(b.cx,b.cy,45,DRIVEF);const C=ch(b.cx,b.cy);const half=Math.sqrt(b.area)/2;
+    let ax=0,ay=1;if(nr){ax=b.cx-nr.x;ay=b.cy-nr.y;const l=Math.hypot(ax,ay)||1;ax/=l;ay/=l}// away from the road
+    // clipped hedge along the road frontage, with a gap for the gate
+    if(nr&&town&&rx()<0.5&&nr.dc>half+4){const ux=Math.cos(nr.a),uy=Math.sin(nr.a);const off=nr.rd.hw+1.5;const L=4+rx()*5,h=1.1+rx()*0.6;
+      for(const sd of [-1,1]){const cc=1.3+L/2;const x=nr.x+ax*off+ux*sd*cc,y=nr.y+ay*off+uy*sd*cc;let ok=true;for(const t of [-L/2,0,L/2]){if(!free(x+ux*t,y+uy*t,0.7)){ok=false;break}}if(ok)C.hedge.push([x,y,-nr.a,L,h,0.8])}}
+    // fruit trees and a lilac in the yard
+    const nt=town?(rx()<0.55?1+(rx()<0.4?1:0):0):(rx()<0.2?1:0);
+    for(let k=0;k<nt;k++){for(let tries=0;tries<6;tries++){const a=Math.atan2(ay,ax)+(rx()-0.5)*2.4;const d=half+3+rx()*6;const x=b.cx+Math.cos(a)*d,y=b.cy+Math.sin(a)*d;if(!free(x,y,1.6))continue;const sc=0.8+rx()*0.5;C.trunk.push([x,y,sc]);C.crown.push([x+(rx()-0.5)*0.4,y+(rx()-0.5)*0.4,sc,0]);C.crown.push([x+(rx()-0.5)*0.9,y+(rx()-0.5)*0.9,sc*0.75,1]);break}}
+    if(town&&rx()<0.35){for(let tries=0;tries<5;tries++){const a=rx()*TAU;const d=half+1.8+rx()*2;const x=b.cx+Math.cos(a)*d,y=b.cy+Math.sin(a)*d;if(!free(x,y,1.2))continue;C.lilac.push([x,y,0.8+rx()*0.5]);break}}
+    // a flagpole with a long blue and yellow pennant
+    if(rx()<(town?0.12:0.18)){for(let tries=0;tries<5;tries++){const a=Math.atan2(ay,ax)+(rx()-0.5)*1.6;const d=half+4+rx()*5;const x=b.cx+Math.cos(a)*d,y=b.cy+Math.sin(a)*d;if(!free(x,y,0.6))continue;C.pole.push([x,y]);C.pen.push([x,y,rx()*TAU]);break}}}
+  const unit=new THREE.BoxGeometry(1,1,1),trunkG=new THREE.CylinderGeometry(0.5,0.7,1,6),crownG=new THREE.IcosahedronGeometry(1,1),poleG=new THREE.CylinderGeometry(0.04,0.06,1,6);
+  const penG=new THREE.BufferGeometry();penG.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0, 3.2,-0.18,0.0, 0,-0.32,0, 0,0,0.001, 0,-0.32,0.001, 3.2,-0.18,0.001],3));penG.computeVertexNormals();
+  const Mh=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95}),Mt=new THREE.MeshStandardMaterial({color:0x5a4a3c,roughness:1}),Mc=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.9}),Mp=new THREE.MeshStandardMaterial({color:0xf4f4f0,roughness:0.5}),Mpen=new THREE.MeshStandardMaterial({color:0x1f5aa8,roughness:0.7,side:THREE.DoubleSide});
+  const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sv=new THREE.Vector3(),pv=new THREE.Vector3(),e=new THREE.Euler(),col=new THREE.Color();
+  const inst=(geo,mat,list,fn,colFn)=>{if(!list.length)return null;const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((it,i)=>{fn(it);m4.compose(pv,q,sv);im.setMatrixAt(i,m4);if(colFn){colFn(it,i);im.setColorAt(i,col)}});im.castShadow=true;im.receiveShadow=true;im.computeBoundingSphere();return im};
+  for(const C of chunks.values()){const g=new THREE.Group();const add=o=>{if(o)g.add(o)};
+    add(inst(unit,Mh,C.hedge,([x,y,a,L,h,w])=>{pv.set(x,groundAt(x,y)+h/2-0.05,y);q.setFromEuler(e.set(0,a,0));sv.set(L,h,w)},(it,i)=>col.setRGB(0.03+hash2(i,1,2)*0.015,0.085+hash2(i,2,2)*0.03,0.018)));
+    add(inst(trunkG,Mt,C.trunk,([x,y,sc])=>{pv.set(x,groundAt(x,y)+0.8*sc,y);q.identity();sv.set(0.2*sc,1.6*sc,0.2*sc)}));
+    add(inst(crownG,Mc,C.crown,([x,y,sc,k])=>{pv.set(x,groundAt(x,y)+(k?2.9:2.3)*sc,y);q.setFromEuler(e.set(0,x*0.7,0));sv.set(1.5*sc,1.15*sc,1.5*sc)},(it,i)=>{const h=hash2(i,5,7);col.setRGB(0.06+h*0.03,0.15+h*0.06,0.03)}));
+    add(inst(crownG,Mc,C.lilac,([x,y,sc])=>{pv.set(x,groundAt(x,y)+1.3*sc,y);q.setFromEuler(e.set(0,x,0));sv.set(1.3*sc,1.5*sc,1.3*sc)},(it,i)=>{const h=hash2(i,8,3);col.setRGB(0.06+h*0.02,0.13+h*0.04,0.04)}));
+    add(inst(poleG,Mp,C.pole,([x,y])=>{pv.set(x,groundAt(x,y)+4,y);q.identity();sv.set(1,8,1)}));
+    add(inst(penG,Mpen,C.pen,([x,y,a])=>{pv.set(x,groundAt(x,y)+7.95,y);q.setFromEuler(e.set(0,a,0));sv.set(1,1,1)}));
+    g.position.set(0,0,0);scene.add(g);GARDEN_CH.push({x:C.x,y:C.y,g})}}
+function updateGardens(){for(const c of GARDEN_CH){const v=Math.hypot(c.x-P.x,c.y-P.y)<(GFX.high?950:750);if(c.g.visible!==v)c.g.visible=v}}
+// ---------- an old wooden two-masted ship (a galeas) at anchor: tarred hull, varnished rail, furled tan sails, rigging ----------
+const SHIP={g:null,x:0,y:0,a:0};const SHIP_OBST=[];
+function makeWoodenShip(x,y,a){const g=new THREE.Group();const tar=mat(0x2a1f18,{roughness:0.7}),varn=mat(0x9a6a3e,{roughness:0.45}),plank=mat(0xb8a07a,{roughness:0.85}),wood=mat(0x7a5a3a,{roughness:0.7}),canvas=mat(0xd2c2a0,{roughness:0.95}),white=mat(0xece6da,{roughness:0.6}),rope=new THREE.LineBasicMaterial({color:0x2a2622});
+  const P=[[12.5,0],[9,3.1,3,3.25],[-8.5,3.1],[-11.6,2.6,-12.2,0],[-11.6,-2.6,-8.5,-3.1],[3,-3.25],[9,-3.1,12.5,0]];
+  const hull=hullGeo(P,3.3,0.1);hull.translate(0,-1.9,0);const hm=new THREE.Mesh(hull,tar);hm.castShadow=true;hm.receiveShadow=true;g.add(hm);
+  const wl=hullGeo(P,0.18,0);wl.scale(1.01,1,1.02);wl.translate(0,-0.15,0);g.add(new THREE.Mesh(wl,white));
+  const rail=hullGeo(P,0.22,0);rail.scale(1.015,1,1.03);rail.translate(0,1.25,0);g.add(new THREE.Mesh(rail,varn));
+  const strake=hullGeo(P,0.16,0);strake.scale(1.012,1,1.025);strake.translate(0,0.55,0);g.add(new THREE.Mesh(strake,varn));
+  const deck=hullGeo(P,0.06,0);deck.scale(0.96,1,0.93);deck.translate(0,1.3,0);g.add(new THREE.Mesh(deck,plank));
+  // deckhouse aft, hatch amidships, wheel
+  g.add(bx(4.2,1.1,2.6,varn,-6.5,1.9,0));g.add(bx(4.4,0.1,2.8,white,-6.5,2.5,0));for(const z of [-1.31,1.31])for(const xx of [-7.8,-6.5,-5.2])g.add(bx(0.5,0.4,0.04,M_GLASS,xx,2.0,z));
+  g.add(bx(2.6,0.5,2.0,varn,1.5,1.6,0));g.add(bx(0.12,1.0,0.12,wood,-9.6,1.8,0));const wh=new THREE.Mesh(new THREE.TorusGeometry(0.45,0.04,6,16),varn);wh.position.set(-9.5,2.4,0);wh.rotation.y=Math.PI/2;g.add(wh);
+  // masts, booms with furled sails, gaffs, bowsprit
+  const mast=(mx,h,boom,gaff)=>{const m=cyl(0.1,0.2,h,wood,mx,1.3+h/2,0,10);g.add(m);g.add(cyl(0.12,0.12,0.4,white,mx,1.3+h-0.2,0,8));
+    const b=cyl(0.09,0.11,boom,wood,mx-boom/2,2.9,0,8);b.rotation.z=Math.PI/2;g.add(b);const sl=cyl(0.28,0.22,boom*0.95,canvas,mx-boom/2,3.2,0,10);sl.rotation.z=Math.PI/2;g.add(sl);
+    const gf=cyl(0.07,0.09,gaff,wood,mx-gaff/2*0.85,3.6+gaff*0.3,0,8);gf.rotation.z=Math.PI/2+0.55;g.add(gf);return [mx,1.3+h]};
+  const fm=mast(5.2,16,6.5,5),mm=mast(-1.6,19,9,6.5);
+  const bs=cyl(0.1,0.18,7,wood,15.2,2.3,0,8);bs.rotation.z=Math.PI/2+0.14;g.add(bs);const jib=cyl(0.22,0.18,5.5,canvas,14.5,2.75,0,8);jib.rotation.z=Math.PI/2+0.14;g.add(jib);
+  // standing rigging
+  const L=[];const ln=(a,b)=>{L.push(...a,...b)};for(const [mx,top] of [fm,mm])for(const z of [-1,1])for(const dx of [-1.2,0,1.2])ln([mx,top-1,0],[mx+dx,1.5,z*3.05]);
+  ln([fm[0],fm[1],0],[18.5,1.9,0]);ln([fm[0],fm[1]-0.5,0],[12.4,1.6,0]);ln([mm[0],mm[1],0],[fm[0],fm[1]-0.3,0]);ln([mm[0],mm[1],0],[-12,1.6,0]);
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(L,3));g.add(new THREE.LineSegments(lg,rope));
+  // anchor chain from the bow, and a name board
+  const ch=cyl(0.05,0.05,4.5,mat(0x3a2e26,{roughness:0.9,metalness:0.4}),13.2,-0.6,0.9,6);ch.rotation.z=0.75;g.add(ch);
+  {const c=document.createElement('canvas');c.width=256;c.height=48;const q=c.getContext('2d');q.fillStyle='#1c1814';q.fillRect(0,0,256,48);q.fillStyle='#e6d6a8';q.font='bold 34px Georgia,serif';q.textAlign='center';q.textBaseline='middle';q.fillText('HOPPET',128,26);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const nm=new THREE.MeshStandardMaterial({map:t,roughness:0.6});
+    for(const z of [-1,1]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.45),nm);pl.position.set(9.2,0.95,z*3.17);pl.rotation.y=z>0?-0.25:Math.PI+0.25;g.add(pl)}
+    const st=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.45),nm);st.position.set(-12.25,0.95,0);st.rotation.y=-Math.PI/2;g.add(st)}
+  const rest=new THREE.Group();const lines=[];g.children.forEach(o=>{if(o.isLineSegments)lines.push(o)});lines.forEach(o=>g.remove(o));
+  const merged=mergeStatic(g);rest.add(merged);lines.forEach(o=>rest.add(o));rest.position.set(x,0,y);rest.rotation.y=-a;scene.add(rest);SHIP.g=rest;SHIP.x=x;SHIP.y=y;SHIP.a=a;SHIP_OBST.push({x,y,a,L:12.8,W:3.4})}
+function inShip(x,y,m){for(const o of SHIP_OBST){const dx=x-o.x,dy=y-o.y,c=Math.cos(o.a),s=Math.sin(o.a);const u=dx*c+dy*s,v=-dx*s+dy*c;const L=o.L+(m||0),W=o.W+(m||0);if((u*u)/(L*L)+(v*v)/(W*W)<1)return true}return false}
+function updateShip(){if(!SHIP.g)return;const t=CLOCK.t;SHIP.g.position.y=Math.sin(t*0.6)*0.05;SHIP.g.rotation.z=Math.sin(t*0.45)*0.012;SHIP.g.rotation.x=Math.sin(t*0.37+1)*0.006}
+const VEGA={x:3575,y:1088,smoke:[],sx:0,sy:0,sh:0};
+function makeVega(){const b=BLD.find(q=>Math.hypot(q.cx-VEGA.x,q.cy-VEGA.y)<4);if(!b)return;const o=obbOf(b.pts,b.n);if(!o)return;const st=styleOf(b);
+  let L=o.u1-o.u0,W=o.v1-o.v0,ux=o.ux,uy=o.uy;const cu=(o.u0+o.u1)/2,cv=(o.v0+o.v1)/2;const cx=cu*ux-cv*uy,cy=cu*uy+cv*ux;if(W>L){const t=L;L=W;W=t;const nx=-uy,ny=ux;ux=nx;uy=ny}
+  let gmin=1e9,gmax=-1e9;for(let i=0;i<b.n;i++){const h=groundAt(b.pts[2*i],b.pts[2*i+1]);gmin=Math.min(gmin,h);gmax=Math.max(gmax,h)}gmax=Math.max(gmax,0.6);const f0=Math.max(0.7,(gmin+gmax)/2+0.35);
+  const ridge=f0+st.wallH+(W/2)*Math.tan(st.pitch*Math.PI/180);const chx=cx+ux*L*0.18,chy=cy+uy*L*0.18;
+  const g=new THREE.Group();const brick=mat(0x8a4030,{roughness:0.95}),capm=mat(0x3a3a3a,{roughness:0.8});
+  const ch=new THREE.Mesh(new THREE.BoxGeometry(0.6,ridge-f0-st.wallH+1.6,0.6),brick);ch.position.set(chx,f0+st.wallH+(ridge-f0-st.wallH+1.6)/2,chy);ch.rotation.y=-Math.atan2(uy,ux);g.add(ch);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.08,0.72),capm);cap.position.set(chx,ridge+0.85,chy);cap.rotation.y=ch.rotation.y;g.add(cap);
+  VEGA.sx=chx;VEGA.sy=chy;VEGA.sh=ridge+0.9;
+  const r=mulberry32(1994);const put=(m,x,y,rot)=>{m.position.set(x,groundAt(x,y),y);m.rotation.y=rot||0;g.add(m)};
+  // apple trees and a birch-shaded corner, lilacs along the road
+  for(const [x,y] of [[3560,1097],[3589,1101],[3557,1083]])put(makeAppleTree(r),x,y,r()*TAU);
+  const lil=mat(0x4e7a36,{roughness:0.9}),lil2=mat(0x5f8a40,{roughness:0.9}),fl=mat(0x9a88a6,{roughness:0.9});
+  for(const [x,y] of [[3556,1106],[3563,1107],[3586,1107],[3593,1105]]){const lg=new THREE.Group();for(let i=0;i<6;i++){const a=r()*TAU,dd=r()*0.9;lg.add(sph(0.7+r()*0.35,i%2?lil:lil2,Math.cos(a)*dd,0.9+r()*1.1,Math.sin(a)*dd,1,1.1,1))}for(let i=0;i<4;i++){const a=r()*TAU,dd=0.6+r()*0.7;lg.add(sph(0.09,fl,Math.cos(a)*dd,1.4+r()*1.2,Math.sin(a)*dd,1,1.6,1))}put(lg,x,y)}
+  // white plastic garden table and chairs on the lawn in front of the door
+  const wp=mat(0xf4f4f0,{roughness:0.45});const tg=new THREE.Group();tg.add(cyl(0.5,0.5,0.04,wp,0,0.72,0,20));tg.add(cyl(0.04,0.05,0.7,wp,0,0.36,0,8));tg.add(cyl(0.3,0.32,0.03,wp,0,0.02,0,14));
+  for(let i=0;i<3;i++){const a=i/3*TAU+0.4;const c=new THREE.Group();c.add(bx(0.46,0.04,0.44,wp,0,0.44,0));const bk=bx(0.46,0.46,0.04,wp,0,0.68,-0.22);bk.rotation.x=-0.18;c.add(bk);for(const [lx,lz] of [[-0.2,-0.18],[0.2,-0.18],[-0.2,0.18],[0.2,0.18]])c.add(cyl(0.02,0.022,0.44,wp,lx,0.22,lz,6));c.position.set(Math.cos(a)*0.85,0,Math.sin(a)*0.85);c.rotation.y=-a-Math.PI/2;tg.add(c)}
+  let fnx=-uy,fny=ux;if(fny<0){fnx=-fnx;fny=-fny}// the side facing Rindövägen
+  const fx=cx+fnx*(W/2+4.5),fy=cy+fny*(W/2+4.5);put(tg,fx+ux*2.5,fy+uy*2.5,r()*TAU);
+  // a woodpile under a little roof against the gable
+  {const wg=new THREE.Group();const lg=mat(0x8a6a44,{roughness:0.95}),end=mat(0xc8a070,{roughness:0.9});for(let row=0;row<5;row++)for(let i=0;i<10;i++){const l=cyl(0.075,0.075,0.5,i%3?lg:end,-1.1+i*0.24+(row%2)*0.12,0.08+row*0.15,0,6);l.rotation.x=Math.PI/2;wg.add(l)}
+    const rf=bx(2.8,0.05,0.9,mat(0x3c3e42,{roughness:0.7}),0,1.0,0);rf.rotation.x=0.18;wg.add(rf);const gx=cx+ux*(L/2+0.7),gy=cy+uy*(L/2+0.7);put(wg,gx,gy,-Math.atan2(uy,ux)+Math.PI/2)}
+  // a gravel path from the road to the door
+  scene.add(mergeStatic(g));
+  POIS.push({kind:'vega',name:tx(['Stugan på Vega','The cottage at Vega']),x:cx+fnx*(W/2+1.5),y:cy+fny*(W/2+1.5),r:6})}
+function updateVegaSmoke(dt){if(!VEGA.sh||Math.hypot(P.x-VEGA.sx,P.y-VEGA.sy)>600)return;
+  if(!VEGA.tex){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const gr=x.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(235,235,235,0.55)');gr.addColorStop(1,'rgba(235,235,235,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);VEGA.tex=new THREE.CanvasTexture(c)}
+  VEGA.acc=(VEGA.acc||0)+dt;if(VEGA.acc>0.45&&VEGA.smoke.length<18){VEGA.acc=0;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:VEGA.tex,transparent:true,depthWrite:false,opacity:0.5}));sp.position.set(VEGA.sx,VEGA.sh,VEGA.sy);sp.scale.setScalar(0.6);scene.add(sp);VEGA.smoke.push({sp,t:0})}
+  for(let i=VEGA.smoke.length-1;i>=0;i--){const q=VEGA.smoke[i];q.t+=dt;const u=q.t/7;if(u>=1){scene.remove(q.sp);q.sp.material.dispose();VEGA.smoke.splice(i,1);continue}q.sp.position.y+=dt*(0.55-u*0.2);q.sp.position.x+=dt*0.35;q.sp.position.z+=dt*0.12;q.sp.scale.setScalar(0.6+u*3.2);q.sp.material.opacity=0.45*(1-u)*Math.min(1,q.t*2)}}
 // Waxholms Hotell's corner turret: round tower, red-brown upper storey, slate spire with a finial
 function makeTurret(H){const g=new THREE.Group();const cream=new THREE.MeshStandardMaterial({color:0xe0d2ae,roughness:0.85}),red=new THREE.MeshStandardMaterial({color:0x7a3424,roughness:0.8}),slate=new THREE.MeshStandardMaterial({color:0x3a3d42,roughness:0.7}),win=new THREE.MeshStandardMaterial({color:0x1c2228,roughness:0.2,metalness:0.3}),trim=new THREE.MeshStandardMaterial({color:0xf2eee4,roughness:0.8});
   const R=2.7;const c1=new THREE.Mesh(new THREE.CylinderGeometry(R,R*1.04,H,16),cream);c1.position.y=H/2;g.add(c1);
@@ -211,6 +330,50 @@ function makePitch(L,W){const g=new THREE.Group();const chalk=new THREE.MeshStan
     const top=new THREE.Mesh(new THREE.PlaneGeometry(dep,gw*2),net);top.rotation.x=-Math.PI/2;top.rotation.z=0;top.position.set(gx+sd*dep/2,gh*0.9,0);top.rotation.set(-Math.PI/2+sd*0.12,0,0);g.add(top);
     for(const z of [-gw,gw]){const sdn=new THREE.Mesh(new THREE.PlaneGeometry(dep,gh),net);sdn.position.set(gx+sd*dep/2,gh/2,z);g.add(sdn)}}
   const wood=new THREE.MeshStandardMaterial({color:0x8a6a48,roughness:0.9});const bench=new THREE.Group();bench.add(bx(3,0.08,0.4,wood,0,0.45,0));bench.add(bx(3,0.4,0.06,wood,0,0.75,0.2));for(const x of [-1.3,1.3])bench.add(bx(0.08,0.45,0.4,wood,x,0.22,0));bench.position.set(0,0,W/2+3);g.add(bench);
+  return g}
+// ---------- Vaxholms kastell: granite ramparts, the courtyard ranges, the keep and its round tower ----------
+function fortTex(win){const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');x.fillStyle='#b9b3a6';x.fillRect(0,0,256,256);const r=mulberry32(win?11:12);
+  for(let row=0;row<16;row++){let px=-(row%2)*12;while(px<256){const w=18+r()*22;const g=168+r()*34|0;x.fillStyle=`rgb(${g},${g-4},${g-12})`;x.fillRect(px+1,row*16+1,w-2,14);px+=w}}
+  x.fillStyle='rgba(60,58,52,0.25)';for(let i=0;i<90;i++)x.fillRect(r()*256,r()*256,3+r()*8,2+r()*5);
+  if(win){for(let f=0;f<2;f++)for(let k=0;k<4;k++){const wx=k*64+22,wy=f*128+40;x.fillStyle='#e8e4da';x.fillRect(wx-3,wy-3,26,46);x.fillStyle='#1e2226';x.fillRect(wx,wy,20,40);x.fillStyle='#d8d4ca';x.fillRect(wx+9,wy,2,40);x.fillRect(wx,wy+18,20,2)}}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;return t}
+function hipRoofGeo(L,D,h){const a=L/2,b=D/2,r=Math.max(0,a-b);const v=[[-a,0,-b],[a,0,-b],[a,0,b],[-a,0,b],[-r,h,0],[r,h,0]];const f=[[0,4,5],[0,5,1],[1,5,2],[2,5,4],[2,4,3],[3,4,0]];const pos=[];
+  for(const t of f)for(const i of t)pos.push(...v[i]);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));g.computeVertexNormals();return g}
+function makeFortress(){const g=new THREE.Group();const H=FORT.h;const stone=new THREE.MeshStandardMaterial({map:fortTex(false),color:0xe4e0d8,roughness:0.95,side:THREE.DoubleSide}),
+    facade=new THREE.MeshStandardMaterial({map:fortTex(true),color:0xf0ece4,roughness:0.9}),roof=new THREE.MeshStandardMaterial({color:0x4a4d52,roughness:0.75,metalness:0.15,side:THREE.DoubleSide}),cap=new THREE.MeshStandardMaterial({color:0xa9a398,roughness:0.95});
+  // rampart walls round the whole footprint, from below the waterline up to a low parapet
+  {const P=FORT.outer,pos=[],uv=[];let acc=0;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2){const ax=P[j],ay=P[j+1],bx_=P[i],by_=P[i+1];const L=Math.hypot(bx_-ax,by_-ay);const y0=-2,y1=H+1.1;
+      pos.push(ax,y0,ay,bx_,y0,by_,bx_,y1,by_,ax,y0,ay,bx_,y1,by_,ax,y1,ay);const u0=acc/16,u1=(acc+L)/16;uv.push(u0,0,u1,0,u1,(y1-y0)/16,u0,0,u1,(y1-y0)/16,u0,(y1-y0)/16);acc+=L;
+      // parapet cap
+      const nx=-(by_-ay)/L*0.7,ny=(bx_-ax)/L*0.7;pos.push(ax,y1,ay,bx_,y1,by_,bx_+nx,y1,by_+ny,ax,y1,ay,bx_+nx,y1,by_+ny,ax+nx,y1,ay+ny);uv.push(0,0,0,0,0,0,0,0,0,0,0,0)}
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.computeVertexNormals();g.add(new THREE.Mesh(geo,stone))}
+  // a range of the fortress along one courtyard edge, built outward from the courtyard
+  const range=(ax,ay,bx_,by_,depth,height,trim0,trim1)=>{const dx=bx_-ax,dy=by_-ay,L0=Math.hypot(dx,dy);const ux=dx/L0,uy=dy/L0;let nx=-uy,ny=ux;const mx=(ax+bx_)/2,my=(ay+by_)/2;if(pipF(FORT.inner,mx+nx*1.5,my+ny*1.5)){nx=-nx;ny=-ny}
+    const L=L0-(trim0||0)-(trim1||0);const cx=ax+ux*((trim0||0)+L/2)+nx*depth/2,cy=ay+uy*((trim0||0)+L/2)+ny*depth/2;const grp=new THREE.Group();
+    const geo=new THREE.BoxGeometry(L,height,depth);const u=geo.attributes.uv,n=geo.attributes.normal;for(let i=0;i<u.count;i++){const ax2=Math.abs(n.getX(i)),az=Math.abs(n.getZ(i));if(ax2>0.5)u.setXY(i,u.getX(i)*depth/16,u.getY(i)*height/8);else if(az>0.5)u.setXY(i,u.getX(i)*L/16,u.getY(i)*height/8);else u.setXY(i,0,0)}
+    const m=new THREE.Mesh(geo,facade);m.position.y=height/2;grp.add(m);
+    const hr=new THREE.Mesh(hipRoofGeo(L+0.6,depth+0.6,3.2),roof);hr.position.y=height+0.25;grp.add(hr);
+    grp.add(bx(L+0.5,0.4,depth+0.5,cap,0,height+0.05,0));
+    grp.position.set(cx,H,cy);grp.rotation.y=-Math.atan2(uy,ux);g.add(grp);return grp};
+  const I=FORT.inner;
+  range(I[0],I[1],I[2],I[3],13,11);            // west range
+  range(I[2],I[3],I[4],I[5],13,11,0,0);        // north range
+  range(I[4],I[5],I[6],I[7],12,10.5,4,0);      // long north-east range
+  range(I[6],I[7],I[10],I[11],9,8);            // south-east wing
+  // the keep: a tall square tower at the north corner, flat roof behind a parapet
+  {const k=new THREE.Group();const W=20,D=19,Ht=25;const geo=new THREE.BoxGeometry(W,Ht,D);const u=geo.attributes.uv,n=geo.attributes.normal;for(let i=0;i<u.count;i++){if(Math.abs(n.getY(i))>0.5)u.setXY(i,0,0);else u.setXY(i,u.getX(i)*W/16,u.getY(i)*Ht/8)}
+    const m=new THREE.Mesh(geo,facade);m.position.y=Ht/2;k.add(m);k.add(bx(W+0.6,1.2,D+0.6,cap,0,Ht+0.6,0));k.add(bx(W-1,0.2,D-1,roof,0,Ht+0.5,0));
+    for(const [sx,sz] of [[-1,-1],[1,-1],[1,1],[-1,1]])k.add(bx(1.6,1.6,1.6,cap,sx*(W/2-0.4),Ht+1.6,sz*(D/2-0.4)));
+    k.position.set(478,H,-106);k.rotation.y=-0.62;g.add(k);
+    // the old round tower beside it
+    const rt=new THREE.Group();const cg=new THREE.CylinderGeometry(7.5,7.8,21,28,1,true);const cu=cg.attributes.uv;for(let i=0;i<cu.count;i++)cu.setXY(i,cu.getX(i)*47/16,cu.getY(i)*21/8);rt.add(new THREE.Mesh(cg,facade));rt.children[0].position.y=10.5;
+    rt.add(new THREE.Mesh(new THREE.CylinderGeometry(8.1,8.1,1.1,28),cap));rt.children[1].position.y=21.3;const top=new THREE.Mesh(new THREE.CylinderGeometry(7.4,7.4,0.3,28),roof);top.position.y=21.2;rt.add(top);
+    rt.position.set(462,H,-126);g.add(rt)}
+  // the round battery on the west side, low with a dark conical roof
+  {const b=new THREE.Group();const cg=new THREE.CylinderGeometry(12,12.4,7,32,1,true);const cu=cg.attributes.uv;for(let i=0;i<cu.count;i++)cu.setXY(i,cu.getX(i)*75/16,cu.getY(i)*7/8);const w=new THREE.Mesh(cg,facade);w.position.y=3.5;b.add(w);
+    const rf=new THREE.Mesh(new THREE.ConeGeometry(12.8,3.6,32),roof);rf.position.y=7+1.8;b.add(rf);b.position.set(437,H,-70);g.add(b)}
+  // courtyard flagpole
+  {const fp=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.1,14,8),new THREE.MeshStandardMaterial({color:0xf2f2ee}));fp.position.set(505,H+7,-52);g.add(fp)}
   return g}
 // merge a static group into one mesh per material so it costs few draw calls
 function mergeStatic(root){root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert();const byMat=new Map();const keep=[];

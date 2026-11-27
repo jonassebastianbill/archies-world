@@ -46,6 +46,7 @@ function makeItemMesh(k){const g=new THREE.Group();const wht=mat(0xf2f0ea,{rough
   else if(k==='chart'){const c=cyl(0.02,0.02,0.32,mat(0xeee6cc,{roughness:0.9}),0,0,0,10);c.rotation.z=Math.PI/2;g.add(c)}
   else if(k==='pistol'){const pl=mat(0x2ab04a,{roughness:0.35}),or=mat(0xff7a1a,{roughness:0.35});const b=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.045,0.035),pl);b.position.set(0.05,0.07,0);g.add(b);const gr=new THREE.Mesh(new THREE.BoxGeometry(0.035,0.09,0.03),or);gr.position.set(-0.01,0.025,0);gr.rotation.z=-0.25;g.add(gr);
     const t=sph(0.04,new THREE.MeshStandardMaterial({color:0x7ac8ff,roughness:0.1,transparent:true,opacity:0.75}),0.03,0.115,0,1.2,0.8,0.8);g.add(t);const n=cyl(0.008,0.01,0.05,or,0.15,0.07,0,8);n.rotation.z=Math.PI/2;g.add(n)}
+  else if(k==='fish'&&HELD.fish){g.add(makeFishMesh(HELD.fish))}
   else if(k==='torch'){const c=cyl(0.018,0.022,0.17,mat(0x1a1a1c,{roughness:0.4,metalness:0.3}),0,0,0,12);c.rotation.z=Math.PI/2;g.add(c);const l=cyl(0.026,0.026,0.012,new THREE.MeshStandardMaterial({color:0xfff6d0,emissive:0xfff0b0,emissiveIntensity:1}),0.09,0,0,12);l.rotation.z=Math.PI/2;g.add(l);g.userData.lens=l}
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});return g}
 function makeAfro(){const g=new THREE.Group();const m=new THREE.MeshStandardMaterial({color:0x2a1c14,roughness:1});const r=mulberry32(77);
@@ -69,7 +70,7 @@ function handWorld(out){findBones();if(HANDB){HANDB.getWorldPosition(out);return
 function headWorld(out){findBones();if(HEADB){HEADB.getWorldPosition(out);return out}return karl.userData.head.localToWorld(out.set(0,0.1,0))}
 
 // right arm overrides: holding, sipping, throwing, aiming
-function itemPose(k,dt){if(!k||P.mode!=='foot'||!HELD.kind)return;const A=k.userData.arms[1];const I=ITEMS[HELD.kind];
+function itemPose(k,dt){if(k&&P.mode==='foot'&&FISH.on){fishPose(k);return}if(!k||P.mode!=='foot'||!HELD.kind)return;const A=k.userData.arms[1];const I=ITEMS[HELD.kind];
   if(HELD.act>0){HELD.act=Math.max(0,HELD.act-dt);const t=1-HELD.act/(HELD.actKind==='throw'?0.45:1.6);
     if(HELD.actKind==='throw'){const s=t<0.45?-0.9*t/0.45:-0.9+3.4*(t-0.45)/0.55;A.sh.rotation.z=s;A.el.rotation.z=t<0.45?1.6:1.6-1.4*(t-0.45)/0.55;A.sh.rotation.x=0.15}
     else{const e=Math.sin(Math.min(1,t)*Math.PI);A.sh.rotation.z=0.35+0.75*e;A.el.rotation.z=1.25+0.95*e;A.sh.rotation.x=0.25*e;k.userData.head.rotation.z-=0.25*e}return}
@@ -98,7 +99,7 @@ function itemUse(){if(!HELD.kind||P.mode!=='foot'||menuOpen)return;const k=HELD.
   if(k==='pistol')return;// squirting is continuous while F is held
   if(HELD.act>0)return;HELD.act=0.45;HELD.actKind='throw';HELD.pend=0.19}
 function throwHeld(){if(!HELD.mesh||!HELD.kind)return;const k=HELD.kind,m=HELD.mesh;const a=P.a;const sp=8.5+Math.max(0,P.spd)*0.6;
-  HELD.thrown.push({m,k,vx:Math.cos(a)*sp,vy:4.6,vz:Math.sin(a)*sp,spin:6+Math.random()*6,life:60,landed:false,full:HELD.left>0});
+  HELD.thrown.push({m,k,f:HELD.fish,vx:Math.cos(a)*sp,vy:4.6,vz:Math.sin(a)*sp,spin:6+Math.random()*6,life:60,landed:false,full:HELD.left>0});
   HELD.mesh=null;HELD.kind=null;if(k==='torch')S.torch=false;woosh()}
 function woosh(){if(!AC)return;const t=AC.currentTime;const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(1800,t+0.25);const g=AC.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.08,t+0.08);g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+0.32)}
 function splat(x,y,col,n,wet){const h=surfAt(x,y,10);if(AC){const t=AC.currentTime;const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type=wet?'lowpass':'bandpass';f.frequency.value=wet?1200:900;const g=AC.createGain();g.gain.setValueAtTime(0.12,t);g.gain.exponentialRampToValueAtTime(0.0001,t+(wet?0.35:0.15));s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+0.4)}
@@ -108,14 +109,15 @@ const SPLASH_COL={coffee:0x5a3a22,mug:0x6a4630,beer:0xe8c860,milk:0x9a6a3a,icecr
 const THROW_L={coffee:[['Kaffet målar asfalten brun.','The coffee paints the tarmac brown.']],paint:[['Falu rödfärg överallt. Nu ser marken ut som en stuga.','Falu red everywhere. Now the ground looks like a cottage.']],cake:[['Prinsesstårtan landar med marsipanen nedåt. Som alltid.','The princess cake lands marzipan side down. As always.']],
   herring:[['Burken går sönder. Det kommer lukta sill här till jul.','The jar breaks. It will smell of herring here until Christmas.']],flowers:[['Pionerna sprids i en båge. Nästan romantiskt.','The peonies scatter in an arc. Almost romantic.']],beer:[['Flaskan klirrar. Panten är förlorad.','The bottle clinks. There goes the deposit.']],
   _:[['Ingen ser dig skräpa ner. Det känns ändå fel.','Nobody sees you littering. It still feels wrong.'],['Snyggt kast. Ingen applåderar.','Nice throw. Nobody applauds.'],['Det landar med en duns i tystnaden.','It lands with a thud in the silence.']]};
-function updateThrown(dt){for(let i=HELD.thrown.length-1;i>=0;i--){const T=HELD.thrown[i],m=T.m;T.life-=dt;if(T.life<=0){scene.remove(m);HELD.thrown.splice(i,1);continue}if(T.landed)continue;
+function updateThrown(dt){for(let i=HELD.thrown.length-1;i>=0;i--){const T=HELD.thrown[i],m=T.m;T.life-=dt;if(T.life<=0){scene.remove(m);HELD.thrown.splice(i,1);continue}if(T.landed){if(T.k==='fish'&&T.flop>0){T.flop-=dt;m.position.y=T.base+Math.abs(Math.sin(T.flop*9))*0.07*Math.min(1,T.flop);m.rotation.y+=Math.sin(T.flop*13)*dt*3}continue}
     T.vy-=9.8*dt;m.position.x+=T.vx*dt;m.position.y+=T.vy*dt;m.position.z+=T.vz*dt;m.rotation.z+=T.spin*dt;m.rotation.x+=T.spin*0.3*dt;
     const x=m.position.x,y=m.position.z;const g=groundAt(x,y);const s=surfAt(x,y,m.position.y+0.3);const hitB=buildingAt(x,y,0.05);
     if(hitB&&m.position.y<s+6){T.vx*=-0.3;T.vz*=-0.3}
     if(m.position.y<=Math.max(s,g<0?0:s)){T.landed=true;const wet=g<-0.3&&!onPier(x,y);const col=SPLASH_COL[T.k];
-      if(wet){splat(x,y,0xcfe4f2,14,true);scene.remove(m);HELD.thrown.splice(i,1);toast(tr('Plask','Splash'),tr('Det sjunker till botten. Gäddorna får något att undra över.','It sinks to the bottom. The pike will have something to wonder about.'));continue}
+      if(wet){splat(x,y,0xcfe4f2,14,true);scene.remove(m);HELD.thrown.splice(i,1);if(T.k==='fish'){FISH.back++;ripple(x,y,1.1);const sp=FISH_SP.find(q=>q.id===(T.f&&T.f.sp))||FISH_SP[0];const L=[['simmar iväg med ett slag med stjärten.','swims off with a flick of its tail.'],['försvinner ner i det mörka vattnet.','disappears into the dark water.'],['står still en sekund, sen är den borta.','hangs still for a second, then it is gone.']][FISH.back%3];toast(tr('Tillbaka i havet','Back in the sea'),tr(`Din ${sp.sv} ${L[0]}`,`Your ${sp.en} ${L[1]}`),'#7ad0ff')}else toast(tr('Plask','Splash'),tr('Det sjunker till botten. Gäddorna får något att undra över.','It sinks to the bottom. The pike will have something to wonder about.'));continue}
       if(col&&(ITEMS[T.k].drink?T.full:true))splat(x,y,col,T.k==='paint'?22:12,false);else splat(x,y,0x9a9080,5,false);
       m.position.y=s+0.03;m.rotation.set(Math.PI/2*(T.k==='pistol'?0:1),m.rotation.y,0);if(T.k==='herring'||T.k==='beer'||T.k==='cake'||T.k==='icecream'){m.scale.set(1,0.35,1)}
+      if(T.k==='fish'){T.base=m.position.y;T.flop=5;toast(tr('Sprattel','Flop'),tr('Fisken hamnade på land. Plocka upp den med E och försök igen, mot vattnet.','The fish landed on dry ground. Pick it up with E and try again, towards the water.'),'#7ad0ff');continue}
       const L=THROW_L[T.k]||THROW_L._;const l=L[(Math.random()*L.length)|0];toast(tr('Kast','Throw'),tr(l[0],l[1]),'#ffd84a')}}
   for(let i=HELD.splash.length-1;i>=0;i--){const p=HELD.splash[i];p.life-=dt;if(p.life<=0){scene.remove(p.o);HELD.splash.splice(i,1);continue}p.vy-=9.8*dt;p.o.position.x+=p.vx*dt;p.o.position.y+=p.vy*dt;p.o.position.z+=p.vz*dt;const g=surfAt(p.o.position.x,p.o.position.z,p.o.position.y+0.2);if(p.o.position.y<g){p.o.position.y=g+0.01;p.vx*=0.3;p.vz*=0.3;p.vy=0}}}
 // the water pistol: a stream of droplets while F is held
@@ -143,4 +145,77 @@ function updateConsume(dt){const k=HELD.kind;if(!k||P.mode!=='foot')return;const
   if(HELD.left<=0){if(I.eat){setTimeout(()=>{if(HELD.kind===k){dropHeld();toast(tr('Uppätet','All gone'),tr('Inte en smula kvar.','Not a crumb left.'))}},1500)}
     else toast(tr('Tom','Empty'),tr(`Din ${ITEMS[k].sv} är slut. F för att kasta.`,`Your ${ITEMS[k].en} is finished. F to throw.`))}}
 
-function updateItems(dt){if(HELD.pend>0){HELD.pend-=dt;if(HELD.pend<=0)throwHeld()}const u=!!keys.use;if(u&&!HELD.useWas)itemUse();HELD.useWas=u;updatePistol(dt);updateDrops(dt);updateThrown(dt);updateConsume(dt)}
+function updateItems(dt){if(HELD.pend>0){HELD.pend-=dt;if(HELD.pend<=0)throwHeld()}const u=!!keys.use;if(u&&!HELD.useWas)itemUse();HELD.useWas=u;updatePistol(dt);updateDrops(dt);updateThrown(dt);updateConsume(dt);updateFishing(dt)}
+
+// ================= fishing from any jetty: E casts, E again when the float dips, F throws the fish back =================
+const FISH_SP=[
+  {id:'abborre',sv:'abborre',en:'perch',p:38,w:[0.08,0.9],L:[0.14,0.34],col:0x6f7a3a,belly:0xd8d0a0,fin:0xd8642a,d:0.3,bars:1},
+  {id:'mort',sv:'mört',en:'roach',p:24,w:[0.05,0.45],L:[0.12,0.3],col:0x9aa2a0,belly:0xe8e8e0,fin:0xc0403a,d:0.27},
+  {id:'stromming',sv:'strömming',en:'Baltic herring',p:16,w:[0.02,0.08],L:[0.12,0.19],col:0x4a6478,belly:0xdfe6ea,fin:0x8a9aa4,d:0.2},
+  {id:'gadda',sv:'gädda',en:'pike',p:10,w:[0.8,6.5],L:[0.45,0.95],col:0x5a6636,belly:0xe0dcb8,fin:0x8a7a3a,d:0.15,back:1},
+  {id:'braxen',sv:'braxen',en:'bream',p:7,w:[0.4,3],L:[0.3,0.55],col:0x8a7a4c,belly:0xc8b884,fin:0x5a5040,d:0.4},
+  {id:'gos',sv:'gös',en:'zander',p:4,w:[0.5,3.5],L:[0.35,0.65],col:0x7c8670,belly:0xe4e0d0,fin:0x6a6e5e,d:0.2,bars:1},
+  {id:'oring',sv:'havsöring',en:'sea trout',p:1,w:[1,4.5],L:[0.45,0.75],col:0x9aa6ae,belly:0xf0f0ec,fin:0x7a868c,d:0.24}];
+ITEMS.fish={sv:'fisk',en:'fish'};
+const FISH={on:false,st:'',t:0,x:0,y:0,bx:0,by:0,bh:0,biteIn:0,biteT:0,rod:null,line:null,bob:null,n:0,back:0,spot:null,spotAt:{x:1e9,y:0,a:0}};
+function makeFishMesh(f){const sp=FISH_SP.find(s=>s.id===f.sp)||FISH_SP[0];const L=f.L,D=L*sp.d,W=D*0.55;const g=new THREE.Group();
+  const body=mat(sp.col,{roughness:0.35,metalness:0.25}),bel=mat(sp.belly,{roughness:0.4,metalness:0.2}),fin=mat(sp.fin,{roughness:0.6});
+  const b=new THREE.Mesh(new THREE.SphereGeometry(0.5,16,10),body);b.scale.set(L*0.82,D,W);g.add(b);
+  const bb=new THREE.Mesh(new THREE.SphereGeometry(0.5,16,10),bel);bb.scale.set(L*0.74,D*0.7,W*0.94);bb.position.y=-D*0.15;g.add(bb);
+  const tail=new THREE.Mesh(new THREE.ConeGeometry(D*0.45,L*0.22,4),fin);tail.rotation.z=-Math.PI/2;tail.scale.set(1,1,0.22);tail.position.x=-L*0.48;g.add(tail);
+  const df=new THREE.Mesh(new THREE.BoxGeometry(L*(sp.back?0.12:0.26),D*0.32,W*0.12),fin);df.position.set(sp.back?-L*0.26:L*0.02,D*0.5,0);g.add(df);
+  for(const z of [-1,1]){const pf=new THREE.Mesh(new THREE.BoxGeometry(L*0.1,D*0.05,W*0.5),fin);pf.position.set(L*0.18,-D*0.25,z*W*0.45);pf.rotation.x=z*0.5;g.add(pf);
+    const e=new THREE.Mesh(new THREE.SphereGeometry(Math.max(0.004,D*0.08),8,6),mat(0x101010,{roughness:0.2}));e.position.set(L*0.32,D*0.1,z*W*0.3);g.add(e)}
+  if(sp.bars){const dk=mat(0x2a3020,{roughness:0.5});for(let i=0;i<5;i++){const x=L*(-0.2+i*0.095);const e=Math.sqrt(Math.max(0.05,1-(x/(L*0.41))**2));const o=new THREE.Mesh(new THREE.BoxGeometry(L*0.035,D*0.6*e,W*1.03*e),dk);o.position.set(x,D*0.12,0);g.add(o)}}
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+function giveFish(f){const h=HELD.hint;HELD.hint=true;HELD.fish=f;give('fish');HELD.hint=h}
+function makeRod(){const g=new THREE.Group();const blank=mat(0x23252b,{roughness:0.35,metalness:0.25}),cork=mat(0xb8905a,{roughness:0.9});
+  const r=new THREE.Mesh(new THREE.CylinderGeometry(0.0035,0.011,2.5,6),blank);r.position.y=1.15;g.add(r);
+  const h=new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.015,0.34,8),cork);h.position.y=0.02;g.add(h);
+  const reel=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.032,0.04,12),mat(0x9a9a98,{metalness:0.7,roughness:0.3}));reel.rotation.x=Math.PI/2;reel.position.set(0,0.24,-0.045);g.add(reel);
+  for(let i=1;i<5;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(0.008-i*0.001,0.0015,4,8),mat(0xb0b0b0,{metalness:0.8}));ring.position.set(0,0.4+i*0.45,-0.014);g.add(ring)}
+  return g}
+function makeBob(){const g=new THREE.Group();const r=0.045;const top=new THREE.Mesh(new THREE.SphereGeometry(r,12,6,0,TAU,0,Math.PI/2),mat(0xe0201a,{roughness:0.4}));g.add(top);
+  const bot=new THREE.Mesh(new THREE.SphereGeometry(r,12,6,0,TAU,Math.PI/2,Math.PI/2),mat(0xf6f4ee,{roughness:0.4}));g.add(bot);
+  const st=new THREE.Mesh(new THREE.CylinderGeometry(0.004,0.004,0.09,5),mat(0xe0201a));st.position.y=0.07;g.add(st);return g}
+function fishSpot(){if(P.mode!=='foot'||!onPier(P.x,P.y))return null;
+  if(Math.hypot(P.x-FISH.spotAt.x,P.y-FISH.spotAt.y)<0.25&&Math.abs(P.a-FISH.spotAt.a)<0.15)return FISH.spot;
+  let best=null,bs=-9;for(let k=0;k<24;k++){const a=k/24*TAU,c=Math.cos(a),s=Math.sin(a);let d0=null;for(let d=0.5;d<=4.5;d+=0.5)if(!onPier(P.x+c*d,P.y+s*d)){d0=d;break}if(d0===null)continue;
+    let ok=true;for(const d of [d0+0.3,d0+2.5,d0+5]){const x=P.x+c*d,y=P.y+s*d;if(onPier(x,y)||groundAt(x,y)>-0.3||buildingAt(x,y,0.2)){ok=false;break}}if(!ok)continue;
+    const sc=Math.cos(a-P.a)-d0*0.1;if(sc>bs){bs=sc;best={a,d0}}}
+  FISH.spotAt={x:P.x,y:P.y,a:P.a};FISH.spot=best;return best}
+function fishNear(){if(P.mode!=='foot')return null;
+  if(FISH.on)return {kind:'fish',prio:true,label:FISH.st==='bite'?tr('Dra upp!','Strike!'):tr('Veva in','Reel in')};
+  for(const T of HELD.thrown)if(T.k==='fish'&&T.landed&&Math.hypot(T.m.position.x-P.x,T.m.position.z-P.y)<1.8)return {kind:'pickfish',T,label:tr('Plocka upp fisken','Pick up the fish')};
+  const s=fishSpot();if(!s)return null;
+  return {kind:'fish',label:HELD.kind==='fish'?tr('Fiska (F kastar tillbaka fisken först)','Fish (F throws the fish back first)'):HELD.kind?tr('Fiska (händerna är fulla, F kastar)','Fish (hands full, F throws)'):tr('Fiska','Fish')}}
+function fishAct(){if(!FISH.on){if(HELD.kind){toast(tr('Händerna är fulla','Hands full'),HELD.kind==='fish'?tr('Kasta tillbaka fisken i havet med F först.','Throw the fish back into the sea with F first.'):tr('Släpp det du håller med F först.','Let go of what you are holding with F first.'));return}
+    const s=fishSpot();if(!s)return;startFish(s);return}
+  if(FISH.st==='bite'){catchFish();return}
+  stopFish(false)}
+function startFish(s){if(!FISH.rod){FISH.rod=makeRod();FISH.bob=makeBob();const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(16*3),3));FISH.line=new THREE.Line(lg,new THREE.LineBasicMaterial({color:0xe8e8e8,transparent:true,opacity:0.55}));FISH.line.frustumCulled=false;scene.add(FISH.rod,FISH.bob,FISH.line)}
+  P.a=s.a;P.spd=0;const c=Math.cos(s.a),sn=Math.sin(s.a);let dist=s.d0+4+Math.random()*4;for(;dist>s.d0+1.2;dist-=0.5){const x=P.x+c*dist,y=P.y+sn*dist;if(groundAt(x,y)<-0.35&&!onPier(x,y))break}
+  FISH.x=P.x+c*dist;FISH.y=P.y+sn*dist;FISH.on=true;FISH.st='cast';FISH.t=0;FISH.biteIn=(fishHour()?2:4)+Math.random()*(fishHour()?5:9);FISH.rod.visible=FISH.bob.visible=FISH.line.visible=true;woosh()}
+function stopFish(quiet){FISH.on=false;FISH.st='';if(FISH.rod){FISH.rod.visible=FISH.bob.visible=FISH.line.visible=false}if(!quiet)blip(520,0.05)}
+function fmtKg(w){if(w<1)return Math.round(w*1000/10)*10+' g';const s=w.toFixed(1);return (LANG==='sv'?s.replace('.',','):s)+' kg'}
+function catchFish(){let tot=0;const dusk=fishHour();const ws=FISH_SP.map(s=>s.p*(dusk&&(s.id==='gadda'||s.id==='gos')?2:1));for(const w of ws)tot+=w;let r=Math.random()*tot,sp=FISH_SP[0];for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0){sp=FISH_SP[i];break}}
+  const u=Math.pow(Math.random(),2.2);const w=sp.w[0]+(sp.w[1]-sp.w[0])*u;const L=sp.L[0]+(sp.L[1]-sp.L[0])*Math.cbrt(u);FISH.n++;
+  stopFish(true);giveFish({sp:sp.id,w,L});ripple(FISH.x,FISH.y,0.8);if(AC)splash(FISH.x,FISH.y,0.5);blip(660,0.05);setTimeout(()=>blip(990,0.07),120);
+  const big=w>2.5;toast(tr(big?'Storfångst!':'Napp!',big?'Big catch!':'Got one!'),tr(`En ${sp.sv} på ${fmtKg(w)}. ${FISH.n===1?'Din första fisk. ':''}F kastar tillbaka den i havet.`,`A ${sp.en}, ${fmtKg(w)}. ${FISH.n===1?'Your first fish. ':''}F throws it back into the sea.`),'#7ad0ff')}
+function pickFish(T){const i=HELD.thrown.indexOf(T);if(i<0||HELD.kind)return;HELD.thrown.splice(i,1);scene.remove(T.m);giveFish(T.f);blip(500,0.05)}
+const _fv=new THREE.Vector3(),_fu=new THREE.Vector3(0,1,0),_fq=new THREE.Quaternion();
+function updateFishing(dt){if(!FISH.on)return;if(P.mode!=='foot'||keys.up||keys.down||menuOpen||S.sauna||!S.playing){stopFish(true);return}
+  FISH.t+=dt;const t=FISH.t;handWorld(_iv);const a=P.a;let el=0.62;
+  if(FISH.st==='cast')el=t<0.25?0.62+0.9*t/0.25:Math.max(0.45,1.52-1.07*Math.min(1,(t-0.25)/0.2));else if(FISH.st==='bite')el=0.78+Math.sin(t*30)*0.05;
+  _fv.set(Math.cos(a)*Math.cos(el),Math.sin(el),Math.sin(a)*Math.cos(el));FISH.rod.position.copy(_iv);_fq.setFromUnitVectors(_fu,_fv);FISH.rod.quaternion.copy(_fq);
+  const tx=_iv.x+_fv.x*2.4,ty=_iv.y+_fv.y*2.4,tz=_iv.z+_fv.z*2.4;let bx,by,bz;
+  if(FISH.st==='cast'){const u=clamp((t-0.3)/0.75,0,1);bx=lerp(tx,FISH.x,u);bz=lerp(tz,FISH.y,u);by=lerp(ty,0.02,u)+Math.sin(Math.PI*u)*2.2;if(u>=1){FISH.st='wait';FISH.t=0;ripple(FISH.x,FISH.y,0.45);if(AC)splash(FISH.x,FISH.y,0.25)}}
+  else if(FISH.st==='wait'){bx=FISH.x;bz=FISH.y;by=0.02+Math.sin(CLOCK.t*2.1)*0.012;FISH.biteIn-=dt;
+    if(FISH.biteIn<1.2&&FISH.biteIn>0&&Math.sin(t*17)>0.96)by-=0.02;
+    if(FISH.biteIn<=0){FISH.st='bite';FISH.t=0;FISH.biteT=1.3+Math.random()*0.7;ripple(FISH.x,FISH.y,0.6);if(AC)splash(FISH.x,FISH.y,0.35);blip(880,0.05)}}
+  else if(FISH.st==='bite'){bx=FISH.x+Math.sin(t*7)*0.08;bz=FISH.y+Math.cos(t*5)*0.08;by=-0.06+Math.sin(t*24)*0.035;FISH.biteT-=dt;
+    if(FISH.biteT<=0){FISH.st='wait';FISH.t=0;FISH.biteIn=3+Math.random()*8;if(Math.random()<0.6)toast(tr('Den slank','It got away'),tr('Flötet guppar upp igen. Var snabbare med E nästa gång.','The float bobs back up. Be quicker with E next time.'))}}
+  FISH.bob.position.set(bx,by,bz);
+  const pa=FISH.line.geometry.attributes.position;const sag=FISH.st==='bite'?0.02:FISH.st==='cast'?0.05:0.35;for(let i=0;i<16;i++){const s=i/15;pa.setXYZ(i,lerp(tx,bx,s),lerp(ty,by+0.05,s)-Math.sin(Math.PI*s)*sag*Math.min(1,Math.hypot(bx-tx,bz-tz)/4),lerp(tz,bz,s))}pa.needsUpdate=true}
+function fishPose(k){const A=k.userData.arms[1];const t=FISH.t;let s=0.95,e=0.7;if(FISH.st==='cast'){s=t<0.25?0.95+0.9*t/0.25:Math.max(0.95,1.85-0.9*Math.min(1,(t-0.25)/0.2));e=t<0.25?1.4:0.7}else if(FISH.st==='bite'){s=1.15;e=0.9}
+  A.sh.rotation.z=s;A.el.rotation.z=e;A.sh.rotation.x=0.12}

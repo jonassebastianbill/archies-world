@@ -76,6 +76,40 @@ function makeBoatMesh(col){const g=new THREE.Group();const sh=new THREE.Shape();
   const hm=new THREE.Mesh(hull,mat(col,{roughness:0.35}));hm.castShadow=true;g.add(hm);
   const inner=new THREE.ExtrudeGeometry(sh,{depth:0.1,bevelEnabled:false,curveSegments:8});inner.rotateX(-Math.PI/2);inner.scale(0.86,1,0.82);inner.translate(-0.1,0.32,0);g.add(new THREE.Mesh(inner,mat(0x8a6a48,{roughness:0.8})));
   g.add(bx(0.5,0.35,1.3,mat(0xe8e6e0),0.6,0.55,0));const ws=bx(0.04,0.3,1.2,M_GLASS,0.82,0.85,0);ws.rotation.z=-0.4;g.add(ws);g.add(bx(0.3,0.8,0.3,M_BLACK,-2.2,0.25,0));g.add(bx(0.55,0.1,1.2,mat(0x2a4a6a),-1.2,0.5,0));return g}
+// fast boats: a 90s speedboat, a jet ski, and the police's Stridsbåt 90
+function hullGeo(pts,depth,bev){const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++){const p=pts[i];if(p.length===4)sh.quadraticCurveTo(p[0],p[1],p[2],p[3]);else sh.lineTo(p[0],p[1])}
+  const g=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:!!bev,bevelThickness:bev||0,bevelSize:bev||0,bevelSegments:2,curveSegments:10});g.rotateX(-Math.PI/2);return g}
+function makeSpeedboatMesh(col){const g=new THREE.Group();const P=[[3.7,0],[2.2,1.15,0,1.18],[-3.2,1.12],[-3.2,-1.12],[0,-1.18],[2.2,-1.15,3.7,0]];
+  const hull=hullGeo(P,0.95,0.06);hull.translate(0,-0.45,0);const hm=new THREE.Mesh(hull,mat(0xf4f2ec,{roughness:0.25}));hm.castShadow=true;g.add(hm);
+  const band=hullGeo(P,0.14,0);band.scale(1.015,1,1.03);band.translate(0,0.12,0);g.add(new THREE.Mesh(band,mat(col,{roughness:0.3})));
+  const deck=hullGeo(P,0.06,0);deck.scale(0.9,1,0.86);deck.translate(-0.15,0.5,0);g.add(new THREE.Mesh(deck,mat(0xe8e2d4,{roughness:0.6})));
+  const cock=bx(2.4,0.08,1.7,mat(0x6a5a48,{roughness:0.8}),-1.4,0.54,0);g.add(cock);
+  for(const z of [-0.45,0.45]){g.add(bx(0.6,0.35,0.6,mat(0xf0ece2,{roughness:0.6}),-0.9,0.75,z));g.add(bx(0.12,0.55,0.6,mat(0xf0ece2,{roughness:0.6}),-1.2,0.95,z))}
+  g.add(bx(1.4,0.35,0.6,mat(0xf0ece2,{roughness:0.6}),-2.5,0.72,0));
+  const ws=bx(0.05,0.45,1.8,M_GLASS,0.05,0.85,0);ws.rotation.z=-0.55;g.add(ws);g.add(bx(0.4,0.2,0.5,M_BLACK,-0.25,0.7,0.45));
+  g.add(bx(0.55,0.9,0.5,M_BLACK,-3.35,0.2,0));g.add(bx(0.3,0.15,0.45,mat(col),-3.35,0.7,0));return g}
+function makeJetskiMesh(col){const g=new THREE.Group();const P=[[1.45,0],[0.9,0.55,0,0.56],[-1.35,0.5],[-1.35,-0.5],[0,-0.56],[0.9,-0.55,1.45,0]];
+  const hull=hullGeo(P,0.45,0.05);hull.translate(0,-0.25,0);g.add(new THREE.Mesh(hull,mat(0xf4f4f0,{roughness:0.3})));
+  const top=hullGeo(P,0.12,0.04);top.scale(0.95,1,0.9);top.translate(0.02,0.22,0);g.add(new THREE.Mesh(top,mat(col,{roughness:0.3})));
+  const hood=new THREE.Mesh(new THREE.SphereGeometry(0.5,14,8,0,TAU,0,Math.PI/2),mat(col,{roughness:0.3}));hood.scale.set(1.1,0.55,0.8);hood.position.set(0.55,0.32,0);g.add(hood);
+  const seat=new THREE.Mesh(new THREE.CapsuleGeometry(0.2,0.9,4,10),mat(0x1a1a1c,{roughness:0.6}));seat.rotation.z=Math.PI/2;seat.position.set(-0.5,0.48,0);seat.scale.set(1,1,1.1);g.add(seat);
+  const post=bx(0.08,0.4,0.1,M_BLACK,0.25,0.55,0);post.rotation.z=0.5;g.add(post);g.add(bx(0.08,0.06,0.75,M_BLACK,0.15,0.74,0));for(const z of [-0.38,0.38])g.add(bx(0.12,0.08,0.08,mat(0x2a2a2a),0.15,0.74,z));
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+function polisTex(){const c=document.createElement('canvas');c.width=512;c.height=64;const x=c.getContext('2d');for(let i=0;i<16;i++)for(let j=0;j<2;j++){x.fillStyle=(i+j)%2?'#f2c400':'#1a3a8a';x.fillRect(i*32,j*32,32,32)}x.fillStyle='#1a3a8a';x.fillRect(150,0,212,64);x.fillStyle='#ffffff';x.font='bold 48px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('POLIS',256,34);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function makeCB90Mesh(){const g=new THREE.Group();const grey=mat(0x5d646a,{roughness:0.55,metalness:0.2}),dk=mat(0x3a3f44,{roughness:0.6}),deckM=mat(0x4a4f52,{roughness:0.85});
+  const P=[[8,0],[5.6,1.92],[-7.9,1.92],[-7.9,-1.92],[5.6,-1.92]];const hull=hullGeo(P,1.7,0.08);hull.translate(0,-0.8,0);const hm=new THREE.Mesh(hull,grey);hm.castShadow=true;g.add(hm);
+  const deck=hullGeo(P,0.05,0);deck.scale(0.97,1,0.94);deck.translate(0,0.92,0);g.add(new THREE.Mesh(deck,deckM));
+  g.add(bx(15.6,0.18,3.9,dk,-0.1,-0.05,0));
+  // troop compartment forward, wheelhouse aft with the slanted windows
+  g.add(bx(4.6,1.1,3.2,grey,2.2,1.45,0));const ramp=bx(0.12,1.0,2.4,dk,5.2,1.3,0);ramp.rotation.z=-0.35;g.add(ramp);
+  g.add(bx(5.0,2.1,3.3,grey,-2.6,1.95,0));const win=bx(0.06,0.7,3.0,M_GLASS,0.0,2.45,0);win.rotation.z=-0.45;g.add(win);for(const z of [-1.67,1.67])g.add(bx(4.2,0.6,0.04,M_GLASS,-2.4,2.45,z));
+  const pt=polisTex();const pm=new THREE.MeshStandardMaterial({map:pt,roughness:0.5});for(const z of [-1.66,1.66]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(4.8,0.55),pm);pl.position.set(-2.6,1.4,z);pl.rotation.y=z>0?0:Math.PI;g.add(pl)}
+  for(const z of [-1.93,1.93]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(9,0.4),pm);pl.position.set(0.5,0.45,z);pl.rotation.y=z>0?0:Math.PI;g.add(pl)}
+  g.add(bx(4.6,0.12,3.4,dk,-2.6,3.06,0));const mast=bx(0.15,2.2,0.15,dk,-3.4,4.2,0);g.add(mast);g.add(bx(0.12,0.12,1.6,dk,-3.4,4.6,0));
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(0.35,12,8),mat(0xe8e8e4));dome.position.set(-3.4,5.4,0);g.add(dome);
+  const blue=new THREE.MeshStandardMaterial({color:0x2050ff,emissive:0x2050ff,emissiveIntensity:1.2,roughness:0.3});g.add(bx(0.3,0.18,1.4,blue,-1.0,3.2,0));
+  for(const z of [-0.9,0.9])g.add(bx(0.6,0.9,0.7,dk,-7.6,0.2,z));g.add(bx(1.6,0.08,3.6,dk,-7.2,1.0,0));
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 function makeBusMesh(){const g=new THREE.Group();const red=mat(0xb8261e,{roughness:0.45,metalness:0.1});
   g.add(bx(11.8,2.3,2.5,red,0,1.75,0));g.add(bx(11.6,1.05,2.52,M_GLASS,0,2.2,0));g.add(bx(11.8,0.2,2.5,mat(0xe8e6de),0,2.98,0));g.add(bx(11.8,0.35,2.52,M_BLACK,0,0.72,0));
   g.add(bx(0.06,1.5,2.3,M_GLASS,5.92,2.1,0));const c=document.createElement('canvas');c.width=256;c.height=48;const x=c.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,256,48);x.fillStyle='#ffb400';x.font='bold 34px monospace';x.fillText('670 VAXHOLM',12,36);
@@ -159,7 +193,9 @@ function makeArchie(gl){const wrap=new THREE.Group(),inner=new THREE.Group();wra
   const R={thigh:LR.map(s=>rig(bone(`CC_Base_${s}_Thigh`))),calf:LR.map(s=>rig(bone(`CC_Base_${s}_Calf`))),ua:LR.map(s=>rig(bone(`CC_Base_${s}_Upperarm`))),fa:LR.map(s=>rig(bone(`CC_Base_${s}_Forearm`))),spine:rig(bone('CC_Base_Spine02')),head:rig(bone('CC_Base_Head'))};
   // bring the arms down along the sides if the model rests in a T or A pose
   for(let i=0;i<2;i++){const ua=R.ua[i],fa=R.fa[i];if(!ua||!fa)continue;const d=wp(fa.b).sub(wp(ua.b)).normalize();const tgt=new THREE.Vector3(0,-0.97,Math.sign(d.z||1)*0.24).normalize();
-    const qb=new THREE.Quaternion().setFromUnitVectors(d,tgt);const ql=ua.pqi.clone().multiply(qb).multiply(ua.pq);ua.q0.premultiply(ql)}
+    const qb=new THREE.Quaternion().setFromUnitVectors(d,tgt);const ql=ua.pqi.clone().multiply(qb).multiply(ua.pq);ua.q0.premultiply(ql);
+    // the elbow's bend axis must follow the lowered upper arm, or the forearms swing out sideways when running
+    ua.b.quaternion.copy(ua.q0);ua.b.updateMatrixWorld(true);R.fa[i]=rig(fa.b)}
   const P0=()=>new THREE.Object3D();const legs=[0,1].map(()=>({hip:P0(),knee:P0()})),arms=[0,1].map(()=>({sh:P0(),el:P0()}));
   wrap.userData={legs,arms,torso:P0(),head:P0(),archie:R,hair};return wrap}
 const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion();

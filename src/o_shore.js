@@ -9,7 +9,7 @@ const SHORE_BOATHOUSES=[];
 function genShoreJetties(){const taken=new Map();const SP=46;let made=0;
   for(let j=1;j<CHH-1;j++)for(let i=1;i<CW-1;i++){const k=j*CW+i;if(COV[k]===0||SHD[k]>3)continue;const c=COV[k];if(c===C_PAVED||c===C_ROCK||c===C_FARM)continue;
     const x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;if(hash2(i,j,77)>0.5)continue;
-    if(x>120&&x<330&&y>-30&&y<140)continue;// Söderhamnen has its own quay
+    if(x>40&&x<360&&y>-60&&y<220)continue;// Söderhamnen has its own quay
     const tk=gk(Math.floor(x/SP),Math.floor(y/SP));let near=false;for(let a=-1;a<=1&&!near;a++)for(let b=-1;b<=1&&!near;b++){const q=taken.get(gk(Math.floor(x/SP)+a,Math.floor(y/SP)+b));if(q&&Math.hypot(q[0]-x,q[1]-y)<SP)near=true}if(near)continue;
     // a house within reach that the jetty belongs to
     let house=null;for(const b of bldIn(x-55,y-55,x+55,y+55)){if(b.area<35||b.area>600||b.type==='ml')continue;const d=Math.hypot(b.cx-x,b.cy-y);if(d<55&&(!house||d<house.d))house={b,d}}if(!house)continue;

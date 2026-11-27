@@ -1,10 +1,10 @@
 
 // ================= interactions =================
 function poiLabel(p){switch(p.kind){case 'super':case 'lanthandel':case 'shop':case 'cafe':case 'systemet':return tr(`Gå in på ${p.name}`,`Go into ${p.name}`);case 'fuel':return tr(`Mackens pumpar (${p.brand})`,`The ${p.brand} pumps`);case 'bus':return tr(`Busshållplats ${p.name}`,`Bus stop ${p.name}`);
-  case 'pier':return tr(`Brygga ${p.name}: vänta på båten`,`${p.name} jetty: wait for the boat`);case 'church':return tr(`Gå in i ${p.name}`,`Go into ${p.name}`);case 'home':return p.big?tr('Gå in i stora huset (sov)','Go into the big house (sleep)'):tr('Gå in hemma (sov till morgonen)','Go inside at home (sleep till morning)');case 'restaurant':return tr('Gå in på Hamnkrogen','Go into Hamnkrogen');case 'boatfuel':return tr('Båtmacken: tanka båten','Boat fuel jetty: fill up the boat');case 'fika':return tr('Ta en fika i stugan','Have a fika in the cottage');case 'sauna':return tr('Gå in i bastun','Go into the sauna');case 'booth':return EGG.ringing?tr('Svara i telefonen','Answer the phone'):tr('Telefonkiosken','The phone box')}return p.name}
+  case 'pier':return tr(`Brygga ${p.name}: vänta på båten`,`${p.name} jetty: wait for the boat`);case 'church':return tr(`Gå in i ${p.name}`,`Go into ${p.name}`);case 'home':return p.big?tr('Gå in i stora huset (sov)','Go into the big house (sleep)'):tr('Gå in hemma (sov till morgonen)','Go inside at home (sleep till morning)');case 'restaurant':return tr('Gå in på Hamnkrogen','Go into Hamnkrogen');case 'boatfuel':return tr('Båtmacken: tanka båten','Boat fuel jetty: fill up the boat');case 'fika':return tr('Ta en fika i stugan','Have a fika in the cottage');case 'vega':return tr('Gå in i stugan på Vega (fika, brasa)','Go into the cottage at Vega (fika, fire)');case 'sauna':return tr('Gå in i bastun','Go into the sauna');case 'booth':return EGG.ringing?tr('Svara i telefonen','Answer the phone'):tr('Telefonkiosken','The phone box')}return p.name}
 function interactPOI(p){if(extraPOIMenu(p))return;if((p.kind==='shop'||p.kind==='cafe')&&shopMenu(p))return;
   if(p.kind==='super'){const pantOK=true;openMenu({page:`ARCHIE-TEXT 210 · ${p.brand.toUpperCase()}`,title:p.name.toUpperCase(),lines:[{t:tr('Dörrarna glider upp. Lysrören surrar, kylarna är fulla och kassorna står öppna. Pantautomaten vid entrén blinkar grönt: 1 kr per burk.','The doors slide open. The strip lights hum, the fridges are full and the tills are open. The can machine by the entrance blinks green: 1 kr per can.'),sub:1}],opts:[
-      {t:tr(`Panta ${S.pant} burkar (+${S.pant} kr)`,`Return ${S.pant} cans (+${S.pant} kr)`),dis:S.pant<1,f:()=>{S.money+=S.pant;toast(tr('Pant','Can return'),tr(`Automaten skriver ut ett kvitto på ${S.pant} kr. Du löser in det i den öppna kassan.`,`The machine prints a receipt for ${S.pant} kr. You cash it at the open till.`),'#5cff5c');S.pant=0;blip(880,0.15);closeMenu()}},
+      {t:tr(`Panta ${S.pant} burkar (+${S.pant} kr)`,`Return ${S.pant} cans (+${S.pant} kr)`),dis:S.pant<1,f:()=>{S.money+=S.pant;S.recycled+=S.pant;const all=CANS.length;toast(tr('Pant','Can return'),tr(`Automaten skriver ut ett kvitto på ${S.pant} kr. Du löser in det i den öppna kassan. Pantat hittills: ${S.recycled} av ${all} burkar.`,`The machine prints a receipt for ${S.pant} kr. You cash it at the open till. Returned so far: ${S.recycled} of ${all} cans.`),'#5cff5c');S.pant=0;blip(880,0.15);closeMenu();if(S.recycled>=all)setTimeout(()=>goHeaven(false,'cans'),1800)}},
       {t:tr('Ta kanelbullar och en Pucko, lägg 18 kr i kassan','Take cinnamon buns and a chocolate milk, leave 18 kr'),dis:S.money<18,f:()=>{S.money-=18;toast(tr('Fika','Coffee break'),tr('Du äter på trappan utanför. Måsarna skriker men syns inte.','You eat on the steps outside. The gulls cry but you cannot see them.'));closeMenu()}},
       {t:tr('Köp grillkol och korv till kvällen (45 kr)','Buy charcoal and sausages for tonight (45 kr)'),dis:S.money<45,f:()=>{S.money-=45;toast(tr('Midsommarstämning','A summer evening'),tr('Det luktar tändvätska någonstans. Fast ingen är här.','You can smell lighter fluid somewhere. But nobody is here.'));closeMenu()}}]})}
   else if(p.kind==='lanthandel'||p.kind==='shop'||p.kind==='cafe'){openMenu({page:'ARCHIE-TEXT 215',title:p.name.toUpperCase(),lines:[{t:p.kind==='cafe'?tr('Kaffebryggaren är varm. Wienerbröden ligger under plastkupan.','The coffee maker is warm. The Danish pastries sit under the plastic dome.'):tr('Klockan över dörren plingar. Ingen kommer ut från lagret.','The bell over the door rings. Nobody comes out from the back.'),sub:1},p.kind==='lanthandel'?tr('Pantburkar tas bara emot på ICA och Coop.','Cans are only taken back at ICA and Coop.'):''],opts:[
@@ -48,18 +48,20 @@ function updateRide(dt){const R=S.ride;if(R.kind==='wax'){const B=R.B;P.x=B.x;P.
   const tgtA=isFinite(a)&&(q2[0]!==q[0]||q2[1]!==q[1])?a:P.a;P.a+=angDiff(P.a,tgtA)*Math.min(1,dt*3);
   const h=R.kind==='bus'?surfAt(P.x,P.y,P.h+1):0.1;P.h=lerp(P.h,h,Math.min(1,dt*6));R.mesh.position.set(P.x,P.h,P.y);R.mesh.rotation.y=-P.a;if(R.s>=R.path.len-0.3)endRide()}
 
-function findNear(){if(S.ride||S.sauna)return null;let best=null,bd=1e9;
+function findNear(){if(S.ride||S.sauna)return null;let best=null,bd=1e9;const fn=P.mode==='foot'&&typeof fishNear==='function'?fishNear():null;if(fn&&(fn.prio||fn.kind==='pickfish'))return fn;
   if(P.mode==='foot'||P.mode==='swim'){for(const v of vNear(P.x,P.y,6)){const d=Math.hypot(v.x-P.x,v.y-P.y)-(v.big?5:v.type==='car'?1.4:v.type==='boat'?1.8:0.4);if(d<2.4&&d<bd){if(v.type==='boat'&&Math.abs(P.h-0.3)>2.2)continue;bd=d;best={kind:'veh',v,label:v.big?tr('Kliv in i den tomma SL-bussen','Get in the empty SL bus'):v.own||v.taken?(v.type==='car'?tr(`Kliv in i ${v.model}`,`Get in the ${v.model}`):tr(`Ta ${vehName(v)}`,`Take the ${vehName(v)}`)):v.type==='car'?tr(`Stjäl ${v.model} (nyckeln sitter i)`,`Steal the ${v.model} (key in the ignition)`):v.type==='boat'?tr(`Stjäl båten (${v.model})`,`Steal the boat (${v.model})`):v.type==='mc'?tr(`Stjäl motorcykeln (${v.model})`,`Steal the motorcycle (${v.model})`):v.type==='moped'?tr('Stjäl mopeden','Steal the moped'):v.type==='skate'?tr('Ta skateboarden','Take the skateboard'):tr('Ta cykeln (olåst)','Take the bike (unlocked)')}}}}
   if(P.mode!=='swim')for(const p of POIS){if(P.mode==='boat'&&p.kind!=='boatfuel')continue;const d=Math.hypot(p.x-P.x,p.y-P.y);const reach=p.r+(P.veh?6:0);if(d<reach&&d<bd){if(P.veh&&p.kind!=='fuel'&&p.kind!=='bus'&&p.kind!=='boatfuel')continue;if(p.kind==='fuel'&&P.veh&&P.veh.type==='boat')continue;bd=d;best={kind:'poi',p,label:poiLabel(p)}}}
+  if(fn&&(!best||best.kind==='poi'&&bd>2))best=fn;
   if(!best&&P.mode==='foot'&&typeof berryNear==='function'){const b=berryNear();if(b)best={kind:'berry',b,label:tr('Plocka blåbär','Pick blueberries')}}
   if(!best&&P.veh){if(P.veh.type==='boat'){const sp=exitSpot();best={kind:'exit',label:sp?tr('Kliv i land','Step ashore'):tr('Hoppa i vattnet','Jump into the water')}}else best={kind:'exit',label:P.veh.type==='car'?tr('Kliv ur bilen','Get out of the car'):tr('Kliv av','Get off')}}
   return best}
 function exitSpot(){for(const rr of [2.5,3.5,4.5,6])for(let k=0;k<16;k++){const a=k/16*TAU;const x=P.x+Math.cos(a)*rr,y=P.y+Math.sin(a)*rr;if(onPier(x,y)||groundAt(x,y)>0.2)if(!buildingAt(x,y,0.4))return [x,y]}return null}
 function doInteract(){if(!S.playing||S.paused)return;if(S.sauna){endSauna();return}const n=findNear();if(!n)return;
   if(n.kind==='berry'){eatBerries(n.b);return}
+  if(n.kind==='fish'){fishAct();return}if(n.kind==='pickfish'){pickFish(n.T);return}
   if(n.kind==='poi')interactPOI(n.p);
   else if(n.kind==='veh'){const v=n.v;vRemove(v);if(!v.own&&!v.taken){v.taken=true;S.stolen++;const i=S.stolen%5;toast(tr('Ingen ser dig','Nobody sees you'),tr(['Ingen kommer att sakna den.','Sätet är fortfarande varmt.','Det luktar Wunderbaum och cigaretter.','En kassett sitter kvar i bandspelaren: Roxette, Joyride.','Någon har lämnat en halvfull Jolly Cola.'][i],['Nobody is going to miss it.','The seat is still warm.','It smells of air freshener and cigarettes.','A cassette is still in the tape deck: Roxette, Joyride.','Someone left a half-full bottle of cola.'][i]),'#ff9a4a')}
-    P.veh=v;v.ridden=true;P.mode=v.type;P.x=v.x;P.y=v.y;P.a=v.a;P.spd=0;P.h=v.h||P.h;blip(440,0.08);karl.visible=v.type!=='car';setRadioText()}
+    P.veh=v;v.ridden=true;P.mode=v.type;P.x=v.x;P.y=v.y;P.a=v.a;P.spd=0;P.h=v.h||P.h;blip(440,0.08);karl.visible=v.type!=='car'&&v.kind2!=='cb90';setRadioText()}
   else if(n.kind==='exit')leaveVehicle(false)}
 function leaveVehicle(silent){const v=P.veh;if(!v)return;v.x=P.x;v.y=P.y;v.a=P.a;v.spd=0;v.ridden=false;v.h=P.h;vAdd(v);placeVeh(v);P.veh=null;P.spd=0;karl.visible=true;
   if(v.type==='boat'){const sp=exitSpot();if(sp){P.x=sp[0];P.y=sp[1];P.h=surfAt(sp[0],sp[1],2);P.mode='foot'}else{P.mode='swim';P.h=0;P.x+=Math.cos(P.a+Math.PI/2)*2.2;P.y+=Math.sin(P.a+Math.PI/2)*2.2}}
@@ -87,7 +89,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
-function cycleRadio(){setStation((station+1)%STATIONS.length);blip(1200,0.05)}
+function cycleRadio(){if(radioLvl<0.02){toast(tr('Ingen radio här','No radio here'),tr('Radion spelar i bilar, bussar och båtar, och i butiker, kaféer och hemma.','The radio plays in cars, buses and boats, and in shops, cafés and at home.'));return}setStation((station+1)%STATIONS.length);blip(1200,0.05)}
 function togglePause(){S.paused=!S.paused;if(AC){S.paused?AC.suspend():AC.resume()}if(S.paused)toast(tr('Paus','Paused'),tr('Tryck P för att fortsätta.','Press P to continue.'))}
 function toggleMap(){S.map=!S.map;$('#mapov').hidden=!S.map;if(S.map){MAPV.cx=P.x;MAPV.cy=P.y;drawBigMap()}}
 function toggleGfx(){GFX.high=!GFX.high;try{localStorage.setItem('svea-gfx',GFX.high?'high':'low')}catch(e){}renderer.shadowMap.enabled=true;sunL.castShadow=GFX.high;resize();applyLang();scene.traverse(o=>{if(o.material&&o.material.needsUpdate!==undefined)o.material.needsUpdate=true})}
@@ -129,11 +131,14 @@ function step(dt){updateFerries(dt);updateWax(dt);
   const m=P.mode;const up=keys.up?1:0,dn=keys.down?1:0,st=(keys.right?1:0)-(keys.left?1:0);
   if(m==='foot'||m==='swim'){const sp=m==='swim'?(keys.shift?2.6:1.7):keys.shift?SPEC.foot.run:SPEC.foot.walk;const tgt=up?sp:dn?-1.0:0;P.spd+=clamp(tgt-P.spd,-10*dt,9*dt);P.a+=st*SPEC.foot.turn*dt*(m==='swim'?0.8:1);
     moveTry(P.spd*dt,0.32,m);const as=Math.abs(P.spd);P.ph+=dt*(m==='swim'?2.2:as/(1.5+as*0.28)*TAU)}
-  else{const v=P.veh,S0=v&&v.big?SPEC.bus:SPEC[m];const S2=(m==='bike'||m==='skate')&&keys.shift?Object.assign({},S0,{max:S0.max*1.55,acc:S0.acc*1.7}):S0;const motor=m==='car'||m==='mc'||m==='moped'||m==='boat';const dry=motor&&v.fuel<=0;
+  else{const v=P.veh,S0=v&&v.big?SPEC.bus:v&&v.spec?v.spec:SPEC[m];const S2=(m==='bike'||m==='skate')&&keys.shift?Object.assign({},S0,{max:S0.max*1.55,acc:S0.acc*1.7}):S0;const motor=m==='car'||m==='mc'||m==='moped'||m==='boat';const dry=motor&&v.fuel<=0;
     if(up&&!dry)P.spd+=S2.acc*dt*(1-Math.max(0,P.spd)/S2.max)*(P.spd<0?3:1);else if(dn){if(P.spd>0.3)P.spd-=S2.brk*dt;else P.spd=Math.max(-S2.max*0.25,P.spd-S2.acc*0.5*dt)}else P.spd*=1-(m==='boat'?0.35:m==='skate'?0.15:0.25)*dt;
     if(Math.abs(P.spd)<0.05&&!up&&!dn)P.spd=0;
-    const steerMax=m==='car'?0.55/(1+Math.abs(P.spd)*0.05):m==='boat'?0.6:0.7/(1+Math.abs(P.spd)*0.06);P.steer+=(st*steerMax-P.steer)*Math.min(1,dt*(m==='car'?5:7));
-    const wb=v&&v.big?6:m==='car'?2.6:m==='boat'?2.6:1.1;P.a+=P.spd/wb*Math.tan(P.steer)*dt*(m==='boat'?0.9:1)+(m==='boat'&&Math.abs(P.spd)<1.5?st*0.25*dt:0);
+    // smooth steering: the wheel turns in gradually and the lock narrows with speed; off road it stays quick and loose
+    const off=m==='car'&&!!P.offroad;const as=Math.abs(P.spd);
+    const steerMax=m==='car'?(off?0.55/(1+as*0.05):0.5/(1+as*0.085)):m==='boat'?(v&&v.kind2==='jetski'?0.75/(1+as*0.02):v&&v.kind2==='cb90'?0.42:0.5):(off?0.7/(1+as*0.06):0.62/(1+as*0.09));
+    const rate=off?(m==='car'?5:7):(m==='car'?1.8:m==='boat'?(v&&v.kind2==='jetski'?2.6:1.6):2.6);const tgtS=st*steerMax;P.steer+=(tgtS-P.steer)*Math.min(1,dt*(st===0?rate*1.6:rate));
+    const wb=v&&v.big?6:m==='car'?2.6:m==='boat'?(v&&v.kind2==='jetski'?1.4:v&&v.kind2==='cb90'?5:2.6):1.1;P.a+=P.spd/wb*Math.tan(P.steer)*dt*(m==='boat'?0.9:1)+(m==='boat'&&Math.abs(P.spd)<1.5?st*0.25*dt:0);
     if(motor&&Math.abs(P.spd)>0.3)v.fuel=Math.max(0,v.fuel-Math.abs(P.spd)*dt*(m==='car'?0.00012:m==='boat'?0.0003:0.00005)*(m==='boat'?1:1));
     if(dry&&up&&!S.warnedFuel){S.warnedFuel=true;toast(tr('Tom tank','Empty tank'),m==='boat'?tr('Motorn hostar och dör. Ro inte, kliv ur och simma.','The engine coughs and dies. Get out and swim.'):tr('Motorn hostar och dör. Macken finns vid Vaxholmsvägen, eller ta en annan bil.','The engine coughs and dies. The petrol station is by Vaxholmsvägen, or take another car.'),'#ff4a3a')}
     moveTry(P.spd*dt,S2.r,m);P.ph+=dt*Math.abs(P.spd)*1.6;v.x=P.x;v.y=P.y;v.a=P.a}
@@ -147,11 +152,11 @@ function moveTry(d,r,m){if(d===0){settle(m,0);return}const ca=Math.cos(P.a),sa=M
     if(m!=='foot'&&m!=='swim'&&i===0&&why==='off'){P.spd*=0.8}}
   P.spd*=0.5;settle(m,0)}
 function canMove(x,y,r,m,d){const b=blockedAt(x,y,r,m);if(b)return b;
-  if(m==='boat'){const g=groundAt(x,y);if(g>-0.45||onPier(x,y)||ferryDeckAt(x,y))return 'land';return null}
+  if(m==='boat'){const g=groundAt(x,y);if(g>-0.45||onPier(x,y)||ferryDeckAt(x,y)||(typeof inShip==='function'&&inShip(x,y,1)))return 'land';return null}
   const s=surfAt(x,y,P.h);
   if(m==='foot'||m==='swim'){if(s>P.h+1.25&&!(m==='swim'&&s<1.6))return 'step';return null}
   if(s<-0.35&&!onBridge(x,y,P.h)&&!ferryDeckAt(x,y))return 'water';if(s>P.h+0.9)return 'step';
-  if(m==='car'){const z=driveZone(x,y,P.h);if(z==='off'&&Math.abs(P.spd)>9)P.spd*=0.94}
+  if(m==='car'){const z=driveZone(x,y,P.h);P.offroad=z==='off';if(z==='off'){const cap=(P.veh&&P.veh.big?SPEC.bus.max:SPEC.car.max)*0.88;if(Math.abs(P.spd)>cap)P.spd*=0.995}}
   if(m==='car'){const ca=Math.cos(P.a),sa=Math.sin(P.a);const sg=Math.sign(d)||1;if(buildingAt(x+ca*(P.veh&&P.veh.big?5.8:2.1)*sg,y+sa*(P.veh&&P.veh.big?5.8:2.1)*sg,0.5))return 'bld'}
   if(m==='skate'){const nr=nearRoad(x,y,2,null);if(!nr||nr.d>0.3||!nr.rd.paved){const lim=SPEC[m].max*SPEC[m].off;if(Math.abs(P.spd)>lim)P.spd*=0.985}}
   return null}
@@ -182,7 +187,7 @@ function updateKarl(dt){if(!karl)return;const m=P.mode;karl.position.set(P.x,P.h
   else if(m==='bike'){poseKarl(karl,'pedal',P.ph*1.6,0);karl.position.y=P.h+0.12}
   else if(m==='moped'||m==='mc'){poseKarl(karl,'ride',0,0);karl.position.y=P.h+(m==='mc'?0.12:0.02);karl.position.x-=Math.cos(P.a)*0.15;karl.position.z-=Math.sin(P.a)*0.15}
   else if(m==='skate'){const fl=FLIP.t>=0;poseKarl(karl,fl?'jump':'skate',P.ph,0);karl.position.y=P.h+0.12+(fl?Math.sin(Math.PI*Math.min(1,FLIP.t/0.55))*0.25:0)}
-  else if(m==='boat'){poseKarl(karl,'ride',0,0);karl.position.y=P.h-0.35;karl.position.x-=Math.cos(P.a)*0.8;karl.position.z-=Math.sin(P.a)*0.8}
+  else if(m==='boat'){const k2=P.veh&&P.veh.kind2;const back=k2==='jetski'?0.35:k2==='speed'?1.0:0.8;poseKarl(karl,'ride',0,0);karl.position.y=P.h+(k2==='jetski'?0.05:k2==='speed'?-0.2:-0.35);karl.position.x-=Math.cos(P.a)*back;karl.position.z-=Math.sin(P.a)*back;if(k2==='cb90')karl.visible=false}
   const v=P.veh;if(v&&v.mesh){v.mesh.position.set(P.x,P.h+(v.type==='boat'?Math.sin(CLOCK.t*1.6)*0.05:0),P.y);v.mesh.rotation.y=-P.a;v.mesh.rotation.x=v.type==='bike'||v.type==='mc'||v.type==='moped'?-P.steer*Math.min(1,Math.abs(P.spd)/6)*0.6:0;v.mesh.rotation.z=v.type==='boat'?clamp(P.spd*0.012,0,0.1):0;
     if(v.type==='skate'){v.mesh.rotation.order='YXZ';if(FLIP.t>=0){FLIP.t+=dt;const k=Math.min(1,FLIP.t/0.55);const e=k<0.5?2*k*k:1-2*(1-k)*(1-k);v.mesh.rotation.x=e*TAU;v.mesh.position.y+=Math.sin(Math.PI*k)*0.45;if(k>=1&&P.h<=surfAt(P.x,P.y,P.h)+0.1){FLIP.t=-1;v.mesh.rotation.x=0}}else v.mesh.rotation.x=0}
     if(v.mesh.userData.wheels)for(const w of v.mesh.userData.wheels)w.rotation.z-=P.spd*dt/0.31;
@@ -205,7 +210,7 @@ function updateHUD(){$('#s-pos').textContent=`x ${Math.round(P.x)}, y ${Math.rou
   const v=P.veh;$('#s-veh').textContent=S.ride?(S.ride.kind==='bus'?tr('Buss (förarlös)','Bus (driverless)'):tr('Waxholmsbåt','Waxholm boat')):P.mode==='foot'?tr('Till fots','On foot'):P.mode==='swim'?tr('Simmar','Swimming'):vehName(v);
   $('#s-spd').textContent=Math.round(Math.abs(P.spd)*3.6)+(P.mode==='boat'?tr(' km/h',' km/h'):' km/h');
   const hasF=v&&v.max>0;$('#s-fuel').textContent=hasF?`${Math.round(v.fuel)} / ${v.max} l`:'–';$('#s-fuelbar').style.width=(hasF?v.fuel/v.max*100:0)+'%';$('#s-fuelbar').style.background=hasF&&v.fuel/v.max<0.2?'var(--tt-red)':'var(--tt-green)';
-  $('#s-money').textContent=fmtKr(S.money);$('#s-pant').textContent=S.pant;$('#s-found').textContent=`${S.found}/${PLACES.length}`;
+  $('#s-money').textContent=fmtKr(S.money);$('#s-pant').textContent=`${S.pant} (${S.recycled}/${CANS.length})`;$('#s-found').textContent=`${S.found}/${PLACES.length}`;
   $('#ff').hidden=!S.ff;
   const near=S.playing&&!menuOpen?findNear():null;const pr=$('#prompt');
   if(near){pr.hidden=false;pr.textContent=`${isTouch?'E':'[E]'} ${near.label}`}

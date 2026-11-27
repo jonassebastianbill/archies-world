@@ -89,8 +89,14 @@ function decodeWorld(d,progress){
   {const land=new Float32Array(N),wat=new Float32Array(N);for(let i=0;i<N;i++){const l=COV[i]!==0;land[i]=l?1e6:0;wat[i]=l?0:1e6}
     chamfer(land,CW,CHH);chamfer(wat,CW,CHH);
     HG=new Float32Array(N);
+    // the elevation tiles read several metres above sea level right at the shoreline, which turned every shore into a
+    // steep bank: measure what they say at the water's edge, carry it inland to each land cell, and take it off (fading inland)
+    const CB=new Float32Array(N).fill(-1);{const Q=new Int32Array(N);let qh=0,qt=0;
+      for(let j=1;j<CHH-1;j++)for(let i=1;i<CW-1;i++){const k=j*CW+i;if(COV[k]!==0)continue;if(COV[k-1]!==0||COV[k+1]!==0||COV[k-CW]!==0||COV[k+CW]!==0){CB[k]=clamp(elevAt(REG.x0+(i+0.5)*CS,REG.y0+(j+0.5)*CS),0,14);Q[qt++]=k}}
+      while(qh<qt){const k=Q[qh++];const v=CB[k];const i=k%CW;if(i>0){const n=k-1;if(COV[n]!==0&&CB[n]<0){CB[n]=v;Q[qt++]=n}}if(i<CW-1){const n=k+1;if(COV[n]!==0&&CB[n]<0){CB[n]=v;Q[qt++]=n}}
+        if(k>=CW){const n=k-CW;if(COV[n]!==0&&CB[n]<0){CB[n]=v;Q[qt++]=n}}if(k<N-CW){const n=k+CW;if(COV[n]!==0&&CB[n]<0){CB[n]=v;Q[qt++]=n}}}}
     for(let j=0;j<CHH;j++)for(let i=0;i<CW;i++){const k=j*CW+i,x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;
-      if(COV[k]!==0){const dl=land[k]*CS;const e=Math.max(elevAt(x,y),0.3);let h=0.3+(e-0.3)*sstep(0,28,dl)+Math.min(dl,6)*0.06;
+      if(COV[k]!==0){const dl=land[k]*CS;const cb=CB[k]>0?CB[k]:0;const e=Math.max(elevAt(x,y)-cb*(1-sstep(40,200,dl)),0.3);let h=0.3+(e-0.3)*sstep(0,16,dl)+Math.min(dl,6)*0.06;
         const c=COV[k];if(c===C_FOREST||c===C_NAT||c===C_ROCK||c===C_SCRUB){const rd=RDIST[k];h+=(nt(x*0.09,y*0.09)-0.5)*1.6*sstep(4,14,rd)*sstep(3,14,dl);
           // granite shores: humped slabs rising out of the water instead of a smooth lawn-like slope
           if(dl<30&&rd>4){const hump=Math.max(0,nt(x*0.13+7,y*0.13+3)-0.35)*2.4*sstep(2,9,dl)*(1-sstep(18,30,dl));h+=hump}}
@@ -134,8 +140,9 @@ function decodeWorld(d,progress){
   for(const rd of ROADS){if(!rd.bridge)continue;const p=rd.pts,n=p.length>>1;const cum=[0];for(let k=1;k<n;k++)cum.push(cum[k-1]+Math.hypot(p[2*k]-p[2*k-2],p[2*k+1]-p[2*k-1]));const L=cum[n-1];if(L<3)continue;
     const h0=Math.max(groundAt(p[0],p[1]),0.4),h1=Math.max(groundAt(p[2*n-2],p[2*n-1]),0.4);
     let minG=1e9;for(let s=0;s<=L;s+=2){const q=ptAlong(p,cum,s);minG=Math.min(minG,groundAt(q[0],q[1]))}
-    const arch=minG<0?(L>150?Math.min(12,L*0.05):L>40?2.2:0.8):0.4;
-    const br={rd,cum,L,h0,h1,arch,hw:rd.hw+0.6};
+    // short and middling bridges over water (like the Skarpö bridge) are low and nearly flat with steel guardrails; only the long ones arch
+    const arch=minG<0?(L>150?Math.min(12,L*0.05):L>40?0.9:0.6):0.4;
+    const br={rd,cum,L,h0,h1,arch,hw:rd.hw+0.6,guard:minG<0&&L<=150};
     // overpasses on land: lift the deck so cars (or people on paths) fit underneath whatever it crosses
     if(minG>=0){let need=0;const crossed=[];const segX=(ax,ay,bx,by,cx,cy,dx,dy)=>{const d=(bx-ax)*(dy-cy)-(by-ay)*(dx-cx);if(Math.abs(d)<1e-9)return -1;const t=((cx-ax)*(dy-cy)-(cy-ay)*(dx-cx))/d,u=((cx-ax)*(by-ay)-(cy-ay)*(bx-ax))/d;return t>=0&&t<=1&&u>=0&&u<=1?t:-1};
       for(const o of ROADS){if(o===rd||o.bridge||o.tunnel)continue;if(o.x1!=null&&(o.x1<Math.min(p[0],p[2*n-2])-60||o.x0>Math.max(p[0],p[2*n-2])+60))continue;const q=o.pts;const clr=/footway|path|cycleway|steps|pedestrian|track/.test(o.type)?3.2:5.0;
@@ -155,6 +162,12 @@ function decodeWorld(d,progress){
               acc+=L2}}}}}
     rd.br=br;BRIDGES.push(br);
     for(let k=0;k+3<p.length;k+=2)gridAdd(brGrid,RG,Math.min(p[k],p[k+2])-br.hw,Math.min(p[k+1],p[k+3])-br.hw,Math.max(p[k],p[k+2])+br.hw,Math.max(p[k+1],p[k+3])+br.hw,BRIDGES.length-1)}
+  // the fortress stands on a level granite plateau with its walls dropping straight into the water
+  {const P=FORT.outer;for(let j=0;j<CHH;j++){const y=REG.y0+(j+0.5)*CS;if(y<-170||y>60)continue;for(let i=0;i<CW;i++){const x=REG.x0+(i+0.5)*CS;if(x<390||x>620)continue;const k=j*CW+i;
+      const inside=pipF(P,x,y);const d=inside?0:polyDistF(P,x,y);if(inside){HG[k]=FORT.h;if(pipF(FORT.inner,x,y))COV[k]=C_PAVED;else if(COV[k]===0)COV[k]=C_GRASS}else if(d<9&&HG[k]>0)HG[k]=Math.min(HG[k],lerp(FORT.h,0.6,d/9))}}}
+  // mown garden lawns on plots that have been looked at house by house
+  for(const gd of GARDENS){const R=gd.r;const i0=Math.floor((gd.x-R-REG.x0)/CS),i1=Math.floor((gd.x+R-REG.x0)/CS),j0=Math.floor((gd.y-R-REG.y0)/CS),j1=Math.floor((gd.y+R-REG.y0)/CS);
+    for(let j=Math.max(0,j0);j<=Math.min(CHH-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(CW-1,i1);i++){const k=j*CW+i,x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;if(COV[k]!==0&&Math.hypot(x-gd.x,y-gd.y)<R)COV[k]=C_GRASS}}
   // sports fields: level the ground and keep it clear grass
   for(const f of FIELDS){const ca=Math.cos(f.a),sa=Math.sin(f.a);let a=0,c=0;for(let u=-1;u<=1;u+=0.25)for(let v=-1;v<=1;v+=0.25){a+=groundAt(f.x+ca*u*f.L/2-sa*v*f.W/2,f.y+sa*u*f.L/2+ca*v*f.W/2);c++}f.h=a/c;
     const R=Math.hypot(f.L,f.W)/2+16;const i0=Math.floor((f.x-R-REG.x0)/CS),i1=Math.floor((f.x+R-REG.x0)/CS),j0=Math.floor((f.y-R-REG.y0)/CS),j1=Math.floor((f.y+R-REG.y0)/CS);
@@ -176,8 +189,14 @@ function ptAlong(p,cum,s){const n=cum.length;s=clamp(s,0,cum[n-1]);let lo=0,hi=n
 function deckH(br,s){const t=s/br.L;const sn=Math.sin(Math.PI*t);return lerp(br.h0,br.h1,t)+br.arch*(br.flat?Math.min(1,sn*2.2):sn)+0.15}
 
 // ---------- geometry queries ----------
+// Vaxholms kastell (OSM multipolygon 102355): the fortress footprint and its courtyard
+const FORT={outer:[425,-64,423,-66,418,-72,419,-77,442,-86,434,-129,459,-139,479,-141,483,-140,485,-130,496,-127,495,-122,498,-121,501,-123,503,-123,505,-120,505,-116,503,-113,497,-103,519,-84,561,-51,582,-53,585,-39,579,-39,580,-24,572,-24,576,5,565,7,561,7,558,7,554,-21,527,-18,525,-17,526,-12,523,-6,518,-2,509,-2,507,-4,502,9,513,12,523,17,525,13,528,9,531,6,536,3,541,1,546,0,549,8,545,10,542,11,539,14,537,16,534,19,532,22,531,28,530,29,527,31,524,31,521,30,518,27,512,23,506,21,499,19,492,18,480,20,474,17,474,11,471,6,468,7,464,6,461,4,448,4,440,1,436,-4,433,-16,435,-30,429,-36,425,-42,425,-49,428,-58],inner:[462,-15,463,-86,487,-91,549,-40,550,-32,552,-25,521,-19,517,-22,512,-22,509,-22,505,-17,503,-12,474,-2,468,-5],h:6.5};
+function pipF(P,x,y){let c=false;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2){const xi=P[i],yi=P[i+1],xj=P[j],yj=P[j+1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+function polyDistF(P,x,y){let d=1e9;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2)d=Math.min(d,segDist(x,y,P[j],P[j+1],P[i],P[i+1])[0]);return d}
+function inFort(x,y,m){if(x<400||x>600||y<-150||y>40)return false;return pipF(FORT.outer,x,y)||(m>0&&polyDistF(FORT.outer,x,y)<m)}
 // Petersberg's football pitch, east of Petersbergsvägen
 const FIELDS=[{x:-1345,y:-222,L:80,W:50,a:-0.42}];
+const GARDENS=[{x:3574,y:1095,r:19}];function inGarden(x,y,m){m=m||0;for(const g of GARDENS)if(Math.hypot(x-g.x,y-g.y)<g.r+m)return g;return null}
 function inField(x,y,m){m=m||0;for(const f of FIELDS){const dx=x-f.x,dy=y-f.y,ca=Math.cos(f.a),sa=Math.sin(f.a);if(Math.abs(dx*ca+dy*sa)<f.L/2+4+m&&Math.abs(-dx*sa+dy*ca)<f.W/2+4+m)return f}return null}
 function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;let t=L2>0?((px-ax)*dx+(py-ay)*dy)/L2:0;t=clamp(t,0,1);const qx=ax+dx*t,qy=ay+dy*t;return [Math.hypot(px-qx,py-qy),t,qx,qy]}
 function pip(pts,n,x,y){let c=false;for(let i=0,j=n-1;i<n;j=i++){const xi=pts[2*i],yi=pts[2*i+1],xj=pts[2*j],yj=pts[2*j+1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}

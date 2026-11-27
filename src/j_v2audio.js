@@ -88,8 +88,17 @@ function playStep(t,spb){
   }
   if(s===15){songBars++;if(songBars>=(station===0?16:24))newSong()}
 }
-function scheduler(){if(!AC||!song||S.paused)return;const spb=60/STATIONS[station].bpm/4;if(nextT<AC.currentTime)nextT=AC.currentTime+0.05;while(nextT<AC.currentTime+0.15){playStep(nextT,spb);stepN++;nextT+=spb}}
-function setStation(i){station=i;stepN=0;if(AC){nextT=AC.currentTime+0.1;hissGain.gain.setTargetAtTime(i===0?0.006:0.002,AC.currentTime,0.3)}newSong()}
+// the radio only plays where there is one: in cars, buses and motorboats, on the Waxholm boats, and from shops, cafés, fuel stations and home
+const RADIO_POI=/^(super|lanthandel|cafe|shop|restaurant|fuel|boatfuel|home|fika|vega)$/;let radioLvl=0,radioWhere=null,radioChk=0;
+function radioHere(){if(S.ride)return {l:0.75,w:S.ride.kind==='bus'?tr('Bussen','The bus'):tr('Salongen','The saloon')};
+  if(P.veh&&(P.mode==='car'||P.mode==='boat')&&!P.veh.noRadio)return {l:1,w:null};
+  if(P.mode!=='foot'&&P.mode!=='swim'&&P.mode!=='skate'&&P.mode!=='bike')return {l:0,w:null};
+  let best=0,w=null;for(const p of POIS){if(!RADIO_POI.test(p.kind))continue;const d=Math.hypot(p.x-P.x,p.y-P.y);const R=p.r+8;if(d>R)continue;const l=0.75*(1-sstep(p.r*0.55,R,d));if(l>best){best=l;w=p.name}}return {l:best,w}}
+function updateRadio(dt){radioChk-=dt;if(radioChk>0||!AC)return;radioChk=0.25;const r=S.playing?radioHere():{l:0,w:null};const was=radioLvl>0.02;const wasW=radioWhere;radioLvl=r.l;radioWhere=r.w;
+  radioBus.gain.setTargetAtTime(0.34*r.l,AC.currentTime,0.35);hissGain.gain.setTargetAtTime((station===0?0.006:0.002)*r.l*(STATIONS[station].bpm?1:0),AC.currentTime,0.35);
+  const el=$('#radio');if(el)el.style.display=r.l>0.02?'':'none';if((r.l>0.02)!==was||wasW!==r.w)setRadioText()}
+function scheduler(){if(!AC||!song||S.paused)return;if(radioLvl<0.01){nextT=0;return}const spb=60/STATIONS[station].bpm/4;if(nextT<AC.currentTime)nextT=AC.currentTime+0.05;while(nextT<AC.currentTime+0.15){playStep(nextT,spb);stepN++;nextT+=spb}}
+function setStation(i){station=i;stepN=0;if(AC){nextT=AC.currentTime+0.1;hissGain.gain.setTargetAtTime((i===0?0.006:0.002)*radioLvl*(STATIONS[i].bpm?1:0),AC.currentTime,0.3)}newSong()}
 function horn(){if(!AC||!P.veh||(P.veh.type!=='car'&&P.veh.type!=='boat'))return;const t=AC.currentTime;[415,523].forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0.05,t);g.gain.setValueAtTime(0.05,t+0.35);g.gain.exponentialRampToValueAtTime(0.0001,t+0.42);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.45)})}
 function blip(f,d){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.setValueAtTime(f*1.5,t+d*0.5);g.gain.setValueAtTime(0.05,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+0.02)}
 
@@ -101,7 +110,7 @@ const NEWS=[['VM i USA: Sverige möter Kamerun på söndag i Pasadena.','World C
 const DJ=[['Det här är en automatisk sändning från {st}.','This is an automated broadcast from {st}.'],['Hej till alla som lyssnar. Om någon lyssnar.','Hello to everyone listening. If anyone is listening.'],['Klockan är {t}. Vi fortsätter med mer musik.','The time is {t}. More music coming up.'],['Sjörapporten: sydvästlig vind 4 meter per sekund, god sikt i Stockholms skärgård.','Shipping forecast: south-westerly wind 4 metres per second, good visibility in the Stockholm archipelago.'],['Ring in era önskningar. Linjerna är öppna.','Call in your requests. The lines are open.']];
 function setRadioText(){
   const st=STATIONS[station];const el=$('#r-st'),tick=$('#r-tick');
-  const pre=P.mode==='foot'||P.mode==='bike'||P.mode==='skate'||P.mode==='swim'?tr('Freestyle · ','Walkman · '):'';
+  const pre=radioWhere?radioWhere+' · ':'';
   if(!st.bpm){el.textContent=pre+tr('Radio av','Radio off');tick.textContent=tr('Tryck R för att byta kanal.','Press R to change station.');return}
   el.textContent=`${pre}${st.freq} ${st.name} · ${tx(st.genre)}`;
   if(song){const title=`${tx(song.title[0])} ${tx(song.title[1])}`.trim();const dj=tx(station===4&&Math.random()<0.6?pick(BANDIT_DJ,Math.random):pick(DJ,Math.random)).replace('{st}',st.name).replace('{t}',clockStr());tick.textContent=`♪ ${tr('Nu','Now')}: "${title}" ${tr('med','by')} ${song.artist}  ·  ${dj}  ·  ${tr('Nyheter','News')}: ${tx(pick(NEWS,Math.random))}  ·  `;tick.style.animation='none';void tick.offsetWidth;tick.style.animation=''}
