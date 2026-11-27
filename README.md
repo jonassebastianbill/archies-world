@@ -1,0 +1,38 @@
+# Archie's World
+
+An original browser game set on Friday 17 June 1994 in the Vaxholm archipelago, Sweden. You are Mr Archibald P. Lago, 35. Everyone else is gone. The cars still have their keys in, the shops are open and the radio is playing.
+
+## Play
+
+Open `index.html` through a web server (it loads `vax3.json` and the model files next to it), for example:
+
+```sh
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
+
+You can also turn on GitHub Pages for this repository (Settings → Pages → deploy from the `main` branch, root folder) to play it online.
+
+## Controls
+
+- WASD or arrow keys: move. Shift: run (and go faster on bikes and skateboards).
+- Space: jump on foot, kickflip on a skateboard.
+- E: interact, steal vehicles, enter shops, eat blueberries, take a sauna.
+- M: map. C: change camera view. T: fast-forward on ferries.
+
+## Building
+
+The game is one HTML file assembled from the parts in `src/`. Edit a part, then run:
+
+```sh
+sh build.sh
+```
+
+`tools/opt.mjs` is the script that shrank the character model.
+
+## Credits
+
+- Map data © OpenStreetMap contributors, available under the Open Database License (ODbL). Some extra buildings are from the Overture Maps Foundation.
+- Character model from Sketchfab, licensed CC BY 4.0 (author credited on the start screen).
+- Leaf, needle and rock textures from the Sketchfab model "the landscape is a forest in the mountains" by dasy444, Sketchfab Standard license.
+- three.js r158 (MIT license), with an adapted copy of its GLTFLoader (MIT).
