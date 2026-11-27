@@ -1,7 +1,7 @@
 
 // ================= interactions =================
 function poiLabel(p){switch(p.kind){case 'super':case 'lanthandel':case 'shop':case 'cafe':case 'systemet':return tr(`Gå in på ${p.name}`,`Go into ${p.name}`);case 'fuel':return tr(`Mackens pumpar (${p.brand})`,`The ${p.brand} pumps`);case 'bus':return tr(`Busshållplats ${p.name}`,`Bus stop ${p.name}`);
-  case 'pier':return tr(`Brygga ${p.name}: vänta på båten`,`${p.name} jetty: wait for the boat`);case 'church':return tr(`Gå in i ${p.name}`,`Go into ${p.name}`);case 'home':return p.big?tr('Gå in i stora huset (sov)','Go into the big house (sleep)'):tr('Gå in hemma (sov till morgonen)','Go inside at home (sleep till morning)');case 'restaurant':return tr('Gå in på Hamnkrogen','Go into Hamnkrogen');case 'boatfuel':return tr('Båtmacken: tanka båten','Boat fuel jetty: fill up the boat');case 'sauna':return tr('Gå in i bastun','Go into the sauna');case 'booth':return EGG.ringing?tr('Svara i telefonen','Answer the phone'):tr('Telefonkiosken','The phone box')}return p.name}
+  case 'pier':return tr(`Brygga ${p.name}: vänta på båten`,`${p.name} jetty: wait for the boat`);case 'church':return tr(`Gå in i ${p.name}`,`Go into ${p.name}`);case 'home':return p.big?tr('Gå in i stora huset (sov)','Go into the big house (sleep)'):tr('Gå in hemma (sov till morgonen)','Go inside at home (sleep till morning)');case 'restaurant':return tr('Gå in på Hamnkrogen','Go into Hamnkrogen');case 'boatfuel':return tr('Båtmacken: tanka båten','Boat fuel jetty: fill up the boat');case 'fika':return tr('Ta en fika i stugan','Have a fika in the cottage');case 'sauna':return tr('Gå in i bastun','Go into the sauna');case 'booth':return EGG.ringing?tr('Svara i telefonen','Answer the phone'):tr('Telefonkiosken','The phone box')}return p.name}
 function interactPOI(p){if(extraPOIMenu(p))return;if((p.kind==='shop'||p.kind==='cafe')&&shopMenu(p))return;
   if(p.kind==='super'){const pantOK=true;openMenu({page:`ARCHIE-TEXT 210 · ${p.brand.toUpperCase()}`,title:p.name.toUpperCase(),lines:[{t:tr('Dörrarna glider upp. Lysrören surrar, kylarna är fulla och kassorna står öppna. Pantautomaten vid entrén blinkar grönt: 1 kr per burk.','The doors slide open. The strip lights hum, the fridges are full and the tills are open. The can machine by the entrance blinks green: 1 kr per can.'),sub:1}],opts:[
       {t:tr(`Panta ${S.pant} burkar (+${S.pant} kr)`,`Return ${S.pant} cans (+${S.pant} kr)`),dis:S.pant<1,f:()=>{S.money+=S.pant;toast(tr('Pant','Can return'),tr(`Automaten skriver ut ett kvitto på ${S.pant} kr. Du löser in det i den öppna kassan.`,`The machine prints a receipt for ${S.pant} kr. You cash it at the open till.`),'#5cff5c');S.pant=0;blip(880,0.15);closeMenu()}},
@@ -68,7 +68,7 @@ function leaveVehicle(silent){const v=P.veh;if(!v)return;v.x=P.x;v.y=P.y;v.a=P.a
 
 // ================= input =================
 const keys={};const isTouch=matchMedia('(pointer:coarse)').matches;
-const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'shift',ShiftRight:'shift',KeyT:'ff'};
+const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'shift',ShiftRight:'shift',KeyT:'ff',KeyF:'use'};
 addEventListener('keydown',e=>{
   if(KEYMAP[e.code]){keys[KEYMAP[e.code]]=true;if(!menuOpen)e.preventDefault()}
   if(e.code==='KeyL'&&!e.repeat){setLang(LANG==='sv'?'en':'sv');if(menuOpen)closeMenu();return}
@@ -187,7 +187,8 @@ function updateKarl(dt){if(!karl)return;const m=P.mode;karl.position.set(P.x,P.h
     if(v.type==='skate'){v.mesh.rotation.order='YXZ';if(FLIP.t>=0){FLIP.t+=dt;const k=Math.min(1,FLIP.t/0.55);const e=k<0.5?2*k*k:1-2*(1-k)*(1-k);v.mesh.rotation.x=e*TAU;v.mesh.position.y+=Math.sin(Math.PI*k)*0.45;if(k>=1&&P.h<=surfAt(P.x,P.y,P.h)+0.1){FLIP.t=-1;v.mesh.rotation.x=0}}else v.mesh.rotation.x=0}
     if(v.mesh.userData.wheels)for(const w of v.mesh.userData.wheels)w.rotation.z-=P.spd*dt/0.31;
     if(v.type==='car'){karl.visible=false}}
-  applyArchie(karl);
+  if(typeof itemPose==='function')itemPose(karl,dt);
+  applyArchie(karl);if(typeof itemAttach==='function'){karl.updateMatrixWorld(true);itemAttach()}
   M_HEAD.emissiveIntensity=(P.mode==='car'||S.ride)&&TOD.night>0.3?3:0;M_TAIL.emissiveIntensity=(P.mode==='car')?(keys.down?2.5:TOD.night>0.3?1:0):0}
 
 // ================= discovery & HUD =================

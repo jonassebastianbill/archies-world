@@ -7,7 +7,7 @@ function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;
   if(dataReady){
     if(S.playing&&!S.paused&&!menuOpen&&!S.map)update(dt);else if(!S.playing){CLOCK.t+=dt;CAM.yawOff+=dt*0.04;S.time+=dt/30}
     TREE_UNI.uTime.value=CLOCK.t;waterUni.uTime.value=CLOCK.t;skyUni.uTime.value=CLOCK.t;
-    const pc=updateChunks(P.x,P.y,worldReady?5:40,false);const pb=updateBCells(P.x,P.y,worldReady?4:40,false);pendingN=pc+pb;
+    const pc=updateChunks(P.x,P.y,worldReady?5:40,false);const pb=updateBCells(P.x,P.y,worldReady?4:40,false);pendingN=pc+pb;updateFarTrees(P.x,P.y,worldReady?3:20,false);
     if(!worldReady){if(pendingN===0){worldReady=true;$('#go').disabled=false}updateLoadMsg()}
     if((slowT+=dt)>0.4){slowT=0;updateVehMeshes();updateLampLights();if(canDirty||true){updateCanMesh();canDirty=false}for(const F of FERRIES)F.mesh.visible=Math.hypot(F.x-P.x,F.y-P.y)<3000;for(const B of WAX)B.mesh.visible=Math.hypot(B.x-P.x,B.y-P.y)<3500}
     if((timeT+=dt)>0.25){timeT=0;applyTime();SIGN_MATS.forEach(m=>m.emissiveIntensity=TOD.night*0.8)}

@@ -91,7 +91,10 @@ function decodeWorld(d,progress){
       if(COV[k]!==0){const dl=land[k]*CS;const e=Math.max(elevAt(x,y),0.3);let h=0.3+(e-0.3)*sstep(0,28,dl)+Math.min(dl,6)*0.06;
         const c=COV[k];if(c===C_FOREST||c===C_NAT||c===C_ROCK||c===C_SCRUB){const rd=RDIST[k];h+=(nt(x*0.09,y*0.09)-0.5)*1.6*sstep(4,14,rd)*sstep(3,14,dl)}
         HG[k]=h}
-      else{const dw=wat[k]*CS;HG[k]=-Math.min(7,0.55+dw*0.09+dw*dw*0.0008)}}}
+      else{const dw=wat[k]*CS;HG[k]=-Math.min(7,0.55+dw*0.09+dw*dw*0.0008)}}
+    // Söderhamnen: the harbour front is a low stone quay with a paved square in front of Waxholms Hotell
+    for(let j=0;j<CHH;j++)for(let i=0;i<CW;i++){const k=j*CW+i;if(COV[k]===0)continue;const x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;if(x<100||x>345||y<-50||y>160)continue;
+      const bw=Math.min(x-140,305-x,y+10,118-y);const dl=land[k]*CS;const w=(1-sstep(70,110,dl))*sstep(-30,0,bw);if(w>0)HG[k]=lerp(HG[k],1.5,w);if(bw>0&&dl<30&&y>-5)COV[k]=C_PAVED}}
   // level the roads across: the ground under a road takes the (smoothed) height of its centre line, so roads never tilt sideways
   {const Wt=new Float32Array(N),Tg=new Float32Array(N);const H0=HG.slice();const hAt=(x,y)=>{const fx=clamp((x-REG.x0)/CS-0.5,0,CW-1.001),fy=clamp((y-REG.y0)/CS-0.5,0,CHH-1.001);const i=fx|0,j=fy|0,u=fx-i,v=fy-j,k=j*CW+i;return lerp(lerp(H0[k],H0[k+1],u),lerp(H0[k+CW],H0[k+CW+1],u),v)};
     for(const rd of ROADS){if(rd.tunnel||rd.bridge)continue;const p=rd.pts;const S=[];for(let k=0;k+3<p.length;k+=2){const ax=p[k],ay=p[k+1],bx=p[k+2],by=p[k+3];const L=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.ceil(L/2));for(let t=(k?1:0);t<=n;t++){const x=lerp(ax,bx,t/n),y=lerp(ay,by,t/n);S.push([x,y,hAt(x,y)])}}
@@ -127,8 +130,31 @@ function decodeWorld(d,progress){
     const h0=Math.max(groundAt(p[0],p[1]),0.4),h1=Math.max(groundAt(p[2*n-2],p[2*n-1]),0.4);
     let minG=1e9;for(let s=0;s<=L;s+=2){const q=ptAlong(p,cum,s);minG=Math.min(minG,groundAt(q[0],q[1]))}
     const arch=minG<0?(L>150?Math.min(12,L*0.05):L>40?2.2:0.8):0.4;
-    const br={rd,cum,L,h0,h1,arch,hw:rd.hw+0.6};rd.br=br;BRIDGES.push(br);
+    const br={rd,cum,L,h0,h1,arch,hw:rd.hw+0.6};
+    // overpasses on land: lift the deck so cars (or people on paths) fit underneath whatever it crosses
+    if(minG>=0){let need=0;const crossed=[];const segX=(ax,ay,bx,by,cx,cy,dx,dy)=>{const d=(bx-ax)*(dy-cy)-(by-ay)*(dx-cx);if(Math.abs(d)<1e-9)return -1;const t=((cx-ax)*(dy-cy)-(cy-ay)*(dx-cx))/d,u=((cx-ax)*(by-ay)-(cy-ay)*(bx-ax))/d;return t>=0&&t<=1&&u>=0&&u<=1?t:-1};
+      for(const o of ROADS){if(o===rd||o.bridge||o.tunnel)continue;if(o.x1!=null&&(o.x1<Math.min(p[0],p[2*n-2])-60||o.x0>Math.max(p[0],p[2*n-2])+60))continue;const q=o.pts;const clr=/footway|path|cycleway|steps|pedestrian|track/.test(o.type)?3.2:5.0;
+        for(let k=0;k+3<p.length;k+=2)for(let m=0;m+3<q.length;m+=2){const t=segX(p[k],p[k+1],p[k+2],p[k+3],q[m],q[m+1],q[m+2],q[m+3]);if(t<0)continue;if(!crossed.includes(o))crossed.push(o);const sx=p[k]+(p[k+2]-p[k])*t,sy=p[k+1]+(p[k+3]-p[k+1])*t;const ss=cum[k>>1]+t*(cum[(k>>1)+1]-cum[k>>1]);const tt=ss/L;
+          const sh=Math.min(1,Math.sin(Math.PI*tt)*2.2);if(sh<0.05)continue;need=Math.max(need,(groundAt(sx,sy)+clr-lerp(h0,h1,tt))/sh)}}
+      if(need>br.arch){br.flat=true;br.cross=crossed;const top=Math.min(Math.max(h0,h1)+need,Math.max(h0,h1)+9);
+        // flat deck at clearance height, carried by earth ramps along the roads that lead onto it
+        br.h0=br.h1=top;br.arch=0;
+        for(const [ex,ey] of [[p[0],p[1]],[p[2*n-2],p[2*n-1]]]){for(const o of ROADS){if(o===rd||o.bridge||o.tunnel)continue;const q=o.pts,m=q.length>>1;let fw=null;
+            if(Math.hypot(q[0]-ex,q[1]-ey)<1.5)fw=q.slice();else if(Math.hypot(q[2*m-2]-ex,q[2*m-1]-ey)<1.5){fw=[];for(let k=m-1;k>=0;k--)fw.push(q[2*k],q[2*k+1])}if(!fw)continue;
+            let acc=0;const g0=groundAt(ex,ey);const D=Math.max(0,(top-g0))/0.11+8;const R=o.hw+6;
+            for(let k=0;k+3<fw.length&&acc<D;k+=2){const L2=Math.hypot(fw[k+2]-fw[k],fw[k+3]-fw[k+1]);const st=Math.max(1,Math.ceil(L2/2));for(let t=0;t<=st;t++){const x=lerp(fw[k],fw[k+2],t/st),y=lerp(fw[k+1],fw[k+3],t/st);const d=acc+L2*t/st;if(d>D)break;const tgt=top-d*0.11;
+                const i0=Math.floor((x-R-REG.x0)/CS),i1=Math.floor((x+R-REG.x0)/CS),j0=Math.floor((y-R-REG.y0)/CS),j1=Math.floor((y+R-REG.y0)/CS);
+                for(let j=Math.max(0,j0);j<=Math.min(CHH-1,j1);j++)for(let ii=Math.max(0,i0);ii<=Math.min(CW-1,i1);ii++){const kk=j*CW+ii;const cx=REG.x0+(ii+0.5)*CS,cy=REG.y0+(j+0.5)*CS;const dd=Math.hypot(cx-x,cy-y);if(dd>R)continue;
+                  let under=false;for(const c of crossed){const cq=c.pts;for(let z=0;z+3<cq.length;z+=2)if(segDist(cx,cy,cq[z],cq[z+1],cq[z+2],cq[z+3])[0]<c.hw+3){under=true;break}if(under)break}if(under)continue;
+                  const w=1-sstep(o.hw+1.5,R,dd);if(tgt>HG[kk])HG[kk]=lerp(HG[kk],tgt,w)}}
+              acc+=L2}}}}}
+    rd.br=br;BRIDGES.push(br);
     for(let k=0;k+3<p.length;k+=2)gridAdd(brGrid,RG,Math.min(p[k],p[k+2])-br.hw,Math.min(p[k+1],p[k+3])-br.hw,Math.max(p[k],p[k+2])+br.hw,Math.max(p[k+1],p[k+3])+br.hw,BRIDGES.length-1)}
+  // sports fields: level the ground and keep it clear grass
+  for(const f of FIELDS){const ca=Math.cos(f.a),sa=Math.sin(f.a);let a=0,c=0;for(let u=-1;u<=1;u+=0.25)for(let v=-1;v<=1;v+=0.25){a+=groundAt(f.x+ca*u*f.L/2-sa*v*f.W/2,f.y+sa*u*f.L/2+ca*v*f.W/2);c++}f.h=a/c;
+    const R=Math.hypot(f.L,f.W)/2+16;const i0=Math.floor((f.x-R-REG.x0)/CS),i1=Math.floor((f.x+R-REG.x0)/CS),j0=Math.floor((f.y-R-REG.y0)/CS),j1=Math.floor((f.y+R-REG.y0)/CS);
+    for(let j=Math.max(0,j0);j<=Math.min(CHH-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(CW-1,i1);i++){const k=j*CW+i,x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;const dx=x-f.x,dy=y-f.y;const u=Math.abs(dx*ca+dy*sa)-f.L/2,v=Math.abs(-dx*sa+dy*ca)-f.W/2;const d=Math.max(u,v);
+      const w=1-sstep(6,16,d);if(w>0)HG[k]=lerp(HG[k],f.h,w);if(d<4&&COV[k]!==0)COV[k]=C_GRASS}}
   // misc
   const M=d.misc;
   for(const s of M.shop)SHOPS.push({type:s[0],name:s[1],x:s[2],y:s[3]});
@@ -142,9 +168,12 @@ function decodeWorld(d,progress){
   progress&&progress(0.8);
 }
 function ptAlong(p,cum,s){const n=cum.length;s=clamp(s,0,cum[n-1]);let lo=0,hi=n-1;while(lo<hi-1){const m=(lo+hi)>>1;if(cum[m]<=s)lo=m;else hi=m}const t=(s-cum[lo])/Math.max(1e-6,cum[hi]-cum[lo]);return [lerp(p[2*lo],p[2*hi],t),lerp(p[2*lo+1],p[2*hi+1],t),Math.atan2(p[2*hi+1]-p[2*lo+1],p[2*hi]-p[2*lo])]}
-function deckH(br,s){const t=s/br.L;return lerp(br.h0,br.h1,t)+br.arch*Math.sin(Math.PI*t)+0.15}
+function deckH(br,s){const t=s/br.L;const sn=Math.sin(Math.PI*t);return lerp(br.h0,br.h1,t)+br.arch*(br.flat?Math.min(1,sn*2.2):sn)+0.15}
 
 // ---------- geometry queries ----------
+// Petersberg's football pitch, east of Petersbergsvägen
+const FIELDS=[{x:-1345,y:-222,L:80,W:50,a:-0.42}];
+function inField(x,y,m){m=m||0;for(const f of FIELDS){const dx=x-f.x,dy=y-f.y,ca=Math.cos(f.a),sa=Math.sin(f.a);if(Math.abs(dx*ca+dy*sa)<f.L/2+4+m&&Math.abs(-dx*sa+dy*ca)<f.W/2+4+m)return f}return null}
 function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;let t=L2>0?((px-ax)*dx+(py-ay)*dy)/L2:0;t=clamp(t,0,1);const qx=ax+dx*t,qy=ay+dy*t;return [Math.hypot(px-qx,py-qy),t,qx,qy]}
 function pip(pts,n,x,y){let c=false;for(let i=0,j=n-1;i<n;j=i++){const xi=pts[2*i],yi=pts[2*i+1],xj=pts[2*j],yj=pts[2*j+1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
 // signed-ish: 0 inside, else distance to outline

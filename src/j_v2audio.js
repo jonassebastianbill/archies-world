@@ -113,6 +113,7 @@ let menuOpen=null;
 function openMenu(cfg){menuOpen=cfg;const m=$('#menu');m.innerHTML='';const hd=document.createElement('div');hd.className='hd';hd.innerHTML='<span></span><span></span>';hd.children[0].textContent=cfg.page;hd.children[1].textContent=clockStr();m.appendChild(hd);
   const h=document.createElement('h2');h.textContent=cfg.title;m.appendChild(h);
   for(const line of cfg.lines||[]){const p=document.createElement('p');if(line.sub)p.className='sub';p.textContent=line.t||line;m.appendChild(p)}
+  cfg.opts.forEach(o=>{if(o._w)return;const f=o.f;o._w=1;o.f=()=>{const m0=S.money;f();if(S.money<m0-0.001&&typeof giveFor==='function')giveFor(o.t)}});
   cfg.opts.forEach((o,i)=>{const b=document.createElement('button');b.id='mopt'+i;b.innerHTML=`<span class="n">${i<9?i+1:i===9?0:''}</span><span></span>`;b.lastChild.textContent=o.t;if(o.dis)b.disabled=true;b.onclick=()=>{if(!o.dis)o.f()};m.appendChild(b)});
   const b=document.createElement('button');b.id='mclose';b.innerHTML='<span class="n">Esc</span><span></span>';b.lastChild.textContent=tr('Lämna','Leave');b.onclick=closeMenu;m.appendChild(b);
   m.hidden=false;const f=m.querySelector('button:not([disabled])');if(f)f.focus({preventScroll:true})}

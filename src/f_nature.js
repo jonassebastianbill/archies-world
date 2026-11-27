@@ -21,12 +21,12 @@ function treeGeoBuilder(){const P=[],N=[],C=[];const CP=[],CN=[],CU=[],CC=[];
       for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const j=y<0?1+0.25*(hash2(Math.round(x*50),Math.round(z*50),seed)-0.5):1;const X=cx+x*j,Y=cy+y+h/2-(y<0?0.04*h*hash2(i,seed,1):0),Z=cz+z*j;let nx=x,ny=r*0.9,nz=z;const l=Math.hypot(nx,ny,nz)||1;P.push(X,Y,Z);N.push(nx/l,ny/l,nz/l);const k=y<0?0.62:1.08;C.push(col[0]*k,col[1]*k,col[2]*k)}g.dispose()},
     geo(){const g=new THREE.BufferGeometry();g.userData.cards=api.cardGeo();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeBoundingSphere();return g}};
   return api}
-const TC={bark:lin(0x8a5a3c),barkL:lin(0x5c4a3e),pine:lin(0x40583a),pine2:lin(0x4a6440),spruce:lin(0x2c4430),birchB:lin(0xdedad0),birchD:lin(0x2c2a28),birch:lin(0x6e9442),broad:lin(0x557a36),bush:lin(0x4e6e34),rock:lin(0x8a847a)};
-function makePine(seed){const b=treeGeoBuilder();const r=mulberry32(seed);b.cyl(0,0,0,0.01,0.78,0.02,0.028,0.012,TC.bark,6);b.cyl(0,0,0,0,0.25,0,0.03,0.026,TC.barkL,6);
+const TC={bark:lin(0x6e5040),barkL:lin(0x5c4a3e),pine:lin(0x40583a),pine2:lin(0x4a6440),spruce:lin(0x2c4430),birchB:lin(0xdedad0),birchD:lin(0x2c2a28),birch:lin(0x6e9442),broad:lin(0x557a36),bush:lin(0x4e6e34),rock:lin(0x8a847a)};
+function makePine(seed){const b=treeGeoBuilder();const r=mulberry32(seed);b.cyl(0,0,0,0.006,0.68,0.012,0.028,0.014,TC.bark,6);b.cyl(0,0,0,0,0.25,0,0.03,0.026,TC.barkL,6);
   const n=5+Math.floor(r()*2);for(let i=0;i<n;i++){const a=r()*TAU,d=0.04+r()*0.11,y=0.66+r()*0.3;{const bx_=Math.cos(a)*d,bz_=Math.sin(a)*d,rx_=0.1+r()*0.06,ry_=0.05+r()*0.03,rz_=0.1+r()*0.06;b.blob(bx_,y,bz_,rx_,ry_,rz_,i%2?TC.pine:TC.pine2,seed+i*7,0,0.8,0,0);b.cards(bx_,y,bz_,rx_*1.15,ry_*1.4,rz_*1.15,i%2?TC.pine:TC.pine2,seed+i*7,9,0.13)}
-    if(r()<0.6)b.cyl(0,y-0.08,0,Math.cos(a)*d*0.8,y-0.01,Math.sin(a)*d*0.8,0.008,0.005,TC.bark,4)}return b.geo()}
+  }return b.geo()}
 function makeSpruce(seed){const b=treeGeoBuilder();const r=mulberry32(seed);b.cyl(0,0,0,0,0.3,0,0.025,0.02,TC.barkL,5);const tiers=6;for(let i=0;i<tiers;i++){const t=i/tiers;const y=0.1+t*0.78;const rad=0.24*(1-t*0.85);b.cone(0,y,0,rad,0.26*(1-t*0.4),TC.spruce,9,seed+i);b.cards(0,y+0.06,0,rad*0.95,0.09,rad*0.95,TC.spruce,seed+i*3,8,0.1+rad*0.3)}return b.geo()}
-function makeBirch(seed){const b=treeGeoBuilder();const r=mulberry32(seed);b.cyl(0,0,0,0.02,0.7,0.0,0.022,0.01,TC.birchB,6,TC.birchD);const n=5;for(let i=0;i<n;i++){const a=r()*TAU,d=0.05+r()*0.09,y=0.5+r()*0.4;const X=Math.cos(a)*d,Z=Math.sin(a)*d,RX=0.11+r()*0.05,RY=0.16+r()*0.06,RZ=0.11+r()*0.05;b.blob(X,y,Z,RX,RY,RZ,TC.birch,seed+i*5,0,0.7,0,1);b.cards(X,y,Z,RX*1.2,RY*1.15,RZ*1.2,TC.birch,seed+i*5,10,0.12)}return b.geo()}
+function makeBirch(seed){const b=treeGeoBuilder();const r=mulberry32(seed);b.cyl(0,0,0,0.012,0.56,0.0,0.022,0.012,TC.birchB,6,TC.birchD);const n=5;for(let i=0;i<n;i++){const a=r()*TAU,d=0.05+r()*0.09,y=0.5+r()*0.4;const X=Math.cos(a)*d,Z=Math.sin(a)*d,RX=0.11+r()*0.05,RY=0.16+r()*0.06,RZ=0.11+r()*0.05;b.blob(X,y,Z,RX,RY,RZ,TC.birch,seed+i*5,0,0.7,0,1);b.cards(X,y,Z,RX*1.2,RY*1.15,RZ*1.2,TC.birch,seed+i*5,10,0.12)}return b.geo()}
 function makeBroad(seed){const b=treeGeoBuilder();const r=mulberry32(seed);b.cyl(0,0,0,0,0.42,0,0.05,0.035,TC.barkL,6);const n=6;for(let i=0;i<n;i++){const a=r()*TAU,d=0.08+r()*0.14,y=0.55+r()*0.3;const X=Math.cos(a)*d,Z=Math.sin(a)*d,RX=0.2+r()*0.08,RY=0.17+r()*0.06,RZ=0.2+r()*0.08;b.blob(X,y,Z,RX,RY,RZ,TC.broad,seed+i*3,0,0.65,0,1);b.cards(X,y,Z,RX*1.15,RY*1.2,RZ*1.15,TC.broad,seed+i*3,10,0.17)}return b.geo()}
 function makeBush(seed){const b=treeGeoBuilder();const r=mulberry32(seed);for(let i=0;i<3;i++){const a=r()*TAU,d=r()*0.25;const X=Math.cos(a)*d,Y=0.35+r()*0.15,Z=Math.sin(a)*d,RX=0.45+r()*0.15,RY=0.38+r()*0.1,RZ=0.45+r()*0.15;b.blob(X,Y,Z,RX,RY,RZ,TC.bush,seed+i,0,0.3,0,0);b.cards(X,Y,Z,RX*1.1,RY*1.15,RZ*1.1,TC.bush,seed+i,8,0.5)}return b.geo()}
 function makeRock(seed){const b=treeGeoBuilder();b.blob(0,0.15,0,1,0.62,0.85,TC.rock,seed,0,-0.5,0,1);return b.geo()}
@@ -50,7 +50,7 @@ function placeTrees(ci,cj){const x0=ci*TS,y0=cj*TS;const r=mulberry32(hashStr('t
   for(let gy=0;gy<n;gy++)for(let gx=0;gx<n;gx++){const x=x0+(gx+r())*G,y=y0+(gy+r())*G;const rr=r(),rs=r(),rz=r();if(!inReg(x,y,3))continue;const c=covAt(x,y);
     let dens=0;switch(c){case C_FOREST:dens=0.62;break;case C_NAT:dens=0.2;break;case C_SCRUB:dens=0.34;break;case C_WET:dens=0.16;break;case C_RES:dens=0.075;break;case C_GRASS:dens=0.035;break;case C_ROCK:dens=0.04;break;case C_FARM:dens=0.004;break}
     const boulder=(c===C_FOREST||c===C_NAT||c===C_ROCK)&&rz<0.018;if(rr>dens&&!boulder)continue;
-    const h=groundAt(x,y);if(h<0.7)continue;const rd=rdistAt(x,y);if(rd<(boulder?5:6.5))continue;if(bmaskAt(x,y))continue;if(onPier(x,y))continue;
+    const h=groundAt(x,y);if(h<0.7)continue;const rd=rdistAt(x,y);if(rd<(boulder?5:6.5))continue;if(bmaskAt(x,y))continue;if(onPier(x,y))continue;if(inField(x,y,4))continue;
     let sp,sc;if(boulder){sp=6;sc=0.7+rs*1.8}
     else if(c===C_FOREST){const pine=h>6?0.66:0.42;sp=rs<pine?(rz<0.5?0:1):rs<0.86?2:3;sc=sp<2?13+r()*9:sp===2?11+r()*9:9+r()*6}
     else if(c===C_NAT||c===C_ROCK){sp=rs<0.45?(rz<0.5?0:1):rs<0.65?3:rs<0.72?2:5;sc=sp===5?1.2+r()*1.6:sp<2?7+r()*9:7+r()*7}
@@ -79,7 +79,7 @@ function buildBridges(){const B=new GB();const conc=lin(0x9a9890),asph=lin(0x3e3
       if(prev){B.quad(prev.l,cur.l,cur.r,prev.r,asph,[0,0],[0,0],[0,0],[0,0]);B.quad(prev.lb,cur.lb,cur.l,prev.l,conc,[0,0],[0,0],[0,0],[0,0],null,[nx,0,ny]);B.quad(prev.rb,cur.rb,cur.r,prev.r,conc,[0,0],[0,0],[0,0],[0,0],null,[-nx,0,-ny]);B.quad(prev.lb,cur.lb,cur.rb,prev.rb,conc.map(x=>x*0.6),[0,0],[0,0],[0,0],[0,0],null,[0,-1,0]);
         B.quad(prev.li,cur.li,cur.lr,prev.lr,rail,[0,0],[0,0],[0,0],[0,0],null,[-nx,0,-ny]);B.quad(prev.li,cur.li,cur.lr,prev.lr,rail,[0,0],[0,0],[0,0],[0,0],null,[nx,0,ny]);B.quad(prev.ri,cur.ri,cur.rr,prev.rr,rail,[0,0],[0,0],[0,0],[0,0],null,[nx,0,ny]);B.quad(prev.ri,cur.ri,cur.rr,prev.rr,rail,[0,0],[0,0],[0,0],[0,0],null,[-nx,0,-ny])}
       prev=cur;
-      if(s>0&&s<steps&&s%10===0){const g=groundAt(q[0],q[1]);if(h-g>2.5){const o={ux:Math.cos(q[2]),uy:Math.sin(q[2])};box(B,q[0],q[1],1.4,w*1.6,g-2,h-0.9,o,conc)}}}}
+      if(s>0&&s<steps&&s%10===0&&!br.flat){const g=groundAt(q[0],q[1]);if(h-g>2.5){const o={ux:Math.cos(q[2]),uy:Math.sin(q[2])};box(B,q[0],q[1],1.4,w*1.6,g-2,h-0.9,o,conc)}}}}
   const g=B.geo();const m=new THREE.Mesh(g,M_SOLID);m.castShadow=m.receiveShadow=true;scene.add(m)}
 // box() writes 4 extra floats; give bridges a tolerant builder
 function buildPiers(){const cells=new Map();const wood=[lin(0x8c8070),lin(0x7a6248),lin(0x9a9286)];
@@ -133,3 +133,30 @@ function buildLampGlow(L){const disc=new THREE.PlaneGeometry(20,20);disc.rotateX
 function updateLampLights(){const n=TOD.night||0;GLOW_UNI.uNight.value=n;
   const near=[];for(const l of LAMPS){if(l.hx==null)continue;const d=(l.hx-P.x)**2+(l.hz-P.y)**2;if(d<200*200)near.push([d,l])}near.sort((a,b)=>a[0]-b[0]);
   LAMP_LIGHTS.forEach((pl,i)=>{const e=near[i];if(e&&n>0.02){pl.position.set(e[1].hx,e[1].hy-0.3,e[1].hz);pl.intensity=n*70}else{pl.intensity=0;pl.position.set(0,-100,0)}})}
+
+// ================= far trees: cheap stand-ins beyond the detailed chunks =================
+function farGeo(parts){const P=[],N=[],C=[],I=[];for(const [g0,col,tx,ty,tz,sx,sy,sz,shade] of parts){const g=g0;const p=g.attributes.position,n=g.attributes.normal;const base=P.length/3;
+    for(let i=0;i<p.count;i++){const y=p.getY(i);P.push(tx+p.getX(i)*sx,ty+y*sy,tz+p.getZ(i)*sz);const nx=n.getX(i)/sx,ny=n.getY(i)/sy,nz=n.getZ(i)/sz,l=Math.hypot(nx,ny,nz)||1;N.push(nx/l,ny/l,nz/l);const k=shade?0.72+0.4*(y*0.5+0.5):1;C.push(col[0]*k,col[1]*k,col[2]*k)}
+    if(g.index){const ix=g.index.array;for(let i=0;i<ix.length;i++)I.push(base+ix[i])}else for(let i=0;i<p.count;i++)I.push(base+i);g.dispose()}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(C,3));geo.setIndex(I);geo.computeBoundingSphere();return geo}
+const FAR_GEOS=(()=>{const ico=()=>new THREE.IcosahedronGeometry(1,0),cone=()=>new THREE.ConeGeometry(1,1,6),trunk=()=>new THREE.CylinderGeometry(1,1,1,4,1,true);
+  const pine=farGeo([[trunk(),TC.bark,0,0.35,0,0.016,0.7,0.016,false],[ico(),TC.pine,0,0.78,0,0.2,0.15,0.2,true],[ico(),TC.pine2,0.05,0.64,0.03,0.14,0.1,0.14,true]]);
+  const spruce=farGeo([[cone(),TC.spruce,0,0.55,0,0.24,0.9,0.24,true]]);
+  const birch=farGeo([[trunk(),TC.birchB||TC.bark,0,0.3,0,0.014,0.6,0.014,false],[ico(),TC.birch||TC.pine2,0,0.66,0,0.2,0.3,0.2,true]]);
+  const broad=farGeo([[trunk(),TC.barkL,0,0.25,0,0.02,0.5,0.02,false],[ico(),TC.broad||TC.pine2,0,0.62,0,0.3,0.32,0.3,true]]);
+  return [pine,pine,spruce,birch,broad]})();
+const FAR_R=GFX.high?1600:1050;const farChunks=new Map();
+function buildFarTrees(ci,cj){const trees=placeTrees(ci,cj);const grp=new THREE.Group();const by=[[],[],[],[],[]];
+  for(let i=0;i<trees.length;i++){const t=trees[i];if(t.sp>4)continue;if(hash2(ci*7+i,cj,11)>0.55)continue;by[t.sp].push(t)}
+  for(let sp=0;sp<5;sp++){const a=by[sp];if(!a.length)continue;const m=new THREE.InstancedMesh(FAR_GEOS[sp],M_TREE,a.length);
+    a.forEach((t,i)=>{_q.setFromAxisAngle(_yA,t.rot);const w=t.sc*1.12;_s3.set(w,t.sc,w);_p3.set(t.x,t.h-0.15,t.y);_m4.compose(_p3,_q,_s3);m.setMatrixAt(i,_m4);_col.setRGB(t.tint,t.tint,t.tint*0.95);m.setColorAt(i,_col)});
+    m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.computeBoundingSphere();grp.add(m)}
+  scene.add(grp);return grp}
+function dropFar(k){const f=farChunks.get(k);if(!f)return;const g=f.g;scene.remove(g);g.traverse(o=>{if(o.isInstancedMesh)o.dispose()});farChunks.delete(k)}
+function updateFarTrees(px,py,budgetMs,force){const t0=performance.now();const want=[];const R=FAR_R;
+  const i0=Math.floor((px-R)/TS),i1=Math.floor((px+R)/TS),j0=Math.floor((py-R)/TS),j1=Math.floor((py+R)/TS);
+  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const cx=(i+0.5)*TS,cy=(j+0.5)*TS;const d=Math.hypot(cx-px,cy-py);if(d>R)continue;if((i+1)*TS<REG.x0||i*TS>REG.x1||(j+1)*TS<REG.y0||j*TS>REG.y1)continue;const k=chunkKey(i,j);if(!chunks.has(k)&&!farChunks.has(k))want.push([d,i,j,k])}
+  want.sort((a,b)=>a[0]-b[0]);let built=0;
+  for(const w of want){if(!force&&performance.now()-t0>budgetMs&&built>0)break;farChunks.set(w[3],{g:buildFarTrees(w[1],w[2]),ci:w[1],cj:w[2]});built++}
+  for(const [k,f] of [...farChunks]){const cx=(f.ci+0.5)*TS,cy=(f.cj+0.5)*TS;if(chunks.has(k)||Math.hypot(cx-px,cy-py)>R+TS)dropFar(k)}
+  return want.length-built}

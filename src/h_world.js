@@ -64,7 +64,7 @@ function buildPOIMeshes(){for(const p of POIS){let m=null;
     else if(p.kind==='boatfuel')m=makeBoatFuel();else if(p.kind==='restaurant')m=makeSignPost(p.name);
     else if(p.kind==='bus'){m=new THREE.Group();m.add(bx(0.08,2.6,0.08,mat(0x707274),0,1.3,0));const s=makeSign(['H'],'#f2c400','#1a3a7a',0.5,0.5);s.position.set(0,2.6,0);m.add(s)}
     if(!m)continue;let x=p.x,y=p.y;if(p.kind==='super'||p.kind==='fuel'){const nr=nearRoad(p.x,p.y,60,DRIVEF);if(nr){const dx=p.x-nr.x,dy=p.y-nr.y,L=Math.hypot(dx,dy)||1;x=nr.x+dx/L*(nr.rd.hw+2);y=nr.y+dy/L*(nr.rd.hw+2);if(buildingAt(x,y,0.4)){x=nr.x+dx/L*(nr.rd.hw+1);y=nr.y+dy/L*(nr.rd.hw+1)}m.rotation.y=-nr.a;if(m.userData.side){const sd=(dx/L)*-Math.sin(nr.a)+(dy/L)*Math.cos(nr.a);if(sd<0)m.rotation.y+=Math.PI}}}
-    if(p.kind==='boatfuel'){scene.add(m);continue}
+    if(p.kind==='boatfuel'){p.x=m.position.x;p.y=m.position.z;scene.add(m);continue}
     m.position.set(x,groundAt(x,y),y);m.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(m)}}
 
 // ---------- road graph (buses) and sea graph (boats) ----------

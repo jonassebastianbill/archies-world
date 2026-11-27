@@ -63,12 +63,13 @@ M_FACADE_UNI.tFacade.value=facadeTexture();M_ROOF.map=roofTexture();
 const M_LAMP=new THREE.MeshStandardMaterial({color:0xfff0d0,emissive:0xffc27a,emissiveIntensity:0,roughness:0.4});
 
 // ================= building styles =================
-const WALLC={falu:0x8a2c20,yellow:0xd6b25e,ochre:0xc5964a,white:0xe6e4da,cream:0xe2d6b8,grey:0xb2b4ae,lblue:0xa6b8c4,green:0x98a888,pink:0xd8ae9c,brown:0x4e3a2c,brick:0x9c5036,plaster:0xd6ccb6,metal:0x8e908c,stone:0xbcae94,sage:0x9aa48e,teal:0x3f6a6a};
-const ROOFC={black:0x3c3e42,dgrey:0x55575a,tile:0x86392a,redm:0x76281f,greenm:0x4a5948,brown:0x553c2c,grey:0x6a6b6c,patina:0x6f9682};
+const WALLC={falu:0x8a2c20,yellow:0xd6b25e,ochre:0xc5964a,white:0xe6e4da,cream:0xe2d6b8,grey:0xb2b4ae,lblue:0xa6b8c4,green:0x98a888,pink:0xd8ae9c,brown:0x4e3a2c,brick:0x9c5036,plaster:0xd6ccb6,metal:0x8e908c,stone:0xc9b48e,salmon:0xb8644c,sage:0x9aa48e,teal:0x3f6a6a};
+const ROOFC={black:0x3c3e42,dgrey:0x55575a,tile:0x86392a,redm:0x76281f,greenm:0x4a5948,brown:0x553c2c,grey:0x6a6b6c,patina:0x6f9682,slate:0x3a3d42};
 function wpick(r,list){let s=0;for(const [,w] of list)s+=w;let x=r()*s;for(const [k,w] of list){x-=w;if(x<=0)return k}return list[0][0]}
 const OLDTOWN=(x,y)=>Math.hypot(x-60,y+20)<700&&x>-1300&&x<700&&y>-500&&y<600;
 // Jonas's place: the red houses are really yellow with red roofs, and the little white building is a round gazebo (drawn in l_life.js)
-const HOUSE_OV=[{x:1200,y:-733,wall:'yellow',roofc:'tile'},{x:1214,y:-682,wall:'yellow',roofc:'tile'},{x:1229,y:-696,wall:'yellow',roofc:'tile'},{x:1195,y:-711,skip:true}];
+const HOUSE_OV=[{x:1200,y:-733,skip:true},{x:1213,y:-732,skip:true},{x:1189,y:-677,wall:'ochre',roofc:'tile',wallH:3.6,pitch:42,kind:'house'},{x:1214,y:-682,wall:'yellow',roofc:'tile'},{x:1229,y:-696,wall:'yellow',roofc:'tile'},{x:1195,y:-711,skip:true},
+  {x:1055,y:-654,wall:'falu',roofc:'tile',wallH:5.6,pitch:34},{x:1203,y:-776,skip:true},{x:896,y:-124,wall:'yellow',roofc:'dgrey'},{x:862,y:-104,wall:'yellow',roofc:'dgrey'},{x:820,y:-128,wall:'white',roofc:'dgrey',kind:'house',wallH:3.2,pitch:26},{x:245,y:52,wall:'cream',roofc:'slate',pitch:40,roof:'hip'}];
 function houseOv(b){for(const o of HOUSE_OV)if(Math.hypot(b.cx-o.x,b.cy-o.y)<4)return o;return null}
 function styleOf(b){const r=mulberry32(b.seed);const t=b.type,A=b.area;const s={kind:'house',wallH:2.8,pitch:30,roof:'gable',flag:1,wall:0,roofc:0};
   const shed=/shed|garage|carport|hut|^roof$|shelter|farm_auxiliary|bunker|boathouse/.test(t)||A<24;const old=OLDTOWN(b.cx,b.cy);
@@ -80,11 +81,12 @@ function styleOf(b){const r=mulberry32(b.seed);const t=b.type,A=b.area;const s={
     s.wall=wpick(r,old?[['yellow',22],['ochre',12],['white',18],['cream',10],['falu',16],['sage',7],['lblue',7],['pink',4],['teal',4]]:[['falu',32],['white',22],['yellow',14],['grey',10],['cream',8],['lblue',5],['green',5],['brown',4]]);
     s.roofc=wpick(r,old?[['black',30],['tile',30],['redm',30],['greenm',5],['dgrey',5]]:[['black',42],['tile',26],['dgrey',14],['redm',10],['brown',5],['greenm',3]]);
     if(r()<0.16)s.roof='hip'}
-  if(Math.hypot(b.cx-514,b.cy-46)<110&&s.kind!=='shed'){s.kind='apt';s.wall='stone';s.roofc='dgrey';s.pitch=14;s.flag=0;s.roof='hip'}
+  if(Math.hypot(b.cx-540,b.cy-10)<120&&s.kind!=='shed'){s.kind='apt';s.flag=0;s.roofc='dgrey';
+    if(t==='tower'){s.wall='stone';s.wallH=14;s.pitch=8;s.roof='hip';b.levels=0}else if(t==='castle'){s.wall='salmon';s.wallH=9.5;s.pitch=24;s.roof='gable';b.levels=0}else{s.wall='stone';s.wallH=7;s.pitch=12;s.roof='hip';b.levels=0}}
   if(b.levels>0&&s.kind!=='shed'){s.wallH=b.levels*2.85+0.2}
   if(b.height>0){const rh=b.height-s.wallH;if(rh<0)s.wallH=Math.max(2.2,b.height*0.75)}
   if(b.roof==='flat')s.pitch=0;else if(b.roof==='hipped'||b.roof==='pyramidal')s.roof='hip';else if(b.roof==='gabled')s.roof='gable';
-  {const ov=houseOv(b);if(ov){if(ov.skip)s.kind='skip';if(ov.wall){s.wall=ov.wall;s.roofc=ov.roofc;if(s.kind==='shed')s.kind='house'}}}
+  {const ov=houseOv(b);if(ov){if(ov.skip)s.kind='skip';if(ov.wall){s.wall=ov.wall;s.roofc=ov.roofc;if(s.kind==='shed')s.kind='house'}if(ov.kind)s.kind=ov.kind;if(ov.wallH)s.wallH=ov.wallH;if(ov.pitch)s.pitch=ov.pitch;if(ov.roof)s.roof=ov.roof}}
   s.wc=lin(WALLC[s.wall]||WALLC.white);s.rc=lin(ROOFC[s.roofc]||ROOFC.black);
   // slight per-house colour variation
   const v=0.92+r()*0.14;s.wc=s.wc.map(x=>x*v);s.rr=r;return s}

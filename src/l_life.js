@@ -5,8 +5,8 @@ S.look={hair:'long',hairCol:'natural',robe:'blue'};S.torch=false;
 const HAIR_COL={natural:[1,1,1],blond:[1.9,1.6,0.95],black:[0.32,0.28,0.27],red:[1.9,0.85,0.5],brown:[0.95,0.68,0.46],silver:[1.45,1.5,1.55]};
 const ROBE_COL={blue:[1,1,1],red:[1.75,0.62,0.55],green:[0.75,1.15,0.72],brown:[1.25,0.95,0.72],black:[0.42,0.42,0.45],pink:[1.9,1.05,1.2]};
 function applyLook(){const h=karl&&karl.userData&&karl.userData.hair;if(!h)return;const L=S.look;
-  for(const o of h.long)o.visible=L.hair==='long';
-  for(const o of h.bald)o.visible=L.hair!=='shaved';
+  for(const o of h.long)o.visible=L.hair==='long';if(typeof applyWear==='function')applyWear();
+  for(const o of h.bald)o.visible=L.hair!=='shaved'&&L.hair!=='afro';
   const hc=HAIR_COL[L.hairCol]||HAIR_COL.natural;for(const o of [...h.long,...h.bald])o.material.color.setRGB(hc[0],hc[1],hc[2]);
   const rc=ROBE_COL[L.robe]||ROBE_COL.blue;for(const o of h.robe)o.material.color.setRGB(rc[0],rc[1],rc[2])}
 function pay(n){if(S.money<n)return false;S.money-=n;return true}
@@ -23,6 +23,7 @@ function shopMenu(p){const T=p.type||'',nm=p.name.toUpperCase();const O=[];let l
     opt('Putsa och behåll det långa i nacken','Trim it and keep it long at the back',90,()=>{S.look.hair='long';applyLook();toast(tr('Frisören','The hairdresser'),tr('Som vanligt. Fast lite fräschare.','Same as always. Just a bit fresher.'))});
     opt('Snagga det kort runt om','Crop it short all round',120,()=>{S.look.hair='short';applyLook();toast(tr('Snaggad','Cropped'),tr('Det kliar i nacken. Det känns som 1984 igen.','Your neck itches. It feels like 1984 again.'))});
     opt('Raka allt, helt blankt','Shave it all off',80,()=>{S.look.hair='shaved';applyLook();toast(tr('Blankrakad','Clean shaven'),tr('Huvudet glänser i lysrörsljuset.','Your head shines under the strip light.'))});
+    opt('Sätt på en afroperuk','Put on an afro wig',150,()=>{S.look.hair='afro';applyLook();toast(tr('Afro','Afro'),tr('Den är enorm. Du ser ut som en discokung från 1977.','It is enormous. You look like a disco king from 1977.'),'#ffd84a')});
     opt('Bleka det blont','Bleach it blond',160,()=>{S.look.hairCol='blond';if(S.look.hair==='shaved')S.look.hair='short';applyLook();toast(tr('Blekt','Bleached'),tr('Det luktar väteperoxid. Du ser ut som en surfare från Torö.','It smells of peroxide. You look like a surfer from Torö.'))});
     opt('Färga det svart','Dye it black',160,()=>{S.look.hairCol='black';if(S.look.hair==='shaved')S.look.hair='short';applyLook();toast(tr('Svart','Black'),tr('Mörkt som en hårdrockare. Bandit skulle gilla det.','Dark like a heavy metal fan. Bandit would approve.'))});
     opt('Färga det rött','Dye it red',160,()=>{S.look.hairCol='red';if(S.look.hair==='shaved')S.look.hair='short';applyLook();toast(tr('Rött','Red'),tr('Kopparrött. Det syns på långt håll. Inte för att någon tittar.','Copper red. It shows from far away. Not that anyone is looking.'))});
@@ -64,9 +65,9 @@ function shopMenu(p){const T=p.type||'',nm=p.name.toUpperCase();const O=[];let l
   openMenu({page,title:nm,lines:[{t:line,sub:1}],opts:O});return true}
 
 // ---------- extra places: Hamnkrogen and the boat fuel jetty ----------
-function addExtraPOIs(){addJonasPlace();
+function addExtraPOIs(){addJonasPlace();if(typeof addCustomPlaces==='function')try{addCustomPlaces()}catch(e){console.error('places',e)}
   POIS.push({kind:'restaurant',name:'Hamnkrogen',x:58,y:123,r:12});
-  POIS.push({kind:'boatfuel',name:tx(['Båtmacken','Boat fuel jetty']),brand:'Preem',x:300,y:42,r:14})}
+  POIS.push({kind:'boatfuel',name:tx(['Båtmacken','Boat fuel jetty']),brand:'Preem',x:297,y:-117,r:14})}
 function makeSignPost(name){const g=new THREE.Group();const wood=mat(0x4a3424,{roughness:0.9});g.add(bx(0.12,2.8,0.12,wood,0,1.4,0));g.add(bx(1.1,0.08,0.08,wood,0.5,2.7,0));
   const s=makeSign([name],'#1d2b3a','#f2e6c8',1.0,0.5);s.position.set(0.55,2.32,0);s.rotation.y=Math.PI/2;g.add(s);return g}
 function makeFuelStation(){const g=new THREE.Group();const red=mat(0xd02018,{roughness:0.5}),wht=mat(0xf0eee8,{roughness:0.6}),grey=mat(0x6a6c70,{metalness:0.4,roughness:0.5}),dark=mat(0x26282c,{roughness:0.7});
@@ -86,9 +87,17 @@ function makeBoatFuel(){const g=new THREE.Group();const wood=mat(0x7a6248,{rough
   g.add(bx(2.4,2.2,2,mat(0xb8261e,{roughness:0.8}),-12,1.65,0));g.add(bx(2.7,0.2,2.3,wht,-12,2.85,0));
   const s=makeSign([tx(['BÅTMACK','BOAT FUEL']),'PREEM'],'#f4f2ee','#d02018',2.4,1.1);s.position.set(-6,2.6,0);s.rotation.y=Math.PI/2;g.add(s);
   g.add(bx(0.12,2.2,0.12,post,-6,1.5,0));
-  g.position.set(300,0,42);g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+  // 59.40375 N, 18.35574 E: the pump end sits out on the water, the jetty runs back to the nearest shore
+  {const X=297,Y=-117;let best=null;for(let k=0;k<32;k++){const a=k/32*TAU;for(let d=4;d<=40;d+=2){if(groundAt(X+Math.cos(a)*d,Y+Math.sin(a)*d)>0.2){if(!best||d<best.d)best={d,a};break}}}
+    const lx=best?Math.cos(best.a):-1,ly=best?Math.sin(best.a):0;let px=X,py=Y;if(best&&best.d>18){px=X+lx*(best.d-16);py=Y+ly*(best.d-16)}
+    g.position.set(px,0,py);g.rotation.y=Math.atan2(ly,-lx)}
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 
 function extraPOIMenu(p){if(eggMenu(p))return true;
+  if(p.kind==='fika'){openMenu({page:'ARCHIE-TEXT 121',title:tr('GÄSTSTUGAN','THE GUEST COTTAGE'),lines:[{t:tr('Kaffet står på värmeplattan och det ligger kanelbullar under en kökshandduk. En lapp: "Ta för dig, det är gratis."','The coffee is on the hot plate and there are cinnamon buns under a tea towel. A note: "Help yourself, it is free."'),sub:1}],opts:[
+    {t:tr('Ta en kopp kaffe','Take a cup of coffee'),f:()=>{closeMenu();give('mug');toast(tr('Fika','Fika'),tr('Gratis kaffe smakar alltid bäst.','Free coffee always tastes best.'))}},
+    {t:tr('Ta en kanelbulle','Take a cinnamon bun'),f:()=>{closeMenu();give('bun');toast(tr('Fika','Fika'),tr('Nybakad. Av vem, undrar du.','Freshly baked. By whom, you wonder.'))}},
+    {t:tr('Sätt dig på bänken en stund','Sit on the bench for a while'),f:()=>{closeMenu();advance(20);toast(tr('Fika','Fika'),tr('Du tittar ut över vattnet. Bastun guppar vid pontonen.','You look out over the water. The sauna bobs by the pontoon.'))}}]});return true}
   if(p.kind==='sauna'){openMenu({page:'ARCHIE-TEXT 120',title:tr('BASTUFLOTTEN','THE FLOATING SAUNA'),lines:[{t:tr('Den gula bastun ligger längst ut på pontonen. Kaminen är redan varm och veden ligger i korgen.','The yellow sauna sits at the far end of the pontoon. The stove is already warm and the wood is in the basket.'),sub:1}],opts:[{t:tr('Bada bastu','Have a sauna'),f:startSauna},{t:tr('Hoppa i sjön från flotten','Jump in the water from the float'),f:()=>{closeMenu();P.mode='swim';P.x=JP.sauna.x+3.5;P.y=JP.sauna.y;P.h=0;splash(P.x,P.y,1.2);toast(tr('Plask','Splash'),tr('Vattnet är 17 grader. Det känns som 4.','The water is 17 degrees. It feels like 4.'),'#3ff3f3')}}]});return true}
   if(p.kind==='restaurant'){openMenu({page:'ARCHIE-TEXT 230',title:'HAMNKROGEN',lines:[{t:tr('Borden är dukade på verandan mot hamnen. Ljusen i lyktorna har brunnit ner. I köket står grytorna kvar på spisen.','The tables are laid on the veranda facing the harbour. The candles in the lanterns have burned down. In the kitchen the pots are still on the stove.'),sub:1}],opts:[
     {t:tr('Ät toast Skagen och en öl på verandan (95 kr)','Have toast Skagen and a beer on the veranda (95 kr)'),dis:S.money<95,f:()=>{pay(95);advance(45);closeMenu();toast('Hamnkrogen',tr('Räkorna är färska. Solen går ner bakom Kastellet medan du äter.','The prawns are fresh. The sun sets behind the fortress while you eat.'))}},
@@ -277,7 +286,7 @@ function eatBerries(b){BER_PICKED.add(b.k);BER_EATEN++;updateBerries(true);blip(
   const l=BER_EATEN===10?['Din tunga är helt blå nu.','Your tongue is completely blue now.']:BER_EATEN===25?['Du har ätit en hel liter blåbär. Magen kurrar oroväckande.','You have eaten a whole litre of blueberries. Your stomach makes worrying noises.']:L[(BER_EATEN-1)%L.length];
   toast(tr('Blåbär','Blueberries'),tr(l[0],l[1]),'#6a7aff')}
 
-function updateLife(dt){updateGrass();updateRocks();updateBerries();updateBarriers();updateEggs(dt);updateHeaven(dt);updateWildlife(dt);updateBirds(dt);updateFish(dt);updateAmbience(dt);updateTorch();updateSauna(dt)}
+function updateLife(dt){updateGrass();updateRocks();updateBerries();updateBarriers();updateEggs(dt);updateHeaven(dt);updateWildlife(dt);updateBirds(dt);updateFish(dt);updateAmbience(dt);updateTorch();updateSauna(dt);if(typeof updateItems==='function')updateItems(dt)}
 
 // ---------- grass tufts and wildflowers around the player ----------
 // a field of alpha-tested tufts within ~42 m, laid on a fixed 1.1 m world grid so nothing pops as you move
@@ -300,7 +309,7 @@ function updateGrass(){if(!GRASS)initGrass();if(Math.hypot(P.x-grassAt.x,P.y-gra
   const G=0.85,R=42,cx=Math.round(P.x/G),cy=Math.round(P.y/G),n=Math.ceil(R/G);let c=0;
   for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){if(i*i+j*j>n*n)continue;const gx=cx+i,gy=cy+j;let h=(gx*73856093^gy*19349663)>>>0;h=(h^(h>>>13))*1274126177>>>0;const r1=(h&1023)/1024,r2=((h>>>10)&1023)/1024,r3=((h>>>20)&1023)/1024;
     const x=(gx+r1-0.5)*G,y=(gy+r2-0.5)*G;const cv=covAt(x,y);const dens=cv===C_GRASS?0.95:cv===C_FARM?0.9:cv===C_NAT?0.8:cv===C_FOREST?0.42:cv===C_RES?0.5:cv===C_SCRUB?0.6:cv===C_WET?0.85:0;if(r3>dens)continue;
-    const gh=groundAt(x,y);if(gh<0.5||rdistAt(x,y)<6||bmaskAt(x,y)||onPier(x,y))continue;
+    const gh=groundAt(x,y);if(gh<0.5||inField(x,y)||rdistAt(x,y)<6||bmaskAt(x,y)||onPier(x,y))continue;
     const s=(0.35+r1*0.5)*(cv===C_RES?0.6:cv===C_FOREST?0.8:1)*(cv===C_WET?1.4:1);_gq.setFromAxisAngle(_gy,r2*TAU);_gs.set(s*1.1,s,s*1.1);_gp.set(x,gh-0.03,y);_gm.compose(_gp,_gq,_gs);GRASS.setMatrixAt(c,_gm);
     _gc.setRGB(0.78+r3*0.3,0.82+r1*0.25,0.62+r2*0.2);if(cv===C_FARM||cv===C_NAT)_gc.multiplyScalar(1.05).offsetHSL(-0.02,0,0.02);GRASS.setColorAt(c,_gc);if(++c>=GRASS.instanceMatrix.count)break}
   GRASS.count=c;GRASS.instanceMatrix.needsUpdate=true;GRASS.instanceColor.needsUpdate=true}
@@ -309,6 +318,7 @@ function updateGrass(){if(!GRASS)initGrass();if(Math.hypot(P.x-grassAt.x,P.y-gra
 const JP={house:{x:1200,y:-733},gazebo:{x:1195,y:-711},sauna:{x:1245,y:-615.5}};
 function addJonasPlace(){
   POIS.push({kind:'home',name:tx(['Stora huset','The big house']),x:JP.house.x,y:JP.house.y,r:11,big:true});
+  POIS.push({kind:'fika',name:tx(['Gäststugan','The guest cottage']),x:1189,y:-677,r:9});
   POIS.push({kind:'sauna',name:tx(['Bastuflotten','The floating sauna']),x:JP.sauna.x,y:JP.sauna.y-3.4,r:3.2});
   const fl=makeVeh('boat',1248.7,-634,Math.PI/2,mulberry32(5));fl.model='Örnsvik Flamingo 60 hk';fl.col=0xf4f2ee;fl.own=true;fl.fuel=40;fl.max=60;vAdd(fl);VEH.push(fl);
   const ek=makeVeh('boat',1241.3,-641,Math.PI/2,mulberry32(6));ek.model='Eka';ek.col=0x2a5a9a;ek.own=true;ek.fuel=10;ek.max=10;vAdd(ek);VEH.push(ek);
@@ -426,10 +436,10 @@ const BAR=[];// pieces: {k:'h'|'f'|'w',x,y,a,len}
 const barGrid=new Map();
 function barAdd(k,ax,ay,bx_,by_){const L=Math.hypot(bx_-ax,by_-ay);if(L<0.5)return;const n=Math.max(1,Math.round(L/2.4));for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n;const x=ax+(bx_-ax)*(t0+t1)/2,y=ay+(by_-ay)*(t0+t1)/2;const p={k,x,y,a:Math.atan2(by_-ay,bx_-ax),len:L/n};BAR.push(p);const key=gk(Math.floor(x/64),Math.floor(y/64));let arr=barGrid.get(key);if(!arr){arr=[];barGrid.set(key,arr)}arr.push(p)}}
 function barOK(x,y){if(groundAt(x,y)<0.35||buildingAt(x,y,0.7)||onPier(x,y))return false;const nr=nearRoad(x,y,8,()=>true);return !(nr&&nr.d<nr.rd.hw+0.6)}
-function buildBarriers(){for(const [k,p] of OSM_BARRIERS){for(let i=0;i+3<p.length;i+=2)barAdd(k==='r'?'w':k,p[i],p[i+1],p[i+2],p[i+3])}
+function buildBarriers(){for(const [k,p] of OSM_BARRIERS){for(let i=0;i+3<p.length;i+=2){if(Math.hypot((p[i]+p[i+2])/2-1210,(p[i+1]+p[i+3])/2+705)<55)continue;barAdd(k==='r'?'w':k,p[i],p[i+1],p[i+2],p[i+3])}}
   // garden boundaries: OSM has no property lines here, so each house gets a front boundary along its road with a gate gap, and sides back toward the house
   for(const b of BLD){if(b.area<45||b.area>320||/shed|garage|commercial|retail|industrial|church|apartments/.test(b.type))continue;const cv=covAt(b.cx,b.cy);if(cv!==C_RES&&cv!==C_GRASS&&cv!==C_NAT&&cv!==C_FOREST)continue;
-    const r=mulberry32(b.seed^0x5bd1);const kind=r();if(kind>0.78)continue;const k=kind<0.42?'h':'f';const nr=nearRoad(b.cx,b.cy,32,DRIVEF);if(!nr||nr.rd.bridge||nr.rd.rank>=6)continue;
+    if(Math.hypot(b.cx-1210,b.cy+705)<60)continue;const r=mulberry32(b.seed^0x5bd1);const kind=r();if(kind>0.78)continue;const k=kind<0.42?'h':'f';const nr=nearRoad(b.cx,b.cy,32,DRIVEF);if(!nr||nr.rd.bridge||nr.rd.rank>=6)continue;
     let dx=b.cx-nr.x,dy=b.cy-nr.y;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;if(dl<nr.rd.hw+4)continue;const tx_=-dy,ty_=dx;const off=nr.rd.hw+1.3;const fx=nr.x+dx*off,fy=nr.y+dy*off;
     const half=clamp(Math.sqrt(b.area)*0.95+4,8,17),gate=1.6;const depth=Math.min(dl-off+Math.sqrt(b.area)*0.6+6,26);
     const seg=(ax,ay,bx_,by_)=>{const L=Math.hypot(bx_-ax,by_-ay);const n=Math.max(1,Math.round(L/1.2));let s0=null;for(let i=0;i<=n;i++){const x=ax+(bx_-ax)*i/n,y=ay+(by_-ay)*i/n;const ok=barOK(x,y);if(ok&&s0==null)s0=[x,y];if((!ok||i===n)&&s0){const e=ok?[x,y]:[ax+(bx_-ax)*(i-1)/n,ay+(by_-ay)*(i-1)/n];barAdd(k,s0[0],s0[1],e[0],e[1]);s0=null}}};
