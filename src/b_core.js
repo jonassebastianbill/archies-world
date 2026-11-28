@@ -200,12 +200,9 @@ function decodeWorld(d,progress){
   // mown garden lawns on plots that have been looked at house by house
   for(const gd of GARDENS){const R=gd.r;const i0=Math.floor((gd.x-R-REG.x0)/CS),i1=Math.floor((gd.x+R-REG.x0)/CS),j0=Math.floor((gd.y-R-REG.y0)/CS),j1=Math.floor((gd.y+R-REG.y0)/CS);
     for(let j=Math.max(0,j0);j<=Math.min(CHH-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(CW-1,i1);i++){const k=j*CW+i,x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;if(COV[k]!==0&&Math.hypot(x-gd.x,y-gd.y)<R)COV[k]=C_GRASS}}
-  // cemeteries: each plot is flood-filled from its seed over the same ground, bounded by the drive roads and a box; mown lawn instead of wild ground
-  for(const CM of CEMS){if(!CM.box)continue;const [x0,x1,y0,y1]=CM.box;const ci=c=>Math.floor((c-REG.x0)/CS),cj=c=>Math.floor((c-REG.y0)/CS);const k0=cj(CM.seed[1])*CW+ci(CM.seed[0]);const want=COV[k0];const seen=new Set([k0]),q=[k0];
-    const wall=k=>{const i=k%CW,j=(k/CW)|0,x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;if(x<x0||x>x1||y<y0||y>y1)return true;if(COV[k]===0||COV[k]===C_PAVED||(COV[k]!==want&&COV[k]!==C_GRASS))return true;const nr=nearRoad(x,y,5,DRIVEF);return !!(nr&&nr.d<1.5)};
-    while(q.length&&seen.size<CM.max){const k=q.pop();for(const d of [1,-1,CW,-CW]){const n2=k+d;if(n2<0||n2>=CW*CHH||seen.has(n2))continue;seen.add(n2);if(wall(n2))continue;q.push(n2);CM.cells.add(n2)}}
-    CM.cells.add(k0);for(const k of CM.cells){COV[k]=C_GRASS;CEM_ALL.add(k)}
-    if(CM.ang==null){const nr=nearRoad(CM.seed[0],CM.seed[1],150,DRIVEF);CM.ang=nr?nr.a:0}}
+  // cemeteries: the plots traced from aerial photos become mown lawn instead of wild ground
+  for(const CM of CEMS)for(const poly of CM.polys||[]){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const [x,y] of poly){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    for(let j=Math.floor((y0-REG.y0)/CS);j<=Math.floor((y1-REG.y0)/CS);j++)for(let i=Math.floor((x0-REG.x0)/CS);i<=Math.floor((x1-REG.x0)/CS);i++){if(i<0||j<0||i>=CW||j>=CHH)continue;const k=j*CW+i;if(!COV[k]||COV[k]===C_PAVED)continue;if(!pipA(poly,REG.x0+(i+0.5)*CS,REG.y0+(j+0.5)*CS))continue;COV[k]=C_GRASS;CM.cells.add(k);CEM_ALL.add(k)}}
   // sports fields: level the ground and keep it clear grass
   for(const f of FIELDS){const ca=Math.cos(f.a),sa=Math.sin(f.a);let a=0,c=0;for(let u=-1;u<=1;u+=0.25)for(let v=-1;v<=1;v+=0.25){a+=groundAt(f.x+ca*u*f.L/2-sa*v*f.W/2,f.y+sa*u*f.L/2+ca*v*f.W/2);c++}f.h=a/c;
     const R=Math.hypot(f.L,f.W)/2+16;const i0=Math.floor((f.x-R-REG.x0)/CS),i1=Math.floor((f.x+R-REG.x0)/CS),j0=Math.floor((f.y-R-REG.y0)/CS),j1=Math.floor((f.y+R-REG.y0)/CS);
@@ -234,8 +231,21 @@ function polyDistF(P,x,y){let d=1e9;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2
 function inFort(x,y,m){if(x<400||x>600||y<-150||y>40)return false;return pipF(FORT.outer,x,y)||(m>0&&polyDistF(FORT.outer,x,y)<m)}
 // Petersberg's football pitch, east of Petersbergsvägen
 const FIELDS=[{x:-1345,y:-222,L:80,W:50,a:-0.42}];
-// Vaxholm's cemetery by Kronudden, the smaller old one in town, and the cholera graves in the forest (a few stones, no lawn)
-const CEMS=[{seed:[-865,-444],box:[-1240,-700,-520,-250],ang:0.165,max:6000,cells:new Set()},{seed:[-226,-82],box:[-330,-120,-190,30],ang:null,max:1400,cells:new Set()},{seed:[-657,-423],ang:0.4,cholera:true,r:13,n:17,cells:new Set()}];
+// cemeteries traced from aerial photos (outline, grave areas, walls and hedges): Vaxholm's cemetery on the road north-west of town, the churchyard by Vaxholm church, and the cholera graves in the forest
+function pipA(poly,x,y){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+const CEM_ROAD=[[-982,-474],[-957,-481],[-918,-484],[-867,-485],[-842,-483],[-816,-480],[-795,-474],[-775,-463],[-759,-450],[-748,-434],[-743,-418]];
+const CEMS=[{seed:[-865,-444],polys:[[...CEM_ROAD,[-752,-410],[-812,-421],[-821,-404],[-822,-352],[-868,-352],[-872,-405],[-905,-412],[-980,-412],[-990,-440]]],
+    zones:[{poly:[...CEM_ROAD.map(([x,y])=>[x,y+3]),[-746,-417],[-809,-437],[-856,-443],[-907,-454],[-954,-461],[-984,-466]],ang:0.08,du:3.1,dv:4.3,keep:0.5,st:'kerb'},
+      {poly:[[-862,-434],[-830,-431],[-830,-414],[-862,-414]],ang:0.08,du:3.1,dv:4.2,keep:0.55,st:'kerb'},
+      {poly:[[-866,-411],[-826,-411],[-824,-357],[-861,-357]],ang:0.05,du:3.2,dv:4.6,keep:0.38,st:'kerb'},
+      {poly:[[-982,-460],[-951,-456],[-951,-445],[-982,-447]],ang:0.12,du:3.2,dv:4.4,keep:0.35,st:'kerb'}],
+    walls:[{pts:CEM_ROAD.slice(0,3),h:0.55,w:0.45,col:0x8a8880},{pts:CEM_ROAD.slice(3,8),h:0.55,w:0.45,col:0x8a8880},{pts:CEM_ROAD.slice(8),h:0.55,w:0.45,col:0x8a8880}],cells:new Set()},
+  {seed:[-276,-95],polys:[[[-289,-121],[-262,-121],[-262,-69],[-289,-69]],[[-248,-122],[-193,-122],[-193,-98],[-248,-101]]],
+    zones:[{poly:[[-285,-118],[-265.5,-118],[-265.5,-108],[-285,-108]],ang:Math.PI/2,du:1.2,dv:2.35,keep:0.85,st:'plain'},{poly:[[-285,-106],[-268.5,-106],[-268.5,-96],[-285,-96]],ang:Math.PI/2,du:1.2,dv:2.35,keep:0.85,st:'plain'},
+      {poly:[[-285,-94],[-268,-94],[-268,-83.5],[-285,-83.5]],ang:Math.PI/2,du:1.2,dv:2.35,keep:0.85,st:'plain'},{poly:[[-281.5,-82],[-266.5,-82],[-266.5,-71.5],[-281.5,-71.5]],ang:Math.PI/2,du:1.2,dv:2.35,keep:0.85,st:'plain'},
+      {poly:[[-246,-120],[-196,-120],[-196,-100],[-246,-103]],scatter:34,sp:2.6,ang:Math.PI/2,st:'old'}],
+    walls:[{pts:[[-287,-96],[-287,-120],[-263,-120],[-263,-99]],h:1.0,w:0.55,col:0x2f4a22},{pts:[[-263,-92],[-263,-70],[-287,-70],[-287,-92]],h:1.0,w:0.55,col:0x2f4a22}],cells:new Set()},
+  {seed:[-657,-423],ang:0.4,cholera:true,r:13,n:17,cells:new Set()}];
 const CEM=CEMS[0],CEM_ALL=new Set();function inCem(x,y){const i=Math.floor((x-REG.x0)/CS),j=Math.floor((y-REG.y0)/CS);return i>=0&&j>=0&&i<CW&&j<CHH&&CEM_ALL.has(j*CW+i)}
 const GARDENS=[{x:3574,y:1095,r:19}];function inGarden(x,y,m){m=m||0;for(const g of GARDENS)if(Math.hypot(x-g.x,y-g.y)<g.r+m)return g;return null}
 function inField(x,y,m){m=m||0;for(const f of FIELDS){const dx=x-f.x,dy=y-f.y,ca=Math.cos(f.a),sa=Math.sin(f.a);if(Math.abs(dx*ca+dy*sa)<f.L/2+4+m&&Math.abs(-dx*sa+dy*ca)<f.W/2+4+m)return f}return null}

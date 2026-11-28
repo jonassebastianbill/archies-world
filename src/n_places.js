@@ -404,18 +404,19 @@ function makeWoodenShip(x,y,a){const g=new THREE.Group();const tar=mat(0x2a1f18,
   const merged=mergeStatic(g);rest.add(merged);lines.forEach(o=>rest.add(o));rest.position.set(x,0,y);rest.rotation.y=-a;scene.add(rest);SHIP.g=rest;SHIP.x=x;SHIP.y=y;SHIP.a=a;SHIP_OBST.push({x,y,a,L:12.8,W:3.4})}
 function inShip(x,y,m){for(const o of SHIP_OBST){const dx=x-o.x,dy=y-o.y,c=Math.cos(o.a),s=Math.sin(o.a);const u=dx*c+dy*s,v=-dx*s+dy*c;const L=o.L+(m||0),W=o.W+(m||0);if((u*u)/(L*L)+(v*v)/(W*W)<1)return true}return false}
 // ---------- the cemetery: rows of headstones on the lawn between the gravel paths, each with a planted bed; a few with flowers ----------
-function makeCemetery(CM){const old=!!CM.cholera;if(!old&&!CM.cells.size)return;const th=CM.ang,ca=Math.cos(th),sa=Math.sin(th);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
-  for(const k of CM.cells){const x=REG.x0+(k%CW+0.5)*CS,y=REG.y0+(((k/CW)|0)+0.5)*CS;const u=x*ca+y*sa,v=-x*sa+y*ca;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
-  // trees that grow there (from the normal tree placement) keep a little space round their trunks
-  const [sx,sy]=CM.seed,inside=old?(x,y)=>Math.hypot(x-sx,y-sy)<CM.r+2:(x,y)=>inCem(x,y);const trees=[];{let bx0=sx-CM.r-4,bx1=sx+CM.r+4,by0=sy-CM.r-4,by1=sy+CM.r+4;if(!old){bx0=by0=1e9;bx1=by1=-1e9;for(const k of CM.cells){const x=REG.x0+(k%CW)*CS,y=REG.y0+((k/CW)|0)*CS;bx0=Math.min(bx0,x);bx1=Math.max(bx1,x+CS);by0=Math.min(by0,y);by1=Math.max(by1,y+CS)}}
-    for(let i=Math.floor(bx0/TS);i<=Math.floor(bx1/TS);i++)for(let j=Math.floor(by0/TS);j<=Math.floor(by1/TS);j++)for(const t of placeTrees(i,j))if(inside(t.x,t.y))trees.push(t)}
-  const rx=mulberry32(old?1834:1658+Math.round(sx));const spots=[];let row=0;
-  // the cholera graves: a few stones scattered under the trees, no rows, no lawn
-  if(old){for(let k=0;k<400&&spots.length<CM.n;k++){const a=rx()*TAU,r=Math.sqrt(rx())*CM.r;const x=sx+Math.cos(a)*r,y=sy+Math.sin(a)*r;if(groundAt(x,y)<0.5||buildingAt(x,y,1.5))continue;const nr=nearRoad(x,y,4,null);if(nr&&nr.d<1.2)continue;
-    if(trees.some(t=>Math.hypot(t.x-x,t.y-y)<1.3)||spots.some(o=>Math.hypot(o.x-x,o.y-y)<2.3))continue;spots.push({x,y,r:0.52+rx()*0.48,r2:0.5+rx()*0.5,r3:rx(),tw:(rx()-0.5)*0.7})}u1=v1=-1e9}
-  for(let v=v0+3;v<v1-2;v+=3.3,row++){if(row%6===5)continue;let col=0;for(let u=u0+2;u<u1-2;u+=1.55,col++){if(col%16===15)continue;
-    const x=u*ca-v*sa,y=u*sa+v*ca;if(!inCem(x,y)||!inCem(x+ca*1.5,y+sa*1.5)||!inCem(x-ca*1.5,y-sa*1.5))continue;const nr=nearRoad(x,y,4,null);if(nr&&nr.d<1.1)continue;if(buildingAt(x,y,1.4))continue;
-    if(trees.some(t=>Math.hypot(t.x-x,t.y-y)<(t.sp===5?1.4:1.6)))continue;if(rx()<0.22)continue;spots.push({x,y,r:rx(),r2:rx(),r3:rx()})}}
+function makeCemetery(CM){const old=!!CM.cholera;const [sx,sy]=CM.seed;const rx=mulberry32(1658+Math.round(sx));const spots=[];
+  // the area to look for trees in: the traced outline, or a circle round the cholera stones
+  const inside=old?(x,y)=>Math.hypot(x-sx,y-sy)<CM.r+2:(x,y)=>CM.polys.some(p=>pipA(p,x,y));let bx0=sx-(CM.r||0)-4,bx1=sx+(CM.r||0)+4,by0=sy-(CM.r||0)-4,by1=sy+(CM.r||0)+4;
+  if(!old)for(const p of CM.polys)for(const [x,y] of p){bx0=Math.min(bx0,x);bx1=Math.max(bx1,x);by0=Math.min(by0,y);by1=Math.max(by1,y)}
+  const trees=[];for(let i=Math.floor(bx0/TS);i<=Math.floor(bx1/TS);i++)for(let j=Math.floor(by0/TS);j<=Math.floor(by1/TS);j++)for(const t of placeTrees(i,j))if(inside(t.x,t.y))trees.push(t);
+  const ok=(x,y,tc)=>{if(groundAt(x,y)<0.5||buildingAt(x,y,1.4))return false;const nr=nearRoad(x,y,4,null);if(nr&&nr.d<1.1)return false;return !trees.some(t=>Math.hypot(t.x-x,t.y-y)<tc)};
+  if(old){for(let k=0;k<400&&spots.length<CM.n;k++){const a=rx()*TAU,r=Math.sqrt(rx())*CM.r;const x=sx+Math.cos(a)*r,y=sy+Math.sin(a)*r;if(!ok(x,y,1.3)||spots.some(o=>Math.hypot(o.x-x,o.y-y)<2.3))continue;spots.push({x,y,th:CM.ang+(rx()-0.5)*0.7,st:'old',r:rx(),r2:rx(),r3:rx()})}}
+  for(const Z of CM.zones||[]){const th=Z.ang,ca=Math.cos(th),sa=Math.sin(th);
+    if(Z.scatter){let zx0=1e9,zx1=-1e9,zy0=1e9,zy1=-1e9;for(const [x,y] of Z.poly){zx0=Math.min(zx0,x);zx1=Math.max(zx1,x);zy0=Math.min(zy0,y);zy1=Math.max(zy1,y)}let n=0;
+      for(let k=0;k<Z.scatter*40&&n<Z.scatter;k++){const x=zx0+rx()*(zx1-zx0),y=zy0+rx()*(zy1-zy0);if(!pipA(Z.poly,x,y)||!ok(x,y,1.4)||spots.some(o=>Math.hypot(o.x-x,o.y-y)<Z.sp))continue;spots.push({x,y,th:th+(rx()-0.5)*0.25,st:Z.st,r:rx(),r2:rx(),r3:rx()});n++}continue}
+    let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const [x,y] of Z.poly){const u=x*ca+y*sa,v=-x*sa+y*ca;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
+    const half=Z.st==='kerb'?1.1:0.75;
+    for(let v=v0+half+0.3;v<v1-half;v+=Z.dv)for(let u=u0+Z.du/2;u<u1;u+=Z.du){const x=u*ca-v*sa,y=u*sa+v*ca;if(!pipA(Z.poly,x,y)||!pipA(Z.poly,x+sa*half,y-ca*half)||!pipA(Z.poly,x-sa*half,y+ca*half))continue;if(rx()>Z.keep||!ok(x,y,Z.st==='kerb'?1.8:1.4))continue;spots.push({x,y,th,st:Z.st,r:rx(),r2:rx(),r3:rx()})}}
   // headstone shapes: rounded top, low wide slab, cross, pointed old stone
   const ext=(sh,d)=>{const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:6});g.translate(0,0,-d/2);return g};
   const shA=new THREE.Shape();shA.moveTo(-0.25,0);shA.lineTo(0.25,0);shA.lineTo(0.25,0.5);shA.absarc(0,0.5,0.25,0,Math.PI,false);shA.lineTo(-0.25,0);
@@ -423,19 +424,29 @@ function makeCemetery(CM){const old=!!CM.cholera;if(!old&&!CM.cells.size)return;
   const shD=new THREE.Shape();shD.moveTo(-0.22,0);shD.lineTo(0.22,0);shD.lineTo(0.22,0.75);shD.lineTo(0,0.98);shD.lineTo(-0.22,0.75);shD.lineTo(-0.22,0);
   const geos=[ext(shA,0.13),new THREE.BoxGeometry(0.85,0.42,0.17).translate(0,0.21,0),ext(shC,0.07),ext(shD,0.14)];
   const stoneM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.55,metalness:0.05});const bedM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95});const flM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.8});
-  const kinds=spots.map(s=>old?(s.r<0.66?2:s.r<0.88?3:0):s.r<0.52?0:s.r<0.8?1:s.r<0.9?2:3);const cnt=[0,0,0,0];kinds.forEach(k=>cnt[k]++);const IM=geos.map((g,i)=>{const m=new THREE.InstancedMesh(g,stoneM,Math.max(1,cnt[i]));m.castShadow=true;m.receiveShadow=true;m.count=0;return m});
-  const nFl=spots.filter(s=>s.r2<0.45).length*2;const bed=new THREE.InstancedMesh(new THREE.BoxGeometry(0.8,0.08,1.35),bedM,Math.max(1,spots.length));bed.receiveShadow=true;bed.count=0;
-  const fl=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.1,0),flM,Math.max(1,nFl));fl.count=0;
-  const MOSS=[[0.36,0.38,0.3],[0.42,0.42,0.37],[0.3,0.31,0.27],[0.46,0.44,0.38],[0.33,0.36,0.29]],STONE=[[0.55,0.55,0.55],[0.42,0.42,0.44],[0.12,0.12,0.13],[0.62,0.5,0.46],[0.7,0.68,0.64],[0.32,0.3,0.3]],BED=[[0.22,0.16,0.11],[0.6,0.58,0.54],[0.18,0.3,0.13]],FL=[[0.85,0.12,0.12],[0.95,0.85,0.2],[0.95,0.95,0.92],[0.9,0.45,0.6],[0.55,0.3,0.75]];
-  const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),Sc=new THREE.Vector3(),C=new THREE.Color(),E=new THREE.Euler();const face=Math.atan2(ca,-sa);
-  spots.forEach((s,i)=>{const k=kinds[i];const g=groundAt(s.x,s.y);// stone at the head of the plot, the bed in front of it
-    const hx=s.x+sa*0.7,hy=s.y-ca*0.7;const lean=old?(s.r3-0.5)*0.45:k===3?(s.r3-0.5)*0.16:(s.r3-0.5)*0.04;E.set(lean,-th+(s.tw||0),old?(s.r2-0.75)*0.3:0,'YXZ');Q.setFromEuler(E);const sc=0.85+s.r2*0.35;Sc.set(sc,sc*(k===1?1:0.9+s.r3*0.3),sc);V.set(hx,groundAt(hx,hy)-0.04,hy);M4.compose(V,Q,Sc);
-    const m=IM[k];m.setMatrixAt(m.count,M4);const sc2=old?(k===2?[0.11,0.09,0.08]:MOSS[Math.floor(s.r3*MOSS.length)]):k===2?(s.r3<0.5?[0.12,0.11,0.1]:[0.93,0.92,0.9]):STONE[Math.floor(s.r3*STONE.length)];C.setRGB(sc2[0],sc2[1],sc2[2]);m.setColorAt(m.count,C);m.count++;if(old)return;
-    E.set(0,-th,0);Q.setFromEuler(E);V.set(s.x-sa*0.1,g+0.0,s.y+ca*0.1);Sc.set(1,1,1);M4.compose(V,Q,Sc);bed.setMatrixAt(bed.count,M4);const b=BED[s.r2<0.45?0:s.r2<0.75?1:2];C.setRGB(b[0],b[1],b[2]);bed.setColorAt(bed.count,C);bed.count++;
-    if(s.r2<0.45)for(let f=0;f<2;f++){const fx=s.x-sa*(0.0+f*0.35)+ca*(f?0.18:-0.15),fy=s.y+ca*(0.0+f*0.35)+sa*(f?0.18:-0.15);V.set(fx,g+0.1,fy);Sc.set(1,0.7,1);M4.compose(V,Q,Sc);fl.setMatrixAt(fl.count,M4);const c=FL[Math.floor(((s.r3*7+f*0.37)%1)*FL.length)];C.setRGB(c[0],c[1],c[2]);fl.setColorAt(fl.count,C);fl.count++}});
-  const grp=new THREE.Group();for(const m of [...IM,bed,fl]){if(m.instanceColor)m.instanceColor.needsUpdate=true;m.instanceMatrix.needsUpdate=true;m.frustumCulled=false;grp.add(m)}scene.add(grp);CM.g=grp;CM.graves=spots.length;if(old)grp.add(choleraStone(sx,sy,th));
-  // a name on the map and a quiet place to sit
-  let cx=0,cy=0;for(const s of spots){cx+=s.x;cy+=s.y}if(spots.length){cx/=spots.length;cy/=spots.length}CM.cx=cx;CM.cy=cy}
+  const kinds=spots.map(s=>s.st==='old'?(s.r<0.6?2:s.r<0.85?3:0):s.st==='kerb'?(s.r<0.6?0:s.r<0.85?1:s.r<0.93?2:3):(s.r<0.5?0:s.r<0.85?1:s.r<0.93?2:3));const cnt=[0,0,0,0];kinds.forEach(k=>cnt[k]++);
+  const IM=geos.map((g,i)=>{const m=new THREE.InstancedMesh(g,stoneM,Math.max(1,cnt[i]));m.castShadow=true;m.receiveShadow=true;m.count=0;return m});
+  const nK=spots.filter(s=>s.st==='kerb').length,nB=spots.filter(s=>s.st!=='old').length;
+  const kerb=new THREE.InstancedMesh(new THREE.BoxGeometry(1.35,0.14,2.25),bedM,Math.max(1,nK));kerb.receiveShadow=true;kerb.count=0;
+  const bed=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),bedM,Math.max(1,nB));bed.receiveShadow=true;bed.count=0;
+  const fl=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.1,0),flM,Math.max(1,nB*2));fl.count=0;
+  const MOSS=[[0.36,0.38,0.3],[0.42,0.42,0.37],[0.3,0.31,0.27],[0.46,0.44,0.38],[0.33,0.36,0.29]],STONE=[[0.55,0.55,0.55],[0.42,0.42,0.44],[0.12,0.12,0.13],[0.62,0.5,0.46],[0.7,0.68,0.64],[0.32,0.3,0.3]],GRAV=[[0.34,0.31,0.26],[0.27,0.25,0.21],[0.07,0.14,0.04]],BED=[[0.22,0.16,0.11],[0.24,0.34,0.15],[0.6,0.58,0.54]],FL=[[0.85,0.12,0.12],[0.95,0.85,0.2],[0.95,0.95,0.92],[0.9,0.45,0.6],[0.55,0.3,0.75]];
+  const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),Sc=new THREE.Vector3(),C=new THREE.Color(),E=new THREE.Euler();
+  spots.forEach((s,i)=>{const k=kinds[i],th=s.th,ca=Math.cos(th),sa=Math.sin(th);const g=groundAt(s.x,s.y);const o=s.st==='old',kb=s.st==='kerb';
+    // the stone stands at the head of the plot, the bed (or a kerbed gravel plot) in front of it
+    const off=kb?1.0:0.7;const hx=s.x+sa*off,hy=s.y-ca*off;const lean=o?(s.r3-0.5)*0.45:k===3?(s.r3-0.5)*0.16:(s.r3-0.5)*0.04;E.set(lean,-th,o?(s.r2-0.75)*0.3:0,'YXZ');Q.setFromEuler(E);const sc=(kb?0.95:0.85)+s.r2*0.35;Sc.set(sc,sc*(k===1?1:0.9+s.r3*0.3),sc);V.set(hx,groundAt(hx,hy)-0.04,hy);M4.compose(V,Q,Sc);
+    const m=IM[k];m.setMatrixAt(m.count,M4);const sc2=o?(k===2?[0.11,0.09,0.08]:MOSS[Math.floor(s.r3*MOSS.length)]):k===2?(s.r3<0.5?[0.12,0.11,0.1]:[0.93,0.92,0.9]):STONE[Math.floor(s.r3*STONE.length)];C.setRGB(sc2[0],sc2[1],sc2[2]);m.setColorAt(m.count,C);m.count++;if(o)return;
+    E.set(0,-th,0);Q.setFromEuler(E);
+    if(kb){V.set(s.x-sa*0.05,g-0.02,s.y+ca*0.05);Sc.set(1,1,1);M4.compose(V,Q,Sc);kerb.setMatrixAt(kerb.count,M4);const kc=0.2+s.r3*0.12;C.setRGB(kc,kc,kc*0.96);kerb.setColorAt(kerb.count,C);kerb.count++;
+      V.set(s.x-sa*0.05,g+0.005,s.y+ca*0.05);Sc.set(1.15,0.13,2.05);M4.compose(V,Q,Sc);bed.setMatrixAt(bed.count,M4);const b=GRAV[s.r2<0.55?0:s.r2<0.8?1:2];C.setRGB(b[0],b[1],b[2]);bed.setColorAt(bed.count,C);bed.count++}
+    else{V.set(s.x-sa*0.1,g,s.y+ca*0.1);Sc.set(0.8,0.08,1.35);M4.compose(V,Q,Sc);bed.setMatrixAt(bed.count,M4);const b=BED[s.r2<0.45?0:s.r2<0.75?1:2];C.setRGB(b[0],b[1],b[2]);bed.setColorAt(bed.count,C);bed.count++}
+    if(s.r2<0.45)for(let f=0;f<2;f++){const fx=hx-sa*(0.3+f*0.2)+ca*(f?0.18:-0.15),fy=hy+ca*(0.3+f*0.2)+sa*(f?0.18:-0.15);V.set(fx,g+0.12,fy);Sc.set(1,0.7,1);M4.compose(V,Q,Sc);fl.setMatrixAt(fl.count,M4);const c=FL[Math.floor(((s.r3*7+f*0.37)%1)*FL.length)];C.setRGB(c[0],c[1],c[2]);fl.setColorAt(fl.count,C);fl.count++}});
+  // low stone walls along the road and clipped hedges round the churchyard blocks
+  const segs=[];for(const W of CM.walls||[])for(let i=0;i+1<W.pts.length;i++)segs.push([W.pts[i],W.pts[i+1],W]);
+  const wall=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.9}),Math.max(1,segs.length));wall.castShadow=true;wall.receiveShadow=true;wall.count=0;
+  for(const [a,b,W] of segs){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;const g=Math.min(groundAt(a[0],a[1]),groundAt(b[0],b[1]),groundAt(mx,my));E.set(0,-Math.atan2(b[1]-a[1],b[0]-a[0]),0);Q.setFromEuler(E);V.set(mx,g+W.h/2-0.1,my);Sc.set(L+W.w,W.h+0.2,W.w);M4.compose(V,Q,Sc);wall.setMatrixAt(wall.count,M4);C.setHex(W.col);wall.setColorAt(wall.count,C);wall.count++}
+  const grp=new THREE.Group();for(const m of [...IM,kerb,bed,fl,wall]){if(m.instanceColor)m.instanceColor.needsUpdate=true;m.instanceMatrix.needsUpdate=true;m.frustumCulled=false;grp.add(m)}scene.add(grp);CM.g=grp;CM.graves=spots.length;if(old)grp.add(choleraStone(sx,sy,CM.ang));
+  let cx=0,cy=0;for(const s of spots){cx+=s.x;cy+=s.y}if(spots.length){cx/=spots.length;cy/=spots.length}else{cx=sx;cy=sy}CM.cx=cx;CM.cy=cy}
 // a rough memorial stone with a small iron plate, in the middle of the cholera graves
 function choleraStone(x,y,th){const g=new THREE.Group();const rk=new THREE.Mesh(new THREE.DodecahedronGeometry(0.6,1),mat(0x6e6c64,{roughness:0.95}));rk.scale.set(1.15,1.05,0.6);rk.position.y=0.45;rk.castShadow=true;g.add(rk);
   const cv=document.createElement('canvas');cv.width=256;cv.height=128;const c=cv.getContext('2d');c.fillStyle='#2a2622';c.fillRect(0,0,256,128);c.strokeStyle='#7a6a52';c.lineWidth=5;c.strokeRect(6,6,244,116);c.fillStyle='#c8b48a';c.textAlign='center';c.font='bold 26px Georgia,serif';c.fillText('HÄR VILA',128,44);c.font='bold 22px Georgia,serif';c.fillText('KOLERANS',128,76);c.fillText('OFFER',128,104);
