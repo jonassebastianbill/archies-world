@@ -47,6 +47,26 @@ const JPB={
 // Jonas's jetty: stem start S0, direction f (south-south-east), r = to the right when walking out, S1 = far end of the stem
 const JPIER=(()=>{const f=[0.5,0.866],r=[-0.866,0.5],S0=[1234.8,-671],L=36;return {f,r,S0,S1:[S0[0]+f[0]*L,S0[1]+f[1]*L]}})();
 // buildings the map data had in the wrong place or missing: remove these centroids, add these rectangles
+// town blocks the map data drew as one long footprint, cut into the separate houses they really are (Street View used only as a visual reference).
+// a..b is the long axis of the block; cuts are distances along it; each part gets its own wall/roof colour, height and roof.
+const BSPLIT=[
+  // Hamngatan, south-west side: a pale yellow plaster house, a grey-brown stucco one, then the long buff brick block with the red tile roof
+  {x:76,y:14,a:[29.5,-28.4],b:[113.6,21.9],cuts:[10,27],parts:[{wall:'pyellow',roofc:'tile',kind:'apt',wallH:8.75,pitch:30,roof:'hip'},{wall:'stucco',roofc:'tile',kind:'apt',wallH:8.75,pitch:28,roof:'hip'},{wall:'buff',roofc:'tile',kind:'apt',wallH:8.75,pitch:27,roof:'hip'}]},
+  // Hamngatan, north-east side: red brick with navy balconies, white plaster, red brick again, white plaster at the hotel end
+  {x:157,y:25,a:[133.1,3.3],b:[185.5,35.7],cuts:[10,24,46],parts:[{wall:'redbrick',roofc:'black',kind:'apt',wallH:11.6,pitch:14},{wall:'white',roofc:'black',kind:'apt',wallH:8.75,pitch:12},{wall:'redbrick',roofc:'black',kind:'apt',wallH:11.6,pitch:14},{wall:'white',roofc:'black',kind:'apt',wallH:8.75,pitch:12}]},
+  // the north end of Hamngatan towards Trädgårdsgatan: a row of pale yellow, ochre and cream plaster houses, three storeys
+  {x:-76,y:-78,a:[-88,-97],b:[-10,-47],cuts:[18,36,54,72],parts:[{wall:'ochre',roofc:'black',kind:'apt',wallH:8.75,pitch:30},{wall:'cream',roofc:'redm',kind:'apt',wallH:8.75,pitch:30},{wall:'pyellow',roofc:'black',kind:'apt',wallH:8.75,pitch:30},{wall:'salmon',roofc:'black',kind:'apt',wallH:8.75,pitch:30},{wall:'pyellow',roofc:'dgrey',kind:'apt',wallH:8.75,pitch:30}]}];
+// cut a polygon with the half-plane u·p <= d (keep) or >= d
+function clipHalf(P,ux,uy,d,less){const out=[];const n=P.length>>1;for(let i=0;i<n;i++){const j=(i+1)%n;const ax=P[2*i],ay=P[2*i+1],bx=P[2*j],by=P[2*j+1];const da=(ax*ux+ay*uy-d)*(less?1:-1),db=(bx*ux+by*uy-d)*(less?1:-1);
+  if(da<=0)out.push(ax,ay);if((da<0&&db>0)||(da>0&&db<0)){const t=da/(da-db);out.push(ax+(bx-ax)*t,ay+(by-ay)*t)}}return out}
+function splitBld(bd,sp){const L=Math.hypot(sp.b[0]-sp.a[0],sp.b[1]-sp.a[1]),ux=(sp.b[0]-sp.a[0])/L,uy=(sp.b[1]-sp.a[1])/L;const d0=sp.a[0]*ux+sp.a[1]*uy;const edges=[-1e9,...sp.cuts.map(c=>d0+c),1e9];
+  for(let k=0;k+1<edges.length;k++){let P=Array.from(bd.pts);P=clipHalf(P,ux,uy,edges[k],false);P=clipHalf(P,ux,uy,edges[k+1],true);
+    // drop repeated points
+    const Q=[];for(let i=0;i<P.length;i+=2){const m=Q.length;if(m&&Math.hypot(Q[m-2]-P[i],Q[m-1]-P[i+1])<0.05)continue;Q.push(P[i],P[i+1])}if(Q.length>4&&Math.hypot(Q[0]-Q[Q.length-2],Q[1]-Q[Q.length-1])<0.05){Q.pop();Q.pop()}
+    const n=Q.length>>1;if(n<3)continue;let A=0;for(let i=0;i<n;i++){const j=(i+1)%n;A+=Q[2*i]*Q[2*j+1]-Q[2*j]*Q[2*i+1]}A/=2;if(A<6)continue;
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,cx=0,cy=0;for(let i=0;i<n;i++){const x=Q[2*i],y=Q[2*i+1];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);cx+=x;cy+=y}cx/=n;cy/=n;
+    const nb=Object.assign({},bd,{i:BLD.length,pts:new Float32Array(Q),n,area:A,cx,cy,x0,y0,x1,y1,levels:0,height:0,roof:'',seed:hashStr(cx.toFixed(1)+','+cy.toFixed(1)),ov:sp.parts[Math.min(k,sp.parts.length-1)],part:k});
+    BLD.push(nb);gridAdd(bGrid,BG,x0,y0,x1,y1,nb.i)}}
 const BFIX={del:[[1200,-734],[1213,-732],[1218,-720],[1189,-677],[1260,-716]],
   add:[{x:1178.3,y:-698.8,a:0.454,r:[-5.6,-4.4,5.6,4.4],ov:{wall:'white',roofc:'tile',roof:'hip',kind:'house',wallH:5.6,pitch:30}},
     {x:1180.2,y:-712.5,a:-0.09,r:[-2.3,-2.3,2.3,2.3],ov:{wall:'falu',roofc:'tile',kind:'shed',wallH:2.4,pitch:26}},
@@ -137,6 +157,7 @@ function decodeWorld(d,progress){
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,cx=0,cy=0;for(let k=0;k<n;k++){const x=pts[2*k],y=pts[2*k+1];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);cx+=x;cy+=y}cx/=n;cy/=n;
     if(BFIX.del.some(q=>Math.hypot(q[0]-cx,q[1]-cy)<3))continue;
     const bd={i:BLD.length,type:b[0]===ml?'ml':sAt(b[0]),levels:b[1],height:b[2],roof:sAt(b[3]),name:sAt(b[4]),pts,n,area:A,cx,cy,x0,y0,x1,y1,seed:hashStr(cx.toFixed(1)+','+cy.toFixed(1))};
+    const sp=BSPLIT.find(q=>Math.hypot(q.x-cx,q.y-cy)<4);if(sp){splitBld(bd,sp);continue}
     BLD.push(bd);gridAdd(bGrid,BG,x0,y0,x1,y1,bd.i)}
   // hand-traced footprints (Jonas's place and the neighbours the map data had wrong or missing)
   const addRect=(c,r,extra)=>{const ca=Math.cos(c.a),sa=Math.sin(c.a);const pts=[];for(const [u,v] of [[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]])pts.push(c.x+u*ca-v*sa,c.y+u*sa+v*ca);
