@@ -301,6 +301,7 @@ function addCustomPlaces(){
   try{makeSubmarine(2233,-3259)}catch(e){console.error('sub',e)}
   for(const CM of CEMS)try{makeCemetery(CM)}catch(e){console.error("cemetery",e)}
   try{makeBadholmen()}catch(e){console.error('badholmen',e)}
+  try{makeChinese()}catch(e){console.error('chinese',e)}
   { const tx=272.6,ty=66.4;const h=BLD.find(b=>Math.hypot(b.cx-245,b.cy-52)<5);const H=h?styleOf(h).wallH:8.75;const t=makeTurret(H+0.4);t.position.set(tx,groundAt(tx,ty)-0.3,ty);scene.add(mergeStatic(t))}
 }
 // Söderhamnen quay: a granite wall traced along the waterline, with a flat cap and iron bollards
@@ -701,3 +702,33 @@ function updateBadholmen(){if(!BADH.lights)return;const d=Math.hypot(P.x-BADH.cx
   const t=CLOCK.t,beat=Math.floor(t*126/60),C=new THREE.Color();const bm=BADH.lights,n=BADH.base.length;
   for(let i=0;i<n;i++){const on=((i+beat)%3)!==0;C.setHex(BADH.base[(i+(beat>>2))%n]).multiplyScalar(on?1:0.25);bm.setColorAt(i,C)}bm.instanceColor.needsUpdate=true}
 function partyLevel(){if(!BADH.lights)return 0;const d=Math.hypot(P.x-BADH.cx,P.y-BADH.cy);return d>175?0:0.95*(1-sstep(28,175,d))}
+
+// ================= the Chinese restaurant at x -112, y -139 (Jonas): a red and gold sign, paper lanterns by the door =================
+const CHINA={x:-112,y:-139,bld:null};
+function makeChinese(){let b=buildingAt(CHINA.x,CHINA.y,0.5);if(!b){let bd=40;for(const o of BLD){const d=Math.hypot(o.cx-CHINA.x,o.cy-CHINA.y);if(d<bd){bd=d;b=o}}}if(!b)return;CHINA.bld=b;const st=styleOf(b);
+  // the front is the wall that faces the nearest road
+  const nr=nearRoad(b.cx,b.cy,80,null);const fx=nr?nr.x-b.cx:1,fy=nr?nr.y-b.cy:0,fl=Math.hypot(fx,fy)||1;const n=b.n,P2=b.pts;let E=null;
+  for(let i=0;i<n;i++){const j=(i+1)%n;const ax=P2[2*i],ay=P2[2*i+1],bx2=P2[2*j],by2=P2[2*j+1];const L=Math.hypot(bx2-ax,by2-ay);if(L<2.5)continue;let nx=(by2-ay)/L,ny=-(bx2-ax)/L;const mx=(ax+bx2)/2,my=(ay+by2)/2;if(buildingAt(mx+nx*0.6,my+ny*0.6,0)===b){nx=-nx;ny=-ny}
+    const sc=(nx*fx+ny*fy)/fl*Math.min(1,L/6);if(!E||sc>E.sc)E={sc,mx,my,nx,ny,L}}
+  if(!E)return;const f0=b.floor0!=null?b.floor0:groundAt(b.cx,b.cy)+0.4;const g=new THREE.Group();
+  // sign board: red with a gold border, gold letters
+  const W=Math.min(5.2,E.L*0.75),H=W*0.24;const cv=document.createElement('canvas');cv.width=1024;cv.height=Math.round(1024*H/W);const c=cv.getContext('2d');
+  c.fillStyle='#a8141c';c.fillRect(0,0,cv.width,cv.height);c.strokeStyle='#e8b830';c.lineWidth=12;c.strokeRect(14,14,cv.width-28,cv.height-28);c.lineWidth=3;c.strokeRect(32,32,cv.width-64,cv.height-64);
+  c.fillStyle='#f2c440';c.textAlign='center';c.textBaseline='middle';c.font=`bold ${Math.round(cv.height*0.42)}px Georgia,serif`;c.fillText('GYLLENE DRAKEN',cv.width/2,cv.height*0.42);
+  c.font=`${Math.round(cv.height*0.17)}px Georgia,serif`;c.fillText('KINESISK RESTAURANG · LUNCH 49:-',cv.width/2,cv.height*0.77);
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+  const sy=f0+Math.max(2.0,Math.min(st.wallH-0.7,2.45));const sg=new THREE.Group();sg.add(new THREE.Mesh(new THREE.BoxGeometry(W+0.12,H+0.12,0.08),mat(0x5a0a0e,{roughness:0.6})));
+  const fc=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshStandardMaterial({map:t,roughness:0.5,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0}));fc.position.z=0.045;sg.add(fc);CHINA.signMat=fc.material;
+  sg.position.set(E.mx+E.nx*0.1,sy,E.my+E.ny*0.1);sg.rotation.y=Math.atan2(E.nx,E.ny);g.add(sg);
+  // two red paper lanterns with gold tassels either side of the door
+  const lm=new THREE.MeshStandardMaterial({color:0xc81820,roughness:0.7,emissive:0xff3010,emissiveIntensity:0});CHINA.lanMat=lm;const gold=mat(0xd8a830,{roughness:0.4,metalness:0.6});const tx=-E.ny,ty=E.nx;
+  for(const s of [-1,1]){const x=E.mx+tx*s*1.3+E.nx*0.55,y=E.my+ty*s*1.3+E.ny*0.55,h=f0+2.0;const l=new THREE.Group();
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(0.24,14,10),lm);ball.scale.y=0.85;l.add(ball);for(const yy of [0.22,-0.22]){const cap=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,0.05,10),gold);cap.position.y=yy;l.add(cap)}
+    const ts=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.03,0.28,6),gold);ts.position.y=-0.38;l.add(ts);const rod=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.6,5),gold);rod.rotation.x=Math.PI/2;rod.position.set(0,0.3,-0.3);rod.rotation.y=0;l.add(rod);
+    l.position.set(x,h,y);l.rotation.y=Math.atan2(E.nx,E.ny);g.add(l)}
+  scene.add(g);CHINA.g=g;
+  // the door: step out from the front wall
+  let px=E.mx+E.nx*1.8,py=E.my+E.ny*1.8;for(let k=0;k<8&&buildingAt(px,py,0.4);k++){px+=E.nx;py+=E.ny}
+  POIS.push({kind:'chinese',name:'Gyllene Draken',x:px,y:py,r:6});CHINA.px=px;CHINA.py=py}
+function updateChinese(){if(!CHINA.g)return;const d=Math.hypot(P.x-CHINA.px,P.y-CHINA.py);CHINA.g.visible=d<900;const night=typeof S.time==='number'&&(S.time<5*60||S.time>21.5*60)?1:0.25;
+  CHINA.lanMat.emissiveIntensity=night*(1.6+Math.sin(CLOCK.t*1.3)*0.1);CHINA.signMat.emissiveIntensity=night*0.35}
