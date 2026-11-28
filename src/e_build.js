@@ -71,7 +71,7 @@ const OLDTOWN=(x,y)=>Math.hypot(x-60,y+20)<700&&x>-1300&&x<700&&y>-500&&y<600;
 const HOUSE_OV=[{x:1200,y:-733,skip:true},{x:1213,y:-732,skip:true},{x:1189,y:-677,wall:'ochre',roofc:'tile',wallH:3.6,pitch:42,kind:'house'},{x:1214,y:-682,wall:'yellow',roofc:'tile'},{x:1229,y:-696,wall:'yellow',roofc:'tile'},{x:1195,y:-711,skip:true},
   {x:1055,y:-654,wall:'falu',roofc:'tile',wallH:5.6,pitch:34},{x:1203,y:-776,skip:true},{x:896,y:-124,wall:'yellow',roofc:'dgrey'},{x:862,y:-104,wall:'yellow',roofc:'dgrey'},{x:820,y:-128,wall:'white',roofc:'dgrey',kind:'house',wallH:3.2,pitch:26},{x:245,y:52,wall:'cream',roofc:'slate',pitch:40,roof:'hip'},
   {x:112,y:102,wall:'blush',roofc:'dgrey',kind:'apt',wallH:8.75,pitch:36,balc:[1,0.15]},{x:101,y:123,wall:'blush',roofc:'dgrey',kind:'apt',wallH:8.75,pitch:36,balc:[0.8,0.6]},{x:116,y:64,wall:'white',roofc:'dgrey',kind:'apt',wallH:8.75,pitch:36,balc:[1,0.3]},{x:81,y:83,wall:'plaster',roofc:'dgrey',kind:'apt',wallH:8.75,pitch:30},{x:76,y:120,wall:'cream',roofc:'dgrey'},
-  {x:3575,y:1088,wall:'falu',roofc:'black',kind:'house',wallH:3.6,pitch:44,noChim:1},
+  {x:3575,y:1088,wall:'falu',roofc:'black',kind:'house',wallH:3.6,pitch:44,noChim:1},{x:1244,y:-738,wall:'white',roofc:'grey',roof:'hip',kind:'shed',wallH:2.4,pitch:30},
   {x:1093,y:-769,wall:'cream',roofc:'dgrey',kind:'house',wallH:5.6,pitch:46},{x:1173,y:-790,wall:'white',roofc:'black'},{x:1140,y:-788,wall:'white',roofc:'dgrey',pitch:22},{x:1119,y:-784,wall:'white',roofc:'dgrey'},
   {x:76,y:14,wall:'stone',roofc:'dgrey',kind:'apt',wallH:8.75,pitch:10},{x:85,y:-12,wall:'lblue',roofc:'black',kind:'house',wallH:5.6,pitch:32},{x:101,y:-9,wall:'grey',roofc:'black',kind:'house',wallH:5.6,pitch:32},{x:62,y:-32,wall:'white',roofc:'black',kind:'house',wallH:5.6,pitch:32}];
 function houseOv(b){for(const o of HOUSE_OV)if(Math.hypot(b.cx-o.x,b.cy-o.y)<4)return o;return null}
@@ -90,7 +90,8 @@ function styleOf(b){const r=mulberry32(b.seed);const t=b.type,A=b.area;const s={
   if(b.levels>0&&s.kind!=='shed'){s.wallH=b.levels*2.85+0.2}
   if(b.height>0){const rh=b.height-s.wallH;if(rh<0)s.wallH=Math.max(2.2,b.height*0.75)}
   if(b.roof==='flat')s.pitch=0;else if(b.roof==='hipped'||b.roof==='pyramidal')s.roof='hip';else if(b.roof==='gabled')s.roof='gable';
-  {const ov=houseOv(b);if(ov){if(ov.skip)s.kind='skip';if(ov.wall){s.wall=ov.wall;s.roofc=ov.roofc;if(s.kind==='shed')s.kind='house'}if(ov.kind)s.kind=ov.kind;if(ov.wallH)s.wallH=ov.wallH;if(ov.pitch)s.pitch=ov.pitch;if(ov.roof)s.roof=ov.roof;if(ov.noChim)s.noChim=1}}
+  {const ov=b.ov||houseOv(b);if(ov){if(ov.skip)s.kind='skip';if(ov.wall){s.wall=ov.wall;s.roofc=ov.roofc;if(s.kind==='shed')s.kind='house'}if(ov.kind)s.kind=ov.kind;if(ov.wallH)s.wallH=ov.wallH;if(ov.pitch)s.pitch=ov.pitch;if(ov.roof)s.roof=ov.roof;if(ov.noChim)s.noChim=1}}
+  if(b.custom)s.kind='skip';
   s.wc=lin(WALLC[s.wall]||WALLC.white);s.rc=lin(ROOFC[s.roofc]||ROOFC.black);
   // slight per-house colour variation
   const v=0.92+r()*0.14;s.wc=s.wc.map(x=>x*v);s.rr=r;return s}

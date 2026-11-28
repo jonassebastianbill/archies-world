@@ -94,7 +94,7 @@ function makeBoatFuel(){const g=new THREE.Group();const wood=mat(0x7a6248,{rough
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 
 function extraPOIMenu(p){if(eggMenu(p))return true;
-  if(p.kind==='fika'){openMenu({page:'ARCHIE-TEXT 121',title:tr('GÄSTSTUGAN','THE GUEST COTTAGE'),lines:[{t:tr('Kaffet står på värmeplattan och det ligger kanelbullar under en kökshandduk. En lapp: "Ta för dig, det är gratis."','The coffee is on the hot plate and there are cinnamon buns under a tea towel. A note: "Help yourself, it is free."'),sub:1}],opts:[
+  if(p.kind==='fika'){openMenu({page:'ARCHIE-TEXT 121',title:tr('LUSTHUSET','THE GAZEBO'),lines:[{t:tr('På bordet står en termos kaffe och det ligger kanelbullar under en kökshandduk. En lapp: "Ta för dig, det är gratis."','On the table there is a thermos of coffee and cinnamon buns under a tea towel. A note: "Help yourself, it is free."'),sub:1}],opts:[
     {t:tr('Ta en kopp kaffe','Take a cup of coffee'),f:()=>{closeMenu();give('mug');toast(tr('Fika','Fika'),tr('Gratis kaffe smakar alltid bäst.','Free coffee always tastes best.'))}},
     {t:tr('Ta en kanelbulle','Take a cinnamon bun'),f:()=>{closeMenu();give('bun');toast(tr('Fika','Fika'),tr('Nybakad. Av vem, undrar du.','Freshly baked. By whom, you wonder.'))}},
     {t:tr('Sätt dig på bänken en stund','Sit on the bench for a while'),f:()=>{closeMenu();advance(20);toast(tr('Fika','Fika'),tr('Du tittar ut över vattnet. Bastun guppar vid pontonen.','You look out over the water. The sauna bobs by the pontoon.'))}}]});return true}
@@ -319,15 +319,15 @@ function updateGrass(){if(!GRASS)initGrass();if(Math.hypot(P.x-grassAt.x,P.y-gra
   GRASS.count=c;GRASS.instanceMatrix.needsUpdate=true;GRASS.instanceColor.needsUpdate=true}
 
 // ---------- Jonas's place on Skarpö: gazebo, pontoon sauna, boats, the big house ----------
-const JP={house:{x:1200,y:-733},gazebo:{x:1195,y:-711},sauna:{x:1245,y:-615.5}};
+const JP={house:{x:1200,y:-733},gazebo:{x:1196,y:-710.5},sauna:{x:1245,y:-615.5}};
 function addJonasPlace(){
   POIS.push({kind:'home',name:tx(['Stora huset','The big house']),x:JP.house.x,y:JP.house.y,r:11,big:true});
-  POIS.push({kind:'fika',name:tx(['Gäststugan','The guest cottage']),x:1189,y:-677,r:9});
+  POIS.push({kind:'fika',name:tx(['Lusthuset','The gazebo']),x:JP.gazebo.x,y:JP.gazebo.y,r:3.6});
   POIS.push({kind:'sauna',name:tx(['Bastuflotten','The floating sauna']),x:JP.sauna.x,y:JP.sauna.y-3.4,r:3.2});
   const fl=makeVeh('boat',1248.7,-634,Math.PI/2,mulberry32(5));fl.model='Örnsvik Flamingo 60 hk';fl.col=0xf4f2ee;fl.own=true;fl.fuel=40;fl.max=60;vAdd(fl);VEH.push(fl);
   const ek=makeVeh('boat',1241.3,-641,Math.PI/2,mulberry32(6));ek.model='Eka';ek.col=0x2a5a9a;ek.own=true;ek.fuel=10;ek.max=10;vAdd(ek);VEH.push(ek);
   scene.add(makeGazebo(JP.gazebo.x,JP.gazebo.y));scene.add(makeSauna(JP.sauna.x,JP.sauna.y))}
-function makeGazebo(x,y){const g=new THREE.Group();const wht=mat(0xf2f0ea,{roughness:0.6}),blue=mat(0x2f5f9e,{roughness:0.55}),fl=mat(0xb8a890,{roughness:0.9});const N=10,R=2.4;
+function makeGazebo(x,y){const g=new THREE.Group();const wht=mat(0xf2f0ea,{roughness:0.6}),blue=mat(0x2f5f9e,{roughness:0.55}),fl=mat(0xb8a890,{roughness:0.9});const N=10,R=2.0;
   const base=new THREE.Mesh(new THREE.CylinderGeometry(R+0.15,R+0.25,0.45,32),mat(0x8a8a84,{roughness:0.95}));base.position.y=0.1;g.add(base);
   const floor=new THREE.Mesh(new THREE.CylinderGeometry(R,R,0.08,32),fl);floor.position.y=0.36;g.add(floor);
   for(let i=0;i<N;i++){const a=i/N*TAU;const px=Math.cos(a)*R*0.95,pz=Math.sin(a)*R*0.95;g.add(bx(0.13,2.4,0.13,wht,px,1.6,pz));

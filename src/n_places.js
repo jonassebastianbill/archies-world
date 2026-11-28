@@ -137,14 +137,134 @@ function placeOnFootprint(mk,x,y){const b=BLD.find(q=>Math.hypot(q.cx-x,q.cy-y)<
   if(W>L){const t=L;L=W;W=t;const nx=-uy,ny=ux;ux=nx;uy=ny}
   if(ux<0){ux=-ux;uy=-uy}
   let g=mk(L,W);let gmin=1e9;for(let i=0;i<b.n;i++)gmin=Math.min(gmin,groundAt(b.pts[2*i],b.pts[2*i+1]));g.position.set(cx,gmin,cy);g.rotation.y=-Math.atan2(uy,ux);g=mergeStatic(g);scene.add(g);return {g,ux,uy,cx,cy}}
+// ---------- Jonas's place, rebuilt from Google Earth's 3D view (visual reference only; shapes drawn by hand) ----------
+// footprints and frames are in JPB (b_core.js). Each builder works in its house's local frame: x along JPB.a, z across.
+function tileTexC(base,seed){const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,64,64);const r=mulberry32(seed||3);
+  for(let row=0;row<4;row++){x.fillStyle='rgba(0,0,0,0.25)';x.fillRect(0,row*16+13,64,3);for(let k=0;k<4;k++){const v=r();x.fillStyle=v<0.5?`rgba(0,0,0,${0.05+v*0.12})`:`rgba(255,220,200,${(v-0.5)*0.12})`;x.fillRect(k*16+(row%2)*8,row*16,15,13)}}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t}
+function verandaTex(){const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');x.fillStyle='#f4f2ec';x.fillRect(0,0,64,128);
+  x.fillStyle='#26323c';for(const [y0,y1] of [[14,70],[76,96]])for(let i=0;i<2;i++)x.fillRect(5+i*29,y0,25,y1-y0);x.fillStyle='rgba(255,255,255,0.18)';x.fillRect(8,16,6,50);x.fillRect(37,16,6,50);
+  x.fillStyle='#e8e4da';x.fillRect(0,100,64,28);x.fillStyle='rgba(0,0,0,0.08)';for(let i=0;i<64;i+=8)x.fillRect(i,100,1,28);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t}
+function garageDoorTex(){const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.fillStyle='#e9e7e0';x.fillRect(0,0,64,64);x.fillStyle='rgba(0,0,0,0.16)';for(let i=1;i<5;i++)x.fillRect(0,i*13,64,2);x.fillStyle='rgba(0,0,0,0.07)';for(let i=0;i<64;i+=4)x.fillRect(i,0,1,64);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+// window turned to face any direction (yaw: 0 faces local +z)
+function winYaw(g,x,y,z,w,h,yaw,fr,big){const t=new THREE.Group();addWin(t,0,0,0,w,h,'z',fr,big);t.position.set(x,y,z);t.rotation.y=yaw;g.add(t)}
+// a gambrel-roofed body: ridge along local z (length L), width W along x, walls H high on a plinth P0
+function gamBody(L,W,o){const g=new THREE.Group();const wallM=new THREE.MeshStandardMaterial({map:panelTex(o.wall),roughness:0.85});const wh=mat(0xf6f4ee,{roughness:0.6});
+  const tile=new THREE.MeshStandardMaterial({map:tileTexC(o.tile,o.seed),roughness:0.85});const P0=o.P0,H=o.H,h1=o.h1,h2=o.h2,in1=o.in1,hw=W/2,ov=0.4,LL=L+ov*2;
+  g.add(bx(W+0.12,P0+1.6,L+0.12,mat(0x6c6862,{roughness:0.95}),0,P0/2-0.8,0));
+  g.add(texBox(W,H,L,wallM,0,P0+H/2,0,1,1));
+  const prof=new THREE.Shape();prof.moveTo(-hw,0);prof.lineTo(hw,0);prof.lineTo(hw-in1,h1);prof.lineTo(0,h1+h2);prof.lineTo(-hw+in1,h1);prof.lineTo(-hw,0);
+  for(const sz of [-1,1]){const m=new THREE.Mesh(new THREE.ShapeGeometry(prof),wallM);m.position.set(0,P0+H,sz*(L/2+0.005));if(sz<0)m.rotation.y=Math.PI;g.add(m)}
+  const slab=(sx,x0,y0,x1,y1,ext)=>{const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy),s=l+ext;const geo=new THREE.BoxGeometry(s,0.09,LL);const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++){const a=uv.getX(i),b=uv.getY(i);uv.setXY(i,b*LL/0.6,a*s/0.6)}
+    const m=new THREE.Mesh(geo,tile);m.rotation.z=Math.atan2(dy,dx);const nx=sx*dy/l,ny=-sx*dx/l;m.position.set((x0+x1)/2-dx/l*(ext/2-0.05)+nx*0.05,P0+H+(y0+y1)/2-dy/l*(ext/2-0.05)+ny*0.05,0);m.castShadow=true;m.receiveShadow=true;g.add(m)};
+  for(const sx of [-1,1]){slab(sx,sx*hw,0,sx*(hw-in1),h1,0.45);slab(sx,sx*(hw-in1),h1,0,h1+h2,0.12)}
+  g.add(bx(0.24,0.14,LL,mat(0x5a2a22,{roughness:0.8}),0,P0+H+h1+h2+0.06,0));
+  for(const sz of [-1,1]){const z=sz*(L/2+0.09);const seg=(x0,y0,x1,y1)=>{const l=Math.hypot(x1-x0,y1-y0);const b=bx(l+0.1,0.2,0.08,wh,(x0+x1)/2,P0+H+(y0+y1)/2,z);b.rotation.z=Math.atan2(y1-y0,x1-x0);g.add(b)};
+    seg(-hw-0.15,-0.06,-hw+in1,h1);seg(-hw+in1,h1,0,h1+h2);seg(0,h1+h2,hw-in1,h1);seg(hw-in1,h1,hw+0.15,-0.06);
+    for(const sx of [-1,1])g.add(bx(0.18,H,0.18,wh,sx*W/2,P0+H/2,sz*L/2))}
+  for(const sx of [-1,1])g.add(bx(0.07,0.26,L,wh,sx*(W/2+0.04),P0+H-0.13,0));
+  g.add(bx(W+0.2,0.16,0.07,wh,0,P0+H+0.02,L/2+0.04));g.add(bx(W+0.2,0.16,0.07,wh,0,P0+H+0.02,-L/2-0.04));
+  return g}
+// the big house (nr 10): two-storey ochre villa, gambrel roof gable to the drive, glazed bay with a balcony and wide white stairs,
+// a two-storey west wing ending in a round bay, and a lower east wing
+function makeHouse10(){const g=new THREE.Group();const WALL='#dba35e',TILE='#a64a32';const wallM=new THREE.MeshStandardMaterial({map:panelTex(WALL),roughness:0.85});
+  const wh=mat(0xf6f4ee,{roughness:0.6}),fr=mat(0xf2f0ea,{roughness:0.5}),brick=mat(0x8a3a2a,{roughness:0.9}),plinth=mat(0x6c6862,{roughness:0.95});
+  const tile=new THREE.MeshStandardMaterial({map:tileTexC(TILE,7),roughness:0.85});const ver=new THREE.MeshStandardMaterial({map:verandaTex(),roughness:0.5});
+  const P0=1.0,H=5.5,h1=3.0,h2=1.6,in1=1.35,zf=5.4,zb=-5.8;
+  const mb=gamBody(11.2,10.8,{wall:WALL,tile:TILE,P0,H,h1,h2,in1,seed:7});mb.position.z=-0.2;g.add(mb);
+  // front gable (+z, to the drive)
+  for(const x of [-3.6,3.7]){addWin(g,x,P0+1.5,zf,1.15,1.5,'z',fr,1);addWin(g,x,P0+4.1,zf,1.15,1.5,'z',fr,1)}
+  addWin(g,0.2,P0+4.15,zf,1.05,2.1,'z',fr,1);addWin(g,-0.65,P0+H+1.35,zf,0.85,1.15,'z',fr);addWin(g,0.95,P0+H+1.35,zf,0.85,1.15,'z',fr);addWin(g,0.15,P0+H+h1+0.45,zf,0.7,0.5,'z',fr);
+  // glazed bay with the balcony on top
+  { const bw=3.4,bd=1.6,bh=3.0,bxc=0.2,bz=zf+bd/2;const geo=new THREE.BoxGeometry(bw,bh,bd);const uv=geo.attributes.uv;const nrm=geo.attributes.normal;for(let i=0;i<uv.count;i++){const nx=Math.abs(nrm.getX(i));uv.setXY(i,uv.getX(i)*(nx>0.5?bd:bw)/1.2,uv.getY(i))}
+    const m=new THREE.Mesh(geo,[ver,ver,wh,wh,ver,ver]);m.position.set(bxc,P0+bh/2,bz);g.add(m);g.add(bx(bw+0.3,0.16,bd+0.3,wh,bxc,P0+bh+0.08,bz));
+    g.add(bx(bw+0.2,0.6,bd+0.2,plinth,bxc,P0-0.3,bz));
+    const rail=(x0,z0,x1,z1)=>{const l=Math.hypot(x1-x0,z1-z0),n=Math.max(2,Math.round(l/0.16));for(let i=0;i<=n;i++){const t=i/n;g.add(bx(0.05,0.85,0.05,wh,x0+(x1-x0)*t,P0+bh+0.6,z0+(z1-z0)*t))}const r=bx(l+0.08,0.08,0.1,wh,(x0+x1)/2,P0+bh+1.05,(z0+z1)/2);r.rotation.y=-Math.atan2(z1-z0,x1-x0);g.add(r)};
+    const xa=bxc-bw/2-0.1,xb=bxc+bw/2+0.1,zc=zf+bd+0.1;rail(xa,zf+0.05,xa,zc);rail(xa,zc,xb,zc);rail(xb,zc,xb,zf+0.05);
+    // wide white stairs down to the drive, wider at the bottom
+    const n=6;for(let i=0;i<n;i++){const top=P0*(1-(i+1)/(n+1));const w=2.6+i*0.26;g.add(bx(w,top+0.6,0.42,wh,bxc,(top-0.6)/2,zc+0.1+i*0.4))}
+    for(const sx of [-1,1]){const cheek=bx(0.22,P0+0.5,2.6,wh,bxc+sx*1.8,P0/2-0.25,zc+1.2);cheek.rotation.y=sx*0.2;g.add(cheek)}}
+  // back gable (-z): windows and a small bay window
+  for(const x of [-3.5,3.6]){addWin(g,x,P0+1.5,zb,1.15,1.5,'nz',fr,1);addWin(g,x,P0+4.1,zb,1.15,1.5,'nz',fr,1)}
+  addWin(g,-0.3,P0+4.1,zb,1.1,1.5,'nz',fr,1);addWin(g,-0.75,P0+H+1.35,zb,0.85,1.15,'nz',fr);addWin(g,0.75,P0+H+1.35,zb,0.85,1.15,'nz',fr);
+  { g.add(bx(2.4,2.1,0.8,wh,-0.3,P0+1.55,zb-0.4));for(const x of [-0.95,-0.3,0.35])addWin(g,x,P0+1.6,zb-0.8,0.55,1.4,'nz',fr);g.add(bx(2.7,0.14,1.0,tile,-0.3,P0+2.66,zb-0.45))}
+  // long sides
+  for(const z of [-4.3,4.1]){addWin(g,-5.4,P0+1.5,z,1.15,1.5,'nx',fr,1);addWin(g,-5.4,P0+4.1,z,1.15,1.5,'nx',fr,1)}
+  // chimneys on the ridge
+  g.add(bx(0.75,2.2,0.75,brick,-0.4,P0+H+h1+h2+0.4,-2.8));g.add(bx(0.6,1.8,0.6,brick,0.5,P0+H+h1+h2+0.3,1.6));
+  // west wing: two storeys, gable roof running out to the west, ending in a round bay with a glazed veranda below
+  { const x0=-8.6,x1=-5.4,z0=-2.6,z1=2.7,Hw=4.9,rise=2.1,cz=(z0+z1)/2,D=z1-z0,len=x1-x0;g.add(bx(len,P0+1.6,D,plinth,(x0+x1)/2,P0/2-0.8,cz));
+    g.add(texBox(len,Hw,D,wallM,(x0+x1)/2,P0+Hw/2,cz,1,1));
+    for(const sz of [-1,1]){const s=Math.hypot(D/2,rise)+0.5,ang=Math.atan2(rise,D/2);const geo=new THREE.BoxGeometry(len+0.4,0.09,s);const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(len+0.4)/0.6,uv.getY(i)*s/0.6);
+      const p=new THREE.Mesh(geo,tile);p.rotation.x=sz*ang;p.position.set((x0+x1)/2-0.2,P0+Hw+rise/2-0.12,cz+sz*(D/4+0.2));g.add(p)}
+    const tri=gableTri(D,rise,wallM);tri.position.set(x0-0.005,P0+Hw,cz);tri.rotation.y=-Math.PI/2;g.add(tri);
+    addWin(g,(x0+x1)/2,P0+4.0,z1,1.0,1.4,'z',fr,1);addWin(g,(x0+x1)/2,P0+1.5,z1,1.0,1.45,'z',fr,1);addWin(g,(x0+x1)/2,P0+1.5,z0,1.0,1.45,'nz',fr,1);addWin(g,(x0+x1)/2,P0+4.0,z0,1.0,1.4,'nz',fr,1);
+    const R=2.15,bx0=x0,h1b=2.7,h2b=2.2;
+    const low=new THREE.Mesh(new THREE.CylinderGeometry(R,R,h1b,20,1,true,Math.PI,Math.PI),ver);const uv=low.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*Math.PI*R/1.1);low.position.set(bx0,P0+h1b/2,cz);g.add(low);
+    const up=new THREE.Mesh(new THREE.CylinderGeometry(R,R,h2b,20,1,true,Math.PI,Math.PI),wallM);const uv2=up.geometry.attributes.uv;for(let i=0;i<uv2.count;i++)uv2.setXY(i,uv2.getX(i)*Math.PI*R,uv2.getY(i)*h2b);up.position.set(bx0,P0+h1b+h2b/2,cz);g.add(up);
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(R+0.12,R+0.12,0.16,20,1,false,Math.PI,Math.PI),wh).translateX(bx0).translateY(P0+h1b).translateZ(cz));
+    const pl=new THREE.Mesh(new THREE.CylinderGeometry(R+0.06,R+0.06,P0+1.6,20,1,false,Math.PI,Math.PI),plinth);pl.position.set(bx0,P0/2-0.8,cz);g.add(pl);
+    for(const a of [-2.25,-1.57,-0.9]){winYaw(g,bx0+Math.sin(a)*R,P0+h1b+1.05,cz+Math.cos(a)*R,0.8,1.2,a,fr)}
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(R+0.35,1.9,20,1,true,Math.PI,Math.PI),tile);const cu=cone.geometry.attributes.uv;for(let i=0;i<cu.count;i++)cu.setXY(i,cu.getX(i)*8,cu.getY(i)*4);cone.position.set(bx0,P0+h1b+h2b+0.95,cz);g.add(cone)}
+  // east wing: lower, roof sloping to the east, windows to the east and the drive
+  { const x0=5.4,x1=7.7,z0=-4.6,z1=4.8,He=4.4,rise=1.7,cz=(z0+z1)/2,D=z1-z0,len=x1-x0;g.add(bx(len,P0+1.6,D,plinth,(x0+x1)/2,P0/2-0.8,cz));g.add(texBox(len,He,D,wallM,(x0+x1)/2,P0+He/2,cz,1,1));
+    const s=Math.hypot(len+0.4,rise)+0.1,ang=Math.atan2(rise,len+0.4);const geo=new THREE.BoxGeometry(s,0.09,D+0.6);const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++){const a=uv.getX(i),b=uv.getY(i);uv.setXY(i,b*(D+0.6)/0.6,a*s/0.6)}
+    const rf=new THREE.Mesh(geo,tile);rf.rotation.z=-ang;rf.position.set((x0+x1+0.4)/2,P0+He+rise/2-0.1,cz);g.add(rf);
+    for(const sz of [-1,1]){const sh=new THREE.Shape();if(sz>0){sh.moveTo(x0,0);sh.lineTo(x1,0);sh.lineTo(x0,rise)}else{sh.moveTo(-x1,0);sh.lineTo(-x0,0);sh.lineTo(-x0,rise)}sh.closePath();
+      const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),wallM);m.position.set(0,P0+He,sz>0?z1+0.005:z0-0.005);if(sz<0)m.rotation.y=Math.PI;g.add(m)}
+    for(const z of [-2.6,0,2.6]){addWin(g,x1,P0+1.5,z,1.05,1.4,'x',fr,1);addWin(g,x1,P0+3.5,z,0.95,1.2,'x',fr)}addWin(g,(x0+x1)/2,P0+1.5,z1,0.95,1.4,'z',fr,1);addWin(g,(x0+x1)/2,P0+3.5,z1,0.9,1.2,'z',fr);
+    for(const z of [z0,z1])for(const x of [x1])g.add(bx(0.17,He,0.17,wh,x,P0+He/2,z));
+    g.add(bx(0.6,1.6,0.6,brick,6.0,P0+He+rise+0.2,-3.0))}
+  g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return g}
+// the white garage with a red tiled roof; the door is in the gable that faces the drive (-x)
+function makeGarage(){const g=new THREE.Group();const L=6.3,W=5.8,P0=0.2,H=2.6,rise=1.45;const wallM=new THREE.MeshStandardMaterial({map:panelTex('#ecebe5'),roughness:0.85});
+  const tile=new THREE.MeshStandardMaterial({map:tileTexC('#a64a32',9),roughness:0.85});const wh=mat(0xf6f4ee,{roughness:0.6}),fr=mat(0xf2f0ea,{roughness:0.5});
+  g.add(bx(L+0.1,P0+1.2,W+0.1,mat(0x6c6862,{roughness:0.95}),0,P0/2-0.6,0));g.add(texBox(L,H,W,wallM,0,P0+H/2,0,1,1));
+  for(const sx of [-1,1]){const t=gableTri(W,rise,wallM);t.position.set(sx*(L/2+0.005),P0+H,0);t.rotation.y=sx*Math.PI/2;g.add(t)}
+  for(const sz of [-1,1]){const s=Math.hypot(W/2,rise)+0.45,ang=Math.atan2(rise,W/2);const geo=new THREE.BoxGeometry(L+0.6,0.09,s);const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(L+0.6)/0.6,uv.getY(i)*s/0.6);
+    const p=new THREE.Mesh(geo,tile);p.rotation.x=sz*ang;p.position.set(0,P0+H+rise/2-0.1,sz*(W/4+0.2));g.add(p)}
+  g.add(bx(L+0.6,0.12,0.22,mat(0x5a2a22,{roughness:0.8}),0,P0+H+rise+0.03,0));
+  const door=new THREE.Mesh(new THREE.BoxGeometry(0.06,2.15,2.7),new THREE.MeshStandardMaterial({map:garageDoorTex(),roughness:0.6}));door.position.set(-L/2-0.03,P0+1.08,0.3);g.add(door);
+  g.add(bx(0.1,0.12,2.95,wh,-L/2-0.05,P0+2.2,0.3));
+  addWin(g,-0.9,P0+1.5,W/2,0.9,0.9,'z',fr);g.add(bx(0.9,2.0,0.06,mat(0xd8d4ca,{roughness:0.7}),1.6,P0+1.0,W/2+0.03));addWin(g,L/2,P0+1.5,0,0.8,0.8,'x',fr);
+  for(const sx of [-1,1])for(const sz of [-1,1])g.add(bx(0.15,H,0.15,wh,sx*L/2,P0+H/2,sz*W/2));
+  g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return g}
+// the ochre house south-east of the drive: one and a half storeys, brown gambrel roof, wall dormer to the drive, red-roofed porch, deck at the south gable
+function makeHouseC(){const g=new THREE.Group();const WALL='#d49c63',TILE='#6c3a2e',L=10.4,W=6.2,P0=0.6,H=3.0,h1=2.5,h2=1.3,in1=0.85;
+  const wallM=new THREE.MeshStandardMaterial({map:panelTex(WALL),roughness:0.85});const tile=new THREE.MeshStandardMaterial({map:tileTexC(TILE,11),roughness:0.85});const tileR=new THREE.MeshStandardMaterial({map:tileTexC('#a64a32',12),roughness:0.85});
+  const wh=mat(0xf6f4ee,{roughness:0.6}),fr=mat(0xf2f0ea,{roughness:0.5}),deck=mat(0x8a7a62,{roughness:0.9}),brick=mat(0x8a3a2a,{roughness:0.9});
+  g.add(gamBody(L,W,{wall:WALL,tile:TILE,P0,H,h1,h2,in1,seed:11}));
+  for(const sz of [-1,1]){const z=sz*L/2,f=sz>0?'z':'nz';addWin(g,-1.5,P0+1.5,z,1.1,1.4,f,fr,1);addWin(g,1.5,P0+1.5,z,1.1,1.4,f,fr,1);addWin(g,-0.65,P0+H+1.15,z,0.85,1.1,f,fr);addWin(g,0.65,P0+H+1.15,z,0.85,1.1,f,fr);addWin(g,0,P0+H+h1+0.42,z,0.6,0.42,f,fr)}
+  for(const z of [-3.4,2.4,4.0])addWin(g,-W/2,P0+1.5,z,1.05,1.35,'nx',fr,1);for(const z of [-3.6,1.4,3.6])addWin(g,W/2,P0+1.5,z,1.05,1.35,'x',fr,1);
+  // wall dormer on the west side
+  { const dw=2.6,dx0=-W/2,dx1=-W/2+1.7,dh=1.9,rise=1.0;g.add(texBox(dx1-dx0,dh,dw,wallM,(dx0+dx1)/2,P0+H+dh/2,-0.6,1,1));const t=gableTri(dw,rise,wallM);t.position.set(dx0-0.005,P0+H+dh,-0.6);t.rotation.y=-Math.PI/2;g.add(t);
+    for(const sz of [-1,1]){const s=Math.hypot(dw/2,rise)+0.3,a=Math.atan2(rise,dw/2);const p=bx(dx1-dx0+0.3,0.08,s,tile,(dx0+dx1)/2-0.15,P0+H+dh+rise/2-0.05,-0.6+sz*(dw/4+0.1));p.rotation.x=sz*a;g.add(p)}
+    addWin(g,dx0,P0+H+0.95,-1.05,0.8,1.1,'nx',fr);addWin(g,dx0,P0+H+0.95,-0.15,0.8,1.1,'nx',fr);for(const sz of [-1,1])g.add(bx(0.14,dh,0.14,wh,dx0,P0+H+dh/2,-0.6+sz*dw/2))}
+  // red-roofed porch on the east side, door facing east
+  { const px0=W/2,px1=W/2+1.7,pz0=-3.0,pz1=-0.8,ph=2.5;g.add(texBox(px1-px0,ph,pz1-pz0,wallM,(px0+px1)/2,P0+ph/2,(pz0+pz1)/2,1,1));
+    const s=Math.hypot(px1-px0+0.3,0.7)+0.1,a=Math.atan2(0.7,px1-px0+0.3);const rf=bx(s,0.08,pz1-pz0+0.5,tileR,(px0+px1+0.3)/2,P0+ph+0.3,(pz0+pz1)/2);rf.rotation.z=-a;g.add(rf);
+    g.add(bx(0.06,2.0,0.95,mat(0xe8e4da,{roughness:0.6}),px1+0.03,P0+1.0,(pz0+pz1)/2));for(let i=0;i<3;i++)g.add(bx(0.4,0.15,1.3,mat(0x6c6862,{roughness:0.95}),px1+0.25+i*0.3,P0-0.1-i*0.17,(pz0+pz1)/2))}
+  // deck at the south gable with a white railing, steps down on the west side
+  { const z0=L/2,z1=L/2+2.8,x0=-W/2-0.5,x1=W/2+0.5;g.add(bx(x1-x0,0.12,z1-z0,deck,(x0+x1)/2,P0-0.06,(z0+z1)/2));for(const x of [x0+0.1,x1-0.1])for(const z of [z0+0.3,z1-0.1])g.add(bx(0.12,P0+1.2,0.12,deck,x,(P0-1.2)/2,z));
+    const rail=(ax,az,bx2,bz)=>{const l=Math.hypot(bx2-ax,bz-az),n=Math.max(2,Math.round(l/0.14));for(let i=0;i<=n;i++){const t=i/n;g.add(bx(0.04,0.8,0.04,wh,ax+(bx2-ax)*t,P0+0.4,az+(bz-az)*t))}const r=bx(l+0.06,0.07,0.1,wh,(ax+bx2)/2,P0+0.84,(az+bz)/2);r.rotation.y=-Math.atan2(bz-az,bx2-ax);g.add(r)};
+    rail(x1,z0,x1,z1);rail(x1,z1,x0,z1);rail(x0,z1,x0,z0+1.4);for(let i=0;i<3;i++)g.add(bx(0.4,0.15,1.2,deck,x0-0.25-i*0.3,P0-0.12-i*0.18,z0+0.75))}
+  g.add(bx(0.6,1.5,0.6,brick,0,P0+H+h1+h2+0.25,-2.7));
+  g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return g}
+// round hedge around the white pavilion north-east of the big house, open to the east
+function makeRoundHedge(cx,cy,R){const g=new THREE.Group();const m1=mat(0x2c4424,{roughness:0.95}),m2=mat(0x35512a,{roughness:0.95});const r=mulberry32(23);
+  for(let t=1.0;t<5.8;t+=0.24){const x=cx+Math.cos(t)*R,y=cy+Math.sin(t)*R;const h=1.5+r()*0.25;const s=sph(0.75,r()<0.5?m1:m2,x,groundAt(x,y)+h*0.55,y,1.0,h*0.62,1.0);g.add(s)}return g}
+function placeJP(mk,c,extraPts){const g=mk();const ca=Math.cos(c.a),sa=Math.sin(c.a);let gmin=1e9;const pts=[];for(const r of c.parts)pts.push([r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]);for(const p of (extraPts||[]))pts.push(p);
+  for(const [u,v] of pts)gmin=Math.min(gmin,groundAt(c.x+u*ca-v*sa,c.y+u*sa+v*ca));g.position.set(c.x,gmin,c.y);g.rotation.y=-c.a;scene.add(mergeStatic(g));return g}
+function addJonasHouses(){placeJP(makeHouse10,JPB.h10,[[0.2,9.0]]);placeJP(makeGarage,JPB.gar);placeJP(makeHouseC,JPB.hc,[[0,7.6]]);try{scene.add(mergeStatic(makeRoundHedge(1243.6,-736.8,4.3)))}catch(e){console.error('hedge',e)}}
 function makeAppleTree(r){const g=new THREE.Group();const bark=mat(0x5a4a3c,{roughness:1});const t=cyl(0.09,0.14,1.4,bark,0,0.7,0,7);t.rotation.z=(r()-0.5)*0.3;g.add(t);
   const leaf=mat(0x5e8a3a,{roughness:0.9}),leaf2=mat(0x739a44,{roughness:0.9}),bl=mat(0xf6f0f0,{roughness:0.8});
   for(let i=0;i<7;i++){const a=r()*TAU,d=0.3+r()*0.9;g.add(sph(0.6+r()*0.4,i%2?leaf:leaf2,Math.cos(a)*d,1.8+r()*0.8,Math.sin(a)*d,1,0.75,1))}
   for(let i=0;i<14;i++){const a=r()*TAU,d=0.4+r()*1.1;g.add(sph(0.07,bl,Math.cos(a)*d,1.9+r()*0.9,Math.sin(a)*d))}return g}
 function addCustomPlaces(){
   // Jonas's two gambrel houses and the fruit trees along the drive
-  placeOnFootprint((L,W)=>makeGambrel(L,W,{porch:true,deck:true}),1200,-733);
-  placeOnFootprint((L,W)=>makeGambrel(L,W,{porch:true,wall:'#d6a446'}),1213,-732);
+  try{addJonasHouses()}catch(e){console.error('jonas houses',e)}
   { const rd=ROADS.find(r=>r.priv);if(rd){const p=rd.pts;const rnd=mulberry32(41);let acc=0;const orch=new THREE.Group();for(let i=0;i+3<p.length;i+=2){const dx=p[i+2]-p[i],dy=p[i+3]-p[i+1],L=Math.hypot(dx,dy);for(let s=3;s<L;s+=6.5){acc++;if(acc<3)continue;const x=p[i]+dx*s/L,y=p[i+1]+dy*s/L;
       for(const sd of [-1,1]){const tx=x-dy/L*sd*4.2,ty=y+dx/L*sd*4.2;if(buildingAt(tx,ty,2.5)||groundAt(tx,ty)<0.6)continue;const t=makeAppleTree(rnd);t.position.set(tx,groundAt(tx,ty),ty);t.rotation.y=rnd()*TAU;orch.add(t)}}}scene.add(mergeStatic(orch))}}
 

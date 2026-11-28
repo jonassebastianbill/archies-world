@@ -38,6 +38,18 @@ let REG,STR,CW,CHH,COV,EW,EH,ELV,HG,RDIST,BMASK,SHD;
 const CS=5; // cover / height grid cell size (m)
 const C_WATER=0,C_FOREST=1,C_GRASS=2,C_RES=3,C_ROCK=4,C_FARM=5,C_WET=6,C_SAND=7,C_SCRUB=8,C_PAVED=9,C_NAT=10;
 let BLD=[],ROADS=[],PIERS=[],BRIDGES=[],FERRYL=[],SHOPS=[],FUELS=[],BUSSTOPS=[],PLACES=[],TERMS=[],CHURCH=[];
+// Jonas's place on Skarpö, traced by eye from Google Earth's 3D view (used only as a visual reference, never as map data).
+// Each house is drawn in its own frame: centre x,y, a = direction of the local +x axis, parts = rectangles [u0,v0,u1,v1] in metres.
+const JPB={
+  h10:{x:1198.3,y:-735.6,a:-0.314,parts:[[-5.4,-5.8,5.4,5.4],[-8.6,-2.6,-5.4,2.7],[-10.7,-2.1,-8.6,2.2],[5.4,-4.6,7.7,4.8],[-1.5,5.4,1.9,7.0]]},// main house, west wing, round bay, east wing, glazed front bay
+  gar:{x:1214.3,y:-731.2,a:-0.524,parts:[[-3.15,-2.9,3.15,2.9]]},// white garage, door towards the drive
+  hc:{x:1216.8,y:-720.1,a:-0.489,parts:[[-3.1,-5.2,3.1,5.2]]}};// ochre house with the brown gambrel roof
+// buildings the map data had in the wrong place or missing: remove these centroids, add these rectangles
+const BFIX={del:[[1200,-734],[1213,-732],[1218,-720],[1189,-677],[1260,-716]],
+  add:[{x:1178.3,y:-698.8,a:0.454,r:[-5.6,-4.4,5.6,4.4],ov:{wall:'white',roofc:'tile',roof:'hip',kind:'house',wallH:5.6,pitch:30}},
+    {x:1180.2,y:-712.5,a:-0.09,r:[-2.3,-2.3,2.3,2.3],ov:{wall:'falu',roofc:'tile',kind:'shed',wallH:2.4,pitch:26}},
+    {x:1261.3,y:-699,a:-0.44,r:[-2.4,-3.1,2.4,3.1],ov:{wall:'white',roofc:'black',kind:'house',wallH:2.9,pitch:28}},
+    {x:1252.3,y:-745.3,a:1.34,r:[-3.6,-2.2,3.6,2.2],ov:{wall:'white',roofc:'dgrey',kind:'house',wallH:2.8,pitch:26}}]};
 const bGrid=new Map(),rGrid=new Map(),pGrid=new Map(),brGrid=new Map();
 const BG=32,RG=16;
 const gk=(i,j)=>(i+32768)*65536+(j+32768);
@@ -78,7 +90,7 @@ function decodeWorld(d,progress){
     ROADS.push(rd);
     for(let k=0;k+3<pts.length;k+=2){const ax=pts[k],ay=pts[k+1],bx=pts[k+2],by=pts[k+3],m=rd.hw+1;gridAdd(rGrid,RG,Math.min(ax,bx)-m,Math.min(ay,by)-m,Math.max(ax,bx)+m,Math.max(ay,by)+m,rd.i*4096+(k>>1))}}
   // Jonas's place on Skarpö: the private gravel drive from Skarpövägen, west of the big house and down to the pontoon
-  {const pts=[1185,-750,1188,-739,1190,-726,1197,-720,1205,-713,1211,-703,1218,-693,1224,-684,1230,-676,1236,-670,1244,-666];const rd={i:ROADS.length,type:'service',bridge:false,tunnel:false,layer:0,name:'',surface:'gravel',w:3,hw:1.5,pts,drive:true,rank:3,len:0,paved:false,priv:true};
+  {const pts=[1185,-750,1185,-740,1185.6,-731,1189,-725.5,1196,-720.5,1205,-713,1211,-703,1218,-693,1224,-684,1230,-676,1236,-670,1244,-666];const rd={i:ROADS.length,type:'service',bridge:false,tunnel:false,layer:0,name:'',surface:'gravel',w:3,hw:1.5,pts,drive:true,rank:3,len:0,paved:false,priv:true};
     let L=0;for(let k=0;k+3<pts.length;k+=2)L+=Math.hypot(pts[k+2]-pts[k],pts[k+3]-pts[k+1]);rd.len=L;ROADS.push(rd);
     for(let k=0;k+3<pts.length;k+=2){const ax=pts[k],ay=pts[k+1],bx=pts[k+2],by=pts[k+3],m=rd.hw+1;gridAdd(rGrid,RG,Math.min(ax,bx)-m,Math.min(ay,by)-m,Math.max(ax,bx)+m,Math.max(ay,by)+m,rd.i*4096+(k>>1))}}
   // road distance raster (for trees and terrain detail)
@@ -121,8 +133,16 @@ function decodeWorld(d,progress){
     if(A<0){for(let k=0;k<n>>1;k++){const a=2*k,c=2*(n-1-k);let t=pts[a];pts[a]=pts[c];pts[c]=t;t=pts[a+1];pts[a+1]=pts[c+1];pts[c+1]=t}A=-A}
     if(A<4)continue;
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,cx=0,cy=0;for(let k=0;k<n;k++){const x=pts[2*k],y=pts[2*k+1];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);cx+=x;cy+=y}cx/=n;cy/=n;
+    if(BFIX.del.some(q=>Math.hypot(q[0]-cx,q[1]-cy)<3))continue;
     const bd={i:BLD.length,type:b[0]===ml?'ml':sAt(b[0]),levels:b[1],height:b[2],roof:sAt(b[3]),name:sAt(b[4]),pts,n,area:A,cx,cy,x0,y0,x1,y1,seed:hashStr(cx.toFixed(1)+','+cy.toFixed(1))};
     BLD.push(bd);gridAdd(bGrid,BG,x0,y0,x1,y1,bd.i)}
+  // hand-traced footprints (Jonas's place and the neighbours the map data had wrong or missing)
+  const addRect=(c,r,extra)=>{const ca=Math.cos(c.a),sa=Math.sin(c.a);const pts=[];for(const [u,v] of [[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]])pts.push(c.x+u*ca-v*sa,c.y+u*sa+v*ca);
+    const n=4;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,cx=0,cy=0;for(let k=0;k<n;k++){const x=pts[2*k],y=pts[2*k+1];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);cx+=x;cy+=y}cx/=n;cy/=n;
+    const bd=Object.assign({i:BLD.length,type:'house',levels:0,height:0,roof:'',name:'',pts:new Float32Array(pts),n,area:(r[2]-r[0])*(r[3]-r[1]),cx,cy,x0,y0,x1,y1,seed:hashStr(cx.toFixed(1)+','+cy.toFixed(1))},extra);
+    BLD.push(bd);gridAdd(bGrid,BG,x0,y0,x1,y1,bd.i)};
+  for(const k in JPB){const c=JPB[k];for(const r of c.parts)addRect(c,r,{custom:k})}
+  for(const c of BFIX.add)addRect(c,c.r,{ov:c.ov})
   // building mask raster
   BMASK=new Uint8Array(N);
   for(const b of BLD){const i0=Math.max(0,Math.floor((b.x0-1-REG.x0)/CS)),i1=Math.min(CW-1,Math.floor((b.x1+1-REG.x0)/CS)),j0=Math.max(0,Math.floor((b.y0-1-REG.y0)/CS)),j1=Math.min(CHH-1,Math.floor((b.y1+1-REG.y0)/CS));
