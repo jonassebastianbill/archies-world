@@ -84,7 +84,7 @@ function makeShopfront(S){let b=null;const bx=S.bld?S.bld[0]:S.x,by=S.bld?S.bld[
   // the building's floor, the same way addBuilding works it out
   let gmin=1e9,gmax=-1e9;for(let i=0;i<b.n;i++){const g=groundAt(b.pts[2*i],b.pts[2*i+1]);gmin=Math.min(gmin,g);gmax=Math.max(gmax,g)}gmax=Math.max(gmax,0.6);const f0=Math.max(0.7,(gmin+gmax)/2+(st.kind==='shed'?0.1:0.35));
   const g0=groundAt(px+E.nx*1.2,py+E.ny*1.2);const base=Math.min(g0,f0)-0.05;const top=Math.min(f0+st.wallH-0.15,f0+(st.wallH<3.4?st.wallH-0.25:2.95));const H=top-base;
-  const G=new THREE.Group();const frame=mat(S.frame,{roughness:0.5,metalness:0.15});const sur=S.sur!=null?mat(S.sur,{roughness:0.85}):new THREE.MeshStandardMaterial({color:new THREE.Color().setRGB(st.wc[0]*0.97,st.wc[1]*0.97,st.wc[2]*0.97),roughness:0.88});
+  const glass=[];const G=new THREE.Group();const frame=mat(S.frame,{roughness:0.5,metalness:0.15});const sur=S.sur!=null?mat(S.sur,{roughness:0.85}):new THREE.MeshStandardMaterial({color:new THREE.Color().setRGB(st.wc[0]*0.97,st.wc[1]*0.97,st.wc[2]*0.97),roughness:0.88});
   const add=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=true;G.add(o);return o};
   // a plain surround over the ground floor so the house's own windows do not show through
   add(W+0.36,H+0.12,0.06,sur,0,H/2,0.03);
@@ -97,7 +97,7 @@ function makeShopfront(S){let b=null;const bx=S.bld?S.bld[0]:S.x,by=S.bld?S.bld[
   const inside=S.inside?insideTex(S.inside):null;
   const gm=new THREE.MeshStandardMaterial({color:0xffffff,map:inside,roughness:0.06,metalness:0.45,emissive:0xffe2b0,emissiveMap:inside,emissiveIntensity:0.08});gm.userData.envK=1.4;ENV_MATS.push(gm);SHOPF_M.push(gm);
   const leaves=S.dbl?2:1;for(let k=0;k<leaves;k++){const lw=dw/leaves,lx=dx-dw/2+lw*(k+0.5);
-    if(S.glass){add(lw-0.02,dH,0.05,frame,lx,dB+dH/2,0.05);const gl=new THREE.Mesh(new THREE.PlaneGeometry(lw-0.2,dH-0.3),gm);gl.position.set(lx,dB+dH/2+0.05,0.082);G.add(gl)}
+    if(S.glass){add(lw-0.02,dH,0.05,frame,lx,dB+dH/2,0.05);const gl=new THREE.Mesh(new THREE.PlaneGeometry(lw-0.2,dH-0.3),gm);gl.position.set(lx,dB+dH/2+0.05,0.082);G.add(gl);glass.push([lx,dB+dH/2+0.05,lw-0.2,dH-0.3])}
     else{const dm=mat(S.dcol||0x6a4a32,{roughness:0.6});add(lw-0.02,dH,0.06,dm,lx,dB+dH/2,0.05);for(const yy of [0.3,0.68])add(lw*0.62,dH*0.26,0.03,dm,lx,dB+dH*yy,0.09)}
     add(0.03,0.22,0.05,mat(0xc8c4b8,{metalness:0.8,roughness:0.3}),lx+(k===0&&leaves===2?lw/2-0.12:-lw/2+0.12)*(leaves===2?1:(S.door==='l'?1:-1)),dB+1.0,0.11)}
   // display windows on the rest of the front
@@ -106,7 +106,7 @@ function makeShopfront(S){let b=null;const bx=S.bld?S.bld[0]:S.x,by=S.bld?S.bld[
     for(let si=0;si<segs.length;si++){const [s0,s1]=segs[si];const len=s1-s0;if(len<0.6)continue;const nw=si===segs.length-1?Math.max(1,left):Math.max(1,Math.round(S.win*len/tot));left-=nw;const bw=len/nw;
       for(let k=0;k<nw;k++){const cx=s0+bw*(k+0.5),ww=bw-0.12,wh=oTop-sill;if(ww<0.4||wh<0.6)continue;
         add(ww+0.12,sill,0.16,frame,cx,sill/2,0.08);add(ww+0.12,0.08,0.16,frame,cx,oTop+0.02,0.09);add(0.07,wh,0.14,frame,cx-ww/2-0.03,sill+wh/2,0.09);add(0.07,wh,0.14,frame,cx+ww/2+0.03,sill+wh/2,0.09);
-        const gl=new THREE.Mesh(new THREE.PlaneGeometry(ww,wh),gm);gl.position.set(cx,sill+wh/2,0.075);G.add(gl);if(wh>1.6&&!S.glass)add(ww,0.05,0.06,frame,cx,sill+wh*0.72,0.09)}}}
+        const gl=new THREE.Mesh(new THREE.PlaneGeometry(ww,wh),gm);gl.position.set(cx,sill+wh/2,0.075);G.add(gl);glass.push([cx,sill+wh/2,ww,wh]);if(wh>1.6&&!S.glass)add(ww,0.05,0.06,frame,cx,sill+wh*0.72,0.09)}}}
   // the sign
   let sm=null;
   if(S.st==='fascia'||S.st==='letters'){const sw=S.st==='letters'?Math.min(W*0.9,S.sign.length*fh*0.62):W+0.2;const tex=signTex(S,sw,fh);sm=new THREE.MeshStandardMaterial({map:tex,transparent:S.st==='letters',roughness:0.5,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0});
@@ -126,7 +126,7 @@ function makeShopfront(S){let b=null;const bx=S.bld?S.bld[0]:S.x,by=S.bld?S.bld[
   // the door is where you go in: move the shop's prompt there
   const lx=Math.cos(G.rotation.y),lz=-Math.sin(G.rotation.y);const doorX=px+lx*dx+E.nx*1.3,doorY=py+lz*dx+E.ny*1.3;
   for(const p of POIS){if(Math.hypot(p.x-S.x,p.y-S.y)<1.5&&/super|shop|cafe|lanthandel|systemet|restaurant/.test(p.kind)){p.x=doorX;p.y=doorY;p.r=Math.min(p.r,8)}}
-  return {g:G,x:px,y:py,b}}
-function makeShopfronts(){for(const S of SHOPF){try{const r=makeShopfront(S);if(!r)continue;const m=mergeStatic(r.g);scene.add(m);SHOPF_G.push({g:m,x:r.x,y:r.y})}catch(e){console.error('shopfront',S.sign,e)}}}
+  return {g:G,x:px,y:py,b,glass}}
+function makeShopfronts(){for(const S of SHOPF){try{const r=makeShopfront(S);if(!r)continue;const m=mergeStatic(r.g);scene.add(m);SHOPF_G.push({g:m,x:r.x,y:r.y,glass:r.glass})}catch(e){console.error('shopfront',S.sign,e)}}}
 let shopfT=0;function updateShopfronts(dt){shopfT-=dt;if(shopfT>0)return;shopfT=0.5;const n=TOD.night||0;for(const o of SHOPF_G)o.g.visible=Math.hypot(P.x-o.x,P.y-o.y)<500;
   for(const m of SHOPF_M)m.emissiveIntensity=m.userData.sign?n*0.5:0.08+n*1.1}

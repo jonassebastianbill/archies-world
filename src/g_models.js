@@ -208,7 +208,7 @@ function makeWaxBoatMesh(){const g=new THREE.Group();const white=mat(0xf2f0ea,{r
   g.add(bx(L-10,0.25,W+0.05,mat(0x1d3f7a),-1,0.9,0));g.add(bx(L-10,2.4,W-1.4,white,-2,2.6,0));g.add(bx(L-10.2,0.9,W-1.3,M_GLASS,-2,2.9,0));g.add(bx(7,2.2,W-2.4,white,2,4.9,0));g.add(bx(7.1,0.8,W-2.3,M_GLASS,2,5.2,0));
   const f=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.8,2.6,12),M_BLACK);f.position.set(-2,6.6,0);g.add(f);g.add(bx(1.6,0.3,1.6,mat(0xd8c040),-2,6.0,0));g.userData.L=L;g.userData.W=W;return g}
 
-// --- Mr Archibald P. Lago, 35: bald with a blond fringe of stubble at the back and sides, blond brows, blue jacket and jeans ---
+// --- Lasse "LazyBoy" B., 35: bald with a blond fringe of stubble at the back and sides, blond brows, blue jacket and jeans ---
 const KB={skin:0xe2b496,blond:0xdcc27c,jacket:0x2c5aa0,shirt:0x6f9ad0,jeans:0x27385e,shoe:0xe8e6e0};
 function makeKarl(){const g=new THREE.Group();const skin=mat(KB.skin,{roughness:0.7}),jk=mat(KB.jacket,{roughness:0.8}),jn=mat(KB.jeans,{roughness:0.85}),sh=mat(KB.shoe,{roughness:0.6}),bl=mat(KB.blond,{roughness:0.95});
   const cap=(r,l,m)=>{const c=new THREE.Mesh(new THREE.CapsuleGeometry(r,l,6,16),m);c.castShadow=true;return c};
@@ -250,7 +250,7 @@ function makeSign(lines,bg,fg,w,h){const c=document.createElement('canvas');c.wi
 const SIGN_MATS=[];
 function makePylon(lines,bg,fg){const g=new THREE.Group();const p=bx(0.18,4.2,0.18,mat(0x666a6c,{metalness:0.5,roughness:0.4}),0,2.1,0);g.add(p);const s=makeSign(lines,bg,fg,2.6,1.3);s.position.set(0,4.6,0);s.castShadow=true;g.add(s);g.userData.sign=s;return g}
 
-// ================= Mr Archibald P. Lago: the rigged 3D model (CC BY 4.0, see start page) =================
+// ================= Lasse "LazyBoy" B.: the rigged 3D model (CC BY 4.0, see start page) =================
 // The model is loaded from archie.glb. Its bones are driven by the same pose values as the
 // simple stand-in body: the pose writes to proxy objects, applyArchie turns them into bone rotations.
 function makeArchie(gl){const wrap=new THREE.Group(),inner=new THREE.Group();wrap.add(inner);const m=gl.scene;inner.add(m);const hair={long:[],bald:[],robe:[]};

@@ -303,6 +303,7 @@ function addCustomPlaces(){
   try{makeBadholmen()}catch(e){console.error('badholmen',e)}
   try{makeChinese()}catch(e){console.error('chinese',e)}
   try{makeShopfronts()}catch(e){console.error('shopfronts',e)}
+  try{makeRifleSheds()}catch(e){console.error('rifle sheds',e)}
   { const tx=272.6,ty=66.4;const h=BLD.find(b=>Math.hypot(b.cx-245,b.cy-52)<5);const H=h?styleOf(h).wallH:8.75;const t=makeTurret(H+0.4);t.position.set(tx,groundAt(tx,ty)-0.3,ty);scene.add(mergeStatic(t))}
 }
 // Söderhamnen quay: a granite wall traced along the waterline, with a flat cap and iron bollards

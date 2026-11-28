@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
-<title>Archie's World</title>
+<title>LazyBoy's World</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=Rubik+Mono+One&display=swap">
 <style>
@@ -105,7 +105,7 @@ body{background:var(--mist);color:var(--tt-white);font-family:var(--font-tt);fon
 <div id="vign"></div>
 
 <div id="hud" hidden>
-  <div id="ttbar" class="tt"><span class="pg">P100</span><span class="nm">ARCHIE-TEXT</span><span id="tt-place">Skarpö</span><span class="dt" id="tt-date"></span><span class="ck" id="tt-clock"></span><button id="helpbtn" aria-label="Controls">i</button><button id="gfxbtn" aria-label="Graphics"></button><button id="langbtn" aria-label="Language">EN</button></div>
+  <div id="ttbar" class="tt"><span class="pg">P100</span><span class="nm">LAZY-TEXT</span><span id="tt-place">Skarpö</span><span class="dt" id="tt-date"></span><span class="ck" id="tt-clock"></span><button id="helpbtn" aria-label="Controls">i</button><button id="gfxbtn" aria-label="Graphics"></button><button id="langbtn" aria-label="Language">EN</button></div>
   <canvas id="minimap"></canvas>
   <div id="ff" hidden>▶▶ ×4</div>
   <div id="toasts"></div>
@@ -127,7 +127,7 @@ body{background:var(--mist);color:var(--tt-white);font-family:var(--font-tt);fon
 <div id="menu" class="tt" hidden role="dialog" aria-modal="true"></div>
 
 <div id="mapov" hidden>
-  <div class="hd tt"><span data-sv="ARCHIE-TEXT 102 · KARTA ÖVER VAXHOLM" data-en="ARCHIE-TEXT 102 · MAP OF VAXHOLM"></span><span data-sv="Dra för att flytta · dubbelklicka, nyp eller hjul/+/− zoomar · M stänger" data-en="Drag to pan · double-click, pinch or wheel/+/− zooms · M closes"></span><span class="mb"><button id="mz-in" aria-label="Zoom in">+</button><button id="mz-out" aria-label="Zoom out">−</button><button id="mz-x" aria-label="Close">✕</button></span></div>
+  <div class="hd tt"><span data-sv="LAZY-TEXT 102 · KARTA ÖVER VAXHOLM" data-en="LAZY-TEXT 102 · MAP OF VAXHOLM"></span><span data-sv="Dra för att flytta · dubbelklicka, nyp eller hjul/+/− zoomar · M stänger" data-en="Drag to pan · double-click, pinch or wheel/+/− zooms · M closes"></span><span class="mb"><button id="mz-in" aria-label="Zoom in">+</button><button id="mz-out" aria-label="Zoom out">−</button><button id="mz-x" aria-label="Close">✕</button></span></div>
   <canvas id="bigmap"></canvas>
 </div>
 
@@ -144,10 +144,10 @@ body{background:var(--mist);color:var(--tt-white);font-family:var(--font-tt);fon
 
 <div id="start">
   <div class="card tt">
-    <div class="bar"><span>ARCHIE-TEXT 100</span><span id="start-date">Fre 17 jun 1994</span></div>
-    <div class="logo">ARCHIE<span style="font-size:.5em;letter-spacing:0">S</span> WORLD</div>
+    <div class="bar"><span>LAZY-TEXT 100</span><span id="start-date">Fre 17 jun 1994</span></div>
+    <div class="logo">LAZYBOY<span style="font-size:.5em;letter-spacing:0">S</span> WORLD</div>
     <div class="tag" data-sv="Sommaren 1994. Vaxholm." data-en="Summer 1994. Vaxholm."></div>
-    <p data-sv="Du är Mr Archibald P. Lago. Din fru har lämnat dig, precis som alla andra människor. Apokalypsen kom till slut, men du försov dig... Utforska Vaxholms skärgård en midsommarvecka 1994. Bilarna står parkerade med nyckeln i, butikerna är öppna och radion spelar. Vaxholms öar är byggda i verklig skala efter riktiga kartdata: varje väg, bro, brygga och hus där det ligger på riktigt. Gå, simma, cykla, kör, stjäl en båt eller ta färjan." data-en="You are Mr Archibald P. Lago. Your wife left you, along with all other living souls. It was the apocalypse, but you overslept... Explore the Vaxholm archipelago in midsummer 1994. The cars are parked with the keys in, the shops are open and the radio is playing. The Vaxholm islands are built at real scale from real map data: every road, bridge, jetty and house where it really is. Walk, swim, cycle, drive, steal a boat or take the ferry."></p>
+    <p data-sv="Du är Lasse &quot;LazyBoy&quot; B. Din fru har lämnat dig, precis som alla andra människor. Apokalypsen kom till slut, men du försov dig... Utforska Vaxholms skärgård en midsommarvecka 1994. Bilarna står parkerade med nyckeln i, butikerna är öppna och radion spelar. Vaxholms öar är byggda i verklig skala efter riktiga kartdata: varje väg, bro, brygga och hus där det ligger på riktigt. Gå, simma, cykla, kör, stjäl en båt eller ta färjan." data-en="You are Lasse &quot;LazyBoy&quot; B. Your wife left you, along with all other living souls. It was the apocalypse, but you overslept... Explore the Vaxholm archipelago in midsummer 1994. The cars are parked with the keys in, the shops are open and the radio is playing. The Vaxholm islands are built at real scale from real map data: every road, bridge, jetty and house where it really is. Walk, swim, cycle, drive, steal a boat or take the ferry."></p>
     <div class="keys">
       <span data-sv="WASD / pilar" data-en="WASD / arrows"></span><span data-sv="spring, gasa, styr (Shift: spurta)" data-en="run, accelerate, steer (Shift: sprint)"></span>
       <span>E</span><span data-sv="kliv in/ur, ta fordon och båtar, gå in i butiker, bussar och bryggor" data-en="get in or out, take vehicles and boats, enter shops, buses and jetties"></span>
@@ -6043,7 +6043,7 @@ function makeWaxBoatMesh(){const g=new THREE.Group();const white=mat(0xf2f0ea,{r
   g.add(bx(L-10,0.25,W+0.05,mat(0x1d3f7a),-1,0.9,0));g.add(bx(L-10,2.4,W-1.4,white,-2,2.6,0));g.add(bx(L-10.2,0.9,W-1.3,M_GLASS,-2,2.9,0));g.add(bx(7,2.2,W-2.4,white,2,4.9,0));g.add(bx(7.1,0.8,W-2.3,M_GLASS,2,5.2,0));
   const f=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.8,2.6,12),M_BLACK);f.position.set(-2,6.6,0);g.add(f);g.add(bx(1.6,0.3,1.6,mat(0xd8c040),-2,6.0,0));g.userData.L=L;g.userData.W=W;return g}
 
-// --- Mr Archibald P. Lago, 35: bald with a blond fringe of stubble at the back and sides, blond brows, blue jacket and jeans ---
+// --- Lasse "LazyBoy" B., 35: bald with a blond fringe of stubble at the back and sides, blond brows, blue jacket and jeans ---
 const KB={skin:0xe2b496,blond:0xdcc27c,jacket:0x2c5aa0,shirt:0x6f9ad0,jeans:0x27385e,shoe:0xe8e6e0};
 function makeKarl(){const g=new THREE.Group();const skin=mat(KB.skin,{roughness:0.7}),jk=mat(KB.jacket,{roughness:0.8}),jn=mat(KB.jeans,{roughness:0.85}),sh=mat(KB.shoe,{roughness:0.6}),bl=mat(KB.blond,{roughness:0.95});
   const cap=(r,l,m)=>{const c=new THREE.Mesh(new THREE.CapsuleGeometry(r,l,6,16),m);c.castShadow=true;return c};
@@ -6085,7 +6085,7 @@ function makeSign(lines,bg,fg,w,h){const c=document.createElement('canvas');c.wi
 const SIGN_MATS=[];
 function makePylon(lines,bg,fg){const g=new THREE.Group();const p=bx(0.18,4.2,0.18,mat(0x666a6c,{metalness:0.5,roughness:0.4}),0,2.1,0);g.add(p);const s=makeSign(lines,bg,fg,2.6,1.3);s.position.set(0,4.6,0);s.castShadow=true;g.add(s);g.userData.sign=s;return g}
 
-// ================= Mr Archibald P. Lago: the rigged 3D model (CC BY 4.0, see start page) =================
+// ================= Lasse "LazyBoy" B.: the rigged 3D model (CC BY 4.0, see start page) =================
 // The model is loaded from archie.glb. Its bones are driven by the same pose values as the
 // simple stand-in body: the pose writes to proxy objects, applyArchie turns them into bone rotations.
 function makeArchie(gl){const wrap=new THREE.Group(),inner=new THREE.Group();wrap.add(inner);const m=gl.scene;inner.add(m);const hair={long:[],bald:[],robe:[]};
@@ -6465,21 +6465,21 @@ let HEADL=null;function updateHeadlight(){if(!HEADL){HEADL=new THREE.SpotLight(0
 
 // ================= interactions =================
 function poiLabel(p){switch(p.kind){case 'super':case 'lanthandel':case 'shop':case 'cafe':case 'systemet':return tr(`Gå in på ${p.name}`,`Go into ${p.name}`);case 'fuel':return tr(`Mackens pumpar (${p.brand})`,`The ${p.brand} pumps`);case 'bus':return tr(`Busshållplats ${p.name}`,`Bus stop ${p.name}`);
-  case 'pier':return tr(`Brygga ${p.name}: vänta på båten`,`${p.name} jetty: wait for the boat`);case 'church':return tr(`Gå in i ${p.name}`,`Go into ${p.name}`);case 'badbar':return tr('Gå in i baren på Badholmen','Go into the bar on Badholmen');case 'chinese':return tr('Gå in på Gyllene Draken','Go into the Golden Dragon');case 'home':return p.big?tr('Gå in i stora huset (sov)','Go into the big house (sleep)'):tr('Gå in hemma (sov till morgonen)','Go inside at home (sleep till morning)');case 'restaurant':return tr('Gå in på Hamnkrogen','Go into Hamnkrogen');case 'boatfuel':return tr('Båtmacken: tanka båten','Boat fuel jetty: fill up the boat');case 'fika':return tr('Ta en fika i lusthuset','Have a fika in the gazebo');case 'vega':return tr('Gå in i stugan på Vega (fika, brasa)','Go into the cottage at Vega (fika, fire)');case 'sauna':return tr('Gå in i bastun','Go into the sauna');case 'treasure':return tr('Öppna den gamla kistan','Open the old chest');case 'sub':return tr('Klättra ner genom luckan','Climb down the hatch');case 'booth':return EGG.ringing?tr('Svara i telefonen','Answer the phone'):tr('Telefonkiosken','The phone box')}return p.name}
+  case 'pier':return tr(`Brygga ${p.name}: vänta på båten`,`${p.name} jetty: wait for the boat`);case 'church':return tr(`Gå in i ${p.name}`,`Go into ${p.name}`);case 'badbar':return tr('Gå in i baren på Badholmen','Go into the bar on Badholmen');case 'chinese':return tr('Gå in på Gyllene Draken','Go into the Golden Dragon');case 'rifle':return RIFLE.sheds[p.shed]&&RIFLE.sheds[p.shed].taken?tr('Titta in i boden igen','Look in the shed again'):tr('Dörren till boden står på glänt','The shed door is ajar');case 'home':return p.big?tr('Gå in i stora huset (sov)','Go into the big house (sleep)'):tr('Gå in hemma (sov till morgonen)','Go inside at home (sleep till morning)');case 'restaurant':return tr('Gå in på Hamnkrogen','Go into Hamnkrogen');case 'boatfuel':return tr('Båtmacken: tanka båten','Boat fuel jetty: fill up the boat');case 'fika':return tr('Ta en fika i lusthuset','Have a fika in the gazebo');case 'vega':return tr('Gå in i stugan på Vega (fika, brasa)','Go into the cottage at Vega (fika, fire)');case 'sauna':return tr('Gå in i bastun','Go into the sauna');case 'treasure':return tr('Öppna den gamla kistan','Open the old chest');case 'sub':return tr('Klättra ner genom luckan','Climb down the hatch');case 'booth':return EGG.ringing?tr('Svara i telefonen','Answer the phone'):tr('Telefonkiosken','The phone box')}return p.name}
 function interactPOI(p){if(extraPOIMenu(p))return;if((p.kind==='shop'||p.kind==='cafe')&&shopMenu(p))return;
-  if(p.kind==='super'){const pantOK=true;openMenu({page:`ARCHIE-TEXT 210 · ${p.brand.toUpperCase()}`,title:p.name.toUpperCase(),lines:[{t:tr('Dörrarna glider upp. Lysrören surrar, kylarna är fulla och kassorna står öppna. Pantautomaten vid entrén blinkar grönt: 1 kr per burk.','The doors slide open. The strip lights hum, the fridges are full and the tills are open. The can machine by the entrance blinks green: 1 kr per can.'),sub:1}],opts:[
+  if(p.kind==='super'){const pantOK=true;openMenu({page:`LAZY-TEXT 210 · ${p.brand.toUpperCase()}`,title:p.name.toUpperCase(),lines:[{t:tr('Dörrarna glider upp. Lysrören surrar, kylarna är fulla och kassorna står öppna. Pantautomaten vid entrén blinkar grönt: 1 kr per burk.','The doors slide open. The strip lights hum, the fridges are full and the tills are open. The can machine by the entrance blinks green: 1 kr per can.'),sub:1}],opts:[
       {t:tr(`Panta ${S.pant} burkar (+${S.pant} kr)`,`Return ${S.pant} cans (+${S.pant} kr)`),dis:S.pant<1,f:()=>{S.money+=S.pant;S.recycled+=S.pant;const all=CANS.length;toast(tr('Pant','Can return'),tr(`Automaten skriver ut ett kvitto på ${S.pant} kr. Du löser in det i den öppna kassan. Pantat hittills: ${S.recycled} av ${all} burkar.`,`The machine prints a receipt for ${S.pant} kr. You cash it at the open till. Returned so far: ${S.recycled} of ${all} cans.`),'#5cff5c');S.pant=0;blip(880,0.15);closeMenu();if(S.recycled>=all)setTimeout(()=>goHeaven(false,'cans'),1800)}},
       {t:tr('Ta kanelbullar och en Pucko, lägg 18 kr i kassan','Take cinnamon buns and a chocolate milk, leave 18 kr'),dis:S.money<18,f:()=>{S.money-=18;toast(tr('Fika','Coffee break'),tr('Du äter på trappan utanför. Måsarna skriker men syns inte.','You eat on the steps outside. The gulls cry but you cannot see them.'));closeMenu()}},
-      {t:tr('Köp grillkol och korv till kvällen (45 kr)','Buy charcoal and sausages for tonight (45 kr)'),dis:S.money<45,f:()=>{S.money-=45;toast(tr('Midsommarstämning','A summer evening'),tr('Det luktar tändvätska någonstans. Fast ingen är här.','You can smell lighter fluid somewhere. But nobody is here.'));closeMenu()}}]})}
-  else if(p.kind==='lanthandel'||p.kind==='shop'||p.kind==='cafe'){openMenu({page:'ARCHIE-TEXT 215',title:p.name.toUpperCase(),lines:[{t:p.kind==='cafe'?tr('Kaffebryggaren är varm. Wienerbröden ligger under plastkupan.','The coffee maker is warm. The Danish pastries sit under the plastic dome.'):tr('Klockan över dörren plingar. Ingen kommer ut från lagret.','The bell over the door rings. Nobody comes out from the back.'),sub:1},p.kind==='lanthandel'?tr('Pantburkar tas bara emot på ICA och Coop.','Cans are only taken back at ICA and Coop.'):''],opts:[
+      {t:tr('Köp grillkol och korv till kvällen (45 kr)','Buy charcoal and sausages for tonight (45 kr)'),dis:S.money<45,f:()=>{S.money-=45;toast(tr('Midsommarstämning','A summer evening'),tr('Det luktar tändvätska någonstans. Fast ingen är här.','You can smell lighter fluid somewhere. But nobody is here.'));closeMenu()}},...tobaccoOpts()]})}
+  else if(p.kind==='lanthandel'||p.kind==='shop'||p.kind==='cafe'){openMenu({page:'LAZY-TEXT 215',title:p.name.toUpperCase(),lines:[{t:p.kind==='cafe'?tr('Kaffebryggaren är varm. Wienerbröden ligger under plastkupan.','The coffee maker is warm. The Danish pastries sit under the plastic dome.'):tr('Klockan över dörren plingar. Ingen kommer ut från lagret.','The bell over the door rings. Nobody comes out from the back.'),sub:1},p.kind==='lanthandel'?tr('Pantburkar tas bara emot på ICA och Coop.','Cans are only taken back at ICA and Coop.'):''],opts:[
       {t:tr('Ta en kaffe och en bulle, lägg 12 kr på disken','Take a coffee and a bun, leave 12 kr'),dis:S.money<12,f:()=>{S.money-=12;toast(tr('Fika','Coffee break'),tr('Kaffet är starkt. Du sitter vid fönstret och ser ut över vattnet.','The coffee is strong. You sit by the window looking out over the water.'));closeMenu()}},
-      {t:tr('Ta ett paket glass, lägg 15 kr','Take an ice cream, leave 15 kr'),dis:S.money<15,f:()=>{S.money-=15;toast(tr('Glass','Ice cream'),tr('En Päronsplitt. Den smälter fortare än du hinner äta.','A pear-and-vanilla ice lolly. It melts faster than you can eat it.'));closeMenu()}}]})}
-  else if(p.kind==='systemet'){openMenu({page:'ARCHIE-TEXT 216',title:'SYSTEMBOLAGET',lines:[{t:tr('Stängt. Lappen på dörren: "Fredag 9.30–18.00". Bakom disken står flaskorna i rader, utom räckhåll.','Closed. The note on the door: "Friday 9.30–18.00". Behind the counter the bottles stand in rows, out of reach.'),sub:1}],opts:[]})}
-  else if(p.kind==='church'){openMenu({page:'ARCHIE-TEXT 400',title:p.name.toUpperCase(),lines:[{t:tr('Dörren är olåst. Det luktar sten och gamla psalmböcker. Någon har tänt ett ljus för inte så länge sedan.','The door is unlocked. It smells of stone and old hymn books. Someone lit a candle not long ago.'),sub:1}],opts:[]})}
+      {t:tr('Ta ett paket glass, lägg 15 kr','Take an ice cream, leave 15 kr'),dis:S.money<15,f:()=>{S.money-=15;toast(tr('Glass','Ice cream'),tr('En Päronsplitt. Den smälter fortare än du hinner äta.','A pear-and-vanilla ice lolly. It melts faster than you can eat it.'));closeMenu()}},...(p.kind==='lanthandel'?tobaccoOpts():[])]})}
+  else if(p.kind==='systemet'){openMenu({page:'LAZY-TEXT 216',title:'SYSTEMBOLAGET',lines:[{t:tr('Stängt. Lappen på dörren: "Fredag 9.30–18.00". Bakom disken står flaskorna i rader, utom räckhåll.','Closed. The note on the door: "Friday 9.30–18.00". Behind the counter the bottles stand in rows, out of reach.'),sub:1}],opts:[]})}
+  else if(p.kind==='church'){openMenu({page:'LAZY-TEXT 400',title:p.name.toUpperCase(),lines:[{t:tr('Dörren är olåst. Det luktar sten och gamla psalmböcker. Någon har tänt ett ljus för inte så länge sedan.','The door is unlocked. It smells of stone and old hymn books. Someone lit a candle not long ago.'),sub:1}],opts:[]})}
   else if(p.kind==='fuel'){const v=P.veh;const can=v&&v.max>0&&v.type!=='boat';const need=can?v.max-v.fuel:0;const price=7.9;const cost=Math.ceil(need*price);
-    openMenu({page:'ARCHIE-TEXT 260 · MACKEN',title:`${p.brand.toUpperCase()} VAXHOLM`,lines:[tr('Blyfri 95: 7,90 kr/l. Pumparna tar sedlar.','Unleaded 95: 7.90 kr/l. The pumps take banknotes.')+' '+(can?tr(`Tanken rymmer ${Math.round(need)} l till.`,`The tank takes ${Math.round(need)} l more.`):tr('Kör fram med något som har motor.','Drive up in something with an engine.'))],opts:[
+    openMenu({page:'LAZY-TEXT 260 · MACKEN',title:`${p.brand.toUpperCase()} VAXHOLM`,lines:[tr('Blyfri 95: 7,90 kr/l. Pumparna tar sedlar.','Unleaded 95: 7.90 kr/l. The pumps take banknotes.')+' '+(can?tr(`Tanken rymmer ${Math.round(need)} l till.`,`The tank takes ${Math.round(need)} l more.`):tr('Kör fram med något som har motor.','Drive up in something with an engine.'))],opts:[
       {t:can?tr(`Tanka fullt (${cost} kr)`,`Fill up (${cost} kr)`):tr('Tanka','Fill up'),dis:!can||need<0.5||S.money<1,f:()=>{const l=Math.min(need,S.money/price);v.fuel+=l;S.money-=l*price;toast(tr('Tankat','Filled up'),tr(`${Math.round(l)} liter för ${Math.round(l*price)} kr.`,`${Math.round(l)} litres for ${Math.round(l*price)} kr.`),'#5cff5c');closeMenu()}},
-      {t:tr('Grilla en korv själv (15 kr i burken)','Grill a sausage yourself (15 kr in the tin)'),dis:S.money<15,f:()=>{S.money-=15;toast(tr('Korv med bröd','Hot dog'),tr('Senap och rostad lök. Grillen var fortfarande varm.','Mustard and crispy onions. The grill was still warm.'));closeMenu()}}]})}
+      {t:tr('Grilla en korv själv (15 kr i burken)','Grill a sausage yourself (15 kr in the tin)'),dis:S.money<15,f:()=>{S.money-=15;toast(tr('Korv med bröd','Hot dog'),tr('Senap och rostad lök. Grillen var fortfarande varm.','Mustard and crispy onions. The grill was still warm.'));closeMenu()}},...tobaccoOpts()]})}
   else if(p.kind==='bus'||p.kind==='pier'){const isBus=p.kind==='bus';const G=isBus?RGRAPH:SGRAPH;const noG=p.node==null||p.node<0;if(noG&&(isBus||!WAX.some(B=>waxStopNear(B,p.x,p.y,160)>=0))){toast(p.name,tr('Inga avgångar härifrån.','No departures from here.'));return}
     const opts=[];const seen=new Set();const wopts=[];
     if(!isBus)for(const B of WAX){const i=waxStopNear(B,p.x,p.y,160);if(i<0)continue;B.stops.forEach((st,j)=>{if(j===i||!st.name||st.name===p.name)return;const km=Math.abs(st.s-B.stops[i].s)/1000;const price=B.small?10:Math.max(20,Math.round(15+km*6));
@@ -6491,8 +6491,8 @@ function interactPOI(p){if(extraPOIMenu(p))return;if((p.kind==='shop'||p.kind===
     opts.sort((a,b)=>a.km-b.km);
     const lines=[{t:isBus?tr('En tom röd SL-buss kommer runt kröken och stannar med dörrarna öppna. Ingen förare.','An empty red SL bus comes round the bend and stops with its doors open. No driver.'):tr('En vit Waxholmsbåt lägger till. Landgången fälls ner. Ingen står vid rodret.','A white Waxholm boat comes alongside. The gangway drops. Nobody is at the wheel.'),sub:1},P.veh?tr('Ditt fordon blir kvar här.','Your vehicle stays here.'):''];
     opts.splice(0,0,...wopts);if(!opts.length)lines.push(tr('Inga avgångar härifrån i kväll.','No departures from here tonight.'));
-    openMenu({page:isBus?tr('ARCHIE-TEXT 280 · BUSSAR','ARCHIE-TEXT 280 · BUSES'):tr('ARCHIE-TEXT 320 · BÅTAR','ARCHIE-TEXT 320 · BOATS'),title:(isBus?tr('HÅLLPLATS ','STOP '):tr('BRYGGA ','JETTY '))+p.name.toUpperCase(),lines,opts:opts.slice(0,12)})}
-  else if(p.kind==='home'){openMenu({page:'ARCHIE-TEXT 100',title:tr('HEMMA','HOME'),lines:[{t:tr('Hemma. Det luktar som det alltid har gjort. Telefonsvararen blinkar men är tom.','Home. It smells like it always has. The answering machine blinks but is empty.'),sub:1}],opts:[
+    openMenu({page:isBus?tr('LAZY-TEXT 280 · BUSSAR','LAZY-TEXT 280 · BUSES'):tr('LAZY-TEXT 320 · BÅTAR','LAZY-TEXT 320 · BOATS'),title:(isBus?tr('HÅLLPLATS ','STOP '):tr('BRYGGA ','JETTY '))+p.name.toUpperCase(),lines,opts:opts.slice(0,12)})}
+  else if(p.kind==='home'){openMenu({page:'LAZY-TEXT 100',title:tr('HEMMA','HOME'),lines:[{t:tr('Hemma. Det luktar som det alltid har gjort. Telefonsvararen blinkar men är tom.','Home. It smells like it always has. The answering machine blinks but is empty.'),sub:1}],opts:[
       {t:tr('Sov till i morgon bitti (07:00)','Sleep until tomorrow morning (07:00)'),f:()=>{if(S.time>=7*60)S.day++;S.time=7*60;closeMenu();toast(tr('God morgon','Good morning'),tr('Du vaknar av att solen lyser in. Fortfarande tyst.','The sun wakes you. Still silent.'))}},
       {t:tr('Vila till kvällen (19:30)','Rest until the evening (19:30)'),f:()=>{if(S.time>19.5*60)S.day++;S.time=19.5*60;closeMenu()}}]})}}
 function startRide(kind,path,dest){if(P.veh)leaveVehicle(true);const mesh=kind==='bus'?makeBusMesh():makeWaxBoatMesh();scene.add(mesh);S.ride={kind,path,s:0,mesh,dest,v:0};P.mode='ride';karl.visible=false;blip(520,0.12);setRadioText()}
@@ -6725,14 +6725,15 @@ $('#mz-in').addEventListener('click',()=>zoomMap(1.5));$('#mz-out').addEventList
 $('#helpbtn').addEventListener('click',()=>{if(S.playing){if(S.map)toggleMap();if(menuOpen)closeMenu();showHelp()}});
 // I: a guide to all the controls
 function showHelp(){if(menuOpen){if(menuOpen.help){closeMenu();return}closeMenu()}
-  openMenu({help:true,page:'ARCHIE-TEXT 199',title:tr('KONTROLLER','CONTROLS'),keys:[
+  openMenu({help:true,page:'LAZY-TEXT 199',title:tr('KONTROLLER','CONTROLS'),keys:[
     [tr('Röra sig','Moving about')],
     ['W A S D / ← ↑ → ↓',tr('Gå, kör och styr','Walk, drive and steer')],
     ['Shift',tr('Spring. På cykel och skateboard går det fortare','Run. Faster on bikes and skateboards')],
     [tr('Mellanslag','Space'),tr('Hoppa. Kickflip på skateboarden','Jump. Kickflip on the skateboard')],
     ['E / Enter',tr('Kliv in och ur, gå in, plocka upp, prata, öppna','Get in and out, go inside, pick up, open')],
     [tr('Saker och fordon','Things and vehicles')],
-    ['F',tr('Använd det du håller i: drick, ät, kasta, spruta, tänd ficklampan','Use what you hold: drink, eat, throw, squirt, switch on the torch')],
+    ['F',tr('Använd det du håller i: drick, ät, kasta, spruta, tänd ficklampan, skjut med geväret. Tomhänt: tänd en cigg eller ta en prilla','Use what you hold: drink, eat, throw, squirt, switch on the torch, fire the rifle. Empty-handed: light a cigarette or take a pinch of snus')],
+    [tr('Dra med musen','Drag the mouse'),tr('Med geväret: sikta upp och ner','With the rifle: aim up and down')],
     ['H',tr('Tuta','Horn')],
     ['R',tr('Byt radiokanal','Change radio station')],
     ['T',tr('Håll inne: snabbspola på båten, bussen och färjan','Hold: fast-forward on the boat, bus and ferry')],
@@ -6752,7 +6753,7 @@ addEventListener('resize',()=>{resize();if(S.map)drawBigMap()});
   setInterval(()=>{el.style.backgroundPosition=`${Math.floor(Math.random()*192)}px ${Math.floor(Math.random()*192)}px`},80)})();
 
 // ================= shops, look, wildlife, birds, fish, ambience =================
-// ---------- Archibald's look: hair and dressing gown ----------
+// ---------- Lasse's look: hair and dressing gown ----------
 S.look={hair:'long',hairCol:'natural',robe:'blue'};S.torch=false;
 const HAIR_COL={natural:[1,1,1],blond:[1.9,1.6,0.95],black:[0.32,0.28,0.27],red:[1.9,0.85,0.5],brown:[0.95,0.68,0.46],silver:[1.45,1.5,1.55]};
 const ROBE_COL={blue:[1,1,1],red:[1.75,0.62,0.55],green:[0.75,1.15,0.72],brown:[1.25,0.95,0.72],black:[0.42,0.42,0.45],pink:[1.9,1.05,1.2]};
@@ -6769,7 +6770,7 @@ function waterNear(x,y,R){for(let k=0;k<24;k++){const a=k/24*TAU;for(const d of 
 function advance(min){S.time+=min;if(S.time>=1440){S.time-=1440;S.day++}applyTime()}
 
 // a shop menu that fits what the shop actually is; returns false to fall back to the generic one
-function shopMenu(p){const T=p.type||'',nm=p.name.toUpperCase();const O=[];let line='';const page='ARCHIE-TEXT 215';
+function shopMenu(p){const T=p.type||'',nm=p.name.toUpperCase();const O=[];let line='';const page='LAZY-TEXT 215';
   const opt=(sv,en,price,f)=>O.push({t:tr(sv,en)+(price?` (${price} kr)`:''),dis:price>0&&S.money<price,f:()=>{if(price&&!pay(price))return;f();closeMenu()}});
   if(T==='hairdresser'){line=tr('Stolen är varm och saxarna ligger framme. En Hennes-katalog från maj ligger uppslagen. Du klipper dig själv framför spegeln, enligt bilderna på väggen.','The chair is warm and the scissors are laid out. A catalogue from May lies open. You cut your own hair in the mirror, following the pictures on the wall.');
     opt('Putsa och behåll det långa i nacken','Trim it and keep it long at the back',90,()=>{S.look.hair='long';applyLook();toast(tr('Frisören','The hairdresser'),tr('Som vanligt. Fast lite fräschare.','Same as always. Just a bit fresher.'))});
@@ -6845,34 +6846,34 @@ function makeBoatFuel(){const g=new THREE.Group();const wood=mat(0x7a6248,{rough
     g.position.set(px,0,py);g.rotation.y=Math.atan2(ly,-lx)}
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 
-function extraPOIMenu(p){if(eggMenu(p))return true;
+function extraPOIMenu(p){if(eggMenu(p))return true;if(p.kind==='rifle')return rifleMenu(p);
   if(p.kind==='treasure'){openTreasure(p);return true}
-  if(p.kind==='sub'){openMenu({page:'ARCHIE-TEXT 194',title:tr('UBÅTEN','THE SUBMARINE'),lines:[{t:tr('Du klättrar nerför stegen genom luckan. Det luktar diesel, kall kålsoppa och gamla strumpor. Några röda nödlampor lyser fortfarande. Besättningen är borta.','You climb down the ladder through the hatch. It smells of diesel, cold cabbage soup and old socks. A few red emergency lamps are still on. The crew is gone.'),sub:1},{t:tr('På en brits i officersmässen ligger en tummad tidning. Under britsen står en flaska vodka.','On a bunk in the wardroom lies a well-thumbed magazine. Under the bunk stands a bottle of vodka.')}],opts:[
+  if(p.kind==='sub'){openMenu({page:'LAZY-TEXT 194',title:tr('UBÅTEN','THE SUBMARINE'),lines:[{t:tr('Du klättrar nerför stegen genom luckan. Det luktar diesel, kall kålsoppa och gamla strumpor. Några röda nödlampor lyser fortfarande. Besättningen är borta.','You climb down the ladder through the hatch. It smells of diesel, cold cabbage soup and old socks. A few red emergency lamps are still on. The crew is gone.'),sub:1},{t:tr('På en brits i officersmässen ligger en tummad tidning. Under britsen står en flaska vodka.','On a bunk in the wardroom lies a well-thumbed magazine. Under the bunk stands a bottle of vodka.')}],opts:[
     {t:tr('Ta tidningen','Take the magazine'),f:()=>{closeMenu();give('magazine');toast(tr('Matros nr 3, 1993','Matros no. 3, 1993'),tr('En rysk gaytidning. Sidorna är tummade, någon i besättningen har läst den många gånger. Tryck F för att bläddra.','A Russian gay magazine. The pages are well thumbed, someone in the crew has read it many times. Press F to leaf through it.'),'#f07ab0')}},
     {t:tr('Ta vodkaflaskan','Take the bottle of vodka'),f:()=>{closeMenu();give('vodka');toast(tr('Vodka','Vodka'),tr('Halvfull. Etiketten är på ryska. Den smakar som den luktar.','Half full. The label is in Russian. It tastes the way it smells.'),'#f4f0e6')}},
     {t:tr('Titta in i kontrollrummet','Look into the control room'),f:()=>{closeMenu();toast(tr('Kontrollrummet','The control room'),tr('Mätare, rattar och ett sjökort över Stockholms skärgård med blyertsstreck ända in till Vaxholm. Någon har ritat ett frågetecken vid Oxdjupet.','Gauges, wheels and a chart of the Stockholm archipelago with pencil lines all the way in to Vaxholm. Someone has drawn a question mark at Oxdjupet.'),'#ff5040')}}]});return true}
-  if(p.kind==='fika'){openMenu({page:'ARCHIE-TEXT 121',title:tr('LUSTHUSET','THE GAZEBO'),lines:[{t:tr('På bordet står en termos kaffe och det ligger kanelbullar under en kökshandduk. En lapp: "Ta för dig, det är gratis."','On the table there is a thermos of coffee and cinnamon buns under a tea towel. A note: "Help yourself, it is free."'),sub:1}],opts:[
+  if(p.kind==='fika'){openMenu({page:'LAZY-TEXT 121',title:tr('LUSTHUSET','THE GAZEBO'),lines:[{t:tr('På bordet står en termos kaffe och det ligger kanelbullar under en kökshandduk. En lapp: "Ta för dig, det är gratis."','On the table there is a thermos of coffee and cinnamon buns under a tea towel. A note: "Help yourself, it is free."'),sub:1}],opts:[
     {t:tr('Ta en kopp kaffe','Take a cup of coffee'),f:()=>{closeMenu();give('mug');toast(tr('Fika','Fika'),tr('Gratis kaffe smakar alltid bäst.','Free coffee always tastes best.'))}},
     {t:tr('Ta en kanelbulle','Take a cinnamon bun'),f:()=>{closeMenu();give('bun');toast(tr('Fika','Fika'),tr('Nybakad. Av vem, undrar du.','Freshly baked. By whom, you wonder.'))}},
     {t:tr('Sätt dig på bänken en stund','Sit on the bench for a while'),f:()=>{closeMenu();advance(20);toast(tr('Fika','Fika'),tr('Du tittar ut över vattnet. Bastun står längst ut på bryggan.','You look out over the water. The sauna stands at the end of the jetty.'))}}]});return true}
-  if(p.kind==='vega'){openMenu({page:'ARCHIE-TEXT 122',title:tr('STUGAN PÅ VEGA','THE COTTAGE AT VEGA'),lines:[{t:tr('Den röda stugan är olåst. I köket puttrar perkolatorn och det står en burk hallongrottor på vaxduken. Inne i stugan sprakar en brasa i den öppna spisen, fast ingen är hemma.','The red cottage is unlocked. The percolator bubbles in the kitchen and there is a tin of raspberry biscuits on the oilcloth. Inside, a fire crackles in the open fireplace, though nobody is home.'),sub:1}],opts:[
+  if(p.kind==='vega'){openMenu({page:'LAZY-TEXT 122',title:tr('STUGAN PÅ VEGA','THE COTTAGE AT VEGA'),lines:[{t:tr('Den röda stugan är olåst. I köket puttrar perkolatorn och det står en burk hallongrottor på vaxduken. Inne i stugan sprakar en brasa i den öppna spisen, fast ingen är hemma.','The red cottage is unlocked. The percolator bubbles in the kitchen and there is a tin of raspberry biscuits on the oilcloth. Inside, a fire crackles in the open fireplace, though nobody is home.'),sub:1}],opts:[
     {t:tr('Fika i köket','Have a fika in the kitchen'),f:()=>{closeMenu();advance(20);give('mug');toast(tr('Fika på Vega','Fika at Vega'),tr('Kaffet är starkt och hallongrottorna smular. Göken hörs från skogen.','The coffee is strong and the biscuits crumble. A cuckoo calls from the forest.'),'#c0503a')}},
     {t:tr('Värm dig vid brasan','Warm yourself by the fire'),f:()=>{closeMenu();advance(40);toast(tr('Vid brasan','By the fire'),tr('Du sjunker ner i fåtöljen framför den öppna spisen. Björkveden sprakar, kinderna blir varma och kläderna torra. Väggklockan tickar.','You sink into the armchair in front of the fireplace. The birch logs crackle, your cheeks warm up and your clothes dry. The wall clock ticks.'),'#e07a2a')}},
     {t:tr('Ta en hallongrotta med dig','Take a raspberry biscuit with you'),f:()=>{closeMenu();give('bun');toast(tr('Vega','Vega'),tr('Du stoppar den i fickan på morgonrocken. Nej, i handen.','You put it in your dressing gown pocket. No, in your hand.'))}}]});return true}
-  if(p.kind==='sauna'){openMenu({page:'ARCHIE-TEXT 120',title:tr('BASTUN','THE SAUNA'),lines:[{t:tr('Den gula bastun står på bryggan längst ut, bredvid pontonen. Kaminen är redan varm och veden ligger i korgen.','The yellow sauna stands on the jetty at the far end, next to the pontoon. The stove is already warm and the wood is in the basket.'),sub:1}],opts:[{t:tr('Bada bastu','Have a sauna'),f:startSauna},{t:tr('Ta en kall öl ur hinken vid dörren','Take a cold beer from the bucket by the door'),f:()=>{closeMenu();give('beer');toast(tr('Bastuöl','Sauna beer'),tr('Den har legat i en zinkhink med sjövatten. Iskall. Det är så det ska vara.','It has been sitting in a zinc bucket of lake water. Ice cold. That is how it should be.'),'#ff9a40')}},{t:tr('Hoppa i sjön från flotten','Jump in the water from the float'),f:()=>{closeMenu();P.mode='swim';P.x=JP.sauna.x+3.5;P.y=JP.sauna.y;P.h=0;splash(P.x,P.y,1.2);toast(tr('Plask','Splash'),tr('Vattnet är 17 grader. Det känns som 4.','The water is 17 degrees. It feels like 4.'),'#3ff3f3')}}]});return true}
+  if(p.kind==='sauna'){openMenu({page:'LAZY-TEXT 120',title:tr('BASTUN','THE SAUNA'),lines:[{t:tr('Den gula bastun står på bryggan längst ut, bredvid pontonen. Kaminen är redan varm och veden ligger i korgen.','The yellow sauna stands on the jetty at the far end, next to the pontoon. The stove is already warm and the wood is in the basket.'),sub:1}],opts:[{t:tr('Bada bastu','Have a sauna'),f:startSauna},{t:tr('Ta en kall öl ur hinken vid dörren','Take a cold beer from the bucket by the door'),f:()=>{closeMenu();give('beer');toast(tr('Bastuöl','Sauna beer'),tr('Den har legat i en zinkhink med sjövatten. Iskall. Det är så det ska vara.','It has been sitting in a zinc bucket of lake water. Ice cold. That is how it should be.'),'#ff9a40')}},{t:tr('Hoppa i sjön från flotten','Jump in the water from the float'),f:()=>{closeMenu();P.mode='swim';P.x=JP.sauna.x+3.5;P.y=JP.sauna.y;P.h=0;splash(P.x,P.y,1.2);toast(tr('Plask','Splash'),tr('Vattnet är 17 grader. Det känns som 4.','The water is 17 degrees. It feels like 4.'),'#3ff3f3')}}]});return true}
   if(p.kind==='badbar'){const cock=(k,pr,sv,en)=>({t:tr(`${sv} (${pr} kr)`,`${en} (${pr} kr)`),dis:S.money<pr,f:()=>{pay(pr);closeMenu();give(k);toast(tr('Baren på Badholmen','The bar on Badholmen'),tr('Du lägger pengarna i glasburken på disken och blandar själv. Isen klirrar i takt med basen.','You put the money in the glass jar on the counter and mix it yourself. The ice clinks in time with the bass.'),'#ff60e0')}});
-    openMenu({page:'ARCHIE-TEXT 296 · BADHOLMEN',title:tr('BAREN PÅ BADHOLMEN','THE BAR ON BADHOLMEN'),lines:[{t:tr('Discoljusen blinkar och musiken dunkar ut över vattnet, men dansgolvet är tomt. Bakom disken står flaskorna framdukade och en lapp: "Blanda själv. Pengarna i burken."','The disco lights flash and the music thumps out over the water, but the dance floor is empty. Behind the counter the bottles are lined up with a note: "Mix it yourself. Money in the jar."'),sub:1}],opts:[
+    openMenu({page:'LAZY-TEXT 296 · BADHOLMEN',title:tr('BAREN PÅ BADHOLMEN','THE BAR ON BADHOLMEN'),lines:[{t:tr('Discoljusen blinkar och musiken dunkar ut över vattnet, men dansgolvet är tomt. Bakom disken står flaskorna framdukade och en lapp: "Blanda själv. Pengarna i burken."','The disco lights flash and the music thumps out over the water, but the dance floor is empty. Behind the counter the bottles are lined up with a note: "Mix it yourself. Money in the jar."'),sub:1}],opts:[
       cock('cock_blue',59,'Blue Lagoon','Blue Lagoon'),cock('cock_sunrise',65,'Tequila Sunrise','Tequila Sunrise'),cock('cock_pina',69,'Piña Colada','Piña Colada'),cock('cock_gt',55,'Gin och tonic','Gin and tonic'),
       {t:tr('Dansa en stund ensam','Dance on your own for a while'),f:()=>{closeMenu();advance(20);toast(tr('Dansgolvet','The dance floor'),tr('Ingen ser dig. Det är det bästa med det.','Nobody is watching. That is the best part.'),'#ff60e0')}}]});return true}
-  if(p.kind==='chinese'){openMenu({page:'ARCHIE-TEXT 237 · GYLLENE DRAKEN',title:tr('KINARESTAURANGEN GYLLENE DRAKEN','THE GOLDEN DRAGON CHINESE RESTAURANT'),lines:[{t:tr('Röda lyktor, ett akvarium med en ensam guldfisk och en vinkande guldkatt vid kassan. På varje bord står en skål med räkchips. I köket fräser woken, men ingen syns till. En lapp vid kassan: "Lägg pengarna i katten."','Red lanterns, an aquarium with one lonely goldfish and a waving golden cat by the till. Every table has a bowl of prawn crackers. The wok sizzles in the kitchen, but nobody is there. A note by the till: "Put the money in the cat."'),sub:1}],opts:[
+  if(p.kind==='chinese'){openMenu({page:'LAZY-TEXT 237 · GYLLENE DRAKEN',title:tr('KINARESTAURANGEN GYLLENE DRAKEN','THE GOLDEN DRAGON CHINESE RESTAURANT'),lines:[{t:tr('Röda lyktor, ett akvarium med en ensam guldfisk och en vinkande guldkatt vid kassan. På varje bord står en skål med räkchips. I köket fräser woken, men ingen syns till. En lapp vid kassan: "Lägg pengarna i katten."','Red lanterns, an aquarium with one lonely goldfish and a waving golden cat by the till. Every table has a bowl of prawn crackers. The wok sizzles in the kitchen, but nobody is there. A note by the till: "Put the money in the cat."'),sub:1}],opts:[
     {t:tr('Fyra små rätter (69 kr)','Four small dishes (69 kr)'),dis:S.money<69,f:()=>{pay(69);advance(40);closeMenu();toast('Gyllene Draken',tr('Vårrullar, sötsur fläskfilé, biff med bambuskott och kyckling med cashewnötter, i fyra små skålar på en snurrbricka. Ris så det räcker till hela Vaxholm.','Spring rolls, sweet and sour pork, beef with bamboo shoots and chicken with cashews, in four little bowls on a lazy Susan. Rice enough for the whole of Vaxholm.'),'#f2c440')}},
     {t:tr('Fyla små lättöl (40 kr)','Fyla små lättöl, four small light beers (40 kr)'),dis:S.money<40,f:()=>{pay(40);advance(25);closeMenu();give('lattol');toast('Gyllene Draken',tr('Fyra små lättöl på en röd bricka. Du dricker tre vid bordet och tar den fjärde med dig ut.','Four small light beers on a red tray. You drink three at the table and take the fourth out with you.'),'#f2c440')}},
     {t:tr('Ta en lyckokaka','Take a fortune cookie'),f:()=>{closeMenu();const F=[['Du kommer att hitta det du letar efter. Kanske på kartan.','You will find what you are looking for. Perhaps on the map.'],['En långresa över vatten väntar dig. Den går klockan kvart över.','A long journey over water awaits you. It leaves at quarter past.'],['Den som pantar burkar samlar skatter.','He who returns cans gathers treasure.']];const q=F[Math.floor(Math.random()*F.length)];toast(tr('Lyckokakan','The fortune cookie'),tr(q[0],q[1]),'#f2c440')}}]});return true}
-  if(p.kind==='restaurant'){openMenu({page:'ARCHIE-TEXT 230',title:'HAMNKROGEN',lines:[{t:tr('Borden är dukade på verandan mot hamnen. Ljusen i lyktorna har brunnit ner. I köket står grytorna kvar på spisen.','The tables are laid on the veranda facing the harbour. The candles in the lanterns have burned down. In the kitchen the pots are still on the stove.'),sub:1}],opts:[
+  if(p.kind==='restaurant'){openMenu({page:'LAZY-TEXT 230',title:'HAMNKROGEN',lines:[{t:tr('Borden är dukade på verandan mot hamnen. Ljusen i lyktorna har brunnit ner. I köket står grytorna kvar på spisen.','The tables are laid on the veranda facing the harbour. The candles in the lanterns have burned down. In the kitchen the pots are still on the stove.'),sub:1}],opts:[
     {t:tr('Ät toast Skagen och en öl på verandan (95 kr)','Have toast Skagen and a beer on the veranda (95 kr)'),dis:S.money<95,f:()=>{pay(95);advance(45);closeMenu();toast('Hamnkrogen',tr('Räkorna är färska. Solen går ner bakom Kastellet medan du äter.','The prawns are fresh. The sun sets behind the fortress while you eat.'))}},
     {t:tr('Ta en kaffe och en kaka (25 kr)','Have a coffee and a biscuit (25 kr)'),dis:S.money<25,f:()=>{pay(25);advance(15);closeMenu();toast('Hamnkrogen',tr('Du sitter ensam på verandan och lyssnar på måsarna.','You sit alone on the veranda listening to the gulls.'))}}]});return true}
   if(p.kind==='boatfuel'){const v=P.veh;const can=v&&v.type==='boat';const need=can?v.max-v.fuel:0;const price=8.4;const cost=Math.ceil(need*price);
-    openMenu({page:'ARCHIE-TEXT 261 · BÅTMACKEN',title:tr('BÅTMACKEN · PREEM MARIN','BOAT FUEL · PREEM MARINE'),lines:[{t:tr('Bensin till utombordare: 8,40 kr/l. Pumpen tar sedlar. Mitt emot ligger Kastellet.','Outboard petrol: 8.40 kr/l. The pump takes banknotes. Across the sound lies the fortress.'),sub:1},can?tr(`Tanken rymmer ${Math.round(need)} l till.`,`The tank takes ${Math.round(need)} l more.`):tr('Lägg till med en båt för att tanka.','Come alongside in a boat to fill up.')],opts:[
+    openMenu({page:'LAZY-TEXT 261 · BÅTMACKEN',title:tr('BÅTMACKEN · PREEM MARIN','BOAT FUEL · PREEM MARINE'),lines:[{t:tr('Bensin till utombordare: 8,40 kr/l. Pumpen tar sedlar. Mitt emot ligger Kastellet.','Outboard petrol: 8.40 kr/l. The pump takes banknotes. Across the sound lies the fortress.'),sub:1},can?tr(`Tanken rymmer ${Math.round(need)} l till.`,`The tank takes ${Math.round(need)} l more.`):tr('Lägg till med en båt för att tanka.','Come alongside in a boat to fill up.')],opts:[
       {t:can?tr(`Tanka fullt (${cost} kr)`,`Fill up (${cost} kr)`):tr('Tanka båten','Fill up the boat'),dis:!can||need<0.5||S.money<1,f:()=>{const l=Math.min(need,S.money/price);v.fuel+=l;S.money-=l*price;toast(tr('Tankat','Filled up'),tr(`${Math.round(l)} liter för ${Math.round(l*price)} kr.`,`${Math.round(l)} litres for ${Math.round(l*price)} kr.`),'#5cff5c');closeMenu()}},
       {t:tr('Köp en glass i kiosken (12 kr)','Buy an ice cream at the kiosk (12 kr)'),dis:S.money<12,f:()=>{pay(12);closeMenu();toast(tr('Glass','Ice cream'),tr('En Sandwich. Du äter den på bryggkanten.','An ice cream sandwich. You eat it on the edge of the jetty.'))}}]});return true}
   return false}
@@ -6945,7 +6946,7 @@ function buildWildlife(){ISLE=new Uint8Array(CW*CHH);
         ANIMALS.push({kind,isle:H.id,x,y,a:rx()*TAU,spd:0,tx:x,ty:y,st:'idle',t:rx()*6,ph:rx()*10,graze:0,mesh:null,sp:SPECIES[kind]});break}}}}
 function animalOK(A,x,y){return isleAt(x,y)===A.isle&&groundAt(x,y)>0.5&&!buildingAt(x,y,1.2)&&!onBridge(x,y,groundAt(x,y))}
 function updateWildlife(dt){const pv=P.veh;const scare=pv&&(pv.type==='car'||pv.type==='mc'||pv.type==='moped')?1.7:1;
-  for(const A of ANIMALS){const d=Math.hypot(A.x-P.x,A.y-P.y);if(d>900){if(A.mesh){A.mesh.visible=false}continue}
+  for(const A of ANIMALS){const d=Math.hypot(A.x-P.x,A.y-P.y);if(A.dead){deadAnimal(A,dt,d);continue}if(d>900){if(A.mesh){A.mesh.visible=false}continue}
     const sp=A.sp;A.t-=dt;
     if(d<sp.flee*scare&&!S.ride&&A.st!=='flee'&&(P.mode!=='ride')){A.st='flee';A.t=4+Math.random()*3;
       const aw=Math.atan2(A.y-P.y,A.x-P.x)+(Math.random()-0.5)*0.8;const fd=A.kind==='moose'?40:90;let ok=false;for(let k=0;k<10&&!ok;k++){const aa=aw+(k%2?1:-1)*k*0.3;const x=A.x+Math.cos(aa)*fd,y=A.y+Math.sin(aa)*fd;if(animalOK(A,x,y)){A.tx=x;A.ty=y;ok=true}}if(!ok){A.tx=A.x;A.ty=A.y}}
@@ -7066,7 +7067,7 @@ function updateDrunk(dt){S.alc=Math.max(0,(S.alc||0)-dt/90);if(S.drunkT>0){S.dru
 function drunkK(){return S.drunkT>0?Math.min(1,S.drunkT/150,(DRUNK_S-S.drunkT+3)/3):0}
 const _dqB=new THREE.Quaternion(),_dqS=new THREE.Quaternion();let _dqHas=false;
 function drunkCam(){if(_dqHas&&camera.quaternion.equals(_dqS))camera.quaternion.copy(_dqB);_dqHas=false;const k=drunkK();if(k<=0)return;_dqB.copy(camera.quaternion);camera.rotateZ(Math.sin(CLOCK.t*0.9)*0.05*k);camera.rotateX(Math.sin(CLOCK.t*0.61+0.5)*0.018*k);camera.rotateY(Math.sin(CLOCK.t*0.47)*0.02*k);_dqS.copy(camera.quaternion);_dqHas=true}
-function updateLife(dt){updateDrunk(dt);updateGrass();updateRocks();updateReeds();updateBerries();updateBarriers();updateEggs(dt);updateHeaven(dt);updateWildlife(dt);updateBirds(dt);updateFish(dt);updateAmbience(dt);updateTorch();updateSauna(dt);if(typeof updateVegaSmoke==='function')updateVegaSmoke(dt);if(typeof updateGardens==='function')updateGardens();if(typeof updateShip==='function')updateShip();if(typeof updateTreasure==='function')updateTreasure(dt);if(typeof updateBall==='function')updateBall(dt);if(typeof updateCemetery==='function')updateCemetery(dt);updateChinese();updateShopfronts(dt);updateBadholmen();if(typeof updateItems==='function')updateItems(dt)}
+function updateLife(dt){updateDrunk(dt);updateGrass();updateRocks();updateReeds();updateBerries();updateBarriers();updateEggs(dt);updateHeaven(dt);updateWildlife(dt);updateBirds(dt);updateFish(dt);updateAmbience(dt);updateTorch();updateSauna(dt);if(typeof updateVegaSmoke==='function')updateVegaSmoke(dt);if(typeof updateGardens==='function')updateGardens();if(typeof updateShip==='function')updateShip();if(typeof updateTreasure==='function')updateTreasure(dt);if(typeof updateBall==='function')updateBall(dt);if(typeof updateCemetery==='function')updateCemetery(dt);updateChinese();updateShopfronts(dt);updateRifle(dt);updateBadholmen();if(typeof updateItems==='function')updateItems(dt)}
 
 // ---------- grass tufts and wildflowers around the player ----------
 // a field of alpha-tested tufts within ~42 m, laid on a fixed 1.1 m world grid so nothing pops as you move
@@ -7286,9 +7287,9 @@ function eggMenu(p){if(p.kind!=='booth')return false;const L=[['Hallå? ... Det 
   ['Grattis! Du har vunnit en weekendresa till Vaxholm. Du är redan här. Tack för samtalet.','Congratulations! You have won a weekend trip to Vaxholm. You are already here. Thank you for calling.'],
   ['Det här är Fröken Ur. Klockan är... ingen vet längre. Pip.','This is the speaking clock. The time is... nobody knows any more. Beep.'],
   ['Hej, är det Pizzeria Kastellet? En Vesuvio och en Hawaii. ... Va? Fel nummer?','Hi, is this Pizzeria Kastellet? One ham pizza and one Hawaiian. ... What? Wrong number?'],
-  ['En röst viskar: "Du försov dig, Archibald. Upptäck allt, så ses vi." Sedan bara brus.','A voice whispers: "You overslept, Archibald. Discover everything, and we will meet." Then only static.']];
+  ['En röst viskar: "Du försov dig, Lasse. Upptäck allt, så ses vi." Sedan bara brus.','A voice whispers: "You overslept, Lasse. Discover everything, and we will meet." Then only static.']];
   const l=EGG.ringing?pick(L,Math.random):['Kopplingstonen surrar. Du har inga 50-öringar.','The dial tone hums. You have no coins.'];EGG.ringing=false;EGG.ringT=40+Math.random()*60;
-  openMenu({page:'ARCHIE-TEXT 190 · TELEVERKET',title:tr('TELEFONKIOSKEN','THE PHONE BOX'),lines:[{t:tx(l),sub:1}],opts:[]});return true}
+  openMenu({page:'LAZY-TEXT 190 · TELEVERKET',title:tr('TELEFONKIOSKEN','THE PHONE BOX'),lines:[{t:tx(l),sub:1}],opts:[]});return true}
 function ringSound(){if(!AC||!EGG.booth)return;const out=ambOut(EGG.booth.x,EGG.booth.y);const t=AC.currentTime;for(let k=0;k<2;k++)for(let i=0;i<14;i++){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=i%2?440:480;g.gain.setValueAtTime(0.025,t+k*0.5+i*0.028);g.gain.setValueAtTime(0,t+k*0.5+i*0.028+0.025);o.connect(g);g.connect(out);o.start(t+k*0.5+i*0.028);o.stop(t+k*0.5+i*0.028+0.03)}}
 let eggSlow=0;
 function updateEggs(dt){if(!EGG.ufo)initEggs();
@@ -7311,7 +7312,7 @@ function goHeaven(cheat,why){if(S.heaven)return;S.heaven={t:0,cheat,why};closeMe
   let clouds='';for(let i=0;i<14;i++){const x=Math.random()*100,y=40+Math.random()*60,s=120+Math.random()*260;clouds+=`<div style="position:absolute;left:${x}%;top:${y}%;width:${s}px;height:${s*0.45}px;border-radius:50%;background:#fff;filter:blur(18px);opacity:.85;transform:translate(-50%,-50%);animation:hvdrift ${18+Math.random()*20}s linear infinite alternate"></div>`}
   o.innerHTML=`<style>@keyframes hvdrift{from{margin-left:-60px}to{margin-left:60px}}#heaven .tt{background:#000;color:#fff;max-width:560px;margin:12vh auto 0;padding:18px 22px;line-height:1.5;position:relative;pointer-events:auto}#heaven .tt b{color:#ffe81a}#heaven button{margin-top:14px;margin-right:8px;font:inherit;background:#3ff3f3;color:#000;border:0;padding:6px 12px;cursor:pointer}</style>${clouds}
     <svg viewBox="0 0 200 120" style="position:absolute;left:50%;bottom:4%;width:min(70vw,620px);transform:translateX(-50%);opacity:.9"><g fill="none" stroke="#d8b040" stroke-width="2.2"><path d="M20 118V40Q100-10 180 40V118"/><path d="M100 118V22"/>${Array.from({length:15},(_,i)=>`<path d="M${28+i*10.5} 118V${44-Math.sin((i+1)/16*Math.PI)*26}"/>`).join('')}<circle cx="100" cy="66" r="14"/></g></svg>
-    <div class="tt"><div style="color:#3ff3f3">ARCHIE-TEXT 999 · HIMLEN</div><p><b>${why==='cans'?tr('Du har pantat varenda burk i Vaxholm.','You have returned every single can in Vaxholm.'):tr('Du har upptäckt hela Vaxholm.','You have discovered all of Vaxholm.')}</b></p><p>${tr('Ljuset blir vitare. Vågorna tystnar. Du svävar uppåt, förbi Kastellet, förbi måsarna, genom molnen. Vid pärleporten står alla. Din fru vinkar och säger: "Där är du ju, Archibald. Vi har väntat sedan i fredags. Du försov dig."','The light turns white. The waves fall silent. You float upwards, past the fortress, past the gulls, through the clouds. Everyone is standing at the pearly gates. Your wife waves and says: "There you are, Archibald. We have been waiting since Friday. You overslept."')}</p><p>${why==='cans'?tr('Sankte Per bläddrar i en tjock bunt pantkvitton och ler. "Varenda burk. Vi har en särskild plats för sådana som du. Och klädkoden är godkänd."','Saint Peter leafs through a thick stack of can receipts and smiles. "Every single can. We have a special place for people like you. And the dress code is approved."'):tr('Sankte Per kollar listan och nickar mot din morgonrock. "Klädkod: godkänd."','Saint Peter checks the list and nods at your dressing gown. "Dress code: approved."')}</p><p style="color:#aaa">${tr(`Tid i Vaxholm: ${S.day} dygn. Stulna fordon: ${S.stolen}. Pantade burkar: ${S.recycled}. Pengar kvar: ${Math.round(S.money)} kr.`,`Time in Vaxholm: ${S.day} days. Vehicles stolen: ${S.stolen}. Cans returned: ${S.recycled}. Money left: ${Math.round(S.money)} kr.`)}</p><p style="font-size:12px;color:#888">THE END · Archie's World</p>
+    <div class="tt"><div style="color:#3ff3f3">LAZY-TEXT 999 · HIMLEN</div><p><b>${why==='cans'?tr('Du har pantat varenda burk i Vaxholm.','You have returned every single can in Vaxholm.'):tr('Du har upptäckt hela Vaxholm.','You have discovered all of Vaxholm.')}</b></p><p>${tr('Ljuset blir vitare. Vågorna tystnar. Du svävar uppåt, förbi Kastellet, förbi måsarna, genom molnen. Vid pärleporten står alla. Din fru vinkar och säger: "Där är du ju, Lasse. Vi har väntat sedan i fredags. Du försov dig."','The light turns white. The waves fall silent. You float upwards, past the fortress, past the gulls, through the clouds. Everyone is standing at the pearly gates. Your wife waves and says: "There you are, Lasse. We have been waiting since Friday. You overslept."')}</p><p>${why==='cans'?tr('Sankte Per bläddrar i en tjock bunt pantkvitton och ler. "Varenda burk. Vi har en särskild plats för sådana som du. Och klädkoden är godkänd."','Saint Peter leafs through a thick stack of can receipts and smiles. "Every single can. We have a special place for people like you. And the dress code is approved."'):tr('Sankte Per kollar listan och nickar mot din morgonrock. "Klädkod: godkänd."','Saint Peter checks the list and nods at your dressing gown. "Dress code: approved."')}</p><p style="color:#aaa">${tr(`Tid i Vaxholm: ${S.day} dygn. Stulna fordon: ${S.stolen}. Pantade burkar: ${S.recycled}. Pengar kvar: ${Math.round(S.money)} kr.`,`Time in Vaxholm: ${S.day} days. Vehicles stolen: ${S.stolen}. Cans returned: ${S.recycled}. Money left: ${Math.round(S.money)} kr.`)}</p><p style="font-size:12px;color:#888">THE END · LazyBoy's World</p>
     <button id="hv-stay">${tr('Stanna kvar på jorden en stund till','Stay on earth a little longer')}</button><button id="hv-again">${tr('Börja om','Start again')}</button></div>`;
   document.body.appendChild(o);requestAnimationFrame(()=>o.style.opacity='1');
   o.querySelector('#hv-stay').onclick=()=>{o.remove();S.heaven=null;camInit=false};o.querySelector('#hv-again').onclick=()=>location.reload();
@@ -7326,14 +7327,14 @@ const ITEMS={
   icecream:{sv:'glass',en:'ice cream',eat:5},bun:{sv:'bulle',en:'bun',eat:4},hotdog:{sv:'korv med bröd',en:'hot dog',eat:4},sandwich:{sv:'laxmacka',en:'salmon sandwich',eat:4},truffles:{sv:'tryffelask',en:'box of truffles',eat:6},
   cake:{sv:'prinsesstårta',en:'princess cake'},puffs:{sv:'Kalaspuffar',en:'cereal bag'},herring:{sv:'sillburk',en:'jar of herring'},sausages:{sv:'korvpaket',en:'pack of sausages'},
   flowers:{sv:'pionbukett',en:'bouquet of peonies'},paint:{sv:'rödfärgsburk',en:'tin of red paint'},chart:{sv:'sjökort',en:'chart'},
-  pistol:{sv:'vattenpistol',en:'water pistol'},torch:{sv:'ficklampa',en:'torch'}};
+  pistol:{sv:'vattenpistol',en:'water pistol'},torch:{sv:'ficklampa',en:'torch'},cig:{sv:'cigarett',en:'cigarette',smoke:8},rifle:{sv:'älgstudsare',en:'hunting rifle'}};
 const GIVE_RULES=[[/vattenpistol|water pistol/,'pistol'],[/varm choklad|hot chocolate/,'mug'],[/kaffe|coffee/,'coffee'],[/toast skagen/,'beer'],[/pucko|chocolate milk/,'milk'],[/\bglass\b|ice cream/,'icecream'],
   [/tryffl|truffle/,'truffles'],[/gravad lax|salmon sandwich/,'sandwich'],[/sill |herring/,'herring'],[/prinsesstårta|princess cake/,'cake'],[/kalaspuff|puffed/,'puffs'],[/midsommarkrans|flower crown/,'@crown'],
   [/pioner|peonies/,'flowers'],[/ficklampa|torch/,'torch'],[/rödfärg|red paint/,'paint'],[/solglasögon|sunglasses/,'@shades'],[/sjökort|take a chart/,'chart'],[/grillkol|charcoal/,'sausages'],
   [/grilla en korv|grill a sausage/,'hotdog'],[/bulle|\bbun/,'bun']];
 const HELD={kind:null,mesh:null,left:0,sipT:4,act:0,actKind:'',thrown:[],drops:[],splash:[],useWas:false,hint:false,wear:{crown:null,shades:null,afro:null}};
 function giveFor(label){const l=(label||'').toLowerCase();for(const [re,k] of GIVE_RULES)if(re.test(l)){if(k[0]==='@')wear(k.slice(1));else give(k);return}}
-function give(k){const I=ITEMS[k];if(!I)return;if(HELD.mesh){scene.remove(HELD.mesh)}HELD.kind=k;HELD.mesh=makeItemMesh(k);scene.add(HELD.mesh);HELD.left=I.drink||I.eat||0;HELD.sipT=2.5;HELD.act=0;
+function give(k){const I=ITEMS[k];if(!I)return;if(HELD.mesh){scene.remove(HELD.mesh)}HELD.kind=k;HELD.mesh=makeItemMesh(k);scene.add(HELD.mesh);HELD.left=I.drink||I.eat||I.smoke||0;HELD.sipT=2.5;HELD.act=0;
   if(k==='torch')S.torch=true;
   if(!HELD.hint){HELD.hint=true;setTimeout(()=>toast(tr('I handen','In your hand'),k==='pistol'?tr('Håll F för att spruta.','Hold F to squirt.'):k==='torch'?tr('F tänder och släcker.','F switches it on and off.'):tr('F kastar den. Dryck och mat tar du klunkar och tuggor av automatiskt.','F throws it. You sip drinks and bite food on your own.'),'#ffd84a'),900)}}
 function wear(w){S.look[w]=true;if(w==='shades')S.shades=true;applyWear()}
@@ -7345,6 +7346,9 @@ function sph(r,m,x,y,z,sx,sy,sz){const o=new THREE.Mesh(new THREE.SphereGeometry
 function cyl(r0,r1,h,m,x,y,z,seg){const o=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,seg||14),m);o.position.set(x||0,y||0,z||0);o.castShadow=true;return o}
 function labelTex(bg,fg,txt,w,h){const c=document.createElement('canvas');c.width=w||128;c.height=h||64;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.fillStyle=fg;x.font=`bold ${Math.round(c.height*0.42)}px Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,c.width/2,c.height/2);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function makeItemMesh(k){const g=new THREE.Group();const wht=mat(0xf2f0ea,{roughness:0.55});
+  if(k==='cig'){const filt=cyl(0.0045,0.0045,0.024,mat(0xc8873a,{roughness:0.7}),0,0.012,0,8);g.add(filt);const burn=cyl(0.0045,0.0045,0.06,wht,0,0,0,8);burn.geometry.translate(0,0.03,0);burn.position.y=0.024;g.add(burn);
+    const tip=cyl(0.0046,0.0046,0.006,new THREE.MeshStandardMaterial({color:0x5a5650,emissive:0xff5a10,emissiveIntensity:1.6,roughness:0.9}),0,0.087,0,8);g.add(tip);g.userData.burn=burn;g.userData.tip=tip;g.userData.tip0=0.065;return g}
+  if(k==='rifle')return makeRifleMesh();
   if(k==='coffee'){g.add(lathe([[0,0],[0.03,0],[0.042,0.11],[0.0001,0.11]],wht));const band=cyl(0.04,0.036,0.035,mat(0xb0281e,{roughness:0.6}),0,0.055,0);band.scale.set(1.02,1,1.02);g.add(band);g.add(cyl(0.045,0.045,0.012,mat(0xf6f6f2,{roughness:0.4}),0,0.115,0))}
   else if(k==='mug'){g.add(lathe([[0,0],[0.038,0],[0.04,0.09],[0.034,0.09],[0.032,0.012],[0,0.012]],wht));g.add(sph(0.036,mat(0xfbf8ef,{roughness:0.8}),0,0.09,0,1,0.45,1));const h=new THREE.Mesh(new THREE.TorusGeometry(0.022,0.007,6,12,Math.PI),wht);h.rotation.z=-Math.PI/2;h.position.set(0.04,0.045,0);g.add(h)}
   else if(k==='beer'||k==='lattol'||k==='milk'){const gl=new THREE.MeshStandardMaterial({color:k!=='milk'?0x5a2e0c:0xd9b27a,roughness:0.15,metalness:0.1,transparent:true,opacity:0.92});
@@ -7416,13 +7420,14 @@ function itemPose(k,dt){if(k&&P.mode==='foot'&&FISH.on){fishPose(k);return}if(!k
     if(HELD.actKind==='throw'){const s=t<0.45?-0.9*t/0.45:-0.9+3.4*(t-0.45)/0.55;A.sh.rotation.z=s;A.el.rotation.z=t<0.45?1.6:1.6-1.4*(t-0.45)/0.55;A.sh.rotation.x=0.15}
     else{const e=Math.sin(Math.min(1,t)*Math.PI);A.sh.rotation.z=0.35+0.75*e;A.el.rotation.z=1.25+0.95*e;A.sh.rotation.x=0.25*e;k.userData.head.rotation.z-=0.25*e}return}
   if(HELD.kind==='pistol'&&keys.use){A.sh.rotation.z=1.5;A.el.rotation.z=0.05;A.sh.rotation.x=0.05;return}
+  if(HELD.kind==='rifle'){A.sh.rotation.z=1.35+RIFLE.aimV*0.8;A.el.rotation.z=0.35;A.sh.rotation.x=0.18;return}
   const walk=Math.abs(P.spd)>0.3;A.sh.rotation.z=walk?A.sh.rotation.z*0.3+0.3:0.32;A.el.rotation.z=I.drink||I.eat||HELD.kind==='cake'?1.35:1.05;A.sh.rotation.x=0.12}
 
 // where each thing sits in the fist: g = height of the grip above the item's base, r = its radius (how far from the palm its axis is), o = extra offset away from the palm
 const GRIP={coffee:{g:0.05,r:0.038},mug:{g:0.045,r:0.04},beer:{g:0.08,r:0.033},lattol:{g:0.08,r:0.033},vodka:{g:0.09,r:0.036},cock_blue:{g:0.05,r:0.034},cock_sunrise:{g:0.05,r:0.034},cock_gt:{g:0.05,r:0.034},cock_pina:{g:0.045,r:0.02},milk:{g:0.055,r:0.031},icecream:{g:0.045,r:0.016},bun:{g:0.02,r:0.04},hotdog:{g:0.0,r:0.028},sandwich:{g:0.0,r:0.03},
   truffles:{g:0.0,r:0.03},cake:{g:0.0,r:0.0,o:0.125},puffs:{g:0.075,r:0.024},herring:{g:0.05,r:0.042},sausages:{g:0.0,r:0.03},flowers:{g:0.03,r:0.02},paint:{g:0.15,r:0.0},chart:{g:0.0,r:0.021},
-  pistol:{g:0.03,r:0.0,x:0.01},torch:{g:0.0,r:0.022},fish:{g:0.0,r:0.02},magazine:{g:0.0,r:0.008,x:0.1}};
-const _ha=new THREE.Vector3(),_hb=new THREE.Vector3(),_hn=new THREE.Vector3(),_hx=new THREE.Vector3(),_hy=new THREE.Vector3(),_hz=new THREE.Vector3(),_hm=new THREE.Matrix4();
+  pistol:{g:0.03,r:0.0,x:0.01},torch:{g:0.0,r:0.022},cig:{g:0.012,r:0.006},fish:{g:0.0,r:0.02},magazine:{g:0.0,r:0.008,x:0.1}};
+const _reR=new THREE.Euler();const _ha=new THREE.Vector3(),_hb=new THREE.Vector3(),_hn=new THREE.Vector3(),_hx=new THREE.Vector3(),_hy=new THREE.Vector3(),_hz=new THREE.Vector3(),_hm=new THREE.Matrix4();
 // the item hangs off the real hand: upright along the thumb side of the fist, forward along the fingers, so it tilts with the wrist
 function gripPlace(m,k){if(!HANDB||!HANDM1||!HANDI1||!HANDP1)return false;const G=GRIP[k]||{g:0.03,r:0.03};
   HANDB.getWorldPosition(_ha);HANDM1.getWorldPosition(_hb);_hx.subVectors(_hb,_ha).normalize();HANDI1.getWorldPosition(_hy);HANDP1.getWorldPosition(_hz);_hy.sub(_hz).normalize();
@@ -7430,7 +7435,8 @@ function gripPlace(m,k){if(!HANDB||!HANDM1||!HANDI1||!HANDP1)return false;const 
   _hm.makeBasis(_hx,_hy,_hz);m.quaternion.setFromRotationMatrix(_hm);
   m.position.copy(_hb).addScaledVector(_hn,0.014+G.r+(G.o||0)).addScaledVector(_hx,-0.008+(G.x||0)).addScaledVector(_hy,-G.g);return true}
 function itemAttach(){const onFoot=P.mode==='foot'&&karl&&karl.visible&&!S.sauna;const m=HELD.mesh;
-  if(m&&onFoot&&gripPlace(m,HELD.kind)){m.visible=true;if(m.userData.lens)m.userData.lens.material.emissiveIntensity=S.torch?2:0}
+  if(m&&onFoot&&HELD.kind==='rifle'){m.visible=true;handWorld(_iv);const a=P.a,cx=Math.cos(a),cz=Math.sin(a);m.position.set(_iv.x-cx*0.05-cz*0.02,_iv.y+0.02,_iv.z-cz*0.05+cx*0.02);_reR.set(0,-a,RIFLE.aimV,'YZX');m.quaternion.setFromEuler(_reR)}
+  else if(m&&onFoot&&gripPlace(m,HELD.kind)){m.visible=true;if(m.userData.lens)m.userData.lens.material.emissiveIntensity=S.torch?2:0}
   else if(m){m.visible=onFoot;if(onFoot){handWorld(_iv);const a=P.a;const cx=Math.cos(a),cz=Math.sin(a);
     // a little in front of the palm
     m.position.set(_iv.x+cx*0.03-cz*0.01,_iv.y-0.05,_iv.z+cz*0.03+cx*0.01);
@@ -7450,7 +7456,9 @@ function itemAttach(){const onFoot=P.mode==='foot'&&karl&&karl.visible&&!S.sauna
   const h=karl.userData.hair;if(h&&S.look.hair==='afro'){for(const o of h.long)o.visible=false}}
 
 // ---------- use: F ----------
-function itemUse(){if(!HELD.kind||P.mode!=='foot'||menuOpen)return;const k=HELD.kind;
+function itemUse(){if(!HELD.kind&&P.mode==='foot'&&!menuOpen){if(S.lastTob==='snus'&&S.snus>0||!(S.cigs>0)&&S.snus>0)takeSnus();else if(S.cigs>0){S.cigs--;give('cig');blip(1400,0.03)}return}
+  if(!HELD.kind||P.mode!=='foot'||menuOpen)return;const k=HELD.kind;
+  if(k==='rifle'){fireRifle();return}
   if(k==='torch'){S.torch=!S.torch;blip(S.torch?990:660,0.04);return}
   if(k==='pistol')return;// squirting is continuous while F is held
   if(k==='magazine'){if(HELD.act>0)return;HELD.act=1.6;HELD.actKind='use';const L=[['Du bläddrar. Sjömän i randiga tröjor, en novell om en ensam fyrvaktare och kontaktannonser från Murmansk.','You leaf through it. Sailors in striped shirts, a short story about a lonely lighthouse keeper and personal ads from Murmansk.'],['Någon har strukit under en kontaktannons med blyerts: "Ensam matros söker vän för långa promenader i Kronstadt."','Someone has underlined an ad in pencil: "Lonely sailor seeks friend for long walks in Kronstadt."'],['Mittuppslaget är en ubåtskapten i full uniform. Någon har ritat ett hjärta bredvid.','The centrefold is a submarine captain in full uniform. Someone has drawn a heart next to him.']];const l=L[(HELD.readN=(HELD.readN||0)+1)%L.length];toast(tr('Matros nr 3, 1993','Matros no. 3, 1993'),tr(l[0],l[1]),'#f07ab0');return}
@@ -7493,12 +7501,14 @@ function updateDrops(dt){for(let i=HELD.drops.length-1;i>=0;i--){const d=HELD.dr
 
 // sipping and biting on their own every few seconds while standing or walking
 const SIP_L={cock_blue:['Söt och blå som en glasspinne. Smakar mest Sockerdricka.','Sweet and blue like an ice lolly. Tastes mostly of lemonade.'],cock_sunrise:['Apelsin, grenadin och tequila. Det känns som Ibiza fast det är Vaxholm.','Orange, grenadine and tequila. It feels like Ibiza even though it is Vaxholm.'],cock_pina:['Kokos och ananas. Paraplyet kittlar dig i näsan.','Coconut and pineapple. The umbrella tickles your nose.'],cock_gt:['Bitter och kall. Limen gör det.','Bitter and cold. The lime does it.'],vodka:['Det bränner hela vägen ner. Någon har skrivit "За Родину" på etiketten med kulspetspenna.','It burns all the way down. Someone has written "За Родину" on the label in biro.'],coffee:['Starkt och lite bränt. Precis som på jobbet.','Strong and a bit burnt. Just like at work.'],mug:['Grädden fastnar i mustaschen du inte har.','The cream sticks to the moustache you do not have.'],lattol:['Två komma åtta procent. Smakar som en tisdag.','Two point eight per cent. Tastes like a Tuesday.'],beer:['Ljummen. Men den är gratis, nästan.','Lukewarm. But it is almost free.'],milk:['Pucko. Smaken av varje skolutflykt.','Chocolate milk. The taste of every school trip.'],
-  icecream:['Det droppar på morgonrocken.','It drips onto the dressing gown.'],bun:['Kardemumma. Mormor hade godkänt.','Cardamom. Grandma would approve.'],hotdog:['Senapen hamnar på kinden.','The mustard ends up on your cheek.'],sandwich:['Dillen fastnar mellan tänderna.','The dill gets stuck between your teeth.'],truffles:['En till. Bara en till.','One more. Just one more.']};
-function updateConsume(dt){const k=HELD.kind;if(!k||P.mode!=='foot')return;const I=ITEMS[k];if(!(I.drink||I.eat)||HELD.left<=0)return;if(HELD.act>0)return;HELD.sipT-=dt;if(HELD.sipT>0)return;
-  HELD.sipT=6+Math.random()*4;HELD.act=1.6;HELD.actKind='use';HELD.left--;if(I.alc)drinkAlc(I.alc);
-  setTimeout(()=>{if(AC){const t=AC.currentTime;const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(I.drink?220:160,t);o.frequency.exponentialRampToValueAtTime(I.drink?140:90,t+0.12);g.gain.setValueAtTime(0.05,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.15);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.16)}},650);
+  cig:['Prince. Det river i halsen och smakar 1994.','Prince. It scratches your throat and tastes of 1994.'],icecream:['Det droppar på morgonrocken.','It drips onto the dressing gown.'],bun:['Kardemumma. Mormor hade godkänt.','Cardamom. Grandma would approve.'],hotdog:['Senapen hamnar på kinden.','The mustard ends up on your cheek.'],sandwich:['Dillen fastnar mellan tänderna.','The dill gets stuck between your teeth.'],truffles:['En till. Bara en till.','One more. Just one more.']};
+function updateConsume(dt){const k=HELD.kind;if(!k||P.mode!=='foot')return;const I=ITEMS[k];if(!(I.drink||I.eat||I.smoke)||HELD.left<=0)return;if(HELD.act>0)return;HELD.sipT-=dt;if(HELD.sipT>0)return;
+  HELD.sipT=6+Math.random()*4;HELD.act=1.6;HELD.actKind='use';HELD.left--;if(I.alc)drinkAlc(I.alc);if(I.smoke){setTimeout(()=>{if(HELD.kind===k)exhale()},1300)}
+  if(!I.smoke)setTimeout(()=>{if(AC){const t=AC.currentTime;const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(I.drink?220:160,t);o.frequency.exponentialRampToValueAtTime(I.drink?140:90,t+0.12);g.gain.setValueAtTime(0.05,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.15);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.16)}},650);
   if(HELD.left===I.drink-1||HELD.left===I.eat-1){const l=SIP_L[k];if(l&&Math.random()<0.7)toast(tr(ITEMS[k].sv[0].toUpperCase()+ITEMS[k].sv.slice(1),ITEMS[k].en[0].toUpperCase()+ITEMS[k].en.slice(1)),tr(l[0],l[1]))}
   if(I.eat&&HELD.mesh){const s=0.35+0.65*HELD.left/I.eat;HELD.mesh.scale.setScalar(s)}
+  if(I.smoke&&HELD.mesh&&HELD.mesh.userData.burn){const f=HELD.left/I.smoke;HELD.mesh.userData.burn.scale.y=0.25+0.75*f;HELD.mesh.userData.tip.position.y=HELD.mesh.userData.tip0*(0.25+0.75*f)+0.02}
+  if(HELD.left<=0&&I.smoke){setTimeout(()=>{if(HELD.kind===k){dropHeld();toast(tr('Fimpen','The butt'),S.cigs>0?tr(`Du trampar ut fimpen. ${S.cigs} kvar i paketet, F tänder en ny.`,`You stub it out with your heel. ${S.cigs} left in the pack, F lights another.`):tr('Du trampar ut fimpen. Paketet är tomt.','You stub it out with your heel. The pack is empty.'))}},1800);return}
   if(HELD.left<=0){if(I.eat){setTimeout(()=>{if(HELD.kind===k){dropHeld();toast(tr('Uppätet','All gone'),tr('Inte en smula kvar.','Not a crumb left.'))}},1500)}
     else toast(tr('Tom','Empty'),tr(`Din ${ITEMS[k].sv} är slut. F för att kasta.`,`Your ${ITEMS[k].en} is finished. F to throw.`))}}
 
@@ -7881,6 +7891,7 @@ function addCustomPlaces(){
   try{makeBadholmen()}catch(e){console.error('badholmen',e)}
   try{makeChinese()}catch(e){console.error('chinese',e)}
   try{makeShopfronts()}catch(e){console.error('shopfronts',e)}
+  try{makeRifleSheds()}catch(e){console.error('rifle sheds',e)}
   { const tx=272.6,ty=66.4;const h=BLD.find(b=>Math.hypot(b.cx-245,b.cy-52)<5);const H=h?styleOf(h).wallH:8.75;const t=makeTurret(H+0.4);t.position.set(tx,groundAt(tx,ty)-0.3,ty);scene.add(mergeStatic(t))}
 }
 // Söderhamnen quay: a granite wall traced along the waterline, with a flat cap and iron bollards
@@ -8483,7 +8494,7 @@ function makeShopfront(S){let b=null;const bx=S.bld?S.bld[0]:S.x,by=S.bld?S.bld[
   // the building's floor, the same way addBuilding works it out
   let gmin=1e9,gmax=-1e9;for(let i=0;i<b.n;i++){const g=groundAt(b.pts[2*i],b.pts[2*i+1]);gmin=Math.min(gmin,g);gmax=Math.max(gmax,g)}gmax=Math.max(gmax,0.6);const f0=Math.max(0.7,(gmin+gmax)/2+(st.kind==='shed'?0.1:0.35));
   const g0=groundAt(px+E.nx*1.2,py+E.ny*1.2);const base=Math.min(g0,f0)-0.05;const top=Math.min(f0+st.wallH-0.15,f0+(st.wallH<3.4?st.wallH-0.25:2.95));const H=top-base;
-  const G=new THREE.Group();const frame=mat(S.frame,{roughness:0.5,metalness:0.15});const sur=S.sur!=null?mat(S.sur,{roughness:0.85}):new THREE.MeshStandardMaterial({color:new THREE.Color().setRGB(st.wc[0]*0.97,st.wc[1]*0.97,st.wc[2]*0.97),roughness:0.88});
+  const glass=[];const G=new THREE.Group();const frame=mat(S.frame,{roughness:0.5,metalness:0.15});const sur=S.sur!=null?mat(S.sur,{roughness:0.85}):new THREE.MeshStandardMaterial({color:new THREE.Color().setRGB(st.wc[0]*0.97,st.wc[1]*0.97,st.wc[2]*0.97),roughness:0.88});
   const add=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=true;G.add(o);return o};
   // a plain surround over the ground floor so the house's own windows do not show through
   add(W+0.36,H+0.12,0.06,sur,0,H/2,0.03);
@@ -8496,7 +8507,7 @@ function makeShopfront(S){let b=null;const bx=S.bld?S.bld[0]:S.x,by=S.bld?S.bld[
   const inside=S.inside?insideTex(S.inside):null;
   const gm=new THREE.MeshStandardMaterial({color:0xffffff,map:inside,roughness:0.06,metalness:0.45,emissive:0xffe2b0,emissiveMap:inside,emissiveIntensity:0.08});gm.userData.envK=1.4;ENV_MATS.push(gm);SHOPF_M.push(gm);
   const leaves=S.dbl?2:1;for(let k=0;k<leaves;k++){const lw=dw/leaves,lx=dx-dw/2+lw*(k+0.5);
-    if(S.glass){add(lw-0.02,dH,0.05,frame,lx,dB+dH/2,0.05);const gl=new THREE.Mesh(new THREE.PlaneGeometry(lw-0.2,dH-0.3),gm);gl.position.set(lx,dB+dH/2+0.05,0.082);G.add(gl)}
+    if(S.glass){add(lw-0.02,dH,0.05,frame,lx,dB+dH/2,0.05);const gl=new THREE.Mesh(new THREE.PlaneGeometry(lw-0.2,dH-0.3),gm);gl.position.set(lx,dB+dH/2+0.05,0.082);G.add(gl);glass.push([lx,dB+dH/2+0.05,lw-0.2,dH-0.3])}
     else{const dm=mat(S.dcol||0x6a4a32,{roughness:0.6});add(lw-0.02,dH,0.06,dm,lx,dB+dH/2,0.05);for(const yy of [0.3,0.68])add(lw*0.62,dH*0.26,0.03,dm,lx,dB+dH*yy,0.09)}
     add(0.03,0.22,0.05,mat(0xc8c4b8,{metalness:0.8,roughness:0.3}),lx+(k===0&&leaves===2?lw/2-0.12:-lw/2+0.12)*(leaves===2?1:(S.door==='l'?1:-1)),dB+1.0,0.11)}
   // display windows on the rest of the front
@@ -8505,7 +8516,7 @@ function makeShopfront(S){let b=null;const bx=S.bld?S.bld[0]:S.x,by=S.bld?S.bld[
     for(let si=0;si<segs.length;si++){const [s0,s1]=segs[si];const len=s1-s0;if(len<0.6)continue;const nw=si===segs.length-1?Math.max(1,left):Math.max(1,Math.round(S.win*len/tot));left-=nw;const bw=len/nw;
       for(let k=0;k<nw;k++){const cx=s0+bw*(k+0.5),ww=bw-0.12,wh=oTop-sill;if(ww<0.4||wh<0.6)continue;
         add(ww+0.12,sill,0.16,frame,cx,sill/2,0.08);add(ww+0.12,0.08,0.16,frame,cx,oTop+0.02,0.09);add(0.07,wh,0.14,frame,cx-ww/2-0.03,sill+wh/2,0.09);add(0.07,wh,0.14,frame,cx+ww/2+0.03,sill+wh/2,0.09);
-        const gl=new THREE.Mesh(new THREE.PlaneGeometry(ww,wh),gm);gl.position.set(cx,sill+wh/2,0.075);G.add(gl);if(wh>1.6&&!S.glass)add(ww,0.05,0.06,frame,cx,sill+wh*0.72,0.09)}}}
+        const gl=new THREE.Mesh(new THREE.PlaneGeometry(ww,wh),gm);gl.position.set(cx,sill+wh/2,0.075);G.add(gl);glass.push([cx,sill+wh/2,ww,wh]);if(wh>1.6&&!S.glass)add(ww,0.05,0.06,frame,cx,sill+wh*0.72,0.09)}}}
   // the sign
   let sm=null;
   if(S.st==='fascia'||S.st==='letters'){const sw=S.st==='letters'?Math.min(W*0.9,S.sign.length*fh*0.62):W+0.2;const tex=signTex(S,sw,fh);sm=new THREE.MeshStandardMaterial({map:tex,transparent:S.st==='letters',roughness:0.5,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0});
@@ -8525,10 +8536,151 @@ function makeShopfront(S){let b=null;const bx=S.bld?S.bld[0]:S.x,by=S.bld?S.bld[
   // the door is where you go in: move the shop's prompt there
   const lx=Math.cos(G.rotation.y),lz=-Math.sin(G.rotation.y);const doorX=px+lx*dx+E.nx*1.3,doorY=py+lz*dx+E.ny*1.3;
   for(const p of POIS){if(Math.hypot(p.x-S.x,p.y-S.y)<1.5&&/super|shop|cafe|lanthandel|systemet|restaurant/.test(p.kind)){p.x=doorX;p.y=doorY;p.r=Math.min(p.r,8)}}
-  return {g:G,x:px,y:py,b}}
-function makeShopfronts(){for(const S of SHOPF){try{const r=makeShopfront(S);if(!r)continue;const m=mergeStatic(r.g);scene.add(m);SHOPF_G.push({g:m,x:r.x,y:r.y})}catch(e){console.error('shopfront',S.sign,e)}}}
+  return {g:G,x:px,y:py,b,glass}}
+function makeShopfronts(){for(const S of SHOPF){try{const r=makeShopfront(S);if(!r)continue;const m=mergeStatic(r.g);scene.add(m);SHOPF_G.push({g:m,x:r.x,y:r.y,glass:r.glass})}catch(e){console.error('shopfront',S.sign,e)}}}
 let shopfT=0;function updateShopfronts(dt){shopfT-=dt;if(shopfT>0)return;shopfT=0.5;const n=TOD.night||0;for(const o of SHOPF_G)o.g.visible=Math.hypot(P.x-o.x,P.y-o.y)<500;
   for(const m of SHOPF_M)m.emissiveIntensity=m.userData.sign?n*0.5:0.08+n*1.1}
+// ================= tobacco and rifles (v20, Jonas 2026-11-28) =================
+// cigarettes and snus at the petrol stations and grocery shops; working hunting rifles in a few sheds whose doors stand ajar; you can shoot windows and animals
+
+// ---------- tobacco ----------
+function tobaccoOpts(){return [
+  {t:tr('Ett paket Prince (32 kr)','A pack of Prince cigarettes (32 kr)'),dis:S.money<32,f:()=>{pay(32);closeMenu();S.cigs=(S.cigs||0)+19;S.lastTob='cig';give('cig');toast(tr('Prince','Prince'),tr('Du river av plasten och tänder en direkt. Tändstickorna låg vid kassan. F tänder nästa när den här är slut.','You tear off the cellophane and light one straight away. The matches were by the till. F lights the next one when this is done.'),'#e8d8b0')}},
+  {t:tr('En dosa General (21 kr)','A tin of General snus (21 kr)'),dis:S.money<21,f:()=>{pay(21);closeMenu();S.snus=(S.snus||0)+24;S.lastTob='snus';takeSnus(true)}}]}
+function takeSnus(first){if(!(S.snus>0))return;S.snus--;S.lastTob='snus';blip(300,0.03);
+  const L=[['Du lägger in en prilla under läppen. Det svider och sedan blir allt lite skarpare.','You tuck a pinch under your lip. It stings, then everything gets a little sharper.'],['En ny prilla. Den gamla flyger ut i diket.','A fresh pinch. The old one flies into the ditch.'],['Det rycker i kinden. General, som farfar.','Your cheek twitches. General, like grandad.']];
+  const l=first?L[0]:L[1+Math.floor(Math.random()*2)];toast(tr('Snus','Snus'),tr(l[0],l[1])+' '+tr(`${S.snus} prillor kvar.`,`${S.snus} pinches left.`),'#b8c8e8')}
+// a breath of smoke from the mouth after each drag
+const SMOKE=[];let SMOKEM=null;
+function exhale(){if(!karl||typeof headWorld!=='function')return;if(!SMOKEM)SMOKEM=new THREE.MeshBasicMaterial({color:0xd8d8d4,transparent:true,opacity:0.35,depthWrite:false});headWorld(_iv);const a=P.a,cx=Math.cos(a),cz=Math.sin(a);
+  for(let i=0;i<7;i++){const o=new THREE.Mesh(new THREE.SphereGeometry(0.04,6,5),SMOKEM.clone());o.position.set(_iv.x+cx*0.16,_iv.y-0.05,_iv.z+cz*0.16);scene.add(o);SMOKE.push({o,vx:cx*(0.25+Math.random()*0.2)+(Math.random()-0.5)*0.1,vy:0.12+Math.random()*0.1,vz:cz*(0.25+Math.random()*0.2)+(Math.random()-0.5)*0.1,t:0,life:2.4+Math.random(),d:i*0.06})}}
+function puff(x,y,z,col,n,sz,up){for(let i=0;i<n;i++){const m=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.5,depthWrite:false});const o=new THREE.Mesh(new THREE.SphereGeometry(sz,6,5),m);o.position.set(x,y,z);scene.add(o);
+  SMOKE.push({o,vx:(Math.random()-0.5)*0.8,vy:up*(0.4+Math.random()*0.6),vz:(Math.random()-0.5)*0.8,t:0,life:1.2+Math.random()*0.8,d:0})}}
+function updateSmoke(dt){for(let i=SMOKE.length-1;i>=0;i--){const s=SMOKE[i];if(s.d>0){s.d-=dt;continue}s.t+=dt;const o=s.o;o.position.x+=s.vx*dt;o.position.y+=s.vy*dt;o.position.z+=s.vz*dt;s.vx*=1-dt*0.8;s.vz*=1-dt*0.8;
+  const f=s.t/s.life;o.scale.setScalar(1+f*4);o.material.opacity=0.4*(1-f);if(f>=1){scene.remove(o);o.geometry.dispose();o.material.dispose();SMOKE.splice(i,1)}}}
+
+// ---------- the rifle ----------
+function makeRifleMesh(){const g=new THREE.Group();const steel=mat(0x26282a,{metalness:0.8,roughness:0.35}),wood=mat(0x6a3e20,{roughness:0.55}),blk=mat(0x111214,{metalness:0.5,roughness:0.4});
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(0.009,0.011,0.62,10),steel);b.rotation.z=Math.PI/2;b.position.set(0.47,0.035,0);g.add(b);
+  const rc=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.05,0.04),steel);rc.position.set(0.05,0.03,0);g.add(rc);
+  const bolt=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,0.06,6),steel);bolt.rotation.x=Math.PI/2;bolt.position.set(-0.02,0.04,0.045);g.add(bolt);const knob=new THREE.Mesh(new THREE.SphereGeometry(0.011,8,6),steel);knob.position.set(-0.02,0.04,0.075);g.add(knob);
+  // scope on two rings
+  const sc=new THREE.Mesh(new THREE.CylinderGeometry(0.017,0.017,0.24,12),blk);sc.rotation.z=Math.PI/2;sc.position.set(0.06,0.09,0);g.add(sc);for(const x of [-0.08,0.19]){const e=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.017,0.05,12),blk);e.rotation.z=Math.PI/2*(x<0?1:-1);e.position.set(x,0.09,0);g.add(e)}
+  for(const x of [0.0,0.12]){const r=new THREE.Mesh(new THREE.BoxGeometry(0.015,0.04,0.025),blk);r.position.set(x,0.065,0);g.add(r)}
+  // walnut stock and fore-end
+  const fe=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.045,0.042),wood);fe.position.set(0.3,0.012,0);g.add(fe);
+  const grip=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.07,0.038),wood);grip.position.set(-0.11,-0.005,0);grip.rotation.z=0.35;g.add(grip);
+  const st=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.1,0.042),wood);st.position.set(-0.33,-0.02,0);st.rotation.z=0.08;g.add(st);const butt=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.13,0.044),blk);butt.position.set(-0.5,-0.035,0);butt.rotation.z=0.08;g.add(butt);
+  const tg=new THREE.Mesh(new THREE.TorusGeometry(0.02,0.004,5,10,Math.PI),steel);tg.position.set(-0.03,-0.0,0);tg.rotation.z=Math.PI;g.add(tg);
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+const RIFLE={sheds:[],cool:0,aimV:0,hit:null,aimT:0,xh:null,flash:null,flashT:0,broken:new Set(),decals:[],shards:[]};
+// a few sheds around the islands have a rifle in them; their doors stand ajar
+function makeRifleSheds(){const C=[];for(const b of BLD){if(b.custom||b.area<10||b.area>60)continue;const st=styleOf(b);if(st.kind!=='shed')continue;if(groundAt(b.cx,b.cy)<2.6)continue;C.push(b)}if(!C.length)return;
+  const pick=[];let first=null,bd=1e9;for(const b of C){const d=Math.abs(Math.hypot(b.cx-START.x,b.cy-START.y)-220);if(d<bd){bd=d;first=b}}pick.push(first);
+  while(pick.length<12&&pick.length<C.length){let best=null,bv=-1;for(const b of C){let m=1e9;for(const q of pick)m=Math.min(m,Math.hypot(b.cx-q.cx,b.cy-q.cy));if(m>bv){bv=m;best=b}}if(!best||bv<150)break;pick.push(best)}
+  const g=new THREE.Group();const dark=mat(0x0a0908,{roughness:1});
+  pick.forEach((b,i)=>{const st=styleOf(b);const P2=b.pts,n=b.n;const nr=nearRoad(b.cx,b.cy,80,null);const gx=nr?nr.x:b.cx+1,gy=nr?nr.y:b.cy;let E=null;
+    for(let k=0;k<n;k++){const j=(k+1)%n;const ax=P2[2*k],ay=P2[2*k+1],bx=P2[2*j],by=P2[2*j+1];const L=Math.hypot(bx-ax,by-ay);if(L<1.6)continue;let nx=(by-ay)/L,ny=-(bx-ax)/L;const mx=(ax+bx)/2,my=(ay+by)/2;if(pip(P2,n,mx+nx*0.3,my+ny*0.3)){nx=-nx;ny=-ny}
+      const fx=gx-mx,fy=gy-my,fl=Math.hypot(fx,fy)||1;const sc=(fx*nx+fy*ny)/fl+Math.min(L,4)*0.05;if(!E||sc>E.sc)E={sc,mx,my,nx,ny,L,ux:(bx-ax)/L,uy:(by-ay)/L}}
+    if(!E)return;let gmin=1e9,gmax=-1e9;for(let k=0;k<n;k++){const h=groundAt(P2[2*k],P2[2*k+1]);gmin=Math.min(gmin,h);gmax=Math.max(gmax,h)}gmax=Math.max(gmax,0.6);const f0=Math.max(0.7,(gmin+gmax)/2+0.1);
+    const dw=0.85,dh=Math.min(1.85,st.wallH-0.2);const ry=Math.atan2(E.nx,E.ny);
+    // the dark doorway, and the door swung open on its hinge
+    const hole=new THREE.Mesh(new THREE.BoxGeometry(dw,dh,0.06),dark);hole.position.set(E.mx+E.nx*0.02,f0+dh/2,E.my+E.ny*0.02);hole.rotation.y=ry;g.add(hole);
+    const dc=st.wall==='falu'?0x7a2a1e:st.wall==='white'?0xe4e2da:0x6a4a32;const door=new THREE.Group();const leaf=new THREE.Mesh(new THREE.BoxGeometry(dw,dh,0.045),mat(dc,{roughness:0.85}));leaf.position.set(dw/2,dh/2,0);door.add(leaf);
+    for(const yy of [0.2,0.5,0.8]){const br=new THREE.Mesh(new THREE.BoxGeometry(dw*0.92,0.08,0.02),mat(0xefede6,{roughness:0.8}));br.position.set(dw/2,dh*yy,0.032);door.add(br)}
+    const hx=E.mx-E.ux*dw/2+E.nx*0.05,hy=E.my-E.uy*dw/2+E.ny*0.05;door.position.set(hx,f0,hy);
+    // the leaf's local +x runs along the wall from the hinge; turning it swings it towards (uy,-ux), so pick the sign that swings it outwards
+    const sw=(E.nx*E.uy-E.ny*E.ux)>0?1:-1;door.rotation.y=Math.atan2(-E.uy,E.ux)+0.75*sw;g.add(door);
+    const x=E.mx+E.nx*1.3,y=E.my+E.ny*1.3;RIFLE.sheds.push({x,y,taken:false,b});POIS.push({kind:'rifle',name:tx(['Boden','The shed']),x,y,r:2.6,shed:RIFLE.sheds.length-1})});
+  scene.add(g);RIFLE.g=g}
+function rifleMenu(p){const R=RIFLE.sheds[p.shed];if(!R)return true;
+  if(R.taken){openMenu({page:'LAZY-TEXT 330',title:tr('BODEN','THE SHED'),lines:[{t:tr('Bara gamla fiskespön, en trasig gräsklippare och spindelväv. Geväret har du redan tagit.','Only old fishing rods, a broken lawnmower and cobwebs. You already took the rifle.'),sub:1}],opts:[]});return true}
+  openMenu({page:'LAZY-TEXT 330',title:tr('BODEN','THE SHED'),lines:[{t:tr('Dörren står på glänt. Innanför, bakom vedtraven, står en gammal Husqvarna älgstudsare med kikarsikte. På hyllan ovanför ligger en ask patroner.','The door is ajar. Inside, behind the woodpile, stands an old Husqvarna hunting rifle with a scope. A box of cartridges sits on the shelf above.'),sub:1}],opts:[
+    {t:tr('Ta geväret och patronerna','Take the rifle and the cartridges'),f:()=>{closeMenu();R.taken=true;S.ammo=(S.ammo||0)+10;give('rifle');boltSound(0);
+      toast(tr('Älgstudsaren','The hunting rifle'),tr(`Den är laddad och fungerar. ${S.ammo} patroner. F skjuter, dra med musen för att sikta upp och ner. Fönster går sönder och djuren faller.`,`It is loaded and it works. ${S.ammo} cartridges. F fires, drag the mouse to aim up and down. Windows break and animals fall.`),'#ffb040')}},
+    {t:tr('Ta bara patronerna','Take only the cartridges'),f:()=>{closeMenu();R.taken=true;S.ammo=(S.ammo||0)+10;toast(tr('Patroner','Cartridges'),tr(`Du stoppar asken i fickan. ${S.ammo} patroner.`,`You pocket the box. ${S.ammo} cartridges.`))}}]});return true}
+// where the barrel points: the way he faces, tilted by how the camera looks
+function aimDir(){const v=RIFLE.aimV,c=Math.cos(v);return [Math.cos(P.a)*c,Math.sin(v),Math.sin(P.a)*c]}
+function muzzle(){const d=aimDir();if(typeof handWorld==='function'&&karl){handWorld(_iv);if(Math.hypot(_iv.x-P.x,_iv.z-P.y)<1.5&&Math.abs(_iv.y-P.h-1.3)<1.2)return [_iv.x+d[0]*0.8,_iv.y+d[1]*0.8+0.04,_iv.z+d[2]*0.8]}return [P.x+d[0]*0.9,P.h+1.45+d[1]*0.9,P.y+d[2]*0.9]}
+function bldTop(b){if(b.top!=null)return b.top;const st=styleOf(b);let gmin=1e9,gmax=-1e9;for(let i=0;i<b.n;i++){const g=groundAt(b.pts[2*i],b.pts[2*i+1]);gmin=Math.min(gmin,g);gmax=Math.max(gmax,g)}gmax=Math.max(gmax,0.6);
+  b.floor0=Math.max(0.7,(gmin+gmax)/2+(st.kind==='shed'?0.1:0.35));return b.floor0+st.wallH}
+// follow the bullet: animals first (as spheres), then walls, ground and water
+function traceShot(o,d,maxT){let best=null;
+  for(const A of ANIMALS){if(A.dead||!A.mesh||!A.mesh.visible)continue;const sp=A.sp,s=sp.scale||1;const cy=groundAt(A.x,A.y)+(sp.leg+sp.bh*0.5)*s;const R=Math.max(sp.bh*0.75,sp.len*0.42)*s*1.15;
+    const lx=A.x-o[0],ly=cy-o[1],lz=A.y-o[2];const tc=lx*d[0]+ly*d[1]+lz*d[2];if(tc<0||tc>maxT)continue;const d2=lx*lx+ly*ly+lz*lz-tc*tc;if(d2>R*R)continue;const t=tc-Math.sqrt(R*R-d2);if(!best||t<best.t)best={t,kind:'animal',A}}
+  const lim=best?best.t:maxT;let prevB=null;
+  for(let t=0.5;t<lim;t+=t<60?0.35:0.7){const x=o[0]+d[0]*t,y=o[1]+d[1]*t,z=o[2]+d[2]*t;const g=groundAt(x,z);
+    const b=buildingAt(x,z,0);if(b&&y<bldTop(b)&&y>g-0.5){let t0=t-(t<60?0.35:0.7),t1=t;for(let k=0;k<7;k++){const tm=(t0+t1)/2;const bb=buildingAt(o[0]+d[0]*tm,o[2]+d[2]*tm,0);if(bb===b)t1=tm;else t0=tm}return {t:t1,kind:'wall',b,x:o[0]+d[0]*t1,y:o[1]+d[1]*t1,z:o[2]+d[2]*t1}}
+    if(g<0&&y<0)return {t,kind:'water',x,y:0,z};if(y<g)return {t,kind:'ground',x,y:g,z}}
+  if(best){best.x=o[0]+d[0]*best.t;best.y=o[1]+d[1]*best.t;best.z=o[2]+d[2]*best.t}return best}
+// the facade shader's window grid, so a bullet knows whether it hit glass
+function hh2(x,y){const f=Math.fround,fr=v=>f(v-Math.floor(v));let px=fr(f(x*233.34)),py=fr(f(y*851.73));const dd=f(f(px*f(px+23.45))+f(py*f(py+23.45)));px=f(px+dd);py=f(py+dd);return fr(f(px*py))}
+function windowAt(b,x,y,z){const st=styleOf(b);const P2=b.pts,n=b.n;let E=null;
+  for(let i=0;i<n;i++){const j=(i+1)%n;const ax=P2[2*i],ay=P2[2*i+1],bx=P2[2*j],by=P2[2*j+1];const L=Math.hypot(bx-ax,by-ay);if(L<0.05)continue;const ux=(bx-ax)/L,uy=(by-ay)/L;const u=clamp((x-ax)*ux+(z-ay)*uy,0,L);const d=Math.hypot(ax+ux*u-x,ay+uy*u-z);if(!E||d<E.d)E={d,i,ax,ay,ux,uy,L,u}}
+  if(!E)return null;const fl=st.flag,segL=E.L,wallH=st.wallH,sd=b.seed%997;if(fl<0.5||segL<1.7)return null;const tileW=fl>2.5?4.2:fl>1.5?3.4:2.7;const tn=Math.max(1,Math.floor(segL/tileW+0.5));const tl=segL/tn;
+  const v=y-(b.floor0!=null?b.floor0:bldTop(b)-wallH);const fu=E.u/tl,fv=v/2.85;const ti=Math.floor(fu),fi=Math.floor(fv),tu=fu-ti,tv=fv-fi;if(fv<0||fi+0.86>wallH/2.85)return null;if(hh2(ti+sd*0.173,fi+sd*0.311)<0.2)return null;
+  const seed=sd/997;const doorT=Math.floor(seed*tn);if(fl>=0.5&&fl<=1.5&&fi<1&&Math.abs(ti-doorT)<=0.1&&segL>=2.4&&((sd*0.0073+0.31)%1)>=0.5)return null;
+  if(tu<0.27||tu>0.73||tv<0.28||tv>0.86)return null;let nx=E.uy,ny=-E.ux;if(pip(P2,n,E.ax+E.ux*E.u+nx*0.3,E.ay+E.uy*E.u+ny*0.3)){nx=-nx;ny=-ny}
+  const cu=(ti+0.5)*tl,cv=(fi+0.56)*2.85+(b.floor0!=null?b.floor0:bldTop(b)-wallH);return {key:`${b.i}:${E.i}:${ti}:${fi}`,x:E.ax+E.ux*cu+nx*0.025,z:E.ay+E.uy*cu+ny*0.025,y:cv,w:0.38*tl,h:0.48*2.85,ry:Math.atan2(nx,ny)}}
+let BROKEN_TEX=null;
+function brokenTex(){if(BROKEN_TEX)return BROKEN_TEX;const cv=document.createElement('canvas');cv.width=128;cv.height=160;const c=cv.getContext('2d');c.fillStyle='#08090b';c.fillRect(0,0,128,160);
+  // jagged shards left in the frame, and cracks
+  const r=mulberry32(77);c.fillStyle='rgba(150,170,180,0.75)';for(const [x0,y0,dx,dy] of [[0,0,1,0],[128,0,0,1],[128,160,-1,0],[0,160,0,-1]]){c.beginPath();c.moveTo(x0,y0);let x=x0,y=y0;for(let k=0;k<7;k++){x+=dx*(18+r()*8);y+=dy*(22+r()*8);const ix=dy!==0?(x0===0?1:-1):0,iy=dx!==0?(y0===0?1:-1):0;c.lineTo(x+ix*(8+r()*34),y+iy*(8+r()*40));c.lineTo(x,y)}c.closePath();c.fill()}
+  c.strokeStyle='rgba(220,230,235,0.8)';c.lineWidth=1.2;for(let k=0;k<9;k++){c.beginPath();c.moveTo(64,80);let x=64,y=80;const a=r()*TAU;for(let s=0;s<4;s++){x+=Math.cos(a+(r()-0.5)*0.6)*18;y+=Math.sin(a+(r()-0.5)*0.6)*22;c.lineTo(x,y)}c.stroke()}
+  BROKEN_TEX=new THREE.CanvasTexture(cv);BROKEN_TEX.colorSpace=THREE.SRGBColorSpace;return BROKEN_TEX}
+function breakGlass(W){if(RIFLE.broken.has(W.key))return false;RIFLE.broken.add(W.key);const m=new THREE.Mesh(new THREE.PlaneGeometry(W.w,W.h),new THREE.MeshStandardMaterial({map:brokenTex(),roughness:0.4}));m.position.set(W.x,W.y,W.z);m.rotation.y=W.ry;scene.add(m);RIFLE.decals.push(m);
+  if(RIFLE.decals.length>400){const o=RIFLE.decals.shift();scene.remove(o)}
+  // glass falls out of the frame
+  const gm=new THREE.MeshBasicMaterial({color:0xc8dce4,transparent:true,opacity:0.7,side:THREE.DoubleSide});const nx=Math.sin(W.ry),nz=Math.cos(W.ry);
+  for(let i=0;i<16;i++){const s=new THREE.Mesh(new THREE.PlaneGeometry(0.05+Math.random()*0.1,0.06+Math.random()*0.12),gm);s.position.set(W.x+(Math.random()-0.5)*W.w*Math.cos(W.ry),W.y+(Math.random()-0.5)*W.h,W.z-(Math.random()-0.5)*W.w*Math.sin(W.ry));scene.add(s);
+    RIFLE.shards.push({o:s,vx:nx*(0.5+Math.random()*1.5),vy:Math.random()*1.5,vz:nz*(0.5+Math.random()*1.5),sx:Math.random()*8,sz:Math.random()*8,life:3})}
+  shatterSound(W.x,W.z);return true}
+// a display window in one of the shopfronts
+function shopGlassAt(x,y,z){for(const o of SHOPF_G){if(Math.abs(o.x-x)>12||Math.abs(o.y-z)>12||!o.glass)continue;const ry=o.g.rotation.y,c=Math.cos(ry),s=Math.sin(ry);const dx=x-o.x,dz=z-o.y;const lx=dx*c-dz*s,lz=dx*s+dz*c,ly=y-o.g.position.y;if(Math.abs(lz)>0.6)continue;
+    for(let k=0;k<o.glass.length;k++){const q=o.glass[k];if(Math.abs(lx-q[0])<=q[2]/2&&ly>=q[1]-q[3]/2&&ly<=q[1]+q[3]/2){const wx=o.x+q[0]*c,wz=o.y-q[0]*s;return {key:`shop:${o.x.toFixed(1)}:${k}`,x:wx+s*0.1,z:wz+c*0.1,y:o.g.position.y+q[1],w:q[2],h:q[3],ry}}}}return null}
+function fireRifle(){if(RIFLE.cool>0)return;if(!(S.ammo>0)){RIFLE.cool=0.4;blip(1800,0.02);toast(tr('Klick','Click'),tr('Magasinet är tomt. Leta efter fler patroner i bodarna. F igen kastar geväret.','The magazine is empty. Look for more cartridges in the sheds. F again throws the rifle away.'));if(RIFLE.empty){HELD.act=0.45;HELD.actKind='throw';HELD.pend=0.19}RIFLE.empty=true;return}
+  RIFLE.empty=false;S.ammo--;RIFLE.cool=1.1;const o=muzzle(),d=aimDir();gunSound();shake=Math.max(shake,0.18);puff(o[0],o[1],o[2],0xd0ccc4,6,0.05,0.4);
+  if(!RIFLE.flash){RIFLE.flash=new THREE.Mesh(new THREE.SphereGeometry(0.09,8,6),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:0.9}));scene.add(RIFLE.flash)}RIFLE.flash.position.set(o[0],o[1],o[2]);RIFLE.flash.visible=true;RIFLE.flashT=0.06;
+  setTimeout(()=>boltSound(0),550);
+  // every animal within earshot runs
+  for(const A of ANIMALS){if(A.dead)continue;const dd=Math.hypot(A.x-P.x,A.y-P.y);if(dd<320){A.st='flee';A.t=5+Math.random()*4;const aw=Math.atan2(A.y-P.y,A.x-P.x)+(Math.random()-0.5)*0.9;const fd=60+Math.random()*60;const x=A.x+Math.cos(aw)*fd,y=A.y+Math.sin(aw)*fd;if(animalOK(A,x,y)){A.tx=x;A.ty=y}}}
+  const h=traceShot(o,d,420);if(!h)return;
+  if(h.kind==='animal'){const A=h.A;A.dead=true;A.deadT=0;A.st='dead';A.spd=0;thud(h.x,h.z);puff(h.x,h.y,h.z,0x8a7a64,4,0.06,0.3);const nm={deer:['Rådjuret','The deer'],fox:['Räven','The fox'],badger:['Grävlingen','The badger'],moose:['Älgen','The moose'],hare:['Haren','The hare']}[A.kind]||['Djuret','The animal'];
+    S.shot=(S.shot||0)+1;toast(tr('Träff','Hit'),tr(`${nm[0]} faller ihop i gräset.`,`${nm[1]} collapses in the grass.`),'#ffb040');return}
+  if(h.kind==='wall'){const W=shopGlassAt(h.x,h.y,h.z)||windowAt(h.b,h.x,h.y,h.z);if(W&&breakGlass(W))return;puff(h.x,h.y,h.z,0xb8b0a0,5,0.05,0.2);ricochet(h.x,h.z);return}
+  if(h.kind==='water'){if(typeof splash==='function')splash(h.x,h.z,0.5);return}
+  puff(h.x,h.y+0.05,h.z,0x7a6a52,6,0.06,0.5)}
+function updateRifle(dt){RIFLE.cool=Math.max(0,RIFLE.cool-dt);if(RIFLE.flashT>0){RIFLE.flashT-=dt;if(RIFLE.flashT<=0)RIFLE.flash.visible=false}updateSmoke(dt);
+  for(let i=RIFLE.shards.length-1;i>=0;i--){const s=RIFLE.shards[i];s.life-=dt;s.vy-=9.8*dt;s.o.position.x+=s.vx*dt;s.o.position.y+=s.vy*dt;s.o.position.z+=s.vz*dt;s.o.rotation.x+=s.sx*dt;s.o.rotation.z+=s.sz*dt;
+    const g=groundAt(s.o.position.x,s.o.position.z);if(s.o.position.y<g+0.01){s.o.position.y=g+0.01;s.vx=s.vy=s.vz=s.sx=s.sz=0}if(s.life<=0){scene.remove(s.o);s.o.geometry.dispose();RIFLE.shards.splice(i,1)}}
+  // aim and crosshair
+  const armed=HELD.kind==='rifle'&&P.mode==='foot'&&!menuOpen;if(!RIFLE.xh){const x=document.createElement('div');x.id='xhair';x.style.cssText='position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;z-index:30;display:none';
+    x.innerHTML='<svg width="26" height="26" viewBox="0 0 26 26"><g stroke="#000" stroke-opacity=".55" stroke-width="3.2"><path d="M13 2v7M13 17v7M2 13h7M17 13h7"/></g><g stroke="#fff" stroke-width="1.4"><path d="M13 2v7M13 17v7M2 13h7M17 13h7"/></g><circle cx="13" cy="13" r="1.4" fill="#ff5030"/></svg><div style="position:absolute;left:30px;top:4px;font:bold 12px monospace;color:#ffe81a;text-shadow:0 0 3px #000;white-space:nowrap"></div>';document.body.appendChild(x);RIFLE.xh=x}
+  if(!armed){RIFLE.xh.style.display='none';return}
+  // drag the camera down to aim up; small help onto an animal close to the line of fire
+  let v=clamp((0.3-CAM.pitch)*1.3+0.02,-0.45,0.6);RIFLE.aimT-=dt;
+  if(RIFLE.aimT<=0){RIFLE.aimT=0.12;const o=muzzle();let snap=null,sd=0.06;for(const A of ANIMALS){if(A.dead||!A.mesh||!A.mesh.visible)continue;const dx=A.x-o[0],dz=A.y-o[2],L=Math.hypot(dx,dz);if(L>250||L<2)continue;const da=Math.abs(angDiff(P.a,Math.atan2(dz,dx)));if(da<sd){sd=da;const cy=groundAt(A.x,A.y)+(A.sp.leg+A.sp.bh*0.5)*(A.sp.scale||1);snap=Math.atan2(cy-o[1],L)}}
+    RIFLE.snap=snap;RIFLE.aimV=snap!=null?snap:v;const h=traceShot(o,aimDir(),420);RIFLE.hit=h?[h.x,h.y,h.z]:[o[0]+aimDir()[0]*120,o[1]+aimDir()[1]*120,o[2]+aimDir()[2]*120]}
+  else if(RIFLE.snap==null)RIFLE.aimV=v;
+  const p=_v1.set(RIFLE.hit[0],RIFLE.hit[1],RIFLE.hit[2]).project(camera);const vis=p.z<1&&Math.abs(p.x)<1.05&&Math.abs(p.y)<1.05;RIFLE.xh.style.display=vis?'block':'none';
+  RIFLE.xh.style.transform=`translate(${(p.x*0.5+0.5)*innerWidth}px,${(-p.y*0.5+0.5)*innerHeight}px)`;RIFLE.xh.lastChild.textContent=tr(`${S.ammo||0} patroner`,`${S.ammo||0} rounds`)}
+// ---------- sounds ----------
+function gunSound(){if(!AC)return;const t=AC.currentTime;const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(6000,t);f.frequency.exponentialRampToValueAtTime(260,t+0.5);
+  const g=AC.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.9,t+0.004);g.gain.exponentialRampToValueAtTime(0.0008,t+0.7);
+  // the echo off the islands
+  const dl=AC.createDelay(2);dl.delayTime.value=0.62;const fb=AC.createGain();fb.gain.value=0.38;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=800;
+  s.connect(f);f.connect(g);g.connect(master);g.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(master);s.start(t);s.stop(t+0.7);
+  const o=AC.createOscillator(),og=AC.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(38,t+0.18);og.gain.setValueAtTime(0.7,t);og.gain.exponentialRampToValueAtTime(0.001,t+0.25);o.connect(og);og.connect(master);o.start(t);o.stop(t+0.26);
+  setTimeout(()=>{try{fb.disconnect();lp.disconnect();dl.disconnect()}catch(e){}},5000)}
+function boltSound(dly){if(!AC)return;const t=AC.currentTime+dly;for(const [k,fq] of [[0,2600],[0.16,1900],[0.3,2300]]){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=fq;f.Q.value=6;const g=AC.createGain();g.gain.setValueAtTime(0.18,t+k);g.gain.exponentialRampToValueAtTime(0.0005,t+k+0.05);s.connect(f);f.connect(g);g.connect(master);s.start(t+k);s.stop(t+k+0.06)}}
+function shatterSound(x,z){if(!AC)return;const t=AC.currentTime;const d=Math.hypot(x-P.x,z-P.y);const v=1/(1+d/25);const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=2800;const g=AC.createGain();g.gain.setValueAtTime(0.35*v,t+0.03);g.gain.exponentialRampToValueAtTime(0.0005,t+0.5);s.connect(f);f.connect(g);g.connect(master);s.start(t+0.03);s.stop(t+0.52);
+  for(let i=0;i<9;i++){const o=AC.createOscillator(),og=AC.createGain();const tt=t+0.05+Math.random()*0.7;o.frequency.value=2500+Math.random()*4500;og.gain.setValueAtTime(0.05*v,tt);og.gain.exponentialRampToValueAtTime(0.0003,tt+0.09);o.connect(og);og.connect(master);o.start(tt);o.stop(tt+0.1)}}
+function thud(x,z){if(!AC)return;const t=AC.currentTime+0.04;const v=1/(1+Math.hypot(x-P.x,z-P.y)/40);const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=400;const g=AC.createGain();g.gain.setValueAtTime(0.3*v,t);g.gain.exponentialRampToValueAtTime(0.0005,t+0.2);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+0.22)}
+function ricochet(x,z){if(!AC)return;const t=AC.currentTime+0.02;const v=1/(1+Math.hypot(x-P.x,z-P.y)/40);const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(3200,t);o.frequency.exponentialRampToValueAtTime(900,t+0.25);g.gain.setValueAtTime(0.05*v,t);g.gain.exponentialRampToValueAtTime(0.0005,t+0.28);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.3)}
+// a shot animal lies on its side
+function deadAnimal(A,dt,d){if(d>420){if(A.mesh)A.mesh.visible=false;return}if(!A.mesh){A.mesh=makeAnimalMesh(A.kind);scene.add(A.mesh)}const m=A.mesh;m.visible=true;A.deadT=(A.deadT||0)+dt;const f=Math.min(1,A.deadT/0.45);const sp=A.sp,s=sp.scale||1;
+  m.position.set(A.x,groundAt(A.x,A.y)+sp.bw*0.5*s*f,A.y);m.quaternion.setFromAxisAngle(_yAx,-A.a);_qR.setFromAxisAngle(_xAx,f*f*Math.PI/2);m.quaternion.multiply(_qR)}
+const _yAx=new THREE.Vector3(0,1,0),_xAx=new THREE.Vector3(1,0,0),_qR=new THREE.Quaternion();
 
 // ================= main loop & boot =================
 let last=performance.now(),dataReady=false,worldReady=false,loadStage='',pendingN=0,timeT=0,slowT=0,miniT=0,discT2=0;
@@ -8569,7 +8721,7 @@ async function boot(){try{
 }catch(e){console.error(e);const el=$('#err');el.hidden=false;el.textContent=tr('Kunde inte ladda världen: ','Could not load the world: ')+e.message}}
 $('#go').onclick=()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();
   $('#start').hidden=true;$('#hud').hidden=false;if(isTouch)$('#touch').hidden=false;S.playing=true;CAM.yawOff=0;resize();setStation(0);
-  toast(tr('Hemma, fredag kväll','Home, Friday evening'),tr('Mr Archibald P. Lago, 35, kliver ut på trappan. Kvällssolen ligger lågt över Skarpö. Inte en båt på fjärden, inte en bil på vägen. Din blå Volvo 240 och cykeln står vid huset.','Mr Archibald P. Lago, 35, steps out onto the porch. The evening sun is low over Skarpö. Not a boat on the water, not a car on the road. Your blue Volvo 240 and your bike are by the house.'),'#ffe81a');
+  toast(tr('Hemma, fredag kväll','Home, Friday evening'),tr('Lasse "LazyBoy" B., 35, kliver ut på trappan. Kvällssolen ligger lågt över Skarpö. Inte en båt på fjärden, inte en bil på vägen. Din blå Volvo 240 och cykeln står vid huset.','Lasse "LazyBoy" B., 35, steps out onto the porch. The evening sun is low over Skarpö. Not a boat on the water, not a car on the road. Your blue Volvo 240 and your bike are by the house.'),'#ffe81a');
   setTimeout(()=>toast(tr('Tips','Tip'),tr('Bron vid Skarpövägens början tar dig till Rindö. Därifrån går den gula vägfärjan över till Vaxholm. Stjäl en båt vid bryggorna eller simma.','The bridge at the start of Skarpövägen takes you to Rindö. From there the yellow road ferry crosses to Vaxholm. Steal a boat at the jetties, or swim.')),9000);
   setTimeout(()=>toast(tr('Tips','Tip'),tr('Butikerna har olika saker att göra. Hos frisören kan du byta frisyr. R byter radiokanal, prova Bandit 106,3.','Each shop has its own things to do. At the hairdresser you can change your haircut. R changes station, try Bandit 106.3.')),27000);
   setTimeout(()=>toast(tr('Tips','Tip'),tr('Plocka burkar längs vägarna och panta dem på ICA eller Coop. Pantar du alla kommer du till himlen. Kartan (M) visar bara det du har sett. Kameran följer dig. Dra med musen för att titta runt, C byter vy.','Pick up cans along the roads and return them at ICA or Coop. Return them all and you go to heaven. The map (M) only shows what you have seen. The camera follows you. Drag the mouse to look around, C changes view.')),18000)};
