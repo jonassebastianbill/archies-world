@@ -6064,14 +6064,16 @@ function makeKarl(){const g=new THREE.Group();const skin=mat(KB.skin,{roughness:
   const legs=[],arms=[];for(const z of [-1,1]){const hip=new THREE.Group();hip.position.set(0,0.94,z*0.095);const th=cap(0.072,0.36,jn);th.position.y=-0.24;hip.add(th);const knee=new THREE.Group();knee.position.y=-0.46;hip.add(knee);const shin=cap(0.062,0.36,jn);shin.position.y=-0.22;knee.add(shin);const shoe=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),sh);shoe.scale.set(0.14,0.055,0.06);shoe.position.set(0.06,-0.435,0);shoe.castShadow=true;knee.add(shoe);const sole=bx(0.27,0.025,0.1,mat(0x2a2a2a),0.06,-0.475,0);knee.add(sole);const cuff=new THREE.Mesh(new THREE.CylinderGeometry(0.068,0.072,0.05,12),mat(0x203050));cuff.position.y=-0.4;knee.add(cuff);g.add(hip);legs.push({hip,knee});
     const sh2=new THREE.Group();sh2.position.set(0,1.43,z*0.215);const ua=cap(0.055,0.26,jk);ua.position.y=-0.17;sh2.add(ua);const el=new THREE.Group();el.position.y=-0.33;sh2.add(el);const fa=cap(0.048,0.22,jk);fa.position.y=-0.14;el.add(fa);const hand=new THREE.Mesh(new THREE.SphereGeometry(0.045,10,8),skin);hand.scale.set(0.8,1.15,0.55);hand.position.y=-0.31;el.add(hand);const th2=new THREE.Mesh(new THREE.CapsuleGeometry(0.013,0.03,3,6),skin);th2.position.set(0.03,-0.29,0);th2.rotation.z=0.6;el.add(th2);const sc=new THREE.Mesh(new THREE.CylinderGeometry(0.052,0.05,0.04,12),jk);sc.position.y=-0.26;el.add(sc);g.add(sh2);arms.push({sh:sh2,el})}
   g.userData={legs,arms,torso,head};return g}
-function poseKarl(k,mode,ph,spd){const u=k.userData;const L=u.legs,A=u.arms;k.rotation.set(0,k.rotation.y,0);let bob=0;
+function poseKarl(k,mode,ph,spd){const u=k.userData;const L=u.legs,A=u.arms;k.rotation.set(0,k.rotation.y,0);let bob=0;for(const a of A){a.sh.rotation.y=0;if(a.wr)a.wr.rotation.set(0,0,0)}
   if(mode==='walk'){// walk blends into a proper run: longer stride, high knee in the swing, bent elbows, forward lean and a flight bounce
     const amp=clamp(spd/2.5,0,1),run=clamp((spd-4.2)/4,0,1);const s=Math.sin(ph),c=Math.cos(ph);
     for(let i=0;i<2;i++){const sg=i?-1:1,si=s*sg,ci=c*sg;
       L[i].hip.rotation.z=(si*(0.5+0.32*run)+0.12*run)*amp;
       // knee: a little bend at contact, deep fold while the leg swings forward
       const swing=Math.max(0,ci);L[i].knee.rotation.z=-(0.08+0.22*run+swing*(0.75+1.25*run)+Math.max(0,-ci)*0.12)*amp;
-      A[i].sh.rotation.z=-si*(0.42+0.38*run)*amp+0.15*run;A[i].el.rotation.z=0.18+0.25*amp+1.15*run;A[i].sh.rotation.x=(i?1:-1)*(0.08+0.1*run)}
+      // arms: opposite the legs; running, the elbows hold near a right angle (a little more closed on the way forward),
+      // the hands come up to the chest in front and back to the hip behind, and cross in a little towards the middle
+      const sw=-si;A[i].sh.rotation.z=sw*(0.42+0.1*run)*amp+0.04*run;A[i].el.rotation.z=(0.18+0.25*amp)*(1-run)+(1.2+0.15*sw)*run;A[i].sh.rotation.x=(i?1:-1)*(0.08+0.06*run);A[i].sh.rotation.y=(i?-1:1)*0.3*run}
     u.torso.rotation.z=-(0.05+0.22*run)*amp;u.head.rotation.z=0.14*run;
     bob=(Math.abs(c)*0.04*(1-run)+Math.abs(s)*0.11*run)*amp}
   else if(mode==='jump'){for(let i=0;i<2;i++){L[i].hip.rotation.z=i?0.75:0.35;L[i].knee.rotation.z=i?-1.25:-0.7;A[i].sh.rotation.z=1.2;A[i].el.rotation.z=0.5;A[i].sh.rotation.x=i?0.4:-0.4}u.torso.rotation.z=-0.1;u.head.rotation.z=0.1}
@@ -6109,17 +6111,21 @@ function makeArchie(gl){const wrap=new THREE.Group(),inner=new THREE.Group();wra
     const qb=new THREE.Quaternion().setFromUnitVectors(d,tgt);const ql=ua.pqi.clone().multiply(qb).multiply(ua.pq);ua.q0.premultiply(ql);
     // the elbow's bend axis must follow the lowered upper arm, or the forearms swing out sideways when running
     ua.b.quaternion.copy(ua.q0);ua.b.updateMatrixWorld(true);R.fa[i]=rig(fa.b)}
+  // upper arms: roll about their own length, so a bent forearm can come in across the body to the mouth
+  for(let i=0;i<2;i++){const ua=R.ua[i],fa=R.fa[i];if(ua&&fa)ua.ay=wp(fa.b).sub(wp(ua.b)).normalize().applyQuaternion(ua.pqi)}
+  // wrists: bend and roll the hand, the roll about the forearm's own axis
+  R.hand=LR.map(s=>{const h=bone(`CC_Base_${s}_Hand`),fa=bone(`CC_Base_${s}_Forearm`);if(!h||!fa)return null;const r=rig(h);r.ay=wp(h).sub(wp(fa)).normalize().applyQuaternion(r.pqi);return r});
   // fingers: each joint curls about the axis across the finger, towards the palm, so the hands can close round what they hold
   R.fingers=LR.map(sd=>{const h=bone(`CC_Base_${sd}_Hand`),g=n=>bone(`CC_Base_${sd}_${n}`);const I1=g('Index1'),P1=g('Pinky1'),M1=g('Mid1');if(!h||!I1||!P1||!M1)return null;
     const along=wp(M1).sub(wp(h)).normalize(),across=wp(I1).sub(wp(P1)).normalize();const n=new THREE.Vector3().crossVectors(across,along);if(sd==='L')n.negate();n.normalize();const list=[];
     for(const f of ['Index','Mid','Ring','Pinky','Thumb'])for(let j=1;j<=3;j++){const b=g(f+j);if(!b)continue;const c=b.children.find(o=>o.isBone);const d=c?wp(c).sub(wp(b)).normalize():along.clone();
       const ax=new THREE.Vector3().crossVectors(d,n);if(ax.lengthSq()<1e-6)continue;ax.normalize();const r=rig(b);r.fx=ax.applyQuaternion(r.pqi);r.f=f;r.j=j;list.push(r)}return {list}});
-  const P0=()=>new THREE.Object3D();const legs=[0,1].map(()=>({hip:P0(),knee:P0()})),arms=[0,1].map(()=>({sh:P0(),el:P0()}));
+  const P0=()=>new THREE.Object3D();const legs=[0,1].map(()=>({hip:P0(),knee:P0()})),arms=[0,1].map(()=>({sh:P0(),el:P0(),wr:P0()}));
   wrap.userData={legs,arms,torso:P0(),head:P0(),archie:R,hair};return wrap}
-const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion();
+const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),_qc=new THREE.Quaternion();
 function applyArchie(k){const u=k.userData,R=u.archie;if(!R)return;
   const set=(r,ox,oz)=>{if(!r)return;_qa.setFromAxisAngle(r.az,oz);_qb.setFromAxisAngle(r.ax,ox);r.b.quaternion.copy(r.q0).premultiply(_qb).premultiply(_qa)};
-  for(let i=0;i<2;i++){set(R.thigh[i],0,u.legs[i].hip.rotation.z);set(R.calf[i],0,u.legs[i].knee.rotation.z);set(R.ua[i],u.arms[i].sh.rotation.x,u.arms[i].sh.rotation.z);set(R.fa[i],0,u.arms[i].el.rotation.z)}
+  for(let i=0;i<2;i++){set(R.thigh[i],0,u.legs[i].hip.rotation.z);set(R.calf[i],0,u.legs[i].knee.rotation.z);{const r=R.ua[i],sh=u.arms[i].sh;if(r){_qa.setFromAxisAngle(r.az,sh.rotation.z);_qb.setFromAxisAngle(r.ax,sh.rotation.x);_qc.setFromAxisAngle(r.ay||r.ax,r.ay?sh.rotation.y:0);r.b.quaternion.copy(r.q0).premultiply(_qc).premultiply(_qb).premultiply(_qa)}}set(R.fa[i],0,u.arms[i].el.rotation.z);const H=R.hand&&R.hand[i],w=u.arms[i].wr;if(H&&w){_qa.setFromAxisAngle(H.az,w.rotation.z);_qb.setFromAxisAngle(H.ax,w.rotation.x);_qc.setFromAxisAngle(H.ay,w.rotation.y);H.b.quaternion.copy(H.q0).premultiply(_qc).premultiply(_qb).premultiply(_qa)}}
   set(R.spine,0,u.torso.rotation.z);set(R.head,0,u.head.rotation.z);
   const gr=u.grip||[0.3,0.3];if(R.fingers)for(let i=0;i<2;i++){const F=R.fingers[i];if(!F)continue;const g=gr[i];for(const r of F.list){const amt=r.f==='Thumb'?(r.j===1?0.2:r.j===2?0.45:0.35)*g:(r.j===1?1.0:r.j===2?1.25:0.7)*g;_qa.setFromAxisAngle(r.fx,amt);r.b.quaternion.copy(r.q0).premultiply(_qa)}}}
 function loadArchie(){(async()=>{try{const r=await fetch('archie.json');if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
@@ -6664,7 +6670,7 @@ function updateKarl(dt){if(!karl)return;const m=P.mode;karl.position.set(P.x,P.h
     if(v.type==='car'){karl.visible=false}}
   if(typeof itemPose==='function')itemPose(karl,dt);
   // how far the fingers close: round the thing in the right hand, round handlebars, flat when swimming, half-closed and relaxed otherwise
-  {const hold=m==='foot'&&HELD.kind?(HELD.kind==='cake'?0.35:HELD.kind==='bun'||HELD.kind==='sandwich'||HELD.kind==='truffles'||HELD.kind==='sausages'?0.75:1):0;const ride=m==='bike'||m==='mc'||m==='moped'||m==='boat'?0.95:m==='swim'?0.08:0.3;karl.userData.grip=[ride,hold||ride]}
+  {const hold=m==='foot'&&HELD.kind?(HELD.kind==='cake'?0.35:HELD.kind==='bun'||HELD.kind==='sandwich'||HELD.kind==='truffles'||HELD.kind==='sausages'?0.75:1):0;const ride=m==='bike'||m==='mc'||m==='moped'||m==='boat'?0.95:m==='swim'?0.08:0.3+0.3*clamp((Math.abs(P.spd)-3)/4,0,1);karl.userData.grip=[ride,hold||ride]}
   applyArchie(karl);if(typeof itemAttach==='function'){karl.updateMatrixWorld(true);itemAttach()}
   M_HEAD.emissiveIntensity=(P.mode==='car'||S.ride)&&TOD.night>0.3?3:0;M_TAIL.emissiveIntensity=(P.mode==='car')?(keys.down?2.5:TOD.night>0.3?1:0):0}
 
@@ -7414,14 +7420,37 @@ function findBones(){const R=karl&&karl.userData.archie;if(!R||HANDB)return;cons
 function handWorld(out){findBones();if(HANDB){HANDB.getWorldPosition(out);return out}const A=karl.userData.arms[1];return A.el.localToWorld(out.set(0,-0.31,0))}
 function headWorld(out){findBones();if(HEADB){HEADB.getWorldPosition(out);return out}return karl.userData.head.localToWorld(out.set(0,0.1,0))}
 
+// right arm poses for eating, drinking and smoking, solved against the rigged model so the bottle, cup, food or cigarette reaches the lips.
+// each pose: [shoulder forward, shoulder in, elbow, wrist x, wrist roll, wrist bend, upper-arm roll, head tilt back, torso lean back]
+// r = held, l = lifted to the lips, s = sipping (tipped), b = bite, c = chewing, d = drag, a = smoke away from the lips
+const ARMP={"beer":{"r":[-0.059,0.16,1.392,-0.189,-0.225,0.228,-0.203,0,0],"l":[1.031,-0.029,2.211,0.12,0.233,-0.595,-1.261,0,0],"s":[1.572,-0.09,1.862,-0.07,-0.314,-0.005,-1.123,0.22,0.04]},"lattol":{"r":[-0.059,0.16,1.392,-0.189,-0.225,0.228,-0.203,0,0],"l":[1.031,-0.029,2.211,0.12,0.233,-0.595,-1.261,0,0],"s":[1.572,-0.09,1.862,-0.07,-0.314,-0.005,-1.123,0.22,0.04]},"milk":{"r":[-0.074,0.137,1.502,-0.228,-0.202,0.123,-0.254,0,0],"l":[1.265,-0.012,2.191,0.45,0.436,-0.556,-1.212,0,0],"s":[1.632,-0.052,2.06,0.252,-0.24,-0.332,-1.099,0.2,0.04]},"vodka":{"r":[-0.032,0.078,1.306,-0.1,-0.139,0.275,-0.25,0,0],"l":[0.968,-0.053,2.133,0.234,0.182,-0.509,-1.202,0,0],"s":[1.667,-0.147,1.715,0.066,-0.224,0.073,-1.147,0.22,0.04]},"coffee":{"r":[0.093,-0.27,1.388,0.079,0.16,0.239,-0.604,0,0],"l":[1.343,-0.009,2.041,0.678,0.647,-0.43,-1.099,0,0],"s":[1.523,-0.029,2.041,0.604,0.288,-0.434,-1.099,0.08,0]},"mug":{"r":[0.132,-0.18,1.263,0.672,0.07,0.278,-0.319,0,0],"l":[1.378,-0.004,2.009,0.714,0.706,-0.363,-1.092,0,0],"s":[1.603,-0.073,2.043,0.58,0.373,-0.387,-1.169,0.08,0]},"cock_blue":{"r":[-0.012,0.121,1.287,-0.197,-0.175,0.275,-0.231,0,0],"l":[1.054,-0.071,2.184,0.267,0.468,-0.567,-1.298,0,0],"s":[1.14,-0.079,2.184,0.185,0.202,-0.594,-1.22,0.06,0]},"cock_gt":{"r":[-0.012,0.121,1.287,-0.197,-0.175,0.275,-0.231,0,0],"l":[1.054,-0.071,2.184,0.267,0.468,-0.567,-1.298,0,0],"s":[1.14,-0.079,2.184,0.185,0.202,-0.594,-1.22,0.06,0]},"cock_sunrise":{"r":[0,0.156,1.185,-0.307,-0.194,0.338,-0.242,0,0],"l":[0.537,0.215,2.376,0.13,0.053,-0.891,-1.182,0,0],"s":[0.642,0.133,2.392,0.325,0.037,-0.887,-1.174,0,0]},"cock_pina":{"r":[0.027,0.137,1.091,-0.139,-0.171,0.357,-0.246,0,0],"l":[0.688,0.125,2.071,0.697,0.207,-0.404,-1.162,0,0],"s":[0.792,0.017,2.149,0.671,0.202,-0.419,-1.257,0,0]},"bun":{"r":[-0.02,0.388,1.667,0.109,-0.426,-0.074,0,0,0],"b":[1.074,0.438,1.962,-0.165,0.405,0.422,-1.029,-0.06,0],"c":[1.04,0.439,1.838,-0.232,0.587,0.311,-0.915,-0.02,0]},"icecream":{"r":[-0.012,0.145,1.474,0.131,-0.221,0.01,-0.254,0,0],"b":[0.854,0.321,2.28,0.447,-0.203,-0.932,-0.919,-0.06,0],"c":[0.815,0.274,2.245,0.119,-0.144,-0.94,-0.919,-0.02,0]},"hotdog":{"r":[0.251,-0.348,1.462,0.106,0.253,0.228,-0.856,0,0],"b":[1.521,0.108,1.678,0.5,1.4,1.1,-1.22,-0.06,0],"c":[1.503,0.034,1.529,0.54,1.4,1.1,-1.146,-0.02,0]},"sandwich":{"r":[0.243,-0.356,1.474,-0.007,0.261,0.224,-0.891,0,0],"b":[1.574,0.164,1.684,0.468,1.4,1.1,-1.267,-0.06,0],"c":[1.535,0.098,1.532,0.522,1.4,1.1,-1.174,-0.02,0]},"truffles":{"r":[0.268,-0.284,1.395,0.457,0.218,0.252,-0.689,0,0],"b":[1.349,0.218,1.901,1.077,1.096,-0.223,-0.817,-0.12,0],"c":[1.395,0.138,1.776,1.006,0.993,-0.381,-0.798,-0.02,0]},"cig":{"r":[-0.453,-0.44,2.21,0.361,1.134,-0.289,-0.293,0,0],"d":[1.26,0.442,2.342,-0.889,1.009,0.415,-1.566,0,0],"a":[1.194,0.441,1.994,-0.787,1.228,0.549,-1.241,0.08,0]}};
+const ARMK={drink:[[0,'r'],[0.26,'l'],[0.42,'s'],[0.74,'s'],[1,'r']],eat:[[0,'r'],[0.3,'b'],[0.42,'b'],[0.6,'c'],[1,'r']],smoke:[[0,'r'],[0.28,'d'],[0.6,'d'],[0.76,'a'],[1,'r']]};
+const SNUSP={"t":[0.224,-0.441,1.288,-0.703,-1.012,-0.224,0.206,0,0],"p":[1.063,0.064,1.387,1.1,0.215,-1.1,-1.364,0,0],"m":[1.452,0.047,2.143,0.901,0.161,-0.112,-0.787,0.12,0]};
+const _armV=new Array(9).fill(0);
+// blend the arm from where the walk put it (w=0) to a pose (w=1); the head and torso values add to the walk's
+function armTo(k,i,v,w){const A=k.userData.arms[i],u=k.userData;if(!v||w<=0)return;const L=(a,b)=>a+(b-a)*w;
+  A.sh.rotation.z=L(A.sh.rotation.z,v[0]);A.sh.rotation.x=L(A.sh.rotation.x,v[1]);A.el.rotation.z=L(A.el.rotation.z,v[2]);A.sh.rotation.y=L(A.sh.rotation.y,v[6]);
+  if(A.wr){A.wr.rotation.x=L(A.wr.rotation.x,v[3]);A.wr.rotation.y=L(A.wr.rotation.y,v[4]);A.wr.rotation.z=L(A.wr.rotation.z,v[5])}
+  u.head.rotation.z+=v[7]*w;u.torso.rotation.z+=v[8]*w}
+// play a keyframe track: keys are [time, pose name or null for "where the walk put it"]
+function armTrack(k,i,keys,set,t){let j=0;while(j<keys.length-2&&t>keys[j+1][0])j++;const a=keys[j],b=keys[j+1];const s=sstep(0,1,(t-a[0])/Math.max(1e-4,b[0]-a[0]));
+  const va=a[1]?set[a[1]]:null,vb=b[1]?set[b[1]]:null;if(!va&&!vb)return;
+  if(va&&vb){for(let q=0;q<9;q++)_armV[q]=va[q]+(vb[q]-va[q])*s;armTo(k,i,_armV,1)}else armTo(k,i,va||vb,va?1-s:s)}
 // right arm overrides: holding, sipping, throwing, aiming
-function itemPose(k,dt){if(k&&P.mode==='foot'&&FISH.on){fishPose(k);return}if(!k||P.mode!=='foot'||!HELD.kind)return;const A=k.userData.arms[1];const I=ITEMS[HELD.kind];
+function itemPose(k,dt){if(k&&P.mode==='foot'&&FISH.on){fishPose(k);return}if(!k||P.mode!=='foot')return;
+  if(HELD.snusT>0){HELD.snusT=Math.max(0,HELD.snusT-dt);const t=1-HELD.snusT/2.2;
+    armTrack(k,0,[[0,null],[0.2,'t'],[0.82,'t'],[1,null]],SNUSP,t);armTrack(k,1,[[0,null],[0.22,null],[0.36,'p'],[0.46,'p'],[0.62,'m'],[0.8,'m'],[1,null]],SNUSP,t);if(!HELD.kind)return}
+  if(!HELD.kind)return;const A=k.userData.arms[1];const I=ITEMS[HELD.kind];const AP=ARMP[HELD.kind];
+  const sw=A.sh.rotation.z;
   if(HELD.act>0){HELD.act=Math.max(0,HELD.act-dt);const t=1-HELD.act/(HELD.actKind==='throw'?0.45:1.6);
     if(HELD.actKind==='throw'){const s=t<0.45?-0.9*t/0.45:-0.9+3.4*(t-0.45)/0.55;A.sh.rotation.z=s;A.el.rotation.z=t<0.45?1.6:1.6-1.4*(t-0.45)/0.55;A.sh.rotation.x=0.15}
-    else{const e=Math.sin(Math.min(1,t)*Math.PI);A.sh.rotation.z=0.35+0.75*e;A.el.rotation.z=1.25+0.95*e;A.sh.rotation.x=0.25*e;k.userData.head.rotation.z-=0.25*e}return}
+    else if(AP){armTrack(k,1,ARMK[I.smoke?'smoke':I.eat?'eat':'drink'],AP,t)}
+    else{const e=Math.sin(Math.min(1,t)*Math.PI);A.sh.rotation.z=0.35+0.75*e;A.el.rotation.z=1.25+0.95*e;A.sh.rotation.x=0.25*e}return}
   if(HELD.kind==='pistol'&&keys.use){A.sh.rotation.z=1.5;A.el.rotation.z=0.05;A.sh.rotation.x=0.05;return}
   if(HELD.kind==='rifle'){A.sh.rotation.z=1.35+RIFLE.aimV*0.8;A.el.rotation.z=0.35;A.sh.rotation.x=0.18;return}
-  const walk=Math.abs(P.spd)>0.3;A.sh.rotation.z=walk?A.sh.rotation.z*0.3+0.3:0.32;A.el.rotation.z=I.drink||I.eat||HELD.kind==='cake'?1.35:1.05;A.sh.rotation.x=0.12}
+  // carrying: the held pose, swinging a little with the stride
+  if(AP){armTo(k,1,AP.r,1);A.sh.rotation.z+=sw*0.22;return}
+  const walk=Math.abs(P.spd)>0.3;A.sh.rotation.z=walk?sw*0.3+0.3:0.32;A.el.rotation.z=HELD.kind==='cake'?1.35:1.05;A.sh.rotation.x=0.12}
 
 // where each thing sits in the fist: g = height of the grip above the item's base, r = its radius (how far from the palm its axis is), o = extra offset away from the palm
 const GRIP={coffee:{g:0.05,r:0.038},mug:{g:0.045,r:0.04},beer:{g:0.08,r:0.033},lattol:{g:0.08,r:0.033},vodka:{g:0.09,r:0.036},cock_blue:{g:0.05,r:0.034},cock_sunrise:{g:0.05,r:0.034},cock_gt:{g:0.05,r:0.034},cock_pina:{g:0.045,r:0.02},milk:{g:0.055,r:0.031},icecream:{g:0.045,r:0.016},bun:{g:0.02,r:0.04},hotdog:{g:0.0,r:0.028},sandwich:{g:0.0,r:0.03},
@@ -7434,7 +7463,7 @@ function gripPlace(m,k){if(!HANDB||!HANDM1||!HANDI1||!HANDP1)return false;const 
   _hn.crossVectors(_hy,_hx);if(HANDSIDE==='L')_hn.negate();_hn.normalize();_hy.addScaledVector(_hx,-_hy.dot(_hx)).normalize();_hz.crossVectors(_hx,_hy);
   _hm.makeBasis(_hx,_hy,_hz);m.quaternion.setFromRotationMatrix(_hm);
   m.position.copy(_hb).addScaledVector(_hn,0.014+G.r+(G.o||0)).addScaledVector(_hx,-0.008+(G.x||0)).addScaledVector(_hy,-G.g);return true}
-function itemAttach(){const onFoot=P.mode==='foot'&&karl&&karl.visible&&!S.sauna;const m=HELD.mesh;
+function itemAttach(){const onFoot=P.mode==='foot'&&karl&&karl.visible&&!S.sauna;const m=HELD.mesh;if(typeof placeTin==='function')placeTin(onFoot);
   if(m&&onFoot&&HELD.kind==='rifle'){m.visible=true;handWorld(_iv);const a=P.a,cx=Math.cos(a),cz=Math.sin(a);m.position.set(_iv.x-cx*0.05-cz*0.02,_iv.y+0.02,_iv.z-cz*0.05+cx*0.02);_reR.set(0,-a,RIFLE.aimV,'YZX');m.quaternion.setFromEuler(_reR)}
   else if(m&&onFoot&&gripPlace(m,HELD.kind)){m.visible=true;if(m.userData.lens)m.userData.lens.material.emissiveIntensity=S.torch?2:0}
   else if(m){m.visible=onFoot;if(onFoot){handWorld(_iv);const a=P.a;const cx=Math.cos(a),cz=Math.sin(a);
@@ -7456,7 +7485,7 @@ function itemAttach(){const onFoot=P.mode==='foot'&&karl&&karl.visible&&!S.sauna
   const h=karl.userData.hair;if(h&&S.look.hair==='afro'){for(const o of h.long)o.visible=false}}
 
 // ---------- use: F ----------
-function itemUse(){if(!HELD.kind&&P.mode==='foot'&&!menuOpen){if(S.lastTob==='snus'&&S.snus>0||!(S.cigs>0)&&S.snus>0)takeSnus();else if(S.cigs>0){S.cigs--;give('cig');blip(1400,0.03)}return}
+function itemUse(){if(!HELD.kind&&P.mode==='foot'&&!menuOpen){if(HELD.snusT>0)return;if(S.lastTob==='snus'&&S.snus>0||!(S.cigs>0)&&S.snus>0)takeSnus();else if(S.cigs>0){S.cigs--;give('cig');blip(1400,0.03)}return}
   if(!HELD.kind||P.mode!=='foot'||menuOpen)return;const k=HELD.kind;
   if(k==='rifle'){fireRifle();return}
   if(k==='torch'){S.torch=!S.torch;blip(S.torch?990:660,0.04);return}
@@ -8547,9 +8576,21 @@ let shopfT=0;function updateShopfronts(dt){shopfT-=dt;if(shopfT>0)return;shopfT=
 function tobaccoOpts(){return [
   {t:tr('Ett paket Prince (32 kr)','A pack of Prince cigarettes (32 kr)'),dis:S.money<32,f:()=>{pay(32);closeMenu();S.cigs=(S.cigs||0)+19;S.lastTob='cig';give('cig');toast(tr('Prince','Prince'),tr('Du river av plasten och tänder en direkt. Tändstickorna låg vid kassan. F tänder nästa när den här är slut.','You tear off the cellophane and light one straight away. The matches were by the till. F lights the next one when this is done.'),'#e8d8b0')}},
   {t:tr('En dosa General (21 kr)','A tin of General snus (21 kr)'),dis:S.money<21,f:()=>{pay(21);closeMenu();S.snus=(S.snus||0)+24;S.lastTob='snus';takeSnus(true)}}]}
-function takeSnus(first){if(!(S.snus>0))return;S.snus--;S.lastTob='snus';blip(300,0.03);
+function takeSnus(first){if(!(S.snus>0))return;S.snus--;S.lastTob='snus';blip(300,0.03);HELD.snusT=2.2;
   const L=[['Du lägger in en prilla under läppen. Det svider och sedan blir allt lite skarpare.','You tuck a pinch under your lip. It stings, then everything gets a little sharper.'],['En ny prilla. Den gamla flyger ut i diket.','A fresh pinch. The old one flies into the ditch.'],['Det rycker i kinden. General, som farfar.','Your cheek twitches. General, like grandad.']];
   const l=first?L[0]:L[1+Math.floor(Math.random()*2)];toast(tr('Snus','Snus'),tr(l[0],l[1])+' '+tr(`${S.snus} prillor kvar.`,`${S.snus} pinches left.`),'#b8c8e8')}
+// the snus tin, held in the left palm while he takes a pinch
+let TIN=null,TINB=null;const _tA=new THREE.Vector3(),_tB=new THREE.Vector3(),_tX=new THREE.Vector3(),_tY=new THREE.Vector3(),_tN=new THREE.Vector3(),_tZ=new THREE.Vector3(),_tM=new THREE.Matrix4();
+function makeTin(){const g=new THREE.Group();const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d');c.fillStyle='#1d2b52';c.fillRect(0,0,64,64);c.strokeStyle='#e8e4da';c.lineWidth=3;c.beginPath();c.arc(32,32,26,0,TAU);c.stroke();
+  c.fillStyle='#e8e4da';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText('GENERAL',32,36);const tx2=new THREE.CanvasTexture(cv);tx2.colorSpace=THREE.SRGBColorSpace;
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.034,0.034,0.016,20),new THREE.MeshStandardMaterial({color:0x1d2b52,roughness:0.5,metalness:0.2}));body.position.y=0.008;g.add(body);
+  const lid=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.007,20),[new THREE.MeshStandardMaterial({color:0xd8d4ca,roughness:0.5}),new THREE.MeshStandardMaterial({map:tx2,roughness:0.5}),new THREE.MeshStandardMaterial({color:0x1d2b52})]);lid.position.y=0.019;g.add(lid);return g}
+function placeTin(onFoot){const t=HELD.snusT>0?1-HELD.snusT/2.2:-1;const show=onFoot&&t>0.12&&t<0.88;if(!show){if(TIN)TIN.visible=false;return}
+  if(!TINB){const R=karl.userData.archie;if(!R||!R.head)return;let top=R.head.b;while(top.parent&&top.parent.isBone)top=top.parent;const sd=HANDSIDE==='R'?'L':'R';TINB={sd};top.traverse(o=>{if(!o.isBone)return;for(const n of ['Hand','Mid1','Index1','Pinky1'])if(!TINB[n]&&o.name.indexOf(`CC_Base_${sd}_${n}`)===0)TINB[n]=o})}
+  if(!TINB.Hand||!TINB.Mid1||!TINB.Index1||!TINB.Pinky1)return;if(!TIN){TIN=makeTin();scene.add(TIN)}TIN.visible=true;
+  TINB.Hand.getWorldPosition(_tA);TINB.Mid1.getWorldPosition(_tB);_tX.subVectors(_tB,_tA).normalize();TINB.Index1.getWorldPosition(_tY);TINB.Pinky1.getWorldPosition(_tZ);_tY.sub(_tZ).normalize();
+  _tN.crossVectors(_tY,_tX);if(TINB.sd==='L')_tN.negate();_tN.normalize();_tZ.crossVectors(_tX,_tN).normalize();_tM.makeBasis(_tX,_tN,_tZ);TIN.quaternion.setFromRotationMatrix(_tM);
+  TIN.position.copy(_tB).addScaledVector(_tN,0.012).addScaledVector(_tX,-0.025)}
 // a breath of smoke from the mouth after each drag
 const SMOKE=[];let SMOKEM=null;
 function exhale(){if(!karl||typeof headWorld!=='function')return;if(!SMOKEM)SMOKEM=new THREE.MeshBasicMaterial({color:0xd8d8d4,transparent:true,opacity:0.35,depthWrite:false});headWorld(_iv);const a=P.a,cx=Math.cos(a),cz=Math.sin(a);

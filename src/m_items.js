@@ -94,14 +94,37 @@ function findBones(){const R=karl&&karl.userData.archie;if(!R||HANDB)return;cons
 function handWorld(out){findBones();if(HANDB){HANDB.getWorldPosition(out);return out}const A=karl.userData.arms[1];return A.el.localToWorld(out.set(0,-0.31,0))}
 function headWorld(out){findBones();if(HEADB){HEADB.getWorldPosition(out);return out}return karl.userData.head.localToWorld(out.set(0,0.1,0))}
 
+// right arm poses for eating, drinking and smoking, solved against the rigged model so the bottle, cup, food or cigarette reaches the lips.
+// each pose: [shoulder forward, shoulder in, elbow, wrist x, wrist roll, wrist bend, upper-arm roll, head tilt back, torso lean back]
+// r = held, l = lifted to the lips, s = sipping (tipped), b = bite, c = chewing, d = drag, a = smoke away from the lips
+const ARMP={"beer":{"r":[-0.059,0.16,1.392,-0.189,-0.225,0.228,-0.203,0,0],"l":[1.031,-0.029,2.211,0.12,0.233,-0.595,-1.261,0,0],"s":[1.572,-0.09,1.862,-0.07,-0.314,-0.005,-1.123,0.22,0.04]},"lattol":{"r":[-0.059,0.16,1.392,-0.189,-0.225,0.228,-0.203,0,0],"l":[1.031,-0.029,2.211,0.12,0.233,-0.595,-1.261,0,0],"s":[1.572,-0.09,1.862,-0.07,-0.314,-0.005,-1.123,0.22,0.04]},"milk":{"r":[-0.074,0.137,1.502,-0.228,-0.202,0.123,-0.254,0,0],"l":[1.265,-0.012,2.191,0.45,0.436,-0.556,-1.212,0,0],"s":[1.632,-0.052,2.06,0.252,-0.24,-0.332,-1.099,0.2,0.04]},"vodka":{"r":[-0.032,0.078,1.306,-0.1,-0.139,0.275,-0.25,0,0],"l":[0.968,-0.053,2.133,0.234,0.182,-0.509,-1.202,0,0],"s":[1.667,-0.147,1.715,0.066,-0.224,0.073,-1.147,0.22,0.04]},"coffee":{"r":[0.093,-0.27,1.388,0.079,0.16,0.239,-0.604,0,0],"l":[1.343,-0.009,2.041,0.678,0.647,-0.43,-1.099,0,0],"s":[1.523,-0.029,2.041,0.604,0.288,-0.434,-1.099,0.08,0]},"mug":{"r":[0.132,-0.18,1.263,0.672,0.07,0.278,-0.319,0,0],"l":[1.378,-0.004,2.009,0.714,0.706,-0.363,-1.092,0,0],"s":[1.603,-0.073,2.043,0.58,0.373,-0.387,-1.169,0.08,0]},"cock_blue":{"r":[-0.012,0.121,1.287,-0.197,-0.175,0.275,-0.231,0,0],"l":[1.054,-0.071,2.184,0.267,0.468,-0.567,-1.298,0,0],"s":[1.14,-0.079,2.184,0.185,0.202,-0.594,-1.22,0.06,0]},"cock_gt":{"r":[-0.012,0.121,1.287,-0.197,-0.175,0.275,-0.231,0,0],"l":[1.054,-0.071,2.184,0.267,0.468,-0.567,-1.298,0,0],"s":[1.14,-0.079,2.184,0.185,0.202,-0.594,-1.22,0.06,0]},"cock_sunrise":{"r":[0,0.156,1.185,-0.307,-0.194,0.338,-0.242,0,0],"l":[0.537,0.215,2.376,0.13,0.053,-0.891,-1.182,0,0],"s":[0.642,0.133,2.392,0.325,0.037,-0.887,-1.174,0,0]},"cock_pina":{"r":[0.027,0.137,1.091,-0.139,-0.171,0.357,-0.246,0,0],"l":[0.688,0.125,2.071,0.697,0.207,-0.404,-1.162,0,0],"s":[0.792,0.017,2.149,0.671,0.202,-0.419,-1.257,0,0]},"bun":{"r":[-0.02,0.388,1.667,0.109,-0.426,-0.074,0,0,0],"b":[1.074,0.438,1.962,-0.165,0.405,0.422,-1.029,-0.06,0],"c":[1.04,0.439,1.838,-0.232,0.587,0.311,-0.915,-0.02,0]},"icecream":{"r":[-0.012,0.145,1.474,0.131,-0.221,0.01,-0.254,0,0],"b":[0.854,0.321,2.28,0.447,-0.203,-0.932,-0.919,-0.06,0],"c":[0.815,0.274,2.245,0.119,-0.144,-0.94,-0.919,-0.02,0]},"hotdog":{"r":[0.251,-0.348,1.462,0.106,0.253,0.228,-0.856,0,0],"b":[1.521,0.108,1.678,0.5,1.4,1.1,-1.22,-0.06,0],"c":[1.503,0.034,1.529,0.54,1.4,1.1,-1.146,-0.02,0]},"sandwich":{"r":[0.243,-0.356,1.474,-0.007,0.261,0.224,-0.891,0,0],"b":[1.574,0.164,1.684,0.468,1.4,1.1,-1.267,-0.06,0],"c":[1.535,0.098,1.532,0.522,1.4,1.1,-1.174,-0.02,0]},"truffles":{"r":[0.268,-0.284,1.395,0.457,0.218,0.252,-0.689,0,0],"b":[1.349,0.218,1.901,1.077,1.096,-0.223,-0.817,-0.12,0],"c":[1.395,0.138,1.776,1.006,0.993,-0.381,-0.798,-0.02,0]},"cig":{"r":[-0.453,-0.44,2.21,0.361,1.134,-0.289,-0.293,0,0],"d":[1.26,0.442,2.342,-0.889,1.009,0.415,-1.566,0,0],"a":[1.194,0.441,1.994,-0.787,1.228,0.549,-1.241,0.08,0]}};
+const ARMK={drink:[[0,'r'],[0.26,'l'],[0.42,'s'],[0.74,'s'],[1,'r']],eat:[[0,'r'],[0.3,'b'],[0.42,'b'],[0.6,'c'],[1,'r']],smoke:[[0,'r'],[0.28,'d'],[0.6,'d'],[0.76,'a'],[1,'r']]};
+const SNUSP={"t":[0.224,-0.441,1.288,-0.703,-1.012,-0.224,0.206,0,0],"p":[1.063,0.064,1.387,1.1,0.215,-1.1,-1.364,0,0],"m":[1.452,0.047,2.143,0.901,0.161,-0.112,-0.787,0.12,0]};
+const _armV=new Array(9).fill(0);
+// blend the arm from where the walk put it (w=0) to a pose (w=1); the head and torso values add to the walk's
+function armTo(k,i,v,w){const A=k.userData.arms[i],u=k.userData;if(!v||w<=0)return;const L=(a,b)=>a+(b-a)*w;
+  A.sh.rotation.z=L(A.sh.rotation.z,v[0]);A.sh.rotation.x=L(A.sh.rotation.x,v[1]);A.el.rotation.z=L(A.el.rotation.z,v[2]);A.sh.rotation.y=L(A.sh.rotation.y,v[6]);
+  if(A.wr){A.wr.rotation.x=L(A.wr.rotation.x,v[3]);A.wr.rotation.y=L(A.wr.rotation.y,v[4]);A.wr.rotation.z=L(A.wr.rotation.z,v[5])}
+  u.head.rotation.z+=v[7]*w;u.torso.rotation.z+=v[8]*w}
+// play a keyframe track: keys are [time, pose name or null for "where the walk put it"]
+function armTrack(k,i,keys,set,t){let j=0;while(j<keys.length-2&&t>keys[j+1][0])j++;const a=keys[j],b=keys[j+1];const s=sstep(0,1,(t-a[0])/Math.max(1e-4,b[0]-a[0]));
+  const va=a[1]?set[a[1]]:null,vb=b[1]?set[b[1]]:null;if(!va&&!vb)return;
+  if(va&&vb){for(let q=0;q<9;q++)_armV[q]=va[q]+(vb[q]-va[q])*s;armTo(k,i,_armV,1)}else armTo(k,i,va||vb,va?1-s:s)}
 // right arm overrides: holding, sipping, throwing, aiming
-function itemPose(k,dt){if(k&&P.mode==='foot'&&FISH.on){fishPose(k);return}if(!k||P.mode!=='foot'||!HELD.kind)return;const A=k.userData.arms[1];const I=ITEMS[HELD.kind];
+function itemPose(k,dt){if(k&&P.mode==='foot'&&FISH.on){fishPose(k);return}if(!k||P.mode!=='foot')return;
+  if(HELD.snusT>0){HELD.snusT=Math.max(0,HELD.snusT-dt);const t=1-HELD.snusT/2.2;
+    armTrack(k,0,[[0,null],[0.2,'t'],[0.82,'t'],[1,null]],SNUSP,t);armTrack(k,1,[[0,null],[0.22,null],[0.36,'p'],[0.46,'p'],[0.62,'m'],[0.8,'m'],[1,null]],SNUSP,t);if(!HELD.kind)return}
+  if(!HELD.kind)return;const A=k.userData.arms[1];const I=ITEMS[HELD.kind];const AP=ARMP[HELD.kind];
+  const sw=A.sh.rotation.z;
   if(HELD.act>0){HELD.act=Math.max(0,HELD.act-dt);const t=1-HELD.act/(HELD.actKind==='throw'?0.45:1.6);
     if(HELD.actKind==='throw'){const s=t<0.45?-0.9*t/0.45:-0.9+3.4*(t-0.45)/0.55;A.sh.rotation.z=s;A.el.rotation.z=t<0.45?1.6:1.6-1.4*(t-0.45)/0.55;A.sh.rotation.x=0.15}
-    else{const e=Math.sin(Math.min(1,t)*Math.PI);A.sh.rotation.z=0.35+0.75*e;A.el.rotation.z=1.25+0.95*e;A.sh.rotation.x=0.25*e;k.userData.head.rotation.z-=0.25*e}return}
+    else if(AP){armTrack(k,1,ARMK[I.smoke?'smoke':I.eat?'eat':'drink'],AP,t)}
+    else{const e=Math.sin(Math.min(1,t)*Math.PI);A.sh.rotation.z=0.35+0.75*e;A.el.rotation.z=1.25+0.95*e;A.sh.rotation.x=0.25*e}return}
   if(HELD.kind==='pistol'&&keys.use){A.sh.rotation.z=1.5;A.el.rotation.z=0.05;A.sh.rotation.x=0.05;return}
   if(HELD.kind==='rifle'){A.sh.rotation.z=1.35+RIFLE.aimV*0.8;A.el.rotation.z=0.35;A.sh.rotation.x=0.18;return}
-  const walk=Math.abs(P.spd)>0.3;A.sh.rotation.z=walk?A.sh.rotation.z*0.3+0.3:0.32;A.el.rotation.z=I.drink||I.eat||HELD.kind==='cake'?1.35:1.05;A.sh.rotation.x=0.12}
+  // carrying: the held pose, swinging a little with the stride
+  if(AP){armTo(k,1,AP.r,1);A.sh.rotation.z+=sw*0.22;return}
+  const walk=Math.abs(P.spd)>0.3;A.sh.rotation.z=walk?sw*0.3+0.3:0.32;A.el.rotation.z=HELD.kind==='cake'?1.35:1.05;A.sh.rotation.x=0.12}
 
 // where each thing sits in the fist: g = height of the grip above the item's base, r = its radius (how far from the palm its axis is), o = extra offset away from the palm
 const GRIP={coffee:{g:0.05,r:0.038},mug:{g:0.045,r:0.04},beer:{g:0.08,r:0.033},lattol:{g:0.08,r:0.033},vodka:{g:0.09,r:0.036},cock_blue:{g:0.05,r:0.034},cock_sunrise:{g:0.05,r:0.034},cock_gt:{g:0.05,r:0.034},cock_pina:{g:0.045,r:0.02},milk:{g:0.055,r:0.031},icecream:{g:0.045,r:0.016},bun:{g:0.02,r:0.04},hotdog:{g:0.0,r:0.028},sandwich:{g:0.0,r:0.03},
@@ -114,7 +137,7 @@ function gripPlace(m,k){if(!HANDB||!HANDM1||!HANDI1||!HANDP1)return false;const 
   _hn.crossVectors(_hy,_hx);if(HANDSIDE==='L')_hn.negate();_hn.normalize();_hy.addScaledVector(_hx,-_hy.dot(_hx)).normalize();_hz.crossVectors(_hx,_hy);
   _hm.makeBasis(_hx,_hy,_hz);m.quaternion.setFromRotationMatrix(_hm);
   m.position.copy(_hb).addScaledVector(_hn,0.014+G.r+(G.o||0)).addScaledVector(_hx,-0.008+(G.x||0)).addScaledVector(_hy,-G.g);return true}
-function itemAttach(){const onFoot=P.mode==='foot'&&karl&&karl.visible&&!S.sauna;const m=HELD.mesh;
+function itemAttach(){const onFoot=P.mode==='foot'&&karl&&karl.visible&&!S.sauna;const m=HELD.mesh;if(typeof placeTin==='function')placeTin(onFoot);
   if(m&&onFoot&&HELD.kind==='rifle'){m.visible=true;handWorld(_iv);const a=P.a,cx=Math.cos(a),cz=Math.sin(a);m.position.set(_iv.x-cx*0.05-cz*0.02,_iv.y+0.02,_iv.z-cz*0.05+cx*0.02);_reR.set(0,-a,RIFLE.aimV,'YZX');m.quaternion.setFromEuler(_reR)}
   else if(m&&onFoot&&gripPlace(m,HELD.kind)){m.visible=true;if(m.userData.lens)m.userData.lens.material.emissiveIntensity=S.torch?2:0}
   else if(m){m.visible=onFoot;if(onFoot){handWorld(_iv);const a=P.a;const cx=Math.cos(a),cz=Math.sin(a);
@@ -136,7 +159,7 @@ function itemAttach(){const onFoot=P.mode==='foot'&&karl&&karl.visible&&!S.sauna
   const h=karl.userData.hair;if(h&&S.look.hair==='afro'){for(const o of h.long)o.visible=false}}
 
 // ---------- use: F ----------
-function itemUse(){if(!HELD.kind&&P.mode==='foot'&&!menuOpen){if(S.lastTob==='snus'&&S.snus>0||!(S.cigs>0)&&S.snus>0)takeSnus();else if(S.cigs>0){S.cigs--;give('cig');blip(1400,0.03)}return}
+function itemUse(){if(!HELD.kind&&P.mode==='foot'&&!menuOpen){if(HELD.snusT>0)return;if(S.lastTob==='snus'&&S.snus>0||!(S.cigs>0)&&S.snus>0)takeSnus();else if(S.cigs>0){S.cigs--;give('cig');blip(1400,0.03)}return}
   if(!HELD.kind||P.mode!=='foot'||menuOpen)return;const k=HELD.kind;
   if(k==='rifle'){fireRifle();return}
   if(k==='torch'){S.torch=!S.torch;blip(S.torch?990:660,0.04);return}

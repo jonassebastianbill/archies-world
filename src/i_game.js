@@ -200,7 +200,7 @@ function updateKarl(dt){if(!karl)return;const m=P.mode;karl.position.set(P.x,P.h
     if(v.type==='car'){karl.visible=false}}
   if(typeof itemPose==='function')itemPose(karl,dt);
   // how far the fingers close: round the thing in the right hand, round handlebars, flat when swimming, half-closed and relaxed otherwise
-  {const hold=m==='foot'&&HELD.kind?(HELD.kind==='cake'?0.35:HELD.kind==='bun'||HELD.kind==='sandwich'||HELD.kind==='truffles'||HELD.kind==='sausages'?0.75:1):0;const ride=m==='bike'||m==='mc'||m==='moped'||m==='boat'?0.95:m==='swim'?0.08:0.3;karl.userData.grip=[ride,hold||ride]}
+  {const hold=m==='foot'&&HELD.kind?(HELD.kind==='cake'?0.35:HELD.kind==='bun'||HELD.kind==='sandwich'||HELD.kind==='truffles'||HELD.kind==='sausages'?0.75:1):0;const ride=m==='bike'||m==='mc'||m==='moped'||m==='boat'?0.95:m==='swim'?0.08:0.3+0.3*clamp((Math.abs(P.spd)-3)/4,0,1);karl.userData.grip=[ride,hold||ride]}
   applyArchie(karl);if(typeof itemAttach==='function'){karl.updateMatrixWorld(true);itemAttach()}
   M_HEAD.emissiveIntensity=(P.mode==='car'||S.ride)&&TOD.night>0.3?3:0;M_TAIL.emissiveIntensity=(P.mode==='car')?(keys.down?2.5:TOD.night>0.3?1:0):0}
 

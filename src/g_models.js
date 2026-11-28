@@ -229,14 +229,16 @@ function makeKarl(){const g=new THREE.Group();const skin=mat(KB.skin,{roughness:
   const legs=[],arms=[];for(const z of [-1,1]){const hip=new THREE.Group();hip.position.set(0,0.94,z*0.095);const th=cap(0.072,0.36,jn);th.position.y=-0.24;hip.add(th);const knee=new THREE.Group();knee.position.y=-0.46;hip.add(knee);const shin=cap(0.062,0.36,jn);shin.position.y=-0.22;knee.add(shin);const shoe=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),sh);shoe.scale.set(0.14,0.055,0.06);shoe.position.set(0.06,-0.435,0);shoe.castShadow=true;knee.add(shoe);const sole=bx(0.27,0.025,0.1,mat(0x2a2a2a),0.06,-0.475,0);knee.add(sole);const cuff=new THREE.Mesh(new THREE.CylinderGeometry(0.068,0.072,0.05,12),mat(0x203050));cuff.position.y=-0.4;knee.add(cuff);g.add(hip);legs.push({hip,knee});
     const sh2=new THREE.Group();sh2.position.set(0,1.43,z*0.215);const ua=cap(0.055,0.26,jk);ua.position.y=-0.17;sh2.add(ua);const el=new THREE.Group();el.position.y=-0.33;sh2.add(el);const fa=cap(0.048,0.22,jk);fa.position.y=-0.14;el.add(fa);const hand=new THREE.Mesh(new THREE.SphereGeometry(0.045,10,8),skin);hand.scale.set(0.8,1.15,0.55);hand.position.y=-0.31;el.add(hand);const th2=new THREE.Mesh(new THREE.CapsuleGeometry(0.013,0.03,3,6),skin);th2.position.set(0.03,-0.29,0);th2.rotation.z=0.6;el.add(th2);const sc=new THREE.Mesh(new THREE.CylinderGeometry(0.052,0.05,0.04,12),jk);sc.position.y=-0.26;el.add(sc);g.add(sh2);arms.push({sh:sh2,el})}
   g.userData={legs,arms,torso,head};return g}
-function poseKarl(k,mode,ph,spd){const u=k.userData;const L=u.legs,A=u.arms;k.rotation.set(0,k.rotation.y,0);let bob=0;
+function poseKarl(k,mode,ph,spd){const u=k.userData;const L=u.legs,A=u.arms;k.rotation.set(0,k.rotation.y,0);let bob=0;for(const a of A){a.sh.rotation.y=0;if(a.wr)a.wr.rotation.set(0,0,0)}
   if(mode==='walk'){// walk blends into a proper run: longer stride, high knee in the swing, bent elbows, forward lean and a flight bounce
     const amp=clamp(spd/2.5,0,1),run=clamp((spd-4.2)/4,0,1);const s=Math.sin(ph),c=Math.cos(ph);
     for(let i=0;i<2;i++){const sg=i?-1:1,si=s*sg,ci=c*sg;
       L[i].hip.rotation.z=(si*(0.5+0.32*run)+0.12*run)*amp;
       // knee: a little bend at contact, deep fold while the leg swings forward
       const swing=Math.max(0,ci);L[i].knee.rotation.z=-(0.08+0.22*run+swing*(0.75+1.25*run)+Math.max(0,-ci)*0.12)*amp;
-      A[i].sh.rotation.z=-si*(0.42+0.38*run)*amp+0.15*run;A[i].el.rotation.z=0.18+0.25*amp+1.15*run;A[i].sh.rotation.x=(i?1:-1)*(0.08+0.1*run)}
+      // arms: opposite the legs; running, the elbows hold near a right angle (a little more closed on the way forward),
+      // the hands come up to the chest in front and back to the hip behind, and cross in a little towards the middle
+      const sw=-si;A[i].sh.rotation.z=sw*(0.42+0.1*run)*amp+0.04*run;A[i].el.rotation.z=(0.18+0.25*amp)*(1-run)+(1.2+0.15*sw)*run;A[i].sh.rotation.x=(i?1:-1)*(0.08+0.06*run);A[i].sh.rotation.y=(i?-1:1)*0.3*run}
     u.torso.rotation.z=-(0.05+0.22*run)*amp;u.head.rotation.z=0.14*run;
     bob=(Math.abs(c)*0.04*(1-run)+Math.abs(s)*0.11*run)*amp}
   else if(mode==='jump'){for(let i=0;i<2;i++){L[i].hip.rotation.z=i?0.75:0.35;L[i].knee.rotation.z=i?-1.25:-0.7;A[i].sh.rotation.z=1.2;A[i].el.rotation.z=0.5;A[i].sh.rotation.x=i?0.4:-0.4}u.torso.rotation.z=-0.1;u.head.rotation.z=0.1}
@@ -274,17 +276,21 @@ function makeArchie(gl){const wrap=new THREE.Group(),inner=new THREE.Group();wra
     const qb=new THREE.Quaternion().setFromUnitVectors(d,tgt);const ql=ua.pqi.clone().multiply(qb).multiply(ua.pq);ua.q0.premultiply(ql);
     // the elbow's bend axis must follow the lowered upper arm, or the forearms swing out sideways when running
     ua.b.quaternion.copy(ua.q0);ua.b.updateMatrixWorld(true);R.fa[i]=rig(fa.b)}
+  // upper arms: roll about their own length, so a bent forearm can come in across the body to the mouth
+  for(let i=0;i<2;i++){const ua=R.ua[i],fa=R.fa[i];if(ua&&fa)ua.ay=wp(fa.b).sub(wp(ua.b)).normalize().applyQuaternion(ua.pqi)}
+  // wrists: bend and roll the hand, the roll about the forearm's own axis
+  R.hand=LR.map(s=>{const h=bone(`CC_Base_${s}_Hand`),fa=bone(`CC_Base_${s}_Forearm`);if(!h||!fa)return null;const r=rig(h);r.ay=wp(h).sub(wp(fa)).normalize().applyQuaternion(r.pqi);return r});
   // fingers: each joint curls about the axis across the finger, towards the palm, so the hands can close round what they hold
   R.fingers=LR.map(sd=>{const h=bone(`CC_Base_${sd}_Hand`),g=n=>bone(`CC_Base_${sd}_${n}`);const I1=g('Index1'),P1=g('Pinky1'),M1=g('Mid1');if(!h||!I1||!P1||!M1)return null;
     const along=wp(M1).sub(wp(h)).normalize(),across=wp(I1).sub(wp(P1)).normalize();const n=new THREE.Vector3().crossVectors(across,along);if(sd==='L')n.negate();n.normalize();const list=[];
     for(const f of ['Index','Mid','Ring','Pinky','Thumb'])for(let j=1;j<=3;j++){const b=g(f+j);if(!b)continue;const c=b.children.find(o=>o.isBone);const d=c?wp(c).sub(wp(b)).normalize():along.clone();
       const ax=new THREE.Vector3().crossVectors(d,n);if(ax.lengthSq()<1e-6)continue;ax.normalize();const r=rig(b);r.fx=ax.applyQuaternion(r.pqi);r.f=f;r.j=j;list.push(r)}return {list}});
-  const P0=()=>new THREE.Object3D();const legs=[0,1].map(()=>({hip:P0(),knee:P0()})),arms=[0,1].map(()=>({sh:P0(),el:P0()}));
+  const P0=()=>new THREE.Object3D();const legs=[0,1].map(()=>({hip:P0(),knee:P0()})),arms=[0,1].map(()=>({sh:P0(),el:P0(),wr:P0()}));
   wrap.userData={legs,arms,torso:P0(),head:P0(),archie:R,hair};return wrap}
-const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion();
+const _qa=new THREE.Quaternion(),_qb=new THREE.Quaternion(),_qc=new THREE.Quaternion();
 function applyArchie(k){const u=k.userData,R=u.archie;if(!R)return;
   const set=(r,ox,oz)=>{if(!r)return;_qa.setFromAxisAngle(r.az,oz);_qb.setFromAxisAngle(r.ax,ox);r.b.quaternion.copy(r.q0).premultiply(_qb).premultiply(_qa)};
-  for(let i=0;i<2;i++){set(R.thigh[i],0,u.legs[i].hip.rotation.z);set(R.calf[i],0,u.legs[i].knee.rotation.z);set(R.ua[i],u.arms[i].sh.rotation.x,u.arms[i].sh.rotation.z);set(R.fa[i],0,u.arms[i].el.rotation.z)}
+  for(let i=0;i<2;i++){set(R.thigh[i],0,u.legs[i].hip.rotation.z);set(R.calf[i],0,u.legs[i].knee.rotation.z);{const r=R.ua[i],sh=u.arms[i].sh;if(r){_qa.setFromAxisAngle(r.az,sh.rotation.z);_qb.setFromAxisAngle(r.ax,sh.rotation.x);_qc.setFromAxisAngle(r.ay||r.ax,r.ay?sh.rotation.y:0);r.b.quaternion.copy(r.q0).premultiply(_qc).premultiply(_qb).premultiply(_qa)}}set(R.fa[i],0,u.arms[i].el.rotation.z);const H=R.hand&&R.hand[i],w=u.arms[i].wr;if(H&&w){_qa.setFromAxisAngle(H.az,w.rotation.z);_qb.setFromAxisAngle(H.ax,w.rotation.x);_qc.setFromAxisAngle(H.ay,w.rotation.y);H.b.quaternion.copy(H.q0).premultiply(_qc).premultiply(_qb).premultiply(_qa)}}
   set(R.spine,0,u.torso.rotation.z);set(R.head,0,u.head.rotation.z);
   const gr=u.grip||[0.3,0.3];if(R.fingers)for(let i=0;i<2;i++){const F=R.fingers[i];if(!F)continue;const g=gr[i];for(const r of F.list){const amt=r.f==='Thumb'?(r.j===1?0.2:r.j===2?0.45:0.35)*g:(r.j===1?1.0:r.j===2?1.25:0.7)*g;_qa.setFromAxisAngle(r.fx,amt);r.b.quaternion.copy(r.q0).premultiply(_qa)}}}
 function loadArchie(){(async()=>{try{const r=await fetch('archie.json');if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();

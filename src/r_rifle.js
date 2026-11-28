@@ -5,9 +5,21 @@
 function tobaccoOpts(){return [
   {t:tr('Ett paket Prince (32 kr)','A pack of Prince cigarettes (32 kr)'),dis:S.money<32,f:()=>{pay(32);closeMenu();S.cigs=(S.cigs||0)+19;S.lastTob='cig';give('cig');toast(tr('Prince','Prince'),tr('Du river av plasten och tänder en direkt. Tändstickorna låg vid kassan. F tänder nästa när den här är slut.','You tear off the cellophane and light one straight away. The matches were by the till. F lights the next one when this is done.'),'#e8d8b0')}},
   {t:tr('En dosa General (21 kr)','A tin of General snus (21 kr)'),dis:S.money<21,f:()=>{pay(21);closeMenu();S.snus=(S.snus||0)+24;S.lastTob='snus';takeSnus(true)}}]}
-function takeSnus(first){if(!(S.snus>0))return;S.snus--;S.lastTob='snus';blip(300,0.03);
+function takeSnus(first){if(!(S.snus>0))return;S.snus--;S.lastTob='snus';blip(300,0.03);HELD.snusT=2.2;
   const L=[['Du lägger in en prilla under läppen. Det svider och sedan blir allt lite skarpare.','You tuck a pinch under your lip. It stings, then everything gets a little sharper.'],['En ny prilla. Den gamla flyger ut i diket.','A fresh pinch. The old one flies into the ditch.'],['Det rycker i kinden. General, som farfar.','Your cheek twitches. General, like grandad.']];
   const l=first?L[0]:L[1+Math.floor(Math.random()*2)];toast(tr('Snus','Snus'),tr(l[0],l[1])+' '+tr(`${S.snus} prillor kvar.`,`${S.snus} pinches left.`),'#b8c8e8')}
+// the snus tin, held in the left palm while he takes a pinch
+let TIN=null,TINB=null;const _tA=new THREE.Vector3(),_tB=new THREE.Vector3(),_tX=new THREE.Vector3(),_tY=new THREE.Vector3(),_tN=new THREE.Vector3(),_tZ=new THREE.Vector3(),_tM=new THREE.Matrix4();
+function makeTin(){const g=new THREE.Group();const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d');c.fillStyle='#1d2b52';c.fillRect(0,0,64,64);c.strokeStyle='#e8e4da';c.lineWidth=3;c.beginPath();c.arc(32,32,26,0,TAU);c.stroke();
+  c.fillStyle='#e8e4da';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText('GENERAL',32,36);const tx2=new THREE.CanvasTexture(cv);tx2.colorSpace=THREE.SRGBColorSpace;
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.034,0.034,0.016,20),new THREE.MeshStandardMaterial({color:0x1d2b52,roughness:0.5,metalness:0.2}));body.position.y=0.008;g.add(body);
+  const lid=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.007,20),[new THREE.MeshStandardMaterial({color:0xd8d4ca,roughness:0.5}),new THREE.MeshStandardMaterial({map:tx2,roughness:0.5}),new THREE.MeshStandardMaterial({color:0x1d2b52})]);lid.position.y=0.019;g.add(lid);return g}
+function placeTin(onFoot){const t=HELD.snusT>0?1-HELD.snusT/2.2:-1;const show=onFoot&&t>0.12&&t<0.88;if(!show){if(TIN)TIN.visible=false;return}
+  if(!TINB){const R=karl.userData.archie;if(!R||!R.head)return;let top=R.head.b;while(top.parent&&top.parent.isBone)top=top.parent;const sd=HANDSIDE==='R'?'L':'R';TINB={sd};top.traverse(o=>{if(!o.isBone)return;for(const n of ['Hand','Mid1','Index1','Pinky1'])if(!TINB[n]&&o.name.indexOf(`CC_Base_${sd}_${n}`)===0)TINB[n]=o})}
+  if(!TINB.Hand||!TINB.Mid1||!TINB.Index1||!TINB.Pinky1)return;if(!TIN){TIN=makeTin();scene.add(TIN)}TIN.visible=true;
+  TINB.Hand.getWorldPosition(_tA);TINB.Mid1.getWorldPosition(_tB);_tX.subVectors(_tB,_tA).normalize();TINB.Index1.getWorldPosition(_tY);TINB.Pinky1.getWorldPosition(_tZ);_tY.sub(_tZ).normalize();
+  _tN.crossVectors(_tY,_tX);if(TINB.sd==='L')_tN.negate();_tN.normalize();_tZ.crossVectors(_tX,_tN).normalize();_tM.makeBasis(_tX,_tN,_tZ);TIN.quaternion.setFromRotationMatrix(_tM);
+  TIN.position.copy(_tB).addScaledVector(_tN,0.012).addScaledVector(_tX,-0.025)}
 // a breath of smoke from the mouth after each drag
 const SMOKE=[];let SMOKEM=null;
 function exhale(){if(!karl||typeof headWorld!=='function')return;if(!SMOKEM)SMOKEM=new THREE.MeshBasicMaterial({color:0xd8d8d4,transparent:true,opacity:0.35,depthWrite:false});headWorld(_iv);const a=P.a,cx=Math.cos(a),cz=Math.sin(a);
