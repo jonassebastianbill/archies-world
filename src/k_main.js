@@ -11,7 +11,7 @@ function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;
     if(!worldReady){if(pendingN===0){worldReady=true;$('#go').disabled=false}updateLoadMsg()}
     if((slowT+=dt)>0.4){slowT=0;updateVehMeshes();updateLampLights();if(canDirty||true){updateCanMesh();canDirty=false}for(const F of FERRIES)F.mesh.visible=Math.hypot(F.x-P.x,F.y-P.y)<3000;for(const B of WAX)B.mesh.visible=Math.hypot(B.x-P.x,B.y-P.y)<3500}
     if((timeT+=dt)>0.25){timeT=0;applyTime();SIGN_MATS.forEach(m=>m.emissiveIntensity=TOD.night*0.8)}
-    updateKarl(dt);updateCamera(dt);updateRadio(dt);if(S.playing&&!S.paused&&!menuOpen&&!S.map)updateLife(dt);updateHeadlight();CAN_GLOW_UNI.uTime.value=CLOCK.t;
+    updateKarl(dt);updateCamera(dt);if(typeof drunkCam==='function')drunkCam();updateRadio(dt);if(S.playing&&!S.paused&&!menuOpen&&!S.map)updateLife(dt);updateHeadlight();CAN_GLOW_UNI.uTime.value=CLOCK.t;
     // shadows follow the player, snapped to texels to avoid shimmer
     const ld=TOD.lightDir||TOD.dir;const tx0=Math.round(P.x/0.5)*0.5,tz0=Math.round(P.y/0.5)*0.5;sunL.target.position.set(tx0,P.h,tz0);sunL.position.set(tx0+ld.x*400,P.h+ld.y*400,tz0+ld.z*400);sunL.target.updateMatrixWorld();
     sky.position.copy(camera.position);water.position.set(camera.position.x,0,camera.position.z);

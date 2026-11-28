@@ -90,11 +90,14 @@ function playStep(t,spb){
 }
 // the radio only plays where there is one: in cars, buses and motorboats, on the Waxholm boats, and from shops, cafés, fuel stations and home
 const RADIO_POI=/^(super|lanthandel|cafe|shop|restaurant|fuel|boatfuel|home|fika|vega)$/;let radioLvl=0,radioWhere=null,radioChk=0;
-function radioHere(){if(S.ride)return {l:0.75,w:S.ride.kind==='bus'?tr('Bussen','The bus'):tr('Salongen','The saloon')};
+function radioHere(){{const pl=typeof partyLevel==='function'?partyLevel():0;if(pl>0.03)return {l:pl,w:'Badholmen',party:true}}if(S.ride)return {l:0.75,w:S.ride.kind==='bus'?tr('Bussen','The bus'):tr('Salongen','The saloon')};
   if(P.veh&&(P.mode==='car'||P.mode==='boat')&&!P.veh.noRadio)return {l:1,w:null};
   if(P.mode!=='foot'&&P.mode!=='swim'&&P.mode!=='skate'&&P.mode!=='bike')return {l:0,w:null};
   let best=0,w=null;for(const p of POIS){if(!RADIO_POI.test(p.kind))continue;const d=Math.hypot(p.x-P.x,p.y-P.y);const R=p.r+8;if(d>R)continue;const l=0.75*(1-sstep(p.r*0.55,R,d));if(l>best){best=l;w=p.name}}return {l:best,w}}
-function updateRadio(dt){radioChk-=dt;if(radioChk>0||!AC)return;radioChk=0.25;const r=S.playing?radioHere():{l:0,w:null};const was=radioLvl>0.02;const wasW=radioWhere;radioLvl=r.l;radioWhere=r.w;
+let partyPrev=null;
+function updateRadio(dt){radioChk-=dt;if(radioChk>0||!AC)return;radioChk=0.25;const r=S.playing?radioHere():{l:0,w:null};
+  // the party on Badholmen plays eurodisco; the radio goes back to where it was when you leave
+  if(r.party&&partyPrev==null){partyPrev=station;if(station!==1)setStation(1)}else if(!r.party&&partyPrev!=null){const s0=partyPrev;partyPrev=null;if(station!==s0)setStation(s0)}const was=radioLvl>0.02;const wasW=radioWhere;radioLvl=r.l;radioWhere=r.w;
   radioBus.gain.setTargetAtTime(0.34*r.l,AC.currentTime,0.35);hissGain.gain.setTargetAtTime((station===0?0.006:0.002)*r.l*(STATIONS[station].bpm?1:0),AC.currentTime,0.35);
   const el=$('#radio');if(el)el.style.display=r.l>0.02?'':'none';if((r.l>0.02)!==was||wasW!==r.w)setRadioText()}
 function scheduler(){if(!AC||!song||S.paused)return;if(radioLvl<0.01){nextT=0;return}const spb=60/STATIONS[station].bpm/4;if(nextT<AC.currentTime)nextT=AC.currentTime+0.05;while(nextT<AC.currentTime+0.15){playStep(nextT,spb);stepN++;nextT+=spb}}
@@ -122,6 +125,7 @@ let menuOpen=null;
 function openMenu(cfg){menuOpen=cfg;const m=$('#menu');m.innerHTML='';const hd=document.createElement('div');hd.className='hd';hd.innerHTML='<span></span><span></span>';hd.children[0].textContent=cfg.page;hd.children[1].textContent=clockStr();m.appendChild(hd);
   const h=document.createElement('h2');h.textContent=cfg.title;m.appendChild(h);
   for(const line of cfg.lines||[]){const p=document.createElement('p');if(line.sub)p.className='sub';p.textContent=line.t||line;m.appendChild(p)}
+  if(cfg.keys){const t=document.createElement('table');t.className='keys';for(const r of cfg.keys){const tr2=document.createElement('tr');if(r.length===1){tr2.className='h';const td=document.createElement('td');td.colSpan=2;td.textContent=r[0];tr2.appendChild(td)}else for(let i=0;i<2;i++){const td=document.createElement('td');if(!i)td.className='k';td.textContent=r[i];tr2.appendChild(td)}t.appendChild(tr2)}m.appendChild(t)}
   cfg.opts.forEach(o=>{if(o._w)return;const f=o.f;o._w=1;o.f=()=>{const m0=S.money;f();if(S.money<m0-0.001&&typeof giveFor==='function')giveFor(o.t)}});
   cfg.opts.forEach((o,i)=>{const b=document.createElement('button');b.id='mopt'+i;b.innerHTML=`<span class="n">${i<9?i+1:i===9?0:''}</span><span></span>`;b.lastChild.textContent=o.t;if(o.dis)b.disabled=true;b.onclick=()=>{if(!o.dis)o.f()};m.appendChild(b)});
   const b=document.createElement('button');b.id='mclose';b.innerHTML='<span class="n">Esc</span><span></span>';b.lastChild.textContent=tr('Lämna','Leave');b.onclick=closeMenu;m.appendChild(b);

@@ -53,7 +53,7 @@ function placeTrees(ci,cj){const x0=ci*TS,y0=cj*TS;const r=mulberry32(hashStr('t
     let fringe=false;if(c===C_GRASS||c===C_RES||c===C_NAT||c===C_WET||c===C_SCRUB||c===C_FARM){const sd=shoreD(x,y);if(sd>1.2&&sd<10){const add=0.24*(1-sstep(5,10,sd))*sstep(0.3,0.55,nt(x*0.02+40,y*0.02+8));if(rr>dens&&rr<dens+add)fringe=true;dens+=add}}
     const boulder=(c===C_FOREST||c===C_NAT||c===C_ROCK)&&rz<0.018;if(rr>dens&&!boulder)continue;
     const h=groundAt(x,y);if(h<0.7)continue;const rd=rdistAt(x,y);if(rd<(boulder?5:6.5))continue;if(bmaskAt(x,y))continue;if(onPier(x,y))continue;if(inField(x,y,4))continue;if(inFort(x,y,1))continue;if(inGarden(x,y,3))continue;
-    let sp,sc;if(boulder){sp=6;sc=0.7+rs*1.8}
+    let sp,sc;if(boulder){sp=6;sc=0.7+rs*1.8;const nr=nearRoad(x,y,sc*1.2+3,null);if(nr&&nr.d<sc*1.2+0.6)continue}
     else if(fringe){sp=rs<0.45?4:rs<0.8?5:3;sc=sp===5?1.6+r()*1.8:sp===4?6+r()*5:7+r()*6}
     else if(c===C_FOREST){const pine=h>6?0.66:0.42;sp=rs<pine?(rz<0.5?0:1):rs<0.86?2:3;sc=sp<2?13+r()*9:sp===2?11+r()*9:9+r()*6}
     else if(c===C_NAT||c===C_ROCK){sp=rs<0.45?(rz<0.5?0:1):rs<0.65?3:rs<0.72?2:5;sc=sp===5?1.2+r()*1.6:sp<2?7+r()*9:7+r()*7}
@@ -76,7 +76,7 @@ function plankTexture(){const N=128,c=document.createElement('canvas');c.width=c
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;return t}
 const M_WOOD=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.9,metalness:0});ENV_MATS.push(M_WOOD);
 function buildBridges(){const B=new GB();const conc=lin(0x9a9890),asph=lin(0x3e3e3d),rail=lin(0x6a6c6a),steel=lin(0xa8aca8);
-  for(const br of BRIDGES){const p=br.rd.pts;const L=br.L;const steps=Math.max(2,Math.ceil(L/2));const w=br.rd.hw+0.7;let prev=null;
+  for(const br of BRIDGES){const p=br.pts||br.rd.pts;const L=br.L;const steps=Math.max(2,Math.ceil(L/2));const w=br.rd.hw+0.7;let prev=null;
     for(let s=0;s<=steps;s++){const d=s/steps*L;const q=ptAlong(p,br.cum,d);const h=deckH(br,d)-0.15;const nx=-Math.sin(q[2]),ny=Math.cos(q[2]);
       const cur={l:[q[0]+nx*w,h,q[1]+ny*w],r:[q[0]-nx*w,h,q[1]-ny*w],lb:[q[0]+nx*w,h-0.9,q[1]+ny*w],rb:[q[0]-nx*w,h-0.9,q[1]-ny*w],lr:[q[0]+nx*(w-0.15),h+1.05,q[1]+ny*(w-0.15)],rr:[q[0]-nx*(w-0.15),h+1.05,q[1]-ny*(w-0.15)],li:[q[0]+nx*(w-0.15),h,q[1]+ny*(w-0.15)],ri:[q[0]-nx*(w-0.15),h,q[1]-ny*(w-0.15)]};
       if(prev){B.quad(prev.l,cur.l,cur.r,prev.r,asph,[0,0],[0,0],[0,0],[0,0]);B.quad(prev.lb,cur.lb,cur.l,prev.l,conc,[0,0],[0,0],[0,0],[0,0],null,[nx,0,ny]);B.quad(prev.rb,cur.rb,cur.r,prev.r,conc,[0,0],[0,0],[0,0],[0,0],null,[-nx,0,-ny]);B.quad(prev.lb,cur.lb,cur.rb,prev.rb,conc.map(x=>x*0.6),[0,0],[0,0],[0,0],[0,0],null,[0,-1,0]);
@@ -85,7 +85,9 @@ function buildBridges(){const B=new GB();const conc=lin(0x9a9890),asph=lin(0x3e3
         else{B.quad(prev.li,cur.li,cur.lr,prev.lr,rail,[0,0],[0,0],[0,0],[0,0],null,[-nx,0,-ny]);B.quad(prev.li,cur.li,cur.lr,prev.lr,rail,[0,0],[0,0],[0,0],[0,0],null,[nx,0,ny]);B.quad(prev.ri,cur.ri,cur.rr,prev.rr,rail,[0,0],[0,0],[0,0],[0,0],null,[nx,0,ny]);B.quad(prev.ri,cur.ri,cur.rr,prev.rr,rail,[0,0],[0,0],[0,0],[0,0],null,[-nx,0,-ny])}}
       if(br.guard&&s%1===0){const o={ux:Math.cos(q[2]),uy:Math.sin(q[2])};for(const sg of [1,-1])box(B,q[0]+nx*sg*(w-0.1),q[1]+ny*sg*(w-0.1),0.12,0.12,h,h+0.85,o,steel)}
       prev=cur;
-      if(s>0&&s<steps&&s%10===0&&!br.flat){const g=groundAt(q[0],q[1]);if(h-g>2.5){const o={ux:Math.cos(q[2]),uy:Math.sin(q[2])};box(B,q[0],q[1],1.4,w*1.6,g-2,h-0.9,o,conc)}}}}
+      if(s>0&&s<steps&&s%10===0&&!br.flat){const g=groundAt(q[0],q[1]);if(h-g>2.5){const o={ux:Math.cos(q[2]),uy:Math.sin(q[2])};box(B,q[0],q[1],1.4,w*1.6,g-2,h-0.9,o,conc)}}}
+    // overpasses stand on concrete abutments where the real bridge ends
+    if(br.flat&&br.E)for(const d of [br.E,br.L-br.E]){const q=ptAlong(p,br.cum,d);const g=groundAt(q[0],q[1]),h=deckH(br,d)-0.15;if(h-g>0.8){const o={ux:Math.cos(q[2]),uy:Math.sin(q[2])};box(B,q[0],q[1],1.0,w*2,g-1.5,h-0.9,o,conc)}}}
   const g=B.geo();const m=new THREE.Mesh(g,M_SOLID);m.castShadow=m.receiveShadow=true;scene.add(m)}
 // box() writes 4 extra floats; give bridges a tolerant builder
 function buildPiers(){const cells=new Map();const wood=[lin(0x8c8070),lin(0x7a6248),lin(0x9a9286)];

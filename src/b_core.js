@@ -44,6 +44,8 @@ const JPB={
   h10:{x:1198.3,y:-735.6,a:-0.314,parts:[[-5.4,-5.8,5.4,5.4],[-8.6,-2.6,-5.4,2.7],[-10.7,-2.1,-8.6,2.2],[5.4,-4.6,7.7,4.8],[-1.5,5.4,1.9,7.0]]},// main house, west wing, round bay, east wing, glazed front bay
   gar:{x:1214.3,y:-731.2,a:-0.524,parts:[[-3.15,-2.9,3.15,2.9]]},// white garage, door towards the drive
   hc:{x:1216.8,y:-720.1,a:-0.489,parts:[[-3.1,-5.2,3.1,5.2]]}};// ochre house with the brown gambrel roof
+// Jonas's jetty: stem start S0, direction f (south-south-east), r = to the right when walking out, S1 = far end of the stem
+const JPIER=(()=>{const f=[0.5,0.866],r=[-0.866,0.5],S0=[1234.8,-671],L=36;return {f,r,S0,S1:[S0[0]+f[0]*L,S0[1]+f[1]*L]}})();
 // buildings the map data had in the wrong place or missing: remove these centroids, add these rectangles
 const BFIX={del:[[1200,-734],[1213,-732],[1218,-720],[1189,-677],[1260,-716]],
   add:[{x:1178.3,y:-698.8,a:0.454,r:[-5.6,-4.4,5.6,4.4],ov:{wall:'white',roofc:'tile',roof:'hip',kind:'house',wallH:5.6,pitch:30}},
@@ -90,7 +92,7 @@ function decodeWorld(d,progress){
     ROADS.push(rd);
     for(let k=0;k+3<pts.length;k+=2){const ax=pts[k],ay=pts[k+1],bx=pts[k+2],by=pts[k+3],m=rd.hw+1;gridAdd(rGrid,RG,Math.min(ax,bx)-m,Math.min(ay,by)-m,Math.max(ax,bx)+m,Math.max(ay,by)+m,rd.i*4096+(k>>1))}}
   // Jonas's place on Skarpö: the private gravel drive from Skarpövägen, west of the big house and down to the pontoon
-  {const pts=[1185,-750,1185,-740,1185.6,-731,1189,-725.5,1196,-720.5,1205,-713,1211,-703,1218,-693,1224,-684,1230,-676,1236,-670,1244,-666];const rd={i:ROADS.length,type:'service',bridge:false,tunnel:false,layer:0,name:'',surface:'gravel',w:3,hw:1.5,pts,drive:true,rank:3,len:0,paved:false,priv:true};
+  {const pts=[1185,-750,1185,-740,1185.6,-731,1189,-725.5,1196,-720.5,1205,-713,1211,-703,1218,-693,1224,-684,1230,-676,1235.5,-670.5];const rd={i:ROADS.length,type:'service',bridge:false,tunnel:false,layer:0,name:'',surface:'gravel',w:3,hw:1.5,pts,drive:true,rank:3,len:0,paved:false,priv:true};
     let L=0;for(let k=0;k+3<pts.length;k+=2)L+=Math.hypot(pts[k+2]-pts[k],pts[k+3]-pts[k+1]);rd.len=L;ROADS.push(rd);
     for(let k=0;k+3<pts.length;k+=2){const ax=pts[k],ay=pts[k+1],bx=pts[k+2],by=pts[k+3],m=rd.hw+1;gridAdd(rGrid,RG,Math.min(ax,bx)-m,Math.min(ay,by)-m,Math.max(ax,bx)+m,Math.max(ay,by)+m,rd.i*4096+(k>>1))}}
   // road distance raster (for trees and terrain detail)
@@ -154,7 +156,10 @@ function decodeWorld(d,progress){
     let L=0;for(let k=0;k+3<pts.length;k+=2)L+=Math.hypot(pts[k+2]-pts[k],pts[k+3]-pts[k+1]);
     const pr={i:PIERS.length,closed,w,hw:w/2,pts,n,x0,y0,x1,y1,len:L};PIERS.push(pr);gridAdd(pGrid,RG,x0-w,y0-w,x1+w,y1+w,pr.i)}
   // the long pontoon at Jonas's place, with a wider float at the end for the sauna
-  for(const [closed,w,pts] of [[false,2.4,[1245,-666,1245,-620]],[true,0,[1240,-621,1250,-621,1250,-610,1240,-610]]]){const n=pts.length>>1;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=0;k<n;k++){x0=Math.min(x0,pts[2*k]);x1=Math.max(x1,pts[2*k]);y0=Math.min(y0,pts[2*k+1]);y1=Math.max(y1,pts[2*k+1])}
+  // Jonas's jetty (his drawing + Google Earth): a long fixed stem from the end of the drive out to the south-south-east,
+  // a pontoon across its far end to the right, and a square jetty on the left with the sauna on it
+  const JPP=(a,b)=>[JPIER.S1[0]+JPIER.f[0]*a+JPIER.r[0]*b,JPIER.S1[1]+JPIER.f[1]*a+JPIER.r[1]*b],JPQ=(a0,a1,b0,b1)=>[...JPP(a0,b0),...JPP(a0,b1),...JPP(a1,b1),...JPP(a1,b0)];
+  for(const [closed,w,pts] of [[false,1.8,[JPIER.S0[0],JPIER.S0[1],...JPP(0.3,0)]],[true,0,JPQ(0,2.4,-0.9,7.0)],[true,0,JPQ(-4.4,2.4,-6.4,-0.9)]]){const n=pts.length>>1;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=0;k<n;k++){x0=Math.min(x0,pts[2*k]);x1=Math.max(x1,pts[2*k]);y0=Math.min(y0,pts[2*k+1]);y1=Math.max(y1,pts[2*k+1])}
     const ww=w||2.2;const pr={i:PIERS.length,closed,w:ww,hw:ww/2,pts,n,x0,y0,x1,y1,len:closed?0:Math.hypot(pts[2]-pts[0],pts[3]-pts[1]),own:true};PIERS.push(pr);gridAdd(pGrid,RG,x0-ww,y0-ww,x1+ww,y1+ww,pr.i)}
   // bridges (deck heights)
   for(const rd of ROADS){if(!rd.bridge)continue;const p=rd.pts,n=p.length>>1;const cum=[0];for(let k=1;k<n;k++)cum.push(cum[k-1]+Math.hypot(p[2*k]-p[2*k-2],p[2*k+1]-p[2*k-1]));const L=cum[n-1];if(L<3)continue;
@@ -166,28 +171,41 @@ function decodeWorld(d,progress){
     // overpasses on land: lift the deck so cars (or people on paths) fit underneath whatever it crosses
     if(minG>=0){let need=0;const crossed=[];const segX=(ax,ay,bx,by,cx,cy,dx,dy)=>{const d=(bx-ax)*(dy-cy)-(by-ay)*(dx-cx);if(Math.abs(d)<1e-9)return -1;const t=((cx-ax)*(dy-cy)-(cy-ay)*(dx-cx))/d,u=((cx-ax)*(by-ay)-(cy-ay)*(bx-ax))/d;return t>=0&&t<=1&&u>=0&&u<=1?t:-1};
       for(const o of ROADS){if(o===rd||o.bridge||o.tunnel)continue;if(o.x1!=null&&(o.x1<Math.min(p[0],p[2*n-2])-60||o.x0>Math.max(p[0],p[2*n-2])+60))continue;const q=o.pts;const clr=/footway|path|cycleway|steps|pedestrian|track/.test(o.type)?3.2:5.0;
-        for(let k=0;k+3<p.length;k+=2)for(let m=0;m+3<q.length;m+=2){const t=segX(p[k],p[k+1],p[k+2],p[k+3],q[m],q[m+1],q[m+2],q[m+3]);if(t<0)continue;if(!crossed.includes(o))crossed.push(o);const sx=p[k]+(p[k+2]-p[k])*t,sy=p[k+1]+(p[k+3]-p[k+1])*t;const ss=cum[k>>1]+t*(cum[(k>>1)+1]-cum[k>>1]);const tt=ss/L;
-          const sh=Math.min(1,Math.sin(Math.PI*tt)*2.2);if(sh<0.05)continue;need=Math.max(need,(groundAt(sx,sy)+clr-lerp(h0,h1,tt))/sh)}}
+        for(let k=0;k+3<p.length;k+=2)for(let m=0;m+3<q.length;m+=2){const t=segX(p[k],p[k+1],p[k+2],p[k+3],q[m],q[m+1],q[m+2],q[m+3]);if(t<0)continue;const sx=p[k]+(p[k+2]-p[k])*t,sy=p[k+1]+(p[k+3]-p[k+1])*t;const ss=cum[k>>1]+t*(cum[(k>>1)+1]-cum[k>>1]);const tt=ss/L;
+          // roads that only touch the bridge at its ends lead onto it; they are not crossed underneath
+          const sh=Math.min(1,Math.sin(Math.PI*tt)*2.2);if(sh<0.05)continue;if(!crossed.includes(o))crossed.push(o);need=Math.max(need,(groundAt(sx,sy)+clr-lerp(h0,h1,tt))/sh)}}
       if(need>br.arch){br.flat=true;br.cross=crossed;const top=Math.min(Math.max(h0,h1)+need,Math.max(h0,h1)+9);
         // flat deck at clearance height, carried by earth ramps along the roads that lead onto it
         br.h0=br.h1=top;br.arch=0;
-        for(const [ex,ey] of [[p[0],p[1]],[p[2*n-2],p[2*n-1]]]){for(const o of ROADS){if(o===rd||o.bridge||o.tunnel)continue;const q=o.pts,m=q.length>>1;let fw=null;
-            if(Math.hypot(q[0]-ex,q[1]-ey)<1.5)fw=q.slice();else if(Math.hypot(q[2*m-2]-ex,q[2*m-1]-ey)<1.5){fw=[];for(let k=m-1;k>=0;k--)fw.push(q[2*k],q[2*k+1])}if(!fw)continue;
-            let acc=0;const g0=groundAt(ex,ey);const D=Math.max(0,(top-g0))/0.11+8;const R=o.hw+6;
-            for(let k=0;k+3<fw.length&&acc<D;k+=2){const L2=Math.hypot(fw[k+2]-fw[k],fw[k+3]-fw[k+1]);const st=Math.max(1,Math.ceil(L2/2));for(let t=0;t<=st;t++){const x=lerp(fw[k],fw[k+2],t/st),y=lerp(fw[k+1],fw[k+3],t/st);const d=acc+L2*t/st;if(d>D)break;const tgt=top-d*0.11;
+        // carry the deck on a few metres past each end, over the embankment, so it meets the ramps clear of the road underneath
+        {const E=7,a0=Math.atan2(p[1]-p[3],p[0]-p[2]),a1=Math.atan2(p[2*n-1]-p[2*n-3],p[2*n-2]-p[2*n-4]);br.pts=[p[0]+Math.cos(a0)*E,p[1]+Math.sin(a0)*E,...p,p[2*n-2]+Math.cos(a1)*E,p[2*n-1]+Math.sin(a1)*E];br.cum=[0,...cum.map(c=>c+E),L+2*E];br.L=L+2*E;br.E=E}
+        const ramp=(ex,ey,fw,hw)=>{let acc=0;const g0=groundAt(ex,ey);const D=Math.max(0,(top-g0))/0.11+8+br.E;const R=hw+6;
+            for(let k=0;k+3<fw.length&&acc<D;k+=2){const L2=Math.hypot(fw[k+2]-fw[k],fw[k+3]-fw[k+1]);const st=Math.max(1,Math.ceil(L2/2));for(let t=0;t<=st;t++){const x=lerp(fw[k],fw[k+2],t/st),y=lerp(fw[k+1],fw[k+3],t/st);const d=acc+L2*t/st;if(d>D)break;const tgt=top-Math.max(0,d-br.E)*0.11;
                 const i0=Math.floor((x-R-REG.x0)/CS),i1=Math.floor((x+R-REG.x0)/CS),j0=Math.floor((y-R-REG.y0)/CS),j1=Math.floor((y+R-REG.y0)/CS);
                 for(let j=Math.max(0,j0);j<=Math.min(CHH-1,j1);j++)for(let ii=Math.max(0,i0);ii<=Math.min(CW-1,i1);ii++){const kk=j*CW+ii;const cx=REG.x0+(ii+0.5)*CS,cy=REG.y0+(j+0.5)*CS;const dd=Math.hypot(cx-x,cy-y);if(dd>R)continue;
                   let under=false;for(const c of crossed){const cq=c.pts;for(let z=0;z+3<cq.length;z+=2)if(segDist(cx,cy,cq[z],cq[z+1],cq[z+2],cq[z+3])[0]<c.hw+3){under=true;break}if(under)break}if(under)continue;
-                  const w=1-sstep(o.hw+1.5,R,dd);if(tgt>HG[kk])HG[kk]=lerp(HG[kk],tgt,w)}}
-              acc+=L2}}}}}
+                  const w=1-sstep(hw+1.5,R,dd);if(tgt>HG[kk])HG[kk]=lerp(HG[kk],tgt,w)}}
+              acc+=L2}};
+        const ends=[[p[0],p[1],Math.atan2(p[1]-p[3],p[0]-p[2])],[p[2*n-2],p[2*n-1],Math.atan2(p[2*n-1]-p[2*n-3],p[2*n-2]-p[2*n-4])]];
+        for(const [ex,ey,ea] of ends){let built=0;for(const o of ROADS){if(o===rd||o.bridge||o.tunnel)continue;const q=o.pts,m=q.length>>1;
+            let vi=-1;for(let k=0;k<m;k++)if(Math.hypot(q[2*k]-ex,q[2*k+1]-ey)<1.5){vi=k;break}if(vi<0||crossed.includes(o))continue;const fws=[];if(vi<m-1)fws.push(q.slice(2*vi));if(vi>0){const b2=[];for(let k=vi;k>=0;k--)b2.push(q[2*k],q[2*k+1]);fws.push(b2)}
+            for(const fw of fws){ramp(ex,ey,fw,o.hw);built++}}
+          // no road or path leads on at this end: run a straight embankment out from the deck so it can still be walked or driven up
+          if(!built&&top-groundAt(ex,ey)>0.8){const D=(top-groundAt(ex,ey))/0.11+8+br.E;ramp(ex,ey,[ex,ey,ex+Math.cos(ea)*D,ey+Math.sin(ea)*D],rd.hw)}}}}
     rd.br=br;BRIDGES.push(br);
-    for(let k=0;k+3<p.length;k+=2)gridAdd(brGrid,RG,Math.min(p[k],p[k+2])-br.hw,Math.min(p[k+1],p[k+3])-br.hw,Math.max(p[k],p[k+2])+br.hw,Math.max(p[k+1],p[k+3])+br.hw,BRIDGES.length-1)}
+    {const p2=br.pts||p;for(let k=0;k+3<p2.length;k+=2)gridAdd(brGrid,RG,Math.min(p[k],p[k+2])-br.hw,Math.min(p[k+1],p[k+3])-br.hw,Math.max(p[k],p[k+2])+br.hw,Math.max(p2[k+1],p2[k+3])+br.hw,BRIDGES.length-1)}}
   // the fortress stands on a level granite plateau with its walls dropping straight into the water
   {const P=FORT.outer;for(let j=0;j<CHH;j++){const y=REG.y0+(j+0.5)*CS;if(y<-170||y>60)continue;for(let i=0;i<CW;i++){const x=REG.x0+(i+0.5)*CS;if(x<390||x>620)continue;const k=j*CW+i;
       const inside=pipF(P,x,y);const d=inside?0:polyDistF(P,x,y);if(inside){HG[k]=FORT.h;if(pipF(FORT.inner,x,y))COV[k]=C_PAVED;else if(COV[k]===0)COV[k]=C_GRASS}else if(d<9&&HG[k]>0)HG[k]=Math.min(HG[k],lerp(FORT.h,0.6,d/9))}}}
   // mown garden lawns on plots that have been looked at house by house
   for(const gd of GARDENS){const R=gd.r;const i0=Math.floor((gd.x-R-REG.x0)/CS),i1=Math.floor((gd.x+R-REG.x0)/CS),j0=Math.floor((gd.y-R-REG.y0)/CS),j1=Math.floor((gd.y+R-REG.y0)/CS);
     for(let j=Math.max(0,j0);j<=Math.min(CHH-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(CW-1,i1);i++){const k=j*CW+i,x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;if(COV[k]!==0&&Math.hypot(x-gd.x,y-gd.y)<R)COV[k]=C_GRASS}}
+  // cemeteries: each plot is flood-filled from its seed over the same ground, bounded by the drive roads and a box; mown lawn instead of wild ground
+  for(const CM of CEMS){if(!CM.box)continue;const [x0,x1,y0,y1]=CM.box;const ci=c=>Math.floor((c-REG.x0)/CS),cj=c=>Math.floor((c-REG.y0)/CS);const k0=cj(CM.seed[1])*CW+ci(CM.seed[0]);const want=COV[k0];const seen=new Set([k0]),q=[k0];
+    const wall=k=>{const i=k%CW,j=(k/CW)|0,x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;if(x<x0||x>x1||y<y0||y>y1)return true;if(COV[k]===0||COV[k]===C_PAVED||(COV[k]!==want&&COV[k]!==C_GRASS))return true;const nr=nearRoad(x,y,5,DRIVEF);return !!(nr&&nr.d<1.5)};
+    while(q.length&&seen.size<CM.max){const k=q.pop();for(const d of [1,-1,CW,-CW]){const n2=k+d;if(n2<0||n2>=CW*CHH||seen.has(n2))continue;seen.add(n2);if(wall(n2))continue;q.push(n2);CM.cells.add(n2)}}
+    CM.cells.add(k0);for(const k of CM.cells){COV[k]=C_GRASS;CEM_ALL.add(k)}
+    if(CM.ang==null){const nr=nearRoad(CM.seed[0],CM.seed[1],150,DRIVEF);CM.ang=nr?nr.a:0}}
   // sports fields: level the ground and keep it clear grass
   for(const f of FIELDS){const ca=Math.cos(f.a),sa=Math.sin(f.a);let a=0,c=0;for(let u=-1;u<=1;u+=0.25)for(let v=-1;v<=1;v+=0.25){a+=groundAt(f.x+ca*u*f.L/2-sa*v*f.W/2,f.y+sa*u*f.L/2+ca*v*f.W/2);c++}f.h=a/c;
     const R=Math.hypot(f.L,f.W)/2+16;const i0=Math.floor((f.x-R-REG.x0)/CS),i1=Math.floor((f.x+R-REG.x0)/CS),j0=Math.floor((f.y-R-REG.y0)/CS),j1=Math.floor((f.y+R-REG.y0)/CS);
@@ -216,6 +234,9 @@ function polyDistF(P,x,y){let d=1e9;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2
 function inFort(x,y,m){if(x<400||x>600||y<-150||y>40)return false;return pipF(FORT.outer,x,y)||(m>0&&polyDistF(FORT.outer,x,y)<m)}
 // Petersberg's football pitch, east of Petersbergsvägen
 const FIELDS=[{x:-1345,y:-222,L:80,W:50,a:-0.42}];
+// Vaxholm's cemetery by Kronudden, the smaller old one in town, and the cholera graves in the forest (a few stones, no lawn)
+const CEMS=[{seed:[-865,-444],box:[-1240,-700,-520,-250],ang:0.165,max:6000,cells:new Set()},{seed:[-226,-82],box:[-330,-120,-190,30],ang:null,max:1400,cells:new Set()},{seed:[-657,-423],ang:0.4,cholera:true,r:13,n:17,cells:new Set()}];
+const CEM=CEMS[0],CEM_ALL=new Set();function inCem(x,y){const i=Math.floor((x-REG.x0)/CS),j=Math.floor((y-REG.y0)/CS);return i>=0&&j>=0&&i<CW&&j<CHH&&CEM_ALL.has(j*CW+i)}
 const GARDENS=[{x:3574,y:1095,r:19}];function inGarden(x,y,m){m=m||0;for(const g of GARDENS)if(Math.hypot(x-g.x,y-g.y)<g.r+m)return g;return null}
 function inField(x,y,m){m=m||0;for(const f of FIELDS){const dx=x-f.x,dy=y-f.y,ca=Math.cos(f.a),sa=Math.sin(f.a);if(Math.abs(dx*ca+dy*sa)<f.L/2+4+m&&Math.abs(-dx*sa+dy*ca)<f.W/2+4+m)return f}return null}
 function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;let t=L2>0?((px-ax)*dx+(py-ay)*dy)/L2:0;t=clamp(t,0,1);const qx=ax+dx*t,qy=ay+dy*t;return [Math.hypot(px-qx,py-qy),t,qx,qy]}
@@ -228,10 +249,10 @@ function nearRoad(x,y,maxd,filter){let best=null,bd=maxd;const i0=Math.floor((x-
   return best}
 const DRIVEF=rd=>rd.drive&&!rd.tunnel;
 function onBridge(x,y,curH){const a=brGrid.get(gk(Math.floor(x/RG),Math.floor(y/RG)));if(!a)return null;let best=null;
-  for(const bi of a){const br=BRIDGES[bi],p=br.rd.pts;for(let k=0;k+3<p.length;k+=2){const r=segDist(x,y,p[k],p[k+1],p[k+2],p[k+3]);if(r[0]<=br.hw){const s=br.cum[k>>1]+r[1]*(br.cum[(k>>1)+1]-br.cum[k>>1]);const h=deckH(br,s);if(curH==null||h<=curH+1.3){if(!best||h>best.h)best={br,h,s}}}}}
+  for(const bi of a){const br=BRIDGES[bi],p=br.pts||br.rd.pts;for(let k=0;k+3<p.length;k+=2){const r=segDist(x,y,p[k],p[k+1],p[k+2],p[k+3]);if(r[0]<=br.hw){const s=br.cum[k>>1]+r[1]*(br.cum[(k>>1)+1]-br.cum[k>>1]);const h=deckH(br,s);if(curH==null||h<=curH+1.3){if(!best||h>best.h)best={br,h,s}}}}}
   return best}
 function onPier(x,y){const a=pGrid.get(gk(Math.floor(x/RG),Math.floor(y/RG)));if(!a)return null;for(const pi of a){const pr=PIERS[pi];if(x<pr.x0-pr.w||x>pr.x1+pr.w||y<pr.y0-pr.w||y>pr.y1+pr.w)continue;
     if(pr.closed){if(pip(pr.pts,pr.n,x,y))return pr}else{const p=pr.pts;for(let k=0;k+3<p.length;k+=2)if(segDist(x,y,p[k],p[k+1],p[k+2],p[k+3])[0]<=pr.hw+0.15)return pr}}return null}
 const PIER_H=0.85;
 // walkable surface height at (x,y) given the current height (for bridges)
-function surfAt(x,y,curH){let h=groundAt(x,y);const pr=onPier(x,y);if(pr)h=Math.max(h,PIER_H);const b=onBridge(x,y,curH);if(b)h=Math.max(h,b.h);const f=ferryDeckAt(x,y);if(f)h=Math.max(h,f.deckY);return h}
+function surfAt(x,y,curH){let h=groundAt(x,y);const pr=onPier(x,y);if(pr)h=Math.max(h,PIER_H);const b=onBridge(x,y,curH);if(b)h=Math.max(h,b.h);const f=ferryDeckAt(x,y);if(f)h=Math.max(h,f.deckY);if(typeof shipDeckAt==='function'){const sd=shipDeckAt(x,y);if(sd!==null)h=Math.max(h,sd)}if(typeof subDeckAt==='function'){const sd=subDeckAt(x,y);if(sd!==null)h=Math.max(h,sd)}return h}

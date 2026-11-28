@@ -3,13 +3,14 @@
 const P={x:0,y:0,h:1,vy:0,a:0,spd:0,mode:'foot',veh:null,ph:0,steer:0};
 const S={playing:false,paused:false,map:false,time:19*60+35,day:0,money:150,pant:0,recycled:0,found:0,ride:null,ff:false,stolen:0,crashCd:0};
 const SPEC={foot:{walk:4.6,run:9,turn:2.8},bike:{max:11,acc:3.2,brk:6,turn:2.1,off:0.85,r:0.7},skate:{max:8,acc:2.4,brk:3,turn:1.9,off:0.7,r:0.5},moped:{max:14,acc:3.4,brk:7,turn:1.7,r:0.9},mc:{max:40,acc:7,brk:10,turn:1.4,r:1.1},car:{max:38,acc:4.4,brk:9,turn:1,r:1.2},bus:{max:22,acc:2.2,brk:7,turn:0.8,r:1.6},boat:{max:15,acc:2.8,brk:2.5,turn:0.8,r:2}};
-const SPEC2={speed:{max:24,acc:5.2,brk:3,turn:1,r:2.2},jetski:{max:22,acc:7.5,brk:3.5,turn:1.5,r:1.1},cb90:{max:30,acc:6.5,brk:4.5,turn:0.9,r:3.5}};
-const VNAME2={speed:['Snabbåt','Speedboat'],jetski:['Vattenskoter','Jet ski'],cb90:['Polisbåt','Police boat']};
+// top speeds in m/s (x3.6 = km/h): speedboat 140, jet ski 100, Stridsbåt 90 180; max sits a little above top so the boat really gets there
+const SPEC2={speed:{max:41.5,top:38.9,acc:15,brk:4,turn:1,r:2.2},jetski:{max:29.8,top:27.8,acc:22,brk:5,turn:1.5,r:1.1},cb90:{max:53.5,top:50,acc:12,brk:5.5,turn:0.9,r:3.5},boxster:{max:59,top:55.6,acc:7.2,brk:11,turn:1.05,r:1.2},quad:{max:36,top:33.34,acc:14,brk:10,turn:1.45,r:1.0}};
+const VNAME2={speed:['Snabbåt','Speedboat'],jetski:['Vattenskoter','Jet ski'],cb90:['Kustbevakningen','Coast guard'],quad:['Fyrhjuling','Quad bike']};
 function boatKind(v,k,r){v.kind2=k;v.spec=SPEC2[k];if(k==='speed'){v.model=pick(['Draco 2000','Coronet 21','Fletcher Arrowflyte','Windy 22'],r);v.col=pick([0xc0281e,0x1a3a7a,0x1a1a1c,0x2a7a8a],r);v.max=80;v.fuel=20+Math.round(r()*50)}
   else if(k==='jetski'){v.model=pick(['Yamaha WaveRunner III','Kawasaki 750SX','Sea-Doo XP'],r);v.col=pick([0x2a6ad0,0xe8c020,0x30a040,0xd02a6a],r);v.max=40;v.fuel=10+Math.round(r()*25);v.noRadio=true}
   else{v.model='Stridsbåt 90';v.col=0x5d646a;v.max=400;v.fuel=300;v.noRadio=false}return v}
 const VNAME={car:['Bil','Car'],bike:['Cykel','Bicycle'],skate:['Skateboard','Skateboard'],moped:['Moped','Moped'],mc:['Motorcykel','Motorcycle'],boat:['Motorbåt','Motorboat']};
-const vehName=v=>v.kind2?(v.kind2==='cb90'?tr('polisbåten (Stridsbåt 90)','the police boat (Combat Boat 90)'):`${tx(VNAME2[v.kind2])} (${v.model})`):v.type==='car'?v.model:v.type==='mc'||v.type==='moped'||v.type==='boat'?`${tx(VNAME[v.type])} (${v.model})`:tx(VNAME[v.type]);
+const vehName=v=>v.kind2?(v.kind2==='cb90'?tr('Kustbevakningens Stridsbåt 90','the coast guard\'s Combat Boat 90'):`${tx(VNAME2[v.kind2])} (${v.model})`):v.type==='car'?v.model:v.type==='mc'||v.type==='moped'||v.type==='boat'?`${tx(VNAME[v.type])} (${v.model})`:tx(VNAME[v.type]);
 const MC_MODELS=['Honda CB750','Yamaha XJ600','Kawasaki GPZ500','Suzuki GS500','Husqvarna 510'],MOPED_MODELS=['Vespa PK 50','Vespa PX 125','Vespa Primavera','Vespa PK 50 XL','Puch Dakota','Puch Maxi','Honda MT5','Yamaha FS1'],BOAT_MODELS=['Ryds 435','Uttern S45','Crescent 440','Ockelbo B17','Fjordling'];
 let VEH=[],CANS=[],POIS=[],FERRIES=[],HOME=null,START=null;
 const vGrid=new Map(),cGrid=new Map();
@@ -46,20 +47,30 @@ function populate(){const r=mulberry32(1994);
     for(let k=0;k<3;k++){const a=rx()*TAU;const x=s.x+Math.cos(a)*9,y=s.y+Math.sin(a)*9;if(!buildingAt(x,y,0.8)&&groundAt(x,y)>0.5)VEH.push(makeVeh(k===2?'skate':'bike',x,y,a,rx))}}
   // boats moored along the jetties
   for(const pr of PIERS){if(pr.closed||pr.len<7)continue;const rr=hash2(pr.i,3,5);if(rr>(pr.gen?0.28:0.5))continue;const rx=mulberry32(pr.i*31+7);const cum=[0];const p=pr.pts;for(let k=1;k<pr.n;k++)cum.push(cum[k-1]+Math.hypot(p[2*k]-p[2*k-2],p[2*k+1]-p[2*k-1]));
-    const q=ptAlong(p,cum,pr.len*(0.55+rx()*0.4));const sd=rx()<0.5?1:-1;const nx=-Math.sin(q[2])*sd,ny=Math.cos(q[2])*sd;const x=q[0]+nx*(pr.hw+1.2),y=q[1]+ny*(pr.hw+1.2);if(groundAt(x,y)>-0.7||onPier(x,y))continue;const bv=makeVeh('boat',x,y,q[2]+(rx()<0.5?0:Math.PI),rx);const kr=rx();if(kr<0.13)boatKind(bv,'speed',rx);else if(kr<0.21&&pr.gen)boatKind(bv,'jetski',rx);VEH.push(bv)}
-  // a speedboat in the Söderhamnen basin, a jet ski by the nearest jetty from home, and the police's Stridsbåt 90 by the Värmdö ferry at Stenslätten
-  {const rx=mulberry32(9090);VEH.push(boatKind(makeVeh('boat',166,122,Math.PI/2,rx),'speed',rx));
-    let best=null,bd=600;for(const pr of PIERS){if(pr.closed||pr.len<5)continue;const d=Math.hypot(pr.pts[0]-START.x,pr.pts[1]-START.y);if(d<bd){bd=d;best=pr}}
-    if(best){const p=best.pts,n=best.n;const ex=p[2*n-2],ey=p[2*n-1],a=Math.atan2(ey-p[2*n-3],ex-p[2*n-4]);for(const sd of [1,-1]){const x=ex-Math.cos(a)*1.5-Math.sin(a)*sd*(best.hw+1),y=ey-Math.sin(a)*1.5+Math.cos(a)*sd*(best.hw+1);if(groundAt(x,y)<-0.5&&!onPier(x,y)){VEH.push(boatKind(makeVeh('boat',x,y,a,rx),'jetski',rx));break}}}
-    const T=TERMS.find(t=>t.name==='Stenslätten');const F=FERRIES.find(f=>f.name==='Oxdjupsleden');if(T){let done=false;for(const R of [30,40,50,60,75,90])for(let k=0;k<36&&!done;k++){const a=k/36*TAU;const x=T.x+Math.cos(a)*R,y=T.y+Math.sin(a)*R;if(groundAt(x,y)>-2||shoreD(x,y)<-26)continue;
-      let fd=1e9;if(F)for(let i=0;i+3<F.pts.length;i+=2)fd=Math.min(fd,segDist(x,y,F.pts[i],F.pts[i+1],F.pts[i+2],F.pts[i+3])[0]);if(fd<35)continue;let ok=true;for(const t of [-8,8]){const gx=groundAt(x+3,y)-groundAt(x-3,y),gy=groundAt(x,y+3)-groundAt(x,y-3);const ta=Math.atan2(gx,-gy);if(groundAt(x+Math.cos(ta)*t,y+Math.sin(ta)*t)>-1.2)ok=false}if(!ok)continue;
-      const gx=groundAt(x+3,y)-groundAt(x-3,y),gy=groundAt(x,y+3)-groundAt(x,y-3);const cb=boatKind(makeVeh('boat',x,y,Math.atan2(gx,-gy),rx),'cb90',rx);VEH.push(cb);done=true}}}
+    const q=ptAlong(p,cum,pr.len*(0.55+rx()*0.4));const sd=rx()<0.5?1:-1;const nx=-Math.sin(q[2])*sd,ny=Math.cos(q[2])*sd;const x=q[0]+nx*(pr.hw+1.2),y=q[1]+ny*(pr.hw+1.2);if(groundAt(x,y)>-0.7||onPier(x,y))continue;const bv=makeVeh('boat',x,y,q[2]+(rx()<0.5?0:Math.PI),rx);VEH.push(bv)}
+  // fifteen speedboats and ten jet skis tucked away at private jetties, spread as far apart as possible and none close to home
+  {const rx=mulberry32(9090);const ferD=(x,y)=>{let d=1e9;for(const f of FERRIES)for(let i=0;i+3<f.pts.length;i+=2)d=Math.min(d,segDist(x,y,f.pts[i],f.pts[i+1],f.pts[i+2],f.pts[i+3])[0]);return d};
+    const C=[];for(const pr of PIERS){if(pr.closed||pr.len<5||pr.own)continue;const p=pr.pts,n=pr.n;const ex=p[2*n-2],ey=p[2*n-1],a=Math.atan2(ey-p[2*n-3],ex-p[2*n-4]);if(Math.hypot(ex-START.x,ey-START.y)<700)continue;
+      for(const sd of [1,-1]){const x=ex-Math.cos(a)*1.5-Math.sin(a)*sd*(pr.hw+1),y=ey-Math.sin(a)*1.5+Math.cos(a)*sd*(pr.hw+1);if(groundAt(x,y)<-0.6&&!onPier(x,y)&&ferD(x,y)>45&&!VEH.some(v=>Math.hypot(v.x-x,v.y-y)<6)){C.push({x,y,a});break}}}
+    const dm=C.map(c=>Math.hypot(c.x-START.x,c.y-START.y)*0.6),got=[];
+    for(let k=0;k<25&&C.length;k++){let bi=0;for(let i=1;i<C.length;i++)if(dm[i]>dm[bi])bi=i;const c=C[bi];got.push(c);for(let i=0;i<C.length;i++)dm[i]=Math.min(dm[i],Math.hypot(C[i].x-c.x,C[i].y-c.y))}
+    got.forEach((c,i)=>VEH.push(boatKind(makeVeh('boat',c.x,c.y,c.a,rx),i%5===1||i%5===3?'jetski':'speed',rx)));
+    // the coast guard's Stridsbåt 90, moored along the shore at x 5116, y 374
+    {const x=5116,y=374,gx=groundAt(x+3,y)-groundAt(x-3,y),gy=groundAt(x,y+3)-groundAt(x,y-3);VEH.push(boatKind(makeVeh('boat',x,y,Math.atan2(gx,-gy),rx),'cb90',rx))}}
 
   // empty SL buses parked at the real end stops
   for(const nm of ['Västerhamnsplan','Rindö hamn','Rindö smedja','Vaxholm kyrka']){const st=BUSSTOPS.find(b=>b.name===nm);if(!st)continue;const rx=mulberry32(hashStr(nm));let done=false;
     for(let k=0;k<80&&!done;k++){const a=rx()*TAU,d=8+rx()*30;const x=st.x+Math.cos(a)*d,y=st.y+Math.sin(a)*d;const nr=nearRoad(x,y,10,DRIVEF);if(!nr||nr.d>3||nr.rd.bridge)continue;const ca=Math.cos(nr.a),sa=Math.sin(nr.a);let ok=true;
       for(let t=-6;t<=6;t+=2){if(buildingAt(x+ca*t,y+sa*t,1.6)||groundAt(x+ca*t,y+sa*t)<0.4||!nearRoad(x+ca*t,y+sa*t,6,DRIVEF)){ok=false;break}}if(!ok||VEH.some(v=>Math.hypot(v.x-x,v.y-y)<9))continue;
       const v=makeVeh('car',x,y,nr.a,rx);v.model='Scania CN112 (SL)';v.big=true;v.col=0xb8261e;v.fuel=150;v.max=200;VEH.push(v);done=true}}
+  // a deep red Porsche Boxster parked at x -904, y 28; 200 km/h
+  {const rx=mulberry32(986),x=-904,y=28;const nr=nearRoad(x,y,30,DRIVEF);const v=makeVeh('car',x,y,nr?nr.a:0,rx);v.model='Porsche Boxster';v.col=0x8a0c14;v.spec=SPEC2.boxster;v.fuel=48;v.max=64;VEH.push(v)}
+  // a sport quad parked in the Bogesund forest at x -3372, y 1647; very quick off the line, 120 km/h
+  {const rx=mulberry32(4120),x=-3372,y=1647;const nr=nearRoad(x,y,60,null);const v=makeVeh('mc',x,y,nr?nr.a:0.6,rx);v.model='Yamaha Banshee 350';v.kind2='quad';v.col=0x1d4fb0;v.spec=SPEC2.quad;v.fuel=9;v.max=10;VEH.push(v)}
+  // nothing parked may sit inside a building's margin, or it can never be moved: nudge it to the nearest free spot nearby
+  for(let i=VEH.length-1;i>=0;i--){const v=VEH[i];if(v.type==='boat'||v.big)continue;const r=(v.type==='car'?1.3:(SPEC[v.type]||{}).r||0.8)+0.35;if(!buildingAt(v.x,v.y,r))continue;const g0=groundAt(v.x,v.y);let ok=false;
+    for(let d=0.5;d<=9&&!ok;d+=0.5)for(let k=0;k<16;k++){const a=k/16*TAU;const x=v.x+Math.cos(a)*d,y=v.y+Math.sin(a)*d;const g1=groundAt(x,y);if(buildingAt(x,y,r)||g1<0.3||Math.abs(g1-g0)>0.8||VEH.some(o=>o!==v&&Math.hypot(o.x-x,o.y-y)<2.5))continue;v.x=x;v.y=y;ok=true;break}
+    if(!ok)VEH.splice(i,1)}
   VEH.forEach(vAdd);
   // cans by the roads
   for(const rd of ROADS){if(rd.bridge||rd.tunnel||rd.rank<1)continue;const p=rd.pts,n=p.length>>1;const cum=[0];for(let k=1;k<n;k++)cum.push(cum[k-1]+Math.hypot(p[2*k]-p[2*k-2],p[2*k+1]-p[2*k-1]));const rx=mulberry32(rd.i*7919+3);
@@ -122,7 +133,7 @@ function updateFerries(dt){for(const F of FERRIES){const ox=F.x,oy=F.y,oa=F.a;co
 function placeName(x,y){let best=null,bd=1e9;for(const p of PLACES){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=p}}for(const t of TERMS){const d=Math.hypot(t.x-x,t.y-y)*0.8;if(d<bd){bd=d;best=t}}return best?best.name.replace(/^Färjeläget /,''):''}
 
 // ---------- vehicle meshes near the player ----------
-function vehMesh(v){if(v.big)return makeParkedBus();if(v.model&&/Flamingo/.test(v.model))return makeFlamingo();if(v.model==='Eka')return makeEka();if(v.type==='car')return makeCarMesh(v.model,v.col);if(v.kind2==='speed')return makeSpeedboatMesh(v.col);if(v.kind2==='jetski')return makeJetskiMesh(v.col);if(v.kind2==='cb90')return makeCB90Mesh();if(v.type==='boat')return makeBoatMesh(v.col);return makeBikeMesh(v.type,v.col,v.model)}
+function vehMesh(v){if(v.big)return makeParkedBus();if(v.model&&/Flamingo/.test(v.model))return makeFlamingo();if(v.model==='Eka')return makeEka();if(v.model==='Porsche Boxster')return makeBoxsterMesh(v.col);if(v.kind2==='quad')return makeQuadMesh(v.col);if(v.type==='car')return makeCarMesh(v.model,v.col);if(v.kind2==='speed')return makeSpeedboatMesh(v.col);if(v.kind2==='jetski')return makeJetskiMesh(v.col);if(v.kind2==='cb90')return makeCB90Mesh();if(v.type==='boat')return makeBoatMesh(v.col);return makeBikeMesh(v.type,v.col,v.model)}
 function placeVeh(v){if(!v.mesh)return;let h;if(v.type==='boat')h=0.05+Math.sin(CLOCK.t*1.3+v.x)*0.04;else h=surfAt(v.x,v.y,v.h||groundAt(v.x,v.y)+0.5);v.h=h;v.mesh.position.set(v.x,h,v.y);v.mesh.rotation.y=-v.a;
   if(v.type==='bike'&&!v.ridden){v.mesh.rotation.x=0.22}else if(v.type==='bike')v.mesh.rotation.x=0}
 let vehT=0;function updateVehMeshes(){for(const [k,a] of vGrid)for(const v of a){const d=Math.hypot(v.x-P.x,v.y-P.y);if(d<380&&!v.mesh){v.mesh=vehMesh(v);scene.add(v.mesh);placeVeh(v)}else if(d>460&&v.mesh){scene.remove(v.mesh);v.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose()});v.mesh=null}}}

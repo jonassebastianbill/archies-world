@@ -94,15 +94,24 @@ function makeBoatFuel(){const g=new THREE.Group();const wood=mat(0x7a6248,{rough
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 
 function extraPOIMenu(p){if(eggMenu(p))return true;
+  if(p.kind==='treasure'){openTreasure(p);return true}
+  if(p.kind==='sub'){openMenu({page:'ARCHIE-TEXT 194',title:tr('UBÅTEN','THE SUBMARINE'),lines:[{t:tr('Du klättrar nerför stegen genom luckan. Det luktar diesel, kall kålsoppa och gamla strumpor. Några röda nödlampor lyser fortfarande. Besättningen är borta.','You climb down the ladder through the hatch. It smells of diesel, cold cabbage soup and old socks. A few red emergency lamps are still on. The crew is gone.'),sub:1},{t:tr('På en brits i officersmässen ligger en tummad tidning. Under britsen står en flaska vodka.','On a bunk in the wardroom lies a well-thumbed magazine. Under the bunk stands a bottle of vodka.')}],opts:[
+    {t:tr('Ta tidningen','Take the magazine'),f:()=>{closeMenu();give('magazine');toast(tr('Matros nr 3, 1993','Matros no. 3, 1993'),tr('En rysk gaytidning. Sidorna är tummade, någon i besättningen har läst den många gånger. Tryck F för att bläddra.','A Russian gay magazine. The pages are well thumbed, someone in the crew has read it many times. Press F to leaf through it.'),'#f07ab0')}},
+    {t:tr('Ta vodkaflaskan','Take the bottle of vodka'),f:()=>{closeMenu();give('vodka');toast(tr('Vodka','Vodka'),tr('Halvfull. Etiketten är på ryska. Den smakar som den luktar.','Half full. The label is in Russian. It tastes the way it smells.'),'#f4f0e6')}},
+    {t:tr('Titta in i kontrollrummet','Look into the control room'),f:()=>{closeMenu();toast(tr('Kontrollrummet','The control room'),tr('Mätare, rattar och ett sjökort över Stockholms skärgård med blyertsstreck ända in till Vaxholm. Någon har ritat ett frågetecken vid Oxdjupet.','Gauges, wheels and a chart of the Stockholm archipelago with pencil lines all the way in to Vaxholm. Someone has drawn a question mark at Oxdjupet.'),'#ff5040')}}]});return true}
   if(p.kind==='fika'){openMenu({page:'ARCHIE-TEXT 121',title:tr('LUSTHUSET','THE GAZEBO'),lines:[{t:tr('På bordet står en termos kaffe och det ligger kanelbullar under en kökshandduk. En lapp: "Ta för dig, det är gratis."','On the table there is a thermos of coffee and cinnamon buns under a tea towel. A note: "Help yourself, it is free."'),sub:1}],opts:[
     {t:tr('Ta en kopp kaffe','Take a cup of coffee'),f:()=>{closeMenu();give('mug');toast(tr('Fika','Fika'),tr('Gratis kaffe smakar alltid bäst.','Free coffee always tastes best.'))}},
     {t:tr('Ta en kanelbulle','Take a cinnamon bun'),f:()=>{closeMenu();give('bun');toast(tr('Fika','Fika'),tr('Nybakad. Av vem, undrar du.','Freshly baked. By whom, you wonder.'))}},
-    {t:tr('Sätt dig på bänken en stund','Sit on the bench for a while'),f:()=>{closeMenu();advance(20);toast(tr('Fika','Fika'),tr('Du tittar ut över vattnet. Bastun guppar vid pontonen.','You look out over the water. The sauna bobs by the pontoon.'))}}]});return true}
+    {t:tr('Sätt dig på bänken en stund','Sit on the bench for a while'),f:()=>{closeMenu();advance(20);toast(tr('Fika','Fika'),tr('Du tittar ut över vattnet. Bastun står längst ut på bryggan.','You look out over the water. The sauna stands at the end of the jetty.'))}}]});return true}
   if(p.kind==='vega'){openMenu({page:'ARCHIE-TEXT 122',title:tr('STUGAN PÅ VEGA','THE COTTAGE AT VEGA'),lines:[{t:tr('Den röda stugan är olåst. I köket puttrar perkolatorn och det står en burk hallongrottor på vaxduken. Inne i stugan sprakar en brasa i den öppna spisen, fast ingen är hemma.','The red cottage is unlocked. The percolator bubbles in the kitchen and there is a tin of raspberry biscuits on the oilcloth. Inside, a fire crackles in the open fireplace, though nobody is home.'),sub:1}],opts:[
     {t:tr('Fika i köket','Have a fika in the kitchen'),f:()=>{closeMenu();advance(20);give('mug');toast(tr('Fika på Vega','Fika at Vega'),tr('Kaffet är starkt och hallongrottorna smular. Göken hörs från skogen.','The coffee is strong and the biscuits crumble. A cuckoo calls from the forest.'),'#c0503a')}},
     {t:tr('Värm dig vid brasan','Warm yourself by the fire'),f:()=>{closeMenu();advance(40);toast(tr('Vid brasan','By the fire'),tr('Du sjunker ner i fåtöljen framför den öppna spisen. Björkveden sprakar, kinderna blir varma och kläderna torra. Väggklockan tickar.','You sink into the armchair in front of the fireplace. The birch logs crackle, your cheeks warm up and your clothes dry. The wall clock ticks.'),'#e07a2a')}},
     {t:tr('Ta en hallongrotta med dig','Take a raspberry biscuit with you'),f:()=>{closeMenu();give('bun');toast(tr('Vega','Vega'),tr('Du stoppar den i fickan på morgonrocken. Nej, i handen.','You put it in your dressing gown pocket. No, in your hand.'))}}]});return true}
-  if(p.kind==='sauna'){openMenu({page:'ARCHIE-TEXT 120',title:tr('BASTUFLOTTEN','THE FLOATING SAUNA'),lines:[{t:tr('Den gula bastun ligger längst ut på pontonen. Kaminen är redan varm och veden ligger i korgen.','The yellow sauna sits at the far end of the pontoon. The stove is already warm and the wood is in the basket.'),sub:1}],opts:[{t:tr('Bada bastu','Have a sauna'),f:startSauna},{t:tr('Hoppa i sjön från flotten','Jump in the water from the float'),f:()=>{closeMenu();P.mode='swim';P.x=JP.sauna.x+3.5;P.y=JP.sauna.y;P.h=0;splash(P.x,P.y,1.2);toast(tr('Plask','Splash'),tr('Vattnet är 17 grader. Det känns som 4.','The water is 17 degrees. It feels like 4.'),'#3ff3f3')}}]});return true}
+  if(p.kind==='sauna'){openMenu({page:'ARCHIE-TEXT 120',title:tr('BASTUN','THE SAUNA'),lines:[{t:tr('Den gula bastun står på bryggan längst ut, bredvid pontonen. Kaminen är redan varm och veden ligger i korgen.','The yellow sauna stands on the jetty at the far end, next to the pontoon. The stove is already warm and the wood is in the basket.'),sub:1}],opts:[{t:tr('Bada bastu','Have a sauna'),f:startSauna},{t:tr('Ta en kall öl ur hinken vid dörren','Take a cold beer from the bucket by the door'),f:()=>{closeMenu();give('beer');toast(tr('Bastuöl','Sauna beer'),tr('Den har legat i en zinkhink med sjövatten. Iskall. Det är så det ska vara.','It has been sitting in a zinc bucket of lake water. Ice cold. That is how it should be.'),'#ff9a40')}},{t:tr('Hoppa i sjön från flotten','Jump in the water from the float'),f:()=>{closeMenu();P.mode='swim';P.x=JP.sauna.x+3.5;P.y=JP.sauna.y;P.h=0;splash(P.x,P.y,1.2);toast(tr('Plask','Splash'),tr('Vattnet är 17 grader. Det känns som 4.','The water is 17 degrees. It feels like 4.'),'#3ff3f3')}}]});return true}
+  if(p.kind==='badbar'){const cock=(k,pr,sv,en)=>({t:tr(`${sv} (${pr} kr)`,`${en} (${pr} kr)`),dis:S.money<pr,f:()=>{pay(pr);closeMenu();give(k);toast(tr('Baren på Badholmen','The bar on Badholmen'),tr('Du lägger pengarna i glasburken på disken och blandar själv. Isen klirrar i takt med basen.','You put the money in the glass jar on the counter and mix it yourself. The ice clinks in time with the bass.'),'#ff60e0')}});
+    openMenu({page:'ARCHIE-TEXT 296 · BADHOLMEN',title:tr('BAREN PÅ BADHOLMEN','THE BAR ON BADHOLMEN'),lines:[{t:tr('Discoljusen blinkar och musiken dunkar ut över vattnet, men dansgolvet är tomt. Bakom disken står flaskorna framdukade och en lapp: "Blanda själv. Pengarna i burken."','The disco lights flash and the music thumps out over the water, but the dance floor is empty. Behind the counter the bottles are lined up with a note: "Mix it yourself. Money in the jar."'),sub:1}],opts:[
+      cock('cock_blue',59,'Blue Lagoon','Blue Lagoon'),cock('cock_sunrise',65,'Tequila Sunrise','Tequila Sunrise'),cock('cock_pina',69,'Piña Colada','Piña Colada'),cock('cock_gt',55,'Gin och tonic','Gin and tonic'),
+      {t:tr('Dansa en stund ensam','Dance on your own for a while'),f:()=>{closeMenu();advance(20);toast(tr('Dansgolvet','The dance floor'),tr('Ingen ser dig. Det är det bästa med det.','Nobody is watching. That is the best part.'),'#ff60e0')}}]});return true}
   if(p.kind==='restaurant'){openMenu({page:'ARCHIE-TEXT 230',title:'HAMNKROGEN',lines:[{t:tr('Borden är dukade på verandan mot hamnen. Ljusen i lyktorna har brunnit ner. I köket står grytorna kvar på spisen.','The tables are laid on the veranda facing the harbour. The candles in the lanterns have burned down. In the kitchen the pots are still on the stove.'),sub:1}],opts:[
     {t:tr('Ät toast Skagen och en öl på verandan (95 kr)','Have toast Skagen and a beer on the veranda (95 kr)'),dis:S.money<95,f:()=>{pay(95);advance(45);closeMenu();toast('Hamnkrogen',tr('Räkorna är färska. Solen går ner bakom Kastellet medan du äter.','The prawns are fresh. The sun sets behind the fortress while you eat.'))}},
     {t:tr('Ta en kaffe och en kaka (25 kr)','Have a coffee and a biscuit (25 kr)'),dis:S.money<25,f:()=>{pay(25);advance(15);closeMenu();toast('Hamnkrogen',tr('Du sitter ensam på verandan och lyssnar på måsarna.','You sit alone on the veranda listening to the gulls.'))}}]});return true}
@@ -125,7 +134,8 @@ const SPECIES={
   deer:{len:1.15,bh:0.5,bw:0.38,leg:0.62,neck:0.42,head:0.24,col:0x8c5a34,belly:0xd8c0a0,walk:1.3,run:11,flee:34,scale:1},
   fox:{len:0.72,bh:0.3,bw:0.24,leg:0.32,neck:0.16,head:0.2,col:0xc8622a,belly:0xf0e6d8,walk:1.6,run:9,flee:24,scale:1},
   badger:{len:0.78,bh:0.32,bw:0.36,leg:0.17,neck:0.06,head:0.2,col:0x7a7672,belly:0x2a2826,walk:0.9,run:4.5,flee:12,scale:1},
-  moose:{len:2.5,bh:1.0,bw:0.75,leg:1.15,neck:0.6,head:0.62,col:0x3a2a20,belly:0x6a5a4a,walk:1.4,run:8,flee:16,scale:1}};
+  moose:{len:2.5,bh:1.0,bw:0.75,leg:1.15,neck:0.6,head:0.62,col:0x3a2a20,belly:0x6a5a4a,walk:1.4,run:8,flee:16,scale:1},
+  hare:{len:0.5,bh:0.25,bw:0.2,leg:0.2,neck:0.07,head:0.15,col:0x8a7456,belly:0xe6dccb,walk:1.1,run:13,flee:18,scale:1}};
 function ell(rx,ry,rz,m,x,y,z,seg){const g=new THREE.SphereGeometry(1,seg||14,Math.max(6,(seg||14)*0.7|0));g.scale(rx,ry,rz);const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;return o}
 function cyl(r0,r1,h,m,seg){const g=new THREE.CylinderGeometry(r0,r1,h,seg||7);g.translate(0,-h/2,0);const o=new THREE.Mesh(g,m);o.castShadow=true;return o}
 function makeAnimalMesh(kind){const sp=SPECIES[kind];const g=new THREE.Group();const fur=mat(sp.col,{roughness:0.95}),bel=mat(sp.belly,{roughness:0.95}),blk=mat(0x1a1612,{roughness:0.8}),wht=mat(0xf2efe6,{roughness:0.9});
@@ -152,7 +162,7 @@ function makeAnimalMesh(kind){const sp=SPECIES[kind];const g=new THREE.Group();c
   const sn=ell(hs*(kind==='moose'?0.62:kind==='fox'?0.55:0.45),hs*(kind==='moose'?0.34:0.22),hs*(kind==='moose'?0.3:0.2),snoutC,hs*(kind==='moose'?0.75:0.65),-hs*0.12,0,10);hd.add(sn);
   hd.add(ell(hs*0.08,hs*0.07,hs*0.09,blk,hs*(kind==='moose'?1.32:1.12),-hs*0.12,0,6));
   for(const z of [-1,1])hd.add(ell(hs*0.06,hs*0.06,hs*0.04,blk,hs*0.3,hs*0.12,z*hs*0.33,6));
-  if(kind!=='badger')for(const z of [-1,1]){const e=new THREE.Mesh(new THREE.ConeGeometry(hs*(kind==='fox'?0.17:0.2),hs*(kind==='fox'?0.45:kind==='moose'?0.35:0.55),5),kind==='fox'?blk:fur);e.position.set(-hs*0.15,hs*0.48,z*hs*0.24);e.rotation.x=z*0.35;e.castShadow=true;hd.add(e)}
+  if(kind!=='badger')for(const z of [-1,1]){const hr=kind==='hare';const e=new THREE.Mesh(new THREE.ConeGeometry(hs*(kind==='fox'?0.17:hr?0.13:0.2),hs*(kind==='fox'?0.45:kind==='moose'?0.35:hr?1.55:0.55),5),kind==='fox'?blk:fur);e.position.set(-hs*(hr?0.3:0.15),hs*(hr?0.9:0.48),z*hs*(hr?0.15:0.24));e.rotation.x=z*(hr?0.18:0.35);if(hr){e.rotation.z=0.35;const tip=ell(hs*0.07,hs*0.12,hs*0.06,blk,0,hs*0.7,0,5);e.add(tip)}e.castShadow=true;hd.add(e)}
   if(kind==='fox')hd.add(ell(hs*0.3,hs*0.15,hs*0.3,wht,hs*0.35,-hs*0.25,0,8));
   if(kind==='moose'){hd.add(ell(hs*0.12,hs*0.3,hs*0.1,fur,hs*0.4,-hs*0.6,0,6));
     // June: young antlers still in velvet
@@ -162,17 +172,19 @@ function makeAnimalMesh(kind){const sp=SPECIES[kind];const g=new THREE.Group();c
   // tail
   const tl=new THREE.Group();tl.position.set(-L*0.5,by+bh*0.15,0);g.add(tl);
   if(kind==='fox'){const t=ell(0.32,0.09,0.09,fur,-0.28,-0.08,0,10);t.rotation.z=0.35;tl.add(t);tl.add(ell(0.07,0.06,0.06,wht,-0.58,-0.2,0,6))}
-  else if(kind==='badger')tl.add(ell(0.1,0.04,0.06,fur,-0.06,0,0,6));else tl.add(ell(0.05,0.07,0.04,kind==='deer'?wht:fur,-0.03,-0.02,0,6));
+  else if(kind==='badger')tl.add(ell(0.1,0.04,0.06,fur,-0.06,0,0,6));else if(kind==='hare')tl.add(ell(0.05,0.05,0.05,wht,-0.01,0.02,0,6));else tl.add(ell(0.05,0.07,0.04,kind==='deer'?wht:fur,-0.03,-0.02,0,6));
   g.userData={legs,head:hp,tail:tl};return g}
 function buildWildlife(){ISLE=new Uint8Array(CW*CHH);
-  const homes=[{id:1,x:START.x,y:START.y,n:{deer:6,fox:3,badger:3}},{id:2,x:2800,y:800,n:{deer:10,fox:4,badger:4,moose:1}}];
+  const homes=[{id:1,x:START.x,y:START.y,n:{deer:6,fox:3,badger:3}},{id:2,x:2800,y:800,n:{deer:10,fox:4,badger:4,moose:1}},
+    // the Bogesund forest west of Vaxholm: full of animals
+    {id:3,x:-3600,y:1550,R:2100,forest:true,n:{deer:34,hare:20,fox:9,badger:8,moose:7}}];
   const rx=mulberry32(6170);
   const HABS={};let nid=1;
   for(const H of homes){let id=isleAt(H.x,H.y);if(!id){id=nid++;HABS[id]=floodIsle(H.x,H.y,id)}else if(!HABS[id])HABS[id]=[];
     // Skarpö and Rindö can touch in the land data, so each one's animals start within its own radius of the seed
-    const R=H.id===1?900:1900;const hab=HABS[id].filter(k=>Math.hypot(REG.x0+(k%CW+0.5)*CS-H.x,REG.y0+(Math.floor(k/CW)+0.5)*CS-H.y)<R);H.id=id;if(hab.length<20)continue;
+    const R=H.R||(H.id===1?900:1900);const hab=HABS[id].filter(k=>Math.hypot(REG.x0+(k%CW+0.5)*CS-H.x,REG.y0+(Math.floor(k/CW)+0.5)*CS-H.y)<R);H.id=id;if(hab.length<20)continue;
     for(const [kind,n] of Object.entries(H.n))for(let c=0;c<n;c++){for(let k=0;k<300;k++){const cell=hab[Math.floor(rx()*hab.length)];const x=REG.x0+(cell%CW+0.5)*CS,y=REG.y0+(Math.floor(cell/CW)+0.5)*CS;
-        if(groundAt(x,y)<0.8||buildingAt(x,y,6))continue;const cv=COV[cell];if((kind==='moose'||kind==='badger')&&cv!==C_FOREST&&k<250)continue;
+        if(groundAt(x,y)<0.8||buildingAt(x,y,6))continue;const cv=COV[cell];if((kind==='moose'||kind==='badger')&&cv!==C_FOREST&&k<250)continue;if(H.forest&&cv!==C_FOREST&&cv!==C_NAT&&k<220)continue;
         if(kind==='moose'&&nearRoad(x,y,90,DRIVEF)&&k<280)continue;if(kind==='deer'&&cv===C_RES&&k<200)continue;
         ANIMALS.push({kind,isle:H.id,x,y,a:rx()*TAU,spd:0,tx:x,ty:y,st:'idle',t:rx()*6,ph:rx()*10,graze:0,mesh:null,sp:SPECIES[kind]});break}}}}
 function animalOK(A,x,y){return isleAt(x,y)===A.isle&&groundAt(x,y)>0.5&&!buildingAt(x,y,1.2)&&!onBridge(x,y,groundAt(x,y))}
@@ -271,7 +283,7 @@ let TORCH=null;function updateTorch(){if(!S.torch)return;if(!TORCH){TORCH=new TH
 // ---------- blueberry patches (blåbärsris) in the forest: walk up, press E, eat ----------
 let BBUSH=null,BBERRY=null,berryAt={x:1e9,y:1e9},BER_EATEN=0;const BER_PICKED=new Set();const BERG=9;
 function berryCell(gx,gy){const r=hash2(gx,gy,9091),r1=hash2(gx,gy,9092),r2=hash2(gx,gy,9093);const x=(gx+0.15+r1*0.7)*BERG,y=(gy+0.15+r2*0.7)*BERG;const cv=covAt(x,y);
-  const dens=cv===C_FOREST?0.2:cv===C_NAT?0.07:cv===C_SCRUB?0.05:0;if(r>dens)return null;const gh=groundAt(x,y);if(gh<1||rdistAt(x,y)<4||bmaskAt(x,y))return null;return {x,y,gh,k:gx+','+gy,s:0.8+r1*0.6,a:r2*TAU}}
+  const dens=cv===C_FOREST?0.2:cv===C_NAT?0.07:cv===C_SCRUB?0.05:0;if(r>dens)return null;const gh=groundAt(x,y);if(gh<1||rdistAt(x,y)<4||bmaskAt(x,y))return null;{const nr=nearRoad(x,y,4,null);if(nr&&nr.d<1.4)return null}return {x,y,gh,k:gx+','+gy,s:0.8+r1*0.6,a:r2*TAU}}
 function initBerries(){const bush=[],bm=[];const lg=new THREE.IcosahedronGeometry(0.16,1);
   for(let i=0;i<14;i++){const a=i*2.4,d=0.12+((i*37)%10)/10*0.55;const g=lg.clone();g.scale(1.1,0.55,1.1);g.translate(Math.cos(a)*d,0.08+((i*13)%5)*0.03,Math.sin(a)*d);bush.push(g)}
   const bg=new THREE.SphereGeometry(0.028,6,4);for(let i=0;i<22;i++){const a=i*2.1,d=0.1+((i*53)%10)/10*0.6;const g=bg.clone();g.translate(Math.cos(a)*d,0.17+((i*7)%4)*0.035,Math.sin(a)*d);bm.push(g)}
@@ -290,7 +302,15 @@ function eatBerries(b){BER_PICKED.add(b.k);BER_EATEN++;updateBerries(true);blip(
   const l=BER_EATEN===10?['Din tunga är helt blå nu.','Your tongue is completely blue now.']:BER_EATEN===25?['Du har ätit en hel liter blåbär. Magen kurrar oroväckande.','You have eaten a whole litre of blueberries. Your stomach makes worrying noises.']:L[(BER_EATEN-1)%L.length];
   toast(tr('Blåbär','Blueberries'),tr(l[0],l[1]),'#6a7aff')}
 
-function updateLife(dt){updateGrass();updateRocks();updateReeds();updateBerries();updateBarriers();updateEggs(dt);updateHeaven(dt);updateWildlife(dt);updateBirds(dt);updateFish(dt);updateAmbience(dt);updateTorch();updateSauna(dt);if(typeof updateVegaSmoke==='function')updateVegaSmoke(dt);if(typeof updateGardens==='function')updateGardens();if(typeof updateShip==='function')updateShip();if(typeof updateItems==='function')updateItems(dt)}
+// ---------- alcohol: enough sips and you are drunk; everything blurs and sways for 15 minutes after the last drink ----------
+const DRUNK_S=15*60;let drunkBlur=-1;
+function drinkAlc(u){S.alc=(S.alc||0)+u;if(S.alc>=5){if(!(S.drunkT>0))toast(tr('Full','Drunk'),tr('Allt flyter ihop och marken gungar. Det går över om en kvart.','Everything blurs and the ground sways. It will pass in a quarter of an hour.'),'#c88aff');S.drunkT=DRUNK_S}}
+function updateDrunk(dt){S.alc=Math.max(0,(S.alc||0)-dt/90);if(S.drunkT>0){S.drunkT=Math.max(0,S.drunkT-dt);if(P.mode==='foot'&&Math.abs(P.spd)>0.3)P.a+=Math.sin(CLOCK.t*1.3)*Math.sin(CLOCK.t*0.37+1)*0.35*dt*drunkK();if(S.drunkT===0){S.alc=0;toast(tr('Nykter','Sober'),tr('Världen har slutat gunga. Du är törstig.','The world has stopped swaying. You are thirsty.'),'#c88aff')}}
+  const px=Math.round(drunkK()*2.8*10)/10;if(px!==drunkBlur){drunkBlur=px;renderer.domElement.style.filter=px>0?`blur(${px}px) saturate(1.15)`:''}}
+function drunkK(){return S.drunkT>0?Math.min(1,S.drunkT/150,(DRUNK_S-S.drunkT+3)/3):0}
+const _dqB=new THREE.Quaternion(),_dqS=new THREE.Quaternion();let _dqHas=false;
+function drunkCam(){if(_dqHas&&camera.quaternion.equals(_dqS))camera.quaternion.copy(_dqB);_dqHas=false;const k=drunkK();if(k<=0)return;_dqB.copy(camera.quaternion);camera.rotateZ(Math.sin(CLOCK.t*0.9)*0.05*k);camera.rotateX(Math.sin(CLOCK.t*0.61+0.5)*0.018*k);camera.rotateY(Math.sin(CLOCK.t*0.47)*0.02*k);_dqS.copy(camera.quaternion);_dqHas=true}
+function updateLife(dt){updateDrunk(dt);updateGrass();updateRocks();updateReeds();updateBerries();updateBarriers();updateEggs(dt);updateHeaven(dt);updateWildlife(dt);updateBirds(dt);updateFish(dt);updateAmbience(dt);updateTorch();updateSauna(dt);if(typeof updateVegaSmoke==='function')updateVegaSmoke(dt);if(typeof updateGardens==='function')updateGardens();if(typeof updateShip==='function')updateShip();if(typeof updateTreasure==='function')updateTreasure(dt);if(typeof updateBall==='function')updateBall(dt);if(typeof updateCemetery==='function')updateCemetery(dt);updateBadholmen();if(typeof updateItems==='function')updateItems(dt)}
 
 // ---------- grass tufts and wildflowers around the player ----------
 // a field of alpha-tested tufts within ~42 m, laid on a fixed 1.1 m world grid so nothing pops as you move
@@ -313,19 +333,22 @@ function updateGrass(){if(!GRASS)initGrass();if(Math.hypot(P.x-grassAt.x,P.y-gra
   const G=0.85,R=42,cx=Math.round(P.x/G),cy=Math.round(P.y/G),n=Math.ceil(R/G);let c=0;
   for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){if(i*i+j*j>n*n)continue;const gx=cx+i,gy=cy+j;let h=(gx*73856093^gy*19349663)>>>0;h=(h^(h>>>13))*1274126177>>>0;const r1=(h&1023)/1024,r2=((h>>>10)&1023)/1024,r3=((h>>>20)&1023)/1024;
     const x=(gx+r1-0.5)*G,y=(gy+r2-0.5)*G;const cv=covAt(x,y);const dens=cv===C_GRASS?0.95:cv===C_FARM?0.9:cv===C_NAT?0.8:cv===C_FOREST?0.42:cv===C_RES?0.5:cv===C_SCRUB?0.6:cv===C_WET?0.85:0;if(r3>dens)continue;
-    const gh=groundAt(x,y);if(gh<0.5||inField(x,y)||inGarden(x,y)||rdistAt(x,y)<6||bmaskAt(x,y)||onPier(x,y))continue;
+    const gh=groundAt(x,y);if(gh<0.5||inField(x,y)||inGarden(x,y)||inCem(x,y)||rdistAt(x,y)<6||bmaskAt(x,y)||onPier(x,y))continue;
     const s=(0.35+r1*0.5)*(cv===C_RES?0.6:cv===C_FOREST?0.8:1)*(cv===C_WET?1.4:1);_gq.setFromAxisAngle(_gy,r2*TAU);_gs.set(s*1.1,s,s*1.1);_gp.set(x,gh-0.03,y);_gm.compose(_gp,_gq,_gs);GRASS.setMatrixAt(c,_gm);
     _gc.setRGB(0.78+r3*0.3,0.82+r1*0.25,0.62+r2*0.2);if(cv===C_FARM||cv===C_NAT)_gc.multiplyScalar(1.05).offsetHSL(-0.02,0,0.02);GRASS.setColorAt(c,_gc);if(++c>=GRASS.instanceMatrix.count)break}
   GRASS.count=c;GRASS.instanceMatrix.needsUpdate=true;GRASS.instanceColor.needsUpdate=true}
 
 // ---------- Jonas's place on Skarpö: gazebo, pontoon sauna, boats, the big house ----------
-const JP={house:{x:1200,y:-733},gazebo:{x:1196,y:-710.5},sauna:{x:1245,y:-615.5}};
+const JP={house:{x:1200,y:-733},gazebo:{x:1196,y:-710.5},sauna:(()=>{const S1=JPIER.S1,f=JPIER.f,r=JPIER.r;return {x:S1[0]-f[0]*0.1-r[0]*3.65,y:S1[1]-f[1]*0.1-r[1]*3.65,a:Math.atan2(f[0],f[1])}})()};
+// a point in the sauna's own frame (local +z towards the open water) in world x,y
+function saunaPt(lx,lz){const c=Math.cos(JP.sauna.a),s=Math.sin(JP.sauna.a);return [JP.sauna.x+lx*c+lz*s,JP.sauna.y-lx*s+lz*c]}
+function jettyPt(a,b){return [JPIER.S1[0]+JPIER.f[0]*a+JPIER.r[0]*b,JPIER.S1[1]+JPIER.f[1]*a+JPIER.r[1]*b]}
 function addJonasPlace(){
   POIS.push({kind:'home',name:tx(['Stora huset','The big house']),x:JP.house.x,y:JP.house.y,r:11,big:true});
   POIS.push({kind:'fika',name:tx(['Lusthuset','The gazebo']),x:JP.gazebo.x,y:JP.gazebo.y,r:3.6});
-  POIS.push({kind:'sauna',name:tx(['Bastuflotten','The floating sauna']),x:JP.sauna.x,y:JP.sauna.y-3.4,r:3.2});
-  const fl=makeVeh('boat',1248.7,-634,Math.PI/2,mulberry32(5));fl.model='Örnsvik Flamingo 60 hk';fl.col=0xf4f2ee;fl.own=true;fl.fuel=40;fl.max=60;vAdd(fl);VEH.push(fl);
-  const ek=makeVeh('boat',1241.3,-641,Math.PI/2,mulberry32(6));ek.model='Eka';ek.col=0x2a5a9a;ek.own=true;ek.fuel=10;ek.max=10;vAdd(ek);VEH.push(ek);
+  {const [px,py]=saunaPt(0.9,-2.7);POIS.push({kind:'sauna',name:tx(['Bastun','The sauna']),x:px,y:py,r:3.0})}
+  const [flx,fly]=jettyPt(3.9,3.5),[ekx,eky]=[JPIER.S0[0]+JPIER.f[0]*26+JPIER.r[0]*1.95,JPIER.S0[1]+JPIER.f[1]*26+JPIER.r[1]*1.95];const fl=makeVeh('boat',flx,fly,Math.atan2(JPIER.r[1],JPIER.r[0]),mulberry32(5));fl.model='Örnsvik Flamingo 60 hk';fl.col=0xf4f2ee;fl.own=true;fl.fuel=40;fl.max=60;vAdd(fl);VEH.push(fl);
+  const ek=makeVeh('boat',ekx,eky,Math.atan2(JPIER.f[1],JPIER.f[0]),mulberry32(6));ek.model='Eka';ek.col=0x2a5a9a;ek.own=true;ek.fuel=10;ek.max=10;vAdd(ek);VEH.push(ek);
   scene.add(makeGazebo(JP.gazebo.x,JP.gazebo.y));scene.add(makeSauna(JP.sauna.x,JP.sauna.y))}
 function makeGazebo(x,y){const g=new THREE.Group();const wht=mat(0xf2f0ea,{roughness:0.6}),blue=mat(0x2f5f9e,{roughness:0.55}),fl=mat(0xb8a890,{roughness:0.9});const N=10,R=2.0;
   const base=new THREE.Mesh(new THREE.CylinderGeometry(R+0.15,R+0.25,0.45,32),mat(0x8a8a84,{roughness:0.95}));base.position.y=0.1;g.add(base);
@@ -343,8 +366,12 @@ function makeGazebo(x,y){const g=new THREE.Group();const wht=mat(0xf2f0ea,{rough
 let SAUNA=null;
 function makeSauna(x,y){const g=new THREE.Group();const yel=mat(0xd8b55e,{roughness:0.85}),blk=mat(0x232426,{roughness:0.7}),wht=mat(0xf0eee6,{roughness:0.6}),pine=mat(0xc98e52,{roughness:0.8}),pineD=mat(0xa86c3a,{roughness:0.85}),steel=mat(0x3a3c40,{metalness:0.6,roughness:0.45}),copper=mat(0xc87a46,{metalness:0.9,roughness:0.3}),glass=new THREE.MeshStandardMaterial({color:0x9fb8c8,transparent:true,opacity:0.18,roughness:0.05,metalness:0.2,depthWrite:false});
   const W=4.2,D=3.0,H=2.3,F=0.9;// width (x), depth (local z: +z faces the open water), wall height, floor level on the float
-  // float and deck
-  g.add(bx(W+1.6,0.35,D+2.4,mat(0x7a6248,{roughness:0.95}),0,F-0.2,-0.3));
+  // it stands on the jetty deck; a low plinth under the walls
+  g.add(bx(W+0.1,0.1,D+0.1,mat(0x5e5040,{roughness:0.95}),0,F-0.04,0));
+  // a zinc bucket of lake water by the door with beers cooling in it
+  {const zinc=new THREE.MeshStandardMaterial({color:0x9aa0a4,metalness:0.7,roughness:0.4,side:THREE.DoubleSide});const bz=-D/2-0.42,bxp=1.5;const bk=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.13,0.28,16,1,true),zinc);bk.position.set(bxp,F+0.14,bz);g.add(bk);g.add(cyl(0.13,0.13,0.01,zinc,bxp,F+0.01,bz,16));
+    g.add(cyl(0.162,0.162,0.01,new THREE.MeshStandardMaterial({color:0x3a5a62,roughness:0.1,metalness:0.2}),bxp,F+0.21,bz,16));const br=mat(0x5a2e0c,{roughness:0.15});
+    for(const [dx,dz,t] of [[0.05,0.04,0.12],[-0.06,0.03,-0.16],[0.0,-0.07,0.22]]){const b=cyl(0.03,0.03,0.22,br,bxp+dx,F+0.27,bz+dz,10);b.rotation.z=t;g.add(b);const cp=cyl(0.014,0.014,0.03,mat(0xc9b23a,{metalness:0.6,roughness:0.4}),bxp+dx-Math.sin(t)*0.12,F+0.27+Math.cos(t)*0.12,bz+dz,8);cp.rotation.z=t;g.add(cp)}}
   // walls: back (door), sides, and the front with the big window
   const wt=0.12;g.add(bx(W,H,wt,yel,0,F+H/2,-D/2));
   for(const s of [-1,1])g.add(bx(wt,H,D,yel,s*W/2,F+H/2,0));
@@ -374,9 +401,9 @@ function makeSauna(x,y){const g=new THREE.Group();const yel=mat(0xd8b55e,{roughn
   g.add(bx(0.4,0.3,0.3,mat(0x8a6a44,{roughness:0.9}),-1.4,F+0.17,sz));for(let i=0;i<5;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.36,6),mat(0xc8a878,{roughness:1}));l.rotation.z=Math.PI/2;l.position.set(-1.4,F+0.33+(i%2)*0.05,sz-0.1+i*0.05);g.add(l)}
   const bk=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.13,0.25,16),mat(0xb07a44,{roughness:0.6}));bk.position.set(-0.8,F+0.15,sz+0.05);g.add(bk);
   const light=new THREE.PointLight(0xff9a40,0,5.5,1.6);light.position.set(sx,F+0.5,sz-0.5);g.add(light);
-  g.position.set(x,0,y);g.rotation.y=0;// local +z = world +y = south, towards the open water
+  g.position.set(x,0,y);g.rotation.y=JP.sauna.a;// local +z towards the open water
   g.traverse(o=>{if(o.isMesh&&o!==gl&&o!==fire){o.castShadow=true;o.receiveShadow=true}});
-  SAUNA={g,fireM,light,F,seat:new THREE.Vector3(x-0.35,F+0.98+0.78,y-D/2+0.42),look:new THREE.Vector3(x+0.15,F+0.85,y+D/2+2.2)};return g}
+  const st=saunaPt(-0.35,-D/2+0.42),lk=saunaPt(0.15,D/2+2.2);SAUNA={g,fireM,light,F,seat:new THREE.Vector3(st[0],F+0.98+0.78,st[1]),look:new THREE.Vector3(lk[0],F+0.85,lk[1])};return g}
 function makeHollowHull(len,beam,depth,outCol,inCol,bowK){const g=new THREE.Group();
   const outline=k=>{const s=new THREE.Shape();const L=len/2*k,B=beam/2*k;s.moveTo(L,0);s.bezierCurveTo(L*0.7,B*(bowK||0.9),L*0.15,B,0,B);s.lineTo(-L*0.92,B*0.92);s.quadraticCurveTo(-L,B*0.88,-L,B*0.6);s.lineTo(-L,-B*0.6);s.quadraticCurveTo(-L,-B*0.88,-L*0.92,-B*0.92);s.lineTo(0,-B);s.bezierCurveTo(L*0.15,-B,L*0.7,-B*(bowK||0.9),L,0);return s};
   const ring=(k0,k1,col,dep)=>{const s=outline(k0);s.holes.push(new THREE.Path(outline(k1).getPoints(40).reverse()));const geo=new THREE.ExtrudeGeometry(s,{depth:dep,bevelEnabled:false,curveSegments:20});geo.rotateX(-Math.PI/2);const m=new THREE.Mesh(geo,mat(col,{roughness:0.45}));m.castShadow=true;return m};
@@ -390,15 +417,19 @@ function makeFlamingo(){// Örnsvik Flamingo: white GRP day boat, windscreen, tw
   const g=makeHollowHull(5.3,2.05,0.95,0xf4f2ee,0xd8d6d0,0.95);
   const stripe=bx(3.6,0.07,2.02,mat(0x1d3f7a,{roughness:0.4}),-0.4,0.28,0);g.add(stripe);
   const deck=new THREE.ShapeGeometry((()=>{const s=new THREE.Shape();s.moveTo(2.65,0);s.bezierCurveTo(1.9,0.9,1.4,0.98,1.0,0.98);s.lineTo(1.0,-0.98);s.bezierCurveTo(1.4,-0.98,1.9,-0.9,2.65,0);return s})(),16);deck.rotateX(-Math.PI/2);const dm=new THREE.Mesh(deck,mat(0xf4f2ee,{roughness:0.4}));dm.position.y=0.52;g.add(dm);
-  const ws=new THREE.Mesh(new THREE.PlaneGeometry(1.8,0.42),new THREE.MeshStandardMaterial({color:0x8aa0b0,transparent:true,opacity:0.45,roughness:0.05,side:THREE.DoubleSide}));ws.position.set(0.95,0.75,0);ws.rotation.y=Math.PI/2;ws.rotation.x=-0.5;g.add(ws);
-  g.add(bx(0.06,0.44,1.82,mat(0xb8bcc0,{metalness:0.8,roughness:0.3}),0.97,0.73,0));
+  // wrap-around windscreen: curved in plan, raked back, chrome rail along the top and a post at each end
+  {const N=18,R=0.44,rk=0.55,pos=[],idx=[],top=[];for(let i=0;i<=N;i++){const z=-0.93+1.86*i/N,t=z/0.93,x=1.04-0.46*t*t;const tx=x-R*Math.sin(rk),ty=0.53+R*Math.cos(rk),tz=z*0.97;pos.push(x,0.53,z,tx,ty,tz);top.push(new THREE.Vector3(tx,ty,tz))}
+    for(let i=0;i<N;i++){const a=2*i;idx.push(a,a+2,a+1,a+1,a+2,a+3)}const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));wg.setIndex(idx);wg.computeVertexNormals();
+    const ws=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:0x9ab0bc,transparent:true,opacity:0.38,roughness:0.04,metalness:0.1,side:THREE.DoubleSide,depthWrite:false}));ws.castShadow=false;ws.userData.noShadow=true;g.add(ws);
+    const chrome=mat(0xc8ccd0,{metalness:0.85,roughness:0.25});g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(top),32,0.016,6,false),chrome));
+    for(const e of [0,N]){const b=new THREE.Vector3(pos[6*e],pos[6*e+1],pos[6*e+2]),t=top[e];const post=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.014,b.distanceTo(t),6),chrome);post.position.copy(b).add(t).multiplyScalar(0.5);post.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),t.clone().sub(b).normalize());g.add(post)}}
   g.add(bx(0.55,0.55,0.55,mat(0xe8e6e0),0.4,0.15,0.45));
   for(const z of [-0.45,0.45]){g.add(bx(0.55,0.12,0.55,mat(0x2a3a5a,{roughness:0.8}),-0.25,0.1,z));g.add(bx(0.1,0.5,0.55,mat(0x2a3a5a,{roughness:0.8}),-0.55,0.35,z))}
   g.add(bx(1.0,0.12,1.8,mat(0x2a3a5a,{roughness:0.8}),-1.9,0.1,0));
-  const wheel=new THREE.Mesh(new THREE.TorusGeometry(0.17,0.025,8,20),mat(0x1a1a1a));wheel.position.set(0.55,0.62,0.45);wheel.rotation.y=Math.PI/2;wheel.rotation.x=-0.5;g.add(wheel);
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(0.17,0.025,8,20),mat(0x1a1a1a));wheel.position.set(0.5,0.66,0.45);wheel.rotation.set(0,Math.PI/2,0.5,'ZYX');g.add(wheel);
   const ob=new THREE.Group();ob.add(bx(0.42,0.52,0.36,mat(0x1a1a1c,{roughness:0.35}),0,0.55,0));ob.add(bx(0.3,0.12,0.32,mat(0x1a1a1c),0.02,0.86,0));ob.add(bx(0.14,0.85,0.12,mat(0x2a2a2c),0,-0.05,0));ob.add(bx(0.08,0.02,0.3,mat(0x9a9a9a,{metalness:0.8}),-0.02,-0.45,0));
   const lab=makeSign(['60'],'#1a1a1c','#f2f0ea',0.3,0.15);lab.position.set(-0.22,0.6,0);lab.rotation.y=-Math.PI/2;ob.add(lab);ob.position.set(-2.82,0,0);g.add(ob);
-  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+  g.traverse(o=>{if(o.isMesh&&!o.userData.noShadow)o.castShadow=true});return g}
 function makeEka(){// classic Swedish rowing boat: blue outside, white inside, thwarts and oars
   const g=makeHollowHull(4.1,1.45,0.62,0x2a5a9a,0xf2f0ea,0.75);const wood=mat(0xb08a5a,{roughness:0.85});
   for(const x of [-1.2,0,1.0])g.add(bx(0.24,0.04,1.3*(x>0.8?0.75:1),mat(0xf2f0ea,{roughness:0.7}),x,0.12,0));
@@ -406,8 +437,8 @@ function makeEka(){// classic Swedish rowing boat: blue outside, white inside, t
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 // a sauna by the water: sit on the top bench, the fire in front of you and the sound through the big window
 function startSauna(){closeMenu();if(P.veh)leaveVehicle(true);S.sauna={t:0,prev:{x:P.x,y:P.y}};karl.visible=false;toast(tr('Bastu','Sauna'),tr('Du lägger på en vedklabbe och sätter dig på översta laven. Elden sprakar. Utanför fönstret ligger vattnet blankt. Tryck E för att gå ut.','You put another log on and sit on the top bench. The fire crackles. Outside the big window the water is still. Press E to step out.'),'#ff9a40')}
-function endSauna(){const sp=S.sauna;S.sauna=null;karl.visible=true;P.x=JP.sauna.x+0.9;P.y=JP.sauna.y-3.6;P.h=surfAt(P.x,P.y,1);P.a=-Math.PI/2;camInit=false;
-  const min=Math.round(sp.t*10/60)+15;advance(min);toast(tr('Bastu','Sauna'),tr(`Du var inne i ${min} minuter. Du kliver ut på flotten och ångan stiger från axlarna.`,`You were inside for ${min} minutes. You step out onto the float, steam rising off your shoulders.`),'#ff9a40')}
+function endSauna(){const sp=S.sauna;S.sauna=null;karl.visible=true;const ex=saunaPt(0.9,-2.6);P.x=ex[0];P.y=ex[1];P.h=surfAt(P.x,P.y,1);P.a=Math.atan2(-JPIER.f[1],-JPIER.f[0]);camInit=false;
+  const min=Math.round(sp.t*10/60)+15;advance(min);toast(tr('Bastu','Sauna'),tr(`Du var inne i ${min} minuter. Du kliver ut på bryggan och ångan stiger från axlarna.`,`You were inside for ${min} minutes. You step out onto the jetty, steam rising off your shoulders.`),'#ff9a40')}
 let crackT=0;
 function updateSauna(dt){if(!SAUNA)return;const d=Math.hypot(P.x-JP.sauna.x,P.y-JP.sauna.y);const fl=0.75+0.25*Math.sin(CLOCK.t*13)*Math.sin(CLOCK.t*7.3+1)+Math.random()*0.1;
   SAUNA.fireM.color.setRGB(1.6*fl,0.62*fl,0.18*fl);SAUNA.light.intensity=(S.sauna||d<40)?6*fl:0;
@@ -436,6 +467,7 @@ function updateRocks(){if(!ROCKS)initRocks();if(Math.hypot(P.x-rocksAt.x,P.y-roc
       const sx=2.4+r1*4.5,sy=0.4+r3*0.55,sz=2+r2*3.5;_re.set((r2-0.5)*0.25,r3*TAU,(r1-0.5)*0.2);_gq.setFromEuler(_re);_gs.set(sx,sy,sz);_gp.set(x,Math.max(gh,-0.3)-sy*0.25,y)}
     else if(off){const s=0.45+Math.pow(r1,1.6)*1.5;_re.set((r2-0.5)*0.5,r3*TAU,(r1-0.5)*0.4);_gq.setFromEuler(_re);_gs.set(s*(0.9+r2*0.5),s*(0.6+r3*0.4),s*(0.9+r1*0.4));_gp.set(x,Math.max(gh,-0.15-s*0.45),y)}
     else{const s=0.4+Math.pow(r1,2.2)*(cv===C_ROCK||shore?2.6:1.6);_re.set((r2-0.5)*0.5,r3*TAU,(r1-0.5)*0.4);_gq.setFromEuler(_re);_gs.set(s*(0.9+r2*0.5),s*(0.7+r3*0.5),s*(0.9+r1*0.4));_gp.set(x,gh-s*0.18,y)}
+    {const rad=Math.max(_gs.x,_gs.z)*1.15;const nr=nearRoad(x,y,rad+2,null);if(nr&&nr.d<rad+0.6)continue}// never on or overhanging a road or path
     _gm.compose(_gp,_gq,_gs);ROCKS.setMatrixAt(c,_gm);
     _gc.setRGB(0.85+r2*0.25,0.85+r2*0.22,0.85+r3*0.2);ROCKS.setColorAt(c,_gc);if(++c>=1600)break}
   ROCKS.count=c;ROCKS.instanceMatrix.needsUpdate=true;ROCKS.instanceColor.needsUpdate=true}
@@ -514,6 +546,7 @@ function updateEggs(dt){if(!EGG.ufo)initEggs();
 addEventListener('keydown',e=>{if(!S.playing||menuOpen)return;if(e.key&&e.key.length===1){EGG.typed=(EGG.typed+e.key.toLowerCase()).slice(-12);
   if(/himmel$|heaven$/.test(EGG.typed)){EGG.typed='';goHeaven(true)}
   else if(/abba$/.test(EGG.typed)){EGG.typed='';toast('Waterloo?',tr('Någonstans långt bort spelar någon fyra ackord på ett piano. Sedan tystnar det.','Somewhere far away someone plays four chords on a piano. Then silence.'),'#ff9ad8')}
+  else if(/1994$/.test(EGG.typed)){EGG.typed='';if(S.cheat94)toast('1994',tr('Den koden har du redan använt.','You have already used that code.'),'#aaaaaa');else{S.cheat94=true;S.money+=1000;blip(880,0.1);toast('1994',tr('Fusk! 1 000 kr dyker upp i plånboken. Det funkar bara en gång.','Cheat! 1,000 kr appears in your wallet. It only works once.'),'#ffe81a')}}
   else if(/brons$/.test(EGG.typed)){EGG.typed='';S.money+=94;toast(tr('VM 94','World Cup 94'),tr('Sverige tar brons i USA! Fast det har inte hänt än. Du hittar 94 kr i fickan.','Sweden take bronze in the USA! Though it has not happened yet. You find 94 kr in your pocket.'),'#ffe81a')}}});
 
 // ---------- the end: discover every place and you go to heaven ----------

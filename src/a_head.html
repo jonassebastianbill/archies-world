@@ -31,7 +31,7 @@ body{background:var(--mist);color:var(--tt-white);font-family:var(--font-tt);fon
 #ttbar .dt{color:var(--tt-yellow);margin-left:auto}
 #ttbar .ck{color:var(--tt-green);font-variant-numeric:tabular-nums}
 #ttbar #tt-place{overflow:hidden;text-overflow:ellipsis}
-#langbtn,#gfxbtn{pointer-events:auto;font:inherit;font-size:20px;background:#222;color:var(--tt-white);border:1px solid #555;padding:0 6px;cursor:pointer}
+#langbtn,#gfxbtn,#helpbtn{pointer-events:auto;font:inherit;font-size:20px;background:#222;color:var(--tt-white);border:1px solid #555;padding:0 6px;cursor:pointer}
 #stats{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:6px 10px;min-width:210px;font-size:20px}
 #stats .row{display:flex;justify-content:space-between;gap:14px}
 #stats .k{color:var(--tt-cyan)}
@@ -61,6 +61,9 @@ body{background:var(--mist);color:var(--tt-white);font-family:var(--font-tt);fon
 #menu button .n{color:var(--tt-yellow);min-width:1.6em}
 #menu button[disabled]{opacity:.45;cursor:default}
 #mapov{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:15;display:flex;flex-direction:column}
+#mapov .mb{display:flex;gap:6px}#mapov .mb button{font:inherit;font-size:24px;min-width:40px;background:#222;color:var(--tt-yellow);border:1px solid #555;cursor:pointer;padding:0 8px}
+#bigmap{touch-action:none;cursor:grab}#minimap{pointer-events:auto;cursor:zoom-in;touch-action:manipulation}
+#menu table.keys{border-collapse:collapse;margin:4px 12px;width:calc(100% - 24px);font-size:20px}#menu table.keys td{padding:2px 6px;vertical-align:top;border-bottom:1px solid #1e1e1e}#menu table.keys td.k{color:var(--tt-yellow);white-space:nowrap;width:1%}#menu table.keys tr.h td{color:var(--tt-cyan);padding-top:8px;border:0}
 #mapov .hd{display:flex;justify-content:space-between;gap:12px;padding:4px max(12px,env(safe-area-inset-left,0px));margin-top:env(safe-area-inset-top,0px);font-size:24px;color:var(--tt-yellow);background:var(--tt-blue)}
 #bigmap{flex:1;width:100%;min-height:0;cursor:grab}
 #start{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:linear-gradient(180deg,rgba(20,24,30,.35),rgba(0,0,0,.15) 40%,rgba(0,0,0,.55))}
@@ -101,7 +104,7 @@ body{background:var(--mist);color:var(--tt-white);font-family:var(--font-tt);fon
 <div id="vign"></div>
 
 <div id="hud" hidden>
-  <div id="ttbar" class="tt"><span class="pg">P100</span><span class="nm">ARCHIE-TEXT</span><span id="tt-place">Skarpö</span><span class="dt" id="tt-date"></span><span class="ck" id="tt-clock"></span><button id="gfxbtn" aria-label="Graphics"></button><button id="langbtn" aria-label="Language">EN</button></div>
+  <div id="ttbar" class="tt"><span class="pg">P100</span><span class="nm">ARCHIE-TEXT</span><span id="tt-place">Skarpö</span><span class="dt" id="tt-date"></span><span class="ck" id="tt-clock"></span><button id="helpbtn" aria-label="Controls">i</button><button id="gfxbtn" aria-label="Graphics"></button><button id="langbtn" aria-label="Language">EN</button></div>
   <canvas id="minimap"></canvas>
   <div id="ff" hidden>▶▶ ×4</div>
   <div id="toasts"></div>
@@ -123,7 +126,7 @@ body{background:var(--mist);color:var(--tt-white);font-family:var(--font-tt);fon
 <div id="menu" class="tt" hidden role="dialog" aria-modal="true"></div>
 
 <div id="mapov" hidden>
-  <div class="hd tt"><span data-sv="ARCHIE-TEXT 102 · KARTA ÖVER VAXHOLM" data-en="ARCHIE-TEXT 102 · MAP OF VAXHOLM"></span><span data-sv="Dra för att flytta · hjul/+/− zoomar · M stänger" data-en="Drag to pan · wheel/+/− zooms · M closes"></span></div>
+  <div class="hd tt"><span data-sv="ARCHIE-TEXT 102 · KARTA ÖVER VAXHOLM" data-en="ARCHIE-TEXT 102 · MAP OF VAXHOLM"></span><span data-sv="Dra för att flytta · dubbelklicka, nyp eller hjul/+/− zoomar · M stänger" data-en="Drag to pan · double-click, pinch or wheel/+/− zooms · M closes"></span><span class="mb"><button id="mz-in" aria-label="Zoom in">+</button><button id="mz-out" aria-label="Zoom out">−</button><button id="mz-x" aria-label="Close">✕</button></span></div>
   <canvas id="bigmap"></canvas>
 </div>
 

@@ -288,6 +288,7 @@ function addCustomPlaces(){
   scene.add(mergeStatic(makeFortress()));
   // football pitch(es)
   for(const f of FIELDS){const pg=makePitch(f.L,f.W);pg.position.set(f.x,f.h,f.y);pg.rotation.y=-f.a;scene.add(pg)}
+  try{if(FIELDS[0])makeBall(FIELDS[0])}catch(e){console.error('ball',e)}
   // Söderhamnen quay and the Waxholms Hotell turret on its harbour corner
   scene.add(mergeStatic(makeQuay()));
   scene.add(mergeStatic(makeBalconies()));
@@ -296,6 +297,10 @@ function addCustomPlaces(){
   try{addGardens()}catch(e){console.error('gardens',e)}
   // the old wooden ship at anchor off Rindö (59.40746 N, 18.39709 E), bow into the south-westerly
   try{makeWoodenShip(2640,-529,Math.PI*0.75)}catch(e){console.error('ship',e)}
+  try{makeTreasure()}catch(e){console.error('treasure',e)}
+  try{makeSubmarine(2233,-3259)}catch(e){console.error('sub',e)}
+  for(const CM of CEMS)try{makeCemetery(CM)}catch(e){console.error("cemetery",e)}
+  try{makeBadholmen()}catch(e){console.error('badholmen',e)}
   { const tx=272.6,ty=66.4;const h=BLD.find(b=>Math.hypot(b.cx-245,b.cy-52)<5);const H=h?styleOf(h).wallH:8.75;const t=makeTurret(H+0.4);t.position.set(tx,groundAt(tx,ty)-0.3,ty);scene.add(mergeStatic(t))}
 }
 // Söderhamnen quay: a granite wall traced along the waterline, with a flat cap and iron bollards
@@ -393,9 +398,103 @@ function makeWoodenShip(x,y,a){const g=new THREE.Group();const tar=mat(0x2a1f18,
   {const c=document.createElement('canvas');c.width=256;c.height=48;const q=c.getContext('2d');q.fillStyle='#1c1814';q.fillRect(0,0,256,48);q.fillStyle='#e6d6a8';q.font='bold 34px Georgia,serif';q.textAlign='center';q.textBaseline='middle';q.fillText('HOPPET',128,26);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const nm=new THREE.MeshStandardMaterial({map:t,roughness:0.6});
     for(const z of [-1,1]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.45),nm);pl.position.set(9.2,0.95,z*3.17);pl.rotation.y=z>0?-0.25:Math.PI+0.25;g.add(pl)}
     const st=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.45),nm);st.position.set(-12.25,0.95,0);st.rotation.y=-Math.PI/2;g.add(st)}
+  // rope ladders over the side amidships, so you can climb up from the water
+  for(const z of [-1,1]){for(let k=0;k<6;k++)g.add(bx(0.5,0.05,0.06,wood,0.2,1.15-k*0.32,z*3.28));for(const dx of [-0.24,0.24])g.add(cyl(0.02,0.02,1.9,mat(0x8a7a5a,{roughness:0.95}),0.2+dx,0.4,z*3.29,5))}
   const rest=new THREE.Group();const lines=[];g.children.forEach(o=>{if(o.isLineSegments)lines.push(o)});lines.forEach(o=>g.remove(o));
   const merged=mergeStatic(g);rest.add(merged);lines.forEach(o=>rest.add(o));rest.position.set(x,0,y);rest.rotation.y=-a;scene.add(rest);SHIP.g=rest;SHIP.x=x;SHIP.y=y;SHIP.a=a;SHIP_OBST.push({x,y,a,L:12.8,W:3.4})}
 function inShip(x,y,m){for(const o of SHIP_OBST){const dx=x-o.x,dy=y-o.y,c=Math.cos(o.a),s=Math.sin(o.a);const u=dx*c+dy*s,v=-dx*s+dy*c;const L=o.L+(m||0),W=o.W+(m||0);if((u*u)/(L*L)+(v*v)/(W*W)<1)return true}return false}
+// ---------- the cemetery: rows of headstones on the lawn between the gravel paths, each with a planted bed; a few with flowers ----------
+function makeCemetery(CM){const old=!!CM.cholera;if(!old&&!CM.cells.size)return;const th=CM.ang,ca=Math.cos(th),sa=Math.sin(th);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
+  for(const k of CM.cells){const x=REG.x0+(k%CW+0.5)*CS,y=REG.y0+(((k/CW)|0)+0.5)*CS;const u=x*ca+y*sa,v=-x*sa+y*ca;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
+  // trees that grow there (from the normal tree placement) keep a little space round their trunks
+  const [sx,sy]=CM.seed,inside=old?(x,y)=>Math.hypot(x-sx,y-sy)<CM.r+2:(x,y)=>inCem(x,y);const trees=[];{let bx0=sx-CM.r-4,bx1=sx+CM.r+4,by0=sy-CM.r-4,by1=sy+CM.r+4;if(!old){bx0=by0=1e9;bx1=by1=-1e9;for(const k of CM.cells){const x=REG.x0+(k%CW)*CS,y=REG.y0+((k/CW)|0)*CS;bx0=Math.min(bx0,x);bx1=Math.max(bx1,x+CS);by0=Math.min(by0,y);by1=Math.max(by1,y+CS)}}
+    for(let i=Math.floor(bx0/TS);i<=Math.floor(bx1/TS);i++)for(let j=Math.floor(by0/TS);j<=Math.floor(by1/TS);j++)for(const t of placeTrees(i,j))if(inside(t.x,t.y))trees.push(t)}
+  const rx=mulberry32(old?1834:1658+Math.round(sx));const spots=[];let row=0;
+  // the cholera graves: a few stones scattered under the trees, no rows, no lawn
+  if(old){for(let k=0;k<400&&spots.length<CM.n;k++){const a=rx()*TAU,r=Math.sqrt(rx())*CM.r;const x=sx+Math.cos(a)*r,y=sy+Math.sin(a)*r;if(groundAt(x,y)<0.5||buildingAt(x,y,1.5))continue;const nr=nearRoad(x,y,4,null);if(nr&&nr.d<1.2)continue;
+    if(trees.some(t=>Math.hypot(t.x-x,t.y-y)<1.3)||spots.some(o=>Math.hypot(o.x-x,o.y-y)<2.3))continue;spots.push({x,y,r:0.52+rx()*0.48,r2:0.5+rx()*0.5,r3:rx(),tw:(rx()-0.5)*0.7})}u1=v1=-1e9}
+  for(let v=v0+3;v<v1-2;v+=3.3,row++){if(row%6===5)continue;let col=0;for(let u=u0+2;u<u1-2;u+=1.55,col++){if(col%16===15)continue;
+    const x=u*ca-v*sa,y=u*sa+v*ca;if(!inCem(x,y)||!inCem(x+ca*1.5,y+sa*1.5)||!inCem(x-ca*1.5,y-sa*1.5))continue;const nr=nearRoad(x,y,4,null);if(nr&&nr.d<1.1)continue;if(buildingAt(x,y,1.4))continue;
+    if(trees.some(t=>Math.hypot(t.x-x,t.y-y)<(t.sp===5?1.4:1.6)))continue;if(rx()<0.22)continue;spots.push({x,y,r:rx(),r2:rx(),r3:rx()})}}
+  // headstone shapes: rounded top, low wide slab, cross, pointed old stone
+  const ext=(sh,d)=>{const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:6});g.translate(0,0,-d/2);return g};
+  const shA=new THREE.Shape();shA.moveTo(-0.25,0);shA.lineTo(0.25,0);shA.lineTo(0.25,0.5);shA.absarc(0,0.5,0.25,0,Math.PI,false);shA.lineTo(-0.25,0);
+  const shC=new THREE.Shape();[[-0.04,0],[0.04,0],[0.04,0.56],[0.2,0.56],[0.2,0.64],[0.04,0.64],[0.04,0.8],[-0.04,0.8],[-0.04,0.64],[-0.2,0.64],[-0.2,0.56],[-0.04,0.56]].forEach((p,i)=>i?shC.lineTo(p[0],p[1]):shC.moveTo(p[0],p[1]));
+  const shD=new THREE.Shape();shD.moveTo(-0.22,0);shD.lineTo(0.22,0);shD.lineTo(0.22,0.75);shD.lineTo(0,0.98);shD.lineTo(-0.22,0.75);shD.lineTo(-0.22,0);
+  const geos=[ext(shA,0.13),new THREE.BoxGeometry(0.85,0.42,0.17).translate(0,0.21,0),ext(shC,0.07),ext(shD,0.14)];
+  const stoneM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.55,metalness:0.05});const bedM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95});const flM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.8});
+  const kinds=spots.map(s=>old?(s.r<0.66?2:s.r<0.88?3:0):s.r<0.52?0:s.r<0.8?1:s.r<0.9?2:3);const cnt=[0,0,0,0];kinds.forEach(k=>cnt[k]++);const IM=geos.map((g,i)=>{const m=new THREE.InstancedMesh(g,stoneM,Math.max(1,cnt[i]));m.castShadow=true;m.receiveShadow=true;m.count=0;return m});
+  const nFl=spots.filter(s=>s.r2<0.45).length*2;const bed=new THREE.InstancedMesh(new THREE.BoxGeometry(0.8,0.08,1.35),bedM,Math.max(1,spots.length));bed.receiveShadow=true;bed.count=0;
+  const fl=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.1,0),flM,Math.max(1,nFl));fl.count=0;
+  const MOSS=[[0.36,0.38,0.3],[0.42,0.42,0.37],[0.3,0.31,0.27],[0.46,0.44,0.38],[0.33,0.36,0.29]],STONE=[[0.55,0.55,0.55],[0.42,0.42,0.44],[0.12,0.12,0.13],[0.62,0.5,0.46],[0.7,0.68,0.64],[0.32,0.3,0.3]],BED=[[0.22,0.16,0.11],[0.6,0.58,0.54],[0.18,0.3,0.13]],FL=[[0.85,0.12,0.12],[0.95,0.85,0.2],[0.95,0.95,0.92],[0.9,0.45,0.6],[0.55,0.3,0.75]];
+  const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),Sc=new THREE.Vector3(),C=new THREE.Color(),E=new THREE.Euler();const face=Math.atan2(ca,-sa);
+  spots.forEach((s,i)=>{const k=kinds[i];const g=groundAt(s.x,s.y);// stone at the head of the plot, the bed in front of it
+    const hx=s.x+sa*0.7,hy=s.y-ca*0.7;const lean=old?(s.r3-0.5)*0.45:k===3?(s.r3-0.5)*0.16:(s.r3-0.5)*0.04;E.set(lean,-th+(s.tw||0),old?(s.r2-0.75)*0.3:0,'YXZ');Q.setFromEuler(E);const sc=0.85+s.r2*0.35;Sc.set(sc,sc*(k===1?1:0.9+s.r3*0.3),sc);V.set(hx,groundAt(hx,hy)-0.04,hy);M4.compose(V,Q,Sc);
+    const m=IM[k];m.setMatrixAt(m.count,M4);const sc2=old?(k===2?[0.11,0.09,0.08]:MOSS[Math.floor(s.r3*MOSS.length)]):k===2?(s.r3<0.5?[0.12,0.11,0.1]:[0.93,0.92,0.9]):STONE[Math.floor(s.r3*STONE.length)];C.setRGB(sc2[0],sc2[1],sc2[2]);m.setColorAt(m.count,C);m.count++;if(old)return;
+    E.set(0,-th,0);Q.setFromEuler(E);V.set(s.x-sa*0.1,g+0.0,s.y+ca*0.1);Sc.set(1,1,1);M4.compose(V,Q,Sc);bed.setMatrixAt(bed.count,M4);const b=BED[s.r2<0.45?0:s.r2<0.75?1:2];C.setRGB(b[0],b[1],b[2]);bed.setColorAt(bed.count,C);bed.count++;
+    if(s.r2<0.45)for(let f=0;f<2;f++){const fx=s.x-sa*(0.0+f*0.35)+ca*(f?0.18:-0.15),fy=s.y+ca*(0.0+f*0.35)+sa*(f?0.18:-0.15);V.set(fx,g+0.1,fy);Sc.set(1,0.7,1);M4.compose(V,Q,Sc);fl.setMatrixAt(fl.count,M4);const c=FL[Math.floor(((s.r3*7+f*0.37)%1)*FL.length)];C.setRGB(c[0],c[1],c[2]);fl.setColorAt(fl.count,C);fl.count++}});
+  const grp=new THREE.Group();for(const m of [...IM,bed,fl]){if(m.instanceColor)m.instanceColor.needsUpdate=true;m.instanceMatrix.needsUpdate=true;m.frustumCulled=false;grp.add(m)}scene.add(grp);CM.g=grp;CM.graves=spots.length;if(old)grp.add(choleraStone(sx,sy,th));
+  // a name on the map and a quiet place to sit
+  let cx=0,cy=0;for(const s of spots){cx+=s.x;cy+=s.y}if(spots.length){cx/=spots.length;cy/=spots.length}CM.cx=cx;CM.cy=cy}
+// a rough memorial stone with a small iron plate, in the middle of the cholera graves
+function choleraStone(x,y,th){const g=new THREE.Group();const rk=new THREE.Mesh(new THREE.DodecahedronGeometry(0.6,1),mat(0x6e6c64,{roughness:0.95}));rk.scale.set(1.15,1.05,0.6);rk.position.y=0.45;rk.castShadow=true;g.add(rk);
+  const cv=document.createElement('canvas');cv.width=256;cv.height=128;const c=cv.getContext('2d');c.fillStyle='#2a2622';c.fillRect(0,0,256,128);c.strokeStyle='#7a6a52';c.lineWidth=5;c.strokeRect(6,6,244,116);c.fillStyle='#c8b48a';c.textAlign='center';c.font='bold 26px Georgia,serif';c.fillText('HÄR VILA',128,44);c.font='bold 22px Georgia,serif';c.fillText('KOLERANS',128,76);c.fillText('OFFER',128,104);
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const pl=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.25),new THREE.MeshStandardMaterial({map:t,roughness:0.6,metalness:0.4}));pl.position.set(0,0.62,0.37);pl.rotation.x=-0.12;g.add(pl);
+  g.position.set(x,groundAt(x,y)-0.1,y);g.rotation.y=-th-Math.PI/2;return g}
+function cough(){if(!AC)return;const t0=AC.currentTime;for(let i=0;i<3;i++){const t=t0+i*0.3+Math.random()*0.05,amp=i?0.32:0.45;const n=AC.createBufferSource();n.buffer=noiseBuf;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(1100,t);bp.frequency.exponentialRampToValueAtTime(420,t+0.2);bp.Q.value=0.9;const g=AC.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+0.24);n.connect(bp);bp.connect(g);g.connect(master);n.start(t,Math.random()*0.5);n.stop(t+0.3);
+    const o=AC.createOscillator(),og=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=600;o.type='sawtooth';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(95,t+0.18);og.gain.setValueAtTime(0.0001,t);og.gain.exponentialRampToValueAtTime(amp*0.35,t+0.02);og.gain.exponentialRampToValueAtTime(0.0001,t+0.2);o.connect(lp);lp.connect(og);og.connect(master);o.start(t);o.stop(t+0.25)}}
+let coughT=2;
+function updateCemetery(dt){for(const CM of CEMS){if(!CM.g)continue;const d=Math.hypot(P.x-CM.cx,P.y-CM.cy);const v=d<(CM.cholera?300:GFX.high?900:650);if(CM.g.visible!==v)CM.g.visible=v;
+    // the cholera ground: you start to cough as soon as you come in among the stones
+    if(CM.cholera&&d<26&&P.mode!=='car'&&P.mode!=='boat'){coughT-=dt||0;if(!S.choleraSeen){S.choleraSeen=true;toast(tr('Kolerakyrkogården','The cholera cemetery'),tr('Några mossiga stenar bland träden. Det river i halsen.','A few mossy stones among the trees. Your throat starts to itch.'),'#c8b48a')}
+      if(coughT<=0){cough();coughT=(d<14?2.5:4.5)+Math.random()*3;if(karl)karl.userData.cough=0.9}}}}
+// ---------- a Russian diesel submarine run aground at x 2233, y -3259: bow up, a list to port, hatch open behind the sail ----------
+const SUB={g:null,x:0,y:0,a:0,pitch:0.045,L:31};
+function subR(u){const P=[[-31,0.25],[-27,1.5],[-20,2.55],[-10,2.8],[12,2.8],[22,2.6],[27.5,2.0],[30.2,1.1],[31,0.2]];if(u<=P[0][0]||u>=P[P.length-1][0])return 0;for(let i=1;i<P.length;i++)if(u<=P[i][0]){const t=(u-P[i-1][0])/(P[i][0]-P[i-1][0]);return P[i-1][1]+(P[i][1]-P[i-1][1])*t}return 0}
+function makeSubmarine(x0,y0){// pick the heading that keeps the whole hull in the deepest water
+  let best=0,bs=-1e9;for(let k=0;k<36;k++){const a=k/36*Math.PI;let mn=1e9;for(let t=-34;t<=34;t+=4)mn=Math.min(mn,-groundAt(x0+Math.cos(a)*t,y0+Math.sin(a)*t));if(mn>bs){bs=mn;best=a}}
+  const a=best;const g=new THREE.Group();const hullM=mat(0x23272a,{roughness:0.72,metalness:0.15}),deckM=mat(0x2c2c2a,{roughness:0.9}),rust=mat(0x5a3a26,{roughness:0.95}),red=mat(0x7a2a22,{roughness:0.8}),wht=mat(0xe6e4dc,{roughness:0.7});
+  const prof=[];for(let u=-31;u<=31.01;u+=1)prof.push(new THREE.Vector2(Math.max(0.001,subR(u)),u));const hg=new THREE.LatheGeometry(prof,28);hg.rotateZ(-Math.PI/2);const hull=new THREE.Mesh(hg,hullM);hull.position.y=-1.6;g.add(hull);
+  // red antifouling showing where the bow lifts out, and rust streaks
+  const bot=new THREE.Mesh(hg.clone(),red);bot.scale.set(1.002,0.6,1.002);bot.position.y=-2.75;g.add(bot);
+  for(let i=0;i<9;i++){const r=bx(0.25+0.3*(i%3),1.1,0.02,rust,-20+i*5.3,-0.2,2.82*(i%2?1:-1));r.rotation.z=0.05*(i%3-1);g.add(r)}
+  // the flat deck casing along the top, with limber holes, and the hatch behind the sail
+  g.add(bx(50,0.42,2.3,deckM,-1,1.25,0));for(let i=0;i<40;i++)for(const z of [-1,1])g.add(bx(0.35,0.12,0.02,mat(0x0e0f10),-24+i*1.2,1.12,z*1.16));
+  const hatch=cyl(0.42,0.42,0.18,hullM,-2,1.55,0,16);g.add(hatch);g.add(cyl(0.34,0.34,0.02,mat(0x050505),-2,1.645,0,16));const lid=cyl(0.44,0.44,0.06,hullM,-2.45,2.0,0,16);lid.rotation.z=1.2;g.add(lid);
+  // the sail (conning tower): streamlined, bridge rail, periscopes and masts, number and a tattered naval ensign
+  const sail=new THREE.Group();const sb=bx(7.5,3.9,2.1,hullM,0,0,0);sail.add(sb);const sf=cyl(1.05,1.05,3.9,hullM,3.75,0,0,16);sf.scale.set(1.2,1,1);sail.add(sf);const sr=cyl(1.05,0.6,3.9,hullM,-3.75,0,0,16);sr.scale.set(1.6,1,1);sail.add(sr);
+  sail.add(bx(8.6,0.08,2.3,deckM,0.2,1.96,0));for(const [px,h] of [[1.2,2.6],[0.2,3.3],[-1,2.2],[-2.2,1.6]])sail.add(cyl(0.11,0.13,h,hullM,px,1.95+h/2,0,8));sail.add(bx(0.8,0.5,0.35,hullM,0.2,3.6,0));
+  sail.position.set(6,3.4,0);g.add(sail);
+  {const c=document.createElement('canvas');c.width=256;c.height=128;const q=c.getContext('2d');q.clearRect(0,0,256,128);q.fillStyle='#e6e4dc';q.font='bold 96px Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('194',128,68);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+    const nm=new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:0.4,roughness:0.7});for(const z of [-1,1]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.2),nm);pl.position.set(6.4,4.0,z*1.07);pl.rotation.y=z>0?0:Math.PI;g.add(pl)}}
+  {const c=document.createElement('canvas');c.width=96;c.height=64;const q=c.getContext('2d');q.fillStyle='#f2f0ea';q.fillRect(0,0,96,64);q.strokeStyle='#1f4fa0';q.lineWidth=10;q.beginPath();q.moveTo(0,0);q.lineTo(96,64);q.moveTo(96,0);q.lineTo(0,64);q.stroke();const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+    const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.8,6,1),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide,roughness:0.9}));const pp=fl.geometry.attributes.position;for(let i=0;i<pp.count;i++)pp.setZ(i,Math.sin(pp.getX(i)*4)*0.08);fl.geometry.computeVertexNormals();fl.position.set(1.85,8.75,0);g.add(fl);g.add(cyl(0.025,0.025,1.4,wht,1.2,8.6,0,6))}
+  // diving planes and the rudder
+  for(const z of [-1,1]){g.add(bx(2.2,0.12,1.6,hullM,24,-0.6,z*3.2));g.add(bx(2.6,0.12,1.8,hullM,-27,-1.4,z*2.0))}g.add(bx(2.2,2.6,0.14,hullM,-29.5,-0.4,0));
+  const pitch=SUB.pitch,roll=0.07;g.rotation.order='YXZ';g.rotation.set(roll,-a,pitch);g.position.set(x0,0.15,y0);scene.add(g);g.updateMatrixWorld(true);
+  const merged=mergeStatic(g);merged.position.set(x0,0.15,y0);merged.rotation.copy(g.rotation);scene.remove(g);scene.add(merged);
+  SUB.g=merged;SUB.x=x0;SUB.y=y0;SUB.a=a;SHIP_OBST.push({x:x0,y:y0,a,L:31.5,W:3.3});
+  const c=Math.cos(a),s=Math.sin(a);POIS.push({kind:'sub',name:tx(['Ubåten','The submarine']),x:x0-2*c,y:y0-2*s,r:1.8})}
+// walking on the submarine: the deck casing, the rounded hull beside it, and the sail as a wall
+function subDeckAt(x,y){if(!SUB.g)return null;const dx=x-SUB.x,dy=y-SUB.y;if(Math.abs(dx)>34||Math.abs(dy)>34)return null;const c=Math.cos(SUB.a),s=Math.sin(SUB.a);const u=dx*c+dy*s,v=-dx*s+dy*c;const r=subR(u);if(Math.abs(v)>=r)return null;
+  const lift=0.15+u*SUB.pitch;if(u>-26&&u<24&&Math.abs(v)<1.15){if(u>1.6&&u<10.6)return 9;return 1.46+lift}const h=-1.6+Math.sqrt(r*r-v*v)+lift;return h>-0.4?h:null}
+// the deck can be walked on: swim up to the side and climb over the rail (rope ladders hang amidships on both sides)
+function shipDeckAt(x,y){if(!SHIP.g)return null;const dx=x-SHIP.x,dy=y-SHIP.y;if(Math.abs(dx)>16||Math.abs(dy)>16)return null;const c=Math.cos(SHIP.a),s=Math.sin(SHIP.a);const u=dx*c+dy*s,v=-dx*s+dy*c;
+  if((u*u)/(12.0*12.0)+(v*v)/(3.05*3.05)>=1)return null;if(u>-8.6&&u<-4.4&&Math.abs(v)<1.3)return 2.56;if(u>0.2&&u<2.8&&Math.abs(v)<1.0)return 1.86;return 1.36}
+// a pirate's chest hidden on the foredeck, 150 kr in old coins and notes, once
+const TREASURE={g:null,lid:null,open:false,t:0};
+function makeTreasure(){if(!SHIP.g)return;const g=new THREE.Group();const oak=mat(0x5a3a1e,{roughness:0.8}),iron=mat(0x2a2a2c,{roughness:0.5,metalness:0.6}),brass=mat(0xc89a3a,{roughness:0.35,metalness:0.8});
+  g.add(bx(0.9,0.42,0.56,oak,0,0.21,0));for(const x of [-0.36,0,0.36])g.add(bx(0.05,0.44,0.58,iron,x,0.21,0));
+  const lid=new THREE.Group();const lg=new THREE.CylinderGeometry(0.28,0.28,0.9,14,1,false,0,Math.PI);lg.rotateZ(Math.PI/2);lg.rotateX(Math.PI/2);lg.scale(1,0.55,1);const lm=new THREE.Mesh(lg,oak);lm.position.set(0,0,0.28);lid.add(lm);
+  for(const x of [-0.36,0,0.36]){const b=new THREE.Mesh(new THREE.TorusGeometry(0.285,0.018,4,12,Math.PI),iron);b.rotation.y=Math.PI/2;b.scale.set(1,0.55,1);b.position.set(x,0,0.28);lid.add(b)}
+  lid.add(bx(0.1,0.12,0.03,brass,0,-0.04,0.575));lid.position.set(0,0.42,-0.28);g.add(lid);
+  const gold=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.06,0.48),new THREE.MeshStandardMaterial({color:0xe8b840,emissive:0xd89a20,emissiveIntensity:0.55,roughness:0.3,metalness:0.9}));gold.position.y=0.38;g.add(gold);
+  const glow=new THREE.PointLight(0xffc860,0.0,4,2);glow.position.set(0,0.7,0);g.add(glow);
+  g.position.set(7.4,1.36,0.4);g.rotation.y=0.25;g.traverse(o=>{if(o.isMesh)o.castShadow=true});SHIP.g.add(g);TREASURE.g=g;TREASURE.lid=lid;TREASURE.glow=glow;
+  const c=Math.cos(SHIP.a),s=Math.sin(SHIP.a);POIS.push({kind:'treasure',name:tx(['Kistan','The chest']),x:SHIP.x+7.4*c-0.4*s,y:SHIP.y+7.4*s+0.4*c,r:1.7})}
+function openTreasure(p){if(TREASURE.open)return;TREASURE.open=true;p.r=0;S.money+=150;S.treasure=true;blip(880,0.12);setTimeout(()=>blip(1320,0.1),120);
+  toast(tr('Piratskatt!','Pirate treasure!'),tr('Locket knarrar upp. Under en gammal sjökarta ligger mynt och sedlar: 150 kr. Någon har skrivit "Hoppet 1894" på insidan av locket.','The lid creaks open. Under an old sea chart lie coins and notes: 150 kr. Someone has written "Hoppet 1894" inside the lid.'),'#e8b840')}
+function updateTreasure(dt){if(!TREASURE.g)return;const near=Math.hypot(P.x-SHIP.x,P.y-SHIP.y)<40;if(TREASURE.open){TREASURE.t=Math.min(1,TREASURE.t+dt*1.5);TREASURE.lid.rotation.x=-1.9*(1-Math.pow(1-TREASURE.t,3));TREASURE.glow.intensity=near?1.4*(0.85+0.15*Math.sin(CLOCK.t*3)):0}else TREASURE.glow.intensity=0}
 function updateShip(){if(!SHIP.g)return;const t=CLOCK.t;SHIP.g.position.y=Math.sin(t*0.6)*0.05;SHIP.g.rotation.z=Math.sin(t*0.45)*0.012;SHIP.g.rotation.x=Math.sin(t*0.37+1)*0.006}
 const VEGA={x:3575,y:1088,smoke:[],sx:0,sy:0,sh:0};
 function makeVega(){const b=BLD.find(q=>Math.hypot(q.cx-VEGA.x,q.cy-VEGA.y)<4);if(!b)return;const o=obbOf(b.pts,b.n);if(!o)return;const st=styleOf(b);
@@ -435,6 +534,41 @@ function makeTurret(H){const g=new THREE.Group();const cream=new THREE.MeshStand
   const sp=new THREE.Mesh(new THREE.ConeGeometry(R*1.18,7.5,8),slate);sp.position.y=H+3.2+3.75;g.add(sp);
   const fin=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1.6,6),slate);fin.position.y=H+3.2+7.5+0.6;g.add(fin);const ball=new THREE.Mesh(new THREE.SphereGeometry(0.18,8,6),new THREE.MeshStandardMaterial({color:0xb08a3a,metalness:0.7,roughness:0.35}));ball.position.y=H+3.2+7.5+0.4;g.add(ball);
   return g}
+// ---------- a football on the pitch: run (or drive) into it and it flies off; a goal gets a cheer ----------
+const BALL={m:null,x:0,y:0,h:0,vx:0,vy:0,vh:0,f:null,cool:0,goalT:0};const _bq=new THREE.Quaternion(),_bax=new THREE.Vector3();
+function ballTex(){const W=256,H=128,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const im=x.createImageData(W,H);const C=[[0,0,1],[0,0,-1]];const t=Math.atan(0.5);
+  for(let k=0;k<5;k++){const a1=k*72*Math.PI/180,a2=(k*72+36)*Math.PI/180;C.push([Math.cos(t)*Math.cos(a1),Math.cos(t)*Math.sin(a1),Math.sin(t)]);C.push([Math.cos(t)*Math.cos(a2),Math.cos(t)*Math.sin(a2),-Math.sin(t)])}
+  for(let j=0;j<H;j++){const la=Math.PI/2-j/H*Math.PI;for(let i=0;i<W;i++){const lo=i/W*TAU;const p=[Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)];let blk=false,seam=false;
+    for(const q of C){const d=p[0]*q[0]+p[1]*q[1]+p[2]*q[2];if(d<0.8)continue;const ang=Math.acos(Math.min(1,d));// pentagon edge in the tangent plane
+      const up=Math.abs(q[2])>0.9?[1,0,0]:[0,0,1];const e1=[up[1]*q[2]-up[2]*q[1],up[2]*q[0]-up[0]*q[2],up[0]*q[1]-up[1]*q[0]];const l1=Math.hypot(...e1);const e2=[q[1]*e1[2]-q[2]*e1[1],q[2]*e1[0]-q[0]*e1[2],q[0]*e1[1]-q[1]*e1[0]];
+      const phi=Math.atan2((p[0]*e2[0]+p[1]*e2[1]+p[2]*e2[2])/l1,(p[0]*e1[0]+p[1]*e1[1]+p[2]*e1[2])/l1);const sec=TAU/5;const r=0.36*Math.cos(Math.PI/5)/Math.cos(((phi%sec)+sec)%sec-Math.PI/5);if(ang<r)blk=true;else if(ang<r*1.04+0.012)seam=true}
+    const o=(j*W+i)*4;const v=blk?26:seam?150:244;im.data[o]=im.data[o+1]=im.data[o+2]=v;im.data[o+3]=255}}
+  x.putImageData(im,0,0);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;return tx}
+function makeBall(f){const m=new THREE.Mesh(new THREE.SphereGeometry(0.11,22,16),new THREE.MeshStandardMaterial({map:ballTex(),roughness:0.45}));m.castShadow=true;scene.add(m);BALL.m=m;BALL.f=f;resetBall()}
+function resetBall(){const f=BALL.f;BALL.x=f.x;BALL.y=f.y;BALL.h=surfAt(f.x,f.y,f.h+1)+0.11;BALL.vx=BALL.vy=BALL.vh=0;BALL.goalT=0}
+function kickThump(hard){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(hard?150:120,t);o.frequency.exponentialRampToValueAtTime(55,t+0.12);g.gain.setValueAtTime(hard?0.22:0.14,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.2)}
+function updateBall(dt){const B=BALL;if(!B.m)return;const pd=Math.hypot(P.x-B.x,P.y-B.y),moving=Math.hypot(B.vx,B.vy)>0.02||B.vh!==0;
+  if(pd>250&&!moving){B.m.visible=pd<700;if(pd>400&&Math.hypot(B.x-B.f.x,B.y-B.f.y)>2)resetBall();return}B.m.visible=true;
+  if(B.goalT>0){B.goalT-=dt;if(B.goalT<=0)resetBall()}
+  // a kick: whatever you are on (or in) touches the ball while moving; mostly straight ahead, a little off the point of contact
+  B.cool-=dt;const pr=P.mode==='foot'?0.4:P.mode==='car'?(P.veh&&P.veh.big?2.6:1.5):P.mode==='swim'?0.5:P.mode==='boat'?1.8:0.7;const dx=B.x-P.x,dy=B.y-P.y,d=Math.hypot(dx,dy),ps=Math.abs(P.spd);
+  if(d<pr+0.11&&B.h<P.h+1.1){if(ps>0.35&&B.cool<=0){const ca=Math.cos(P.a)*Math.sign(P.spd),sa=Math.sin(P.a)*Math.sign(P.spd);const nx=d>1e-3?dx/d:ca,ny=d>1e-3?dy/d:sa;let kx=ca*0.75+nx*0.25,ky=sa*0.75+ny*0.25;const kl=Math.hypot(kx,ky)||1;kx/=kl;ky/=kl;
+      const run=P.mode==='foot'&&keys.shift;const sp=P.mode==='foot'?ps*(run?1.7:1.5)+(run?5:2.5):ps*1.25+2;B.vx=kx*sp;B.vy=ky*sp;B.vh=P.mode==='foot'?(run?2.2+Math.random()*2.2:0.8+Math.random()*0.8):1.5+Math.random();B.cool=0.3;kickThump(run||P.mode!=='foot')}
+    else if(d>1e-3){B.x=P.x+dx/d*(pr+0.115);B.y=P.y+dy/d*(pr+0.115)}}
+  // flight, bounce and roll; it floats if it ends up in the water
+  const gnd=groundAt(B.x,B.y),wet=gnd<-0.05;const floor=(wet?0.02:surfAt(B.x,B.y,B.h))+0.11;B.vh-=9.8*dt;B.h+=B.vh*dt;
+  if(B.h<=floor){B.h=floor;if(B.vh<-1.2&&!wet)B.vh=-B.vh*0.55;else B.vh=0}
+  const onG=B.h<=floor+0.01,sp0=Math.hypot(B.vx,B.vy);if(onG){const k=Math.max(0,1-(wet?1.6:0.75)*dt)-(!wet?Math.min(0.02,0.25*dt/Math.max(0.3,sp0)):0);B.vx*=Math.max(0,k);B.vy*=Math.max(0,k)}else{B.vx*=1-0.04*dt;B.vy*=1-0.04*dt}
+  if(Math.hypot(B.vx,B.vy)<0.03&&onG){B.vx=B.vy=0}
+  const nx=B.x+B.vx*dt,ny=B.y+B.vy*dt;if(buildingAt(nx,ny,0.11)||surfAt(nx,ny,B.h)>B.h+0.3){B.vx*=-0.45;B.vy*=-0.45}else{
+    // the goals: in between the posts and under the bar is a goal; the net stops it
+    const f=B.f,ca=Math.cos(f.a),sa=Math.sin(f.a);const u0=(B.x-f.x)*ca+(B.y-f.y)*sa,u1=(nx-f.x)*ca+(ny-f.y)*sa,v1=-(nx-f.x)*sa+(ny-f.y)*ca,hh=B.h-f.h;const gl=f.L/2;
+    if(Math.abs(u1)>gl&&Math.abs(u1)<gl+2.2&&Math.abs(v1)<3.75&&hh<2.5){if(Math.abs(u0)<=gl&&B.goalT<=0&&Math.abs(v1)<3.6&&hh<2.4){B.goalT=3.5;toast(tr('MÅÅÅL!','GOAL!'),tr('Bollen rasslar i nätet. Läktaren är tom, men någonstans jublar Ravelli.','The ball rattles into the net. The stands are empty, but somewhere Ravelli is cheering.'),'#ffe81a');blip(660,0.15);setTimeout(()=>blip(990,0.2),160)}
+      if(Math.abs(u1)>gl+1.7){B.vx*=-0.2;B.vy*=-0.2}else{B.x=nx;B.y=ny}}
+    else{B.x=nx;B.y=ny}}
+  const v=Math.hypot(B.vx,B.vy);if(v>0.01){_bax.set(B.vy,0,-B.vx).normalize();_bq.setFromAxisAngle(_bax,v*dt/0.11);B.m.quaternion.premultiply(_bq)}
+  B.m.position.set(B.x,B.h,B.y)}
+let NET_TEX=null;function netTex(){if(!NET_TEX){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.clearRect(0,0,32,32);x.strokeStyle='rgba(250,250,250,1)';x.lineWidth=3;x.strokeRect(1.5,1.5,29,29);NET_TEX=c}const t=new THREE.CanvasTexture(NET_TEX);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
 // a football pitch: chalk lines, two goals with nets, and a bench on the side
 function makePitch(L,W){const g=new THREE.Group();const chalk=new THREE.MeshStandardMaterial({color:0xf4f4ee,roughness:0.9}),post=new THREE.MeshStandardMaterial({color:0xf8f8f8,roughness:0.5}),net=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.9,transparent:true,opacity:0.35,side:THREE.DoubleSide,depthWrite:false});
   const lw=0.12,Y=0.03;const ln=(x0,z0,x1,z1)=>{const L2=Math.hypot(x1-x0,z1-z0);const m=new THREE.Mesh(new THREE.BoxGeometry(L2+lw,0.02,lw),chalk);m.position.set((x0+x1)/2,Y,(z0+z1)/2);m.rotation.y=-Math.atan2(z1-z0,x1-x0);g.add(m)};
@@ -446,9 +580,14 @@ function makePitch(L,W){const g=new THREE.Group();const chalk=new THREE.MeshStan
     const ps=spot.clone();ps.position.x=gx-sd*10;g.add(ps);
     const gw=7.32/2,gh=2.44,dep=1.8;for(const z of [-gw,gw]){const p1=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,gh,8),post);p1.position.set(gx,gh/2,z);g.add(p1)}
     const bar=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,gw*2,8),post);bar.rotation.x=Math.PI/2;bar.position.set(gx,gh,0);g.add(bar);
-    const back=new THREE.Mesh(new THREE.PlaneGeometry(gw*2,gh*0.8),net);back.position.set(gx+sd*dep,gh*0.4,0);back.rotation.y=Math.PI/2;g.add(back);
-    const top=new THREE.Mesh(new THREE.PlaneGeometry(dep,gw*2),net);top.rotation.x=-Math.PI/2;top.rotation.z=0;top.position.set(gx+sd*dep/2,gh*0.9,0);top.rotation.set(-Math.PI/2+sd*0.12,0,0);g.add(top);
-    for(const z of [-gw,gw]){const sdn=new THREE.Mesh(new THREE.PlaneGeometry(dep,gh),net);sdn.position.set(gx+sd*dep/2,gh/2,z);g.add(sdn)}}
+    // the net: a knotted mesh texture on the back, the sides (high at the crossbar, lower at the back) and a top that slopes straight back from the crossbar
+    const bh=gh*0.8,netM=(w,h)=>{const m=new THREE.MeshStandardMaterial({map:netTex(),transparent:true,alphaTest:0.25,side:THREE.DoubleSide,roughness:0.9,depthWrite:false});m.map.repeat.set(w/0.12,h/0.12);return m};
+    const back=new THREE.Mesh(new THREE.PlaneGeometry(gw*2,bh),netM(gw*2,bh));back.position.set(gx+sd*dep,bh/2,0);back.rotation.y=Math.PI/2;g.add(back);
+    const tl=Math.hypot(dep,gh-bh);const top=new THREE.Mesh(new THREE.PlaneGeometry(tl,gw*2),netM(tl,gw*2));top.rotation.set(-Math.PI/2,0,-sd*Math.atan2(gh-bh,dep),'ZXY');top.position.set(gx+sd*dep/2,(gh+bh)/2,0);g.add(top);
+    for(const z of [-gw,gw]){const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(sd*dep,0);sh.lineTo(sd*dep,bh);sh.lineTo(0,gh);sh.closePath();const sg=new THREE.ShapeGeometry(sh);const m=netM(1,1);m.map.repeat.set(1/0.12,1/0.12);const sdn=new THREE.Mesh(sg,m);sdn.position.set(gx,0,z);g.add(sdn)}
+    // the frame that holds the net out: back posts, back bar, top rods and ground bars
+    const fr=new THREE.MeshStandardMaterial({color:0xd8d8d8,roughness:0.5,metalness:0.3});const rod=(a,b)=>{const d=new THREE.Vector3().subVectors(b,a);const m=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,d.length(),6),fr);m.position.copy(a).add(b).multiplyScalar(0.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(m)};
+    const V=(x,y,z)=>new THREE.Vector3(x,y,z);for(const z of [-gw,gw]){rod(V(gx+sd*dep,0,z),V(gx+sd*dep,bh,z));rod(V(gx,gh,z),V(gx+sd*dep,bh,z));rod(V(gx,0.02,z),V(gx+sd*dep,0.02,z))}rod(V(gx+sd*dep,bh,-gw),V(gx+sd*dep,bh,gw));rod(V(gx+sd*dep,0.02,-gw),V(gx+sd*dep,0.02,gw))}
   const wood=new THREE.MeshStandardMaterial({color:0x8a6a48,roughness:0.9});const bench=new THREE.Group();bench.add(bx(3,0.08,0.4,wood,0,0.45,0));bench.add(bx(3,0.4,0.06,wood,0,0.75,0.2));for(const x of [-1.3,1.3])bench.add(bx(0.08,0.45,0.4,wood,x,0.22,0));bench.position.set(0,0,W/2+3);g.add(bench);
   return g}
 // ---------- Vaxholms kastell: granite ramparts, the courtyard ranges, the keep and its round tower ----------
@@ -508,3 +647,46 @@ function mergeStatic(root){root.updateMatrixWorld(true);const inv=new THREE.Matr
     const mm=new THREE.Mesh(geo,m);mm.castShadow=true;mm.receiveShadow=true;out.add(mm)}
   for(const o of keep){const w=o.clone();w.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld).multiply(new THREE.Matrix4().copy(o.matrix).invert()));out.add(w)}
   return out}
+// ================= Badholmen: the islet off the west side of Vaxön, with a summer bar, coloured lights and party music =================
+// Badholmen is the islet at x 874, y 384 (Jonas): cocktails in the white house, a BADHOLMEN sign on the red house's wall facing Kastellet
+const BADH={x:874,y:384,bld:null,cx:874,cy:384,lights:null,kast:{x:500,y:40}};
+function makeBadholmen(){if(BADH.x==null)return;BADH.cx=BADH.x;BADH.cy=BADH.y;const ci=c=>Math.floor((c-REG.x0)/CS),cj=c=>Math.floor((c-REG.y0)/CS);let k0=-1;
+  for(let r=0;r<12&&k0<0;r++)for(let a=-r;a<=r&&k0<0;a++)for(let b=-r;b<=r;b++){const k=(cj(BADH.y)+b)*CW+ci(BADH.x)+a;if(COV[k]){k0=k;break}}
+  const cells=new Set();if(k0>=0){const q=[k0];cells.add(k0);while(q.length&&cells.size<3000){const k=q.pop();for(const d of [1,-1,CW,-CW]){const n=k+d;if(cells.has(n)||!COV[n])continue;cells.add(n);q.push(n)}}}
+  let sx=0,sy=0;for(const k of cells){sx+=REG.x0+(k%CW+0.5)*CS;sy+=REG.y0+(((k/CW)|0)+0.5)*CS}if(cells.size&&cells.size<3000){BADH.cx=sx/cells.size;BADH.cy=sy/cells.size}
+  const onIs=(x,y)=>cells.size<3000?cells.has(cj(y)*CW+ci(x)):Math.hypot(x-BADH.x,y-BADH.y)<45;
+  const isB=BLD.filter(b=>Math.hypot(b.cx-BADH.cx,b.cy-BADH.cy)<90&&onIs(b.cx,b.cy)).map(b=>({b,st:styleOf(b)}));BADH.list=isB.map(o=>[Math.round(o.b.cx),Math.round(o.b.cy),Math.round(o.b.area),o.st.wall,o.st.kind]);
+  const big=o=>o.st.kind!=='shed'&&o.st.kind!=='skip';let wh=null,rd=null;for(const o of isB){if(!big(o))continue;if(/white|cream/.test(o.st.wall)&&(!wh||o.b.area>wh.b.area))wh=o;if(/falu|brick|salmon|pink/.test(o.st.wall)&&(!rd||o.b.area>rd.b.area))rd=o}
+  if(!wh)for(const o of isB)if(big(o)&&o!==rd&&(!wh||o.b.area>wh.b.area))wh=o;if(!rd)for(const o of isB)if(o!==wh&&(!rd||o.b.area>rd.b.area))rd=o;
+  const best=wh?wh.b:null;BADH.bld=best;BADH.red=rd?rd.b:null;if(rd)try{badholmenSign(rd.b,rd.st)}catch(e){console.error('badholmen sign',e)}
+  // the bar's door: walk out from the house towards the middle of the islet until clear of the walls
+  let px=BADH.cx,py=BADH.cy;if(best){let dx=BADH.cx-best.cx,dy=BADH.cy-best.cy,L=Math.hypot(dx,dy);if(L<2&&BADH.red){dx=best.cx-BADH.red.cx;dy=best.cy-BADH.red.cy;L=Math.hypot(dx,dy)}if(L<0.5){dx=1;dy=0;L=1}dx/=L;dy/=L;let t=0;while(buildingAt(best.cx+dx*t,best.cy+dy*t,0.5)&&t<40)t+=0.5;px=best.cx+dx*(t+1.5);py=best.cy+dy*(t+1.5)}
+  POIS.push({kind:'badbar',name:'Badholmen',x:px,y:py,r:7});BADH.px=px;BADH.py=py;
+  // strings of coloured bulbs from the eaves out to four poles, a little dance floor of deck boards in front
+  const g=new THREE.Group();const COLS=[0xff3050,0xffd030,0x30e070,0x3090ff,0xff60e0,0xff8a20];const bulbs=[];const pole=mat(0x6a5a48,{roughness:0.9});
+  const eh=best?Math.max(2.6,Math.min(6,(best.height||best.levels*3||4)*0.8)):3;const hx=best?best.cx:BADH.cx,hy=best?best.cy:BADH.cy;const rr=best?Math.sqrt(best.area)*0.55:3;
+  for(let i=0;i<4;i++){const a=Math.atan2(py-hy,px-hx)+(i-1.5)*0.55;let L=rr+7;let x=hx+Math.cos(a)*L,y=hy+Math.sin(a)*L;for(let k=0;k<10&&(!onIs(x,y)||groundAt(x,y)<0.2||buildingAt(x,y,0.6));k++){L-=1.2;x=hx+Math.cos(a)*L;y=hy+Math.sin(a)*L}
+    const gh=groundAt(x,y);const pm=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.07,3.2,6),pole);pm.position.set(x,gh+1.6,y);pm.castShadow=true;g.add(pm);
+    const ax=hx+Math.cos(a)*(rr*0.85),ay=hy+Math.sin(a)*(rr*0.85),ah=groundAt(hx,hy)+eh;const bh=gh+3.15;const n=14;
+    for(let j=0;j<=n;j++){const t=j/n;bulbs.push([lerp(ax,x,t),lerp(ah,bh,t)-Math.sin(Math.PI*t)*0.55,lerp(ay,y,t),COLS[(i*3+j)%COLS.length]])}
+    if(i<3){const a2=Math.atan2(py-hy,px-hx)+(i-0.5)*0.55;const x2=hx+Math.cos(a2)*(rr+7),y2=hy+Math.sin(a2)*(rr+7);for(let j=1;j<10;j++){const t=j/10;bulbs.push([lerp(x,x2,t),bh-Math.sin(Math.PI*t)*0.4,lerp(y,y2,t),COLS[(i+j)%COLS.length]])}}}
+  const bm=new THREE.InstancedMesh(new THREE.SphereGeometry(0.07,8,6),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),bulbs.length);const M4=new THREE.Matrix4(),C=new THREE.Color();
+  bulbs.forEach((b,i)=>{M4.makeTranslation(b[0],b[1],b[2]);bm.setMatrixAt(i,M4);C.setHex(b[3]);bm.setColorAt(i,C)});bm.frustumCulled=false;g.add(bm);
+  const wire=[];for(let i=1;i<bulbs.length;i++){const a=bulbs[i-1],b=bulbs[i];if(Math.hypot(a[0]-b[0],a[2]-b[2])<3)wire.push(a[0],a[1]+0.06,a[2],b[0],b[1]+0.06,b[2])}
+  const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wire,3));g.add(new THREE.LineSegments(wg,new THREE.LineBasicMaterial({color:0x222222})));
+  scene.add(g);BADH.lights=bm;BADH.g=g;BADH.base=bulbs.map(b=>b[3])}
+// a painted board on the wall of the red house that faces Kastellet
+function badholmenSign(b,st){const n=b.n,P2=b.pts;let bestE=null;const kx=BADH.kast.x-b.cx,ky=BADH.kast.y-b.cy,kl=Math.hypot(kx,ky);
+  for(let i=0;i<n;i++){const j=(i+1)%n;const ax=P2[2*i],ay=P2[2*i+1],bx=P2[2*j],by=P2[2*j+1];const L=Math.hypot(bx-ax,by-ay);if(L<2)continue;let nx=(by-ay)/L,ny=-(bx-ax)/L;const mx=(ax+bx)/2,my=(ay+by)/2;if(buildingAt(mx+nx*0.6,my+ny*0.6,0)===b){nx=-nx;ny=-ny}
+    const sc=(nx*kx+ny*ky)/kl*Math.min(1,L/5);if(!bestE||sc>bestE.sc)bestE={sc,mx,my,nx,ny,L}}
+  if(!bestE)return;const W=Math.min(4.6,bestE.L*0.72),H=W*0.2;const cv=document.createElement('canvas');cv.width=1024;cv.height=Math.round(1024*H/W);const c=cv.getContext('2d');
+  c.fillStyle='#f4f1e8';c.fillRect(0,0,cv.width,cv.height);c.strokeStyle='#1c3a6e';c.lineWidth=14;c.strokeRect(10,10,cv.width-20,cv.height-20);c.fillStyle='#1c3a6e';c.textAlign='center';c.textBaseline='middle';c.font=`bold ${Math.round(cv.height*0.62)}px Georgia,serif`;
+  c.save();c.translate(cv.width/2,cv.height/2+4);c.scale(1.18,1);c.fillText('BADHOLMEN',0,0);c.restore();const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+  const f0=b.floor0!=null?b.floor0:groundAt(b.cx,b.cy)+0.4;const y=f0+Math.max(1.9,Math.min(st.wallH-0.5,st.wallH*0.72));
+  const g=new THREE.Group();const bd=new THREE.Mesh(new THREE.BoxGeometry(W+0.1,H+0.1,0.05),mat(0x1c3a6e,{roughness:0.6}));g.add(bd);const fc=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshStandardMaterial({map:t,roughness:0.7}));fc.position.z=0.03;g.add(fc);
+  g.position.set(bestE.mx+bestE.nx*0.09,y,bestE.my+bestE.ny*0.09);g.rotation.y=Math.atan2(bestE.nx,bestE.ny);scene.add(g);BADH.sign={x:g.position.x,y:g.position.z,h:y,nx:bestE.nx,ny:bestE.ny,W}}
+function updateBadholmen(){if(!BADH.lights)return;const d=Math.hypot(P.x-BADH.cx,P.y-BADH.cy);BADH.g.visible=d<700;if(d>350)return;
+  // the bulbs chase round in time with the music
+  const t=CLOCK.t,beat=Math.floor(t*126/60),C=new THREE.Color();const bm=BADH.lights,n=BADH.base.length;
+  for(let i=0;i<n;i++){const on=((i+beat)%3)!==0;C.setHex(BADH.base[(i+(beat>>2))%n]).multiplyScalar(on?1:0.25);bm.setColorAt(i,C)}bm.instanceColor.needsUpdate=true}
+function partyLevel(){if(!BADH.lights)return 0;const d=Math.hypot(P.x-BADH.cx,P.y-BADH.cy);return d>175?0:0.95*(1-sstep(28,175,d))}
