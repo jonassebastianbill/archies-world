@@ -295,9 +295,23 @@ function makeGlasshouse(){const g=new THREE.Group();const fr=mat(0xeeeeea,{rough
   for(const z of [-W/2,W/2])g.add(bx(L,0.05,0.05,fr,0,H,z));g.add(bx(L,0.06,0.06,fr,0,H+P,0));
   for(const x of [-L/2,L/2])for(const s of [-1,1]){const b=bx(0.05,sl,0.05,fr,x,H+P/2,s*W/4);b.rotation.x=-s*(Math.PI/2-an);g.add(b)}
   return g}
+// Oskar-Fredriksborg: granite scarp wall along the fort outline and three round concrete gun pits
+function makeRindoFort(){const g=new THREE.Group();if(!RINDO_O)return g;const tex=graniteTex();tex.repeat.set(1,1);
+  const st=new THREE.MeshStandardMaterial({map:tex,color:0xd8d4cc,roughness:0.93});const con=mat(0x9a9890,{roughness:0.9}),dk=mat(0x3a3a38,{roughness:0.9}),gun=mat(0x2e3230,{roughness:0.5,metalness:0.5});
+  const P=RINDO_O,n=P.length/2-1;
+  for(let i=0;i<n;i++){const ax=P[2*i],ay=P[2*i+1],bx2=P[2*i+2],by=P[2*i+3];const L=Math.hypot(bx2-ax,by-ay);if(L<0.5)continue;const segs=Math.max(1,Math.ceil(L/6));
+    for(let s2=0;s2<segs;s2++){const t0=s2/segs,t1=(s2+1)/segs,x0=ax+(bx2-ax)*t0,y0=ay+(by-ay)*t0,x1=ax+(bx2-ax)*t1,y1=ay+(by-ay)*t1;const l=Math.hypot(x1-x0,y1-y0);
+      const g0=Math.min(groundAt(x0,y0),groundAt(x1,y1)),g1=Math.max(groundAt(x0,y0),groundAt(x1,y1));const H=g1-g0+2.6;
+      const w=bx(l+0.9,H,1.1,st,(x0+x1)/2,g0-0.4+H/2,(y0+y1)/2);w.rotation.y=-Math.atan2(y1-y0,x1-x0);g.add(w)}}
+  for(const [x,y] of [[4753.6,453.8],[4777.6,451.9],[4798,448.2]]){const h=groundAt(x,y);
+    const ring=new THREE.Mesh(new THREE.CylinderGeometry(4,4.2,1.1,24,1,true),con);ring.material.side=THREE.DoubleSide;ring.position.set(x,h+0.45,y);g.add(ring);
+    const fl=new THREE.Mesh(new THREE.CircleGeometry(3.95,24),dk);fl.rotation.x=-Math.PI/2;fl.position.set(x,h+0.05,y);g.add(fl);
+    g.add(cyl(0.9,1.1,0.8,con,x,h+0.45,y,12));const b=cyl(0.14,0.18,4.2,gun,x,h+1.0,y-2.0,10);b.rotation.x=Math.PI/2-0.12;g.add(b)}
+  return g}
 function placeFrame(g,c,pts){const ca=Math.cos(c.a),sa=Math.sin(c.a);let gmin=1e9;for(const [u,v] of pts)gmin=Math.min(gmin,groundAt(c.x+u*ca-v*sa,c.y+u*sa+v*ca));g.position.set(c.x,gmin,c.y);g.rotation.y=-c.a;scene.add(mergeStatic(g))}
 function addCustomPlaces(){
   try{placeFrame(makePoolCover(),{x:1265.3,y:-754.8,a:1.03},[[-8.5,-3.5],[8.5,-3.5],[8.5,3.5],[-8.5,3.5],[0,0]]);placeFrame(makeGlasshouse(),{x:1254.1,y:-765.6,a:1.0},[[-1.5,-1.2],[1.5,-1.2],[1.5,1.2],[-1.5,1.2]])}catch(e){console.error('pool',e)}
+  try{scene.add(mergeStatic(makeRindoFort()))}catch(e){console.error('rindo fort',e)}
   // Jonas's two gambrel houses and the fruit trees along the drive
   try{addJonasHouses()}catch(e){console.error('jonas houses',e)}
   { const rd=ROADS.find(r=>r.priv);if(rd){const p=rd.pts;const rnd=mulberry32(41);let acc=0;const orch=new THREE.Group();for(let i=0;i+3<p.length;i+=2){const dx=p[i+2]-p[i],dy=p[i+3]-p[i+1],L=Math.hypot(dx,dy);for(let s=3;s<L;s+=6.5){acc++;if(acc<3)continue;const x=p[i]+dx*s/L,y=p[i+1]+dy*s/L;
@@ -322,7 +336,7 @@ function addCustomPlaces(){
   // Vaxholms kastell
   scene.add(mergeStatic(makeFortress()));
   // football pitch(es)
-  for(const f of FIELDS){const pg=makePitch(f.L,f.W);pg.position.set(f.x,f.h,f.y);pg.rotation.y=-f.a;scene.add(pg)}
+  for(const f of FIELDS){if(f.kind)continue;const pg=makePitch(f.L,f.W);pg.position.set(f.x,f.h,f.y);pg.rotation.y=-f.a;scene.add(pg)}
   try{if(FIELDS[0])makeBall(FIELDS[0])}catch(e){console.error('ball',e)}
   // Söderhamnen quay and the Waxholms Hotell turret on its harbour corner
   scene.add(mergeStatic(makeQuay()));
@@ -339,7 +353,7 @@ function addCustomPlaces(){
   try{makeChinese()}catch(e){console.error('chinese',e)}
   try{makeShopfronts()}catch(e){console.error('shopfronts',e)}
   try{makeRifleSheds()}catch(e){console.error('rifle sheds',e)}
-  { const tx=272.6,ty=66.4;const h=BLD.find(b=>Math.hypot(b.cx-245,b.cy-52)<5);const H=h?styleOf(h).wallH:8.75;const t=makeTurret(H+0.4);t.position.set(tx,groundAt(tx,ty)-0.3,ty);scene.add(mergeStatic(t))}
+  // (the hotel and its tower are built whole in u_extra.js since v24)
 }
 // Söderhamnen quay: a granite wall traced along the waterline, with a flat cap and iron bollards
 function makeQuay(){const X0=118,X1=305,Y0=-8,Y1=142,G=2.5,ISO=-0.25,TOP=1.45,BOT=-2.2,CAP=2.4;const nx=Math.round((X1-X0)/G),ny=Math.round((Y1-Y0)/G);const v=[];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)v.push(groundAt(X0+i*G,Y0+j*G));
@@ -402,8 +416,7 @@ function addGardens(){const CHS=700;const chunks=new Map();const ch=(x,y)=>{cons
   const inst=(geo,mat,list,fn,colFn)=>{if(!list.length)return null;const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((it,i)=>{fn(it);m4.compose(pv,q,sv);im.setMatrixAt(i,m4);if(colFn){colFn(it,i);im.setColorAt(i,col)}});im.castShadow=true;im.receiveShadow=true;im.computeBoundingSphere();return im};
   for(const C of chunks.values()){const g=new THREE.Group();const add=o=>{if(o)g.add(o)};
     add(inst(unit,Mh,C.hedge,([x,y,a,L,h,w])=>{pv.set(x,groundAt(x,y)+h/2-0.05,y);q.setFromEuler(e.set(0,a,0));sv.set(L,h,w)},(it,i)=>col.setRGB(0.03+hash2(i,1,2)*0.015,0.085+hash2(i,2,2)*0.03,0.018)));
-    add(inst(trunkG,Mt,C.trunk,([x,y,sc])=>{pv.set(x,groundAt(x,y)+0.8*sc,y);q.identity();sv.set(0.2*sc,1.6*sc,0.2*sc)}));
-    add(inst(crownG,Mc,C.crown,([x,y,sc,k])=>{pv.set(x,groundAt(x,y)+(k?2.9:2.3)*sc,y);q.setFromEuler(e.set(0,x*0.7,0));sv.set(1.5*sc,1.15*sc,1.5*sc)},(it,i)=>{const h=hash2(i,5,7);col.setRGB(0.06+h*0.03,0.15+h*0.06,0.03)}));
+    appleInst(C.trunk,add);
     add(inst(crownG,Mc,C.lilac,([x,y,sc])=>{pv.set(x,groundAt(x,y)+1.3*sc,y);q.setFromEuler(e.set(0,x,0));sv.set(1.3*sc,1.5*sc,1.3*sc)},(it,i)=>{const h=hash2(i,8,3);col.setRGB(0.06+h*0.02,0.13+h*0.04,0.04)}));
     add(inst(poleG,Mp,C.pole,([x,y])=>{pv.set(x,groundAt(x,y)+4,y);q.identity();sv.set(1,8,1)}));
     add(inst(penG,Mpen,C.pen,([x,y,a])=>{pv.set(x,groundAt(x,y)+7.95,y);q.setFromEuler(e.set(0,a,0));sv.set(1,1,1)}));
@@ -693,7 +706,7 @@ function mergeStatic(root){root.updateMatrixWorld(true);const inv=new THREE.Matr
   for(const [m,gs] of byMat){let n=0;for(const g of gs)n+=g.attributes.position.count;const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let o3=0,o2=0;
     for(const g of gs){P.set(g.attributes.position.array,o3);N.set(g.attributes.normal.array,o3);U.set(g.attributes.uv.array,o2);o3+=g.attributes.position.count*3;o2+=g.attributes.position.count*2}
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('normal',new THREE.BufferAttribute(N,3));geo.setAttribute('uv',new THREE.BufferAttribute(U,2));geo.computeBoundingSphere();
-    const mm=new THREE.Mesh(geo,m);mm.castShadow=true;mm.receiveShadow=true;out.add(mm)}
+    const mm=new THREE.Mesh(geo,m);mm.castShadow=true;mm.receiveShadow=true;if(m.userData.ro!=null){mm.renderOrder=m.userData.ro;mm.castShadow=false}out.add(mm)}
   for(const o of keep){const w=o.clone();w.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld).multiply(new THREE.Matrix4().copy(o.matrix).invert()));out.add(w)}
   return out}
 // ================= Badholmen: the islet off the west side of Vaxön, with a summer bar, coloured lights and party music =================

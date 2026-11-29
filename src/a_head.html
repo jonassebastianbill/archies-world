@@ -1,4 +1,4 @@
-<title>LazyBoy's World</title>
+<title>Lazyboy's Seaworld</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=Rubik+Mono+One&display=swap">
 <style>
@@ -57,7 +57,8 @@ body{background:var(--mist);color:var(--tt-white);font-family:var(--font-tt);fon
 #menu p{margin:4px 12px;color:var(--tt-white)}
 #menu .sub{color:var(--tt-cyan)}
 #menu button{display:flex;gap:10px;width:calc(100% - 24px);margin:4px 12px;padding:4px 8px;font:inherit;font-size:22px;text-align:left;background:#111;color:var(--tt-white);border:1px solid #333;cursor:pointer}
-#menu button:hover,#menu button:focus-visible{background:var(--tt-blue);outline:2px solid var(--tt-yellow)}
+#menu button.sel,#menu button:focus-visible{background:var(--tt-blue);outline:2px solid var(--tt-yellow)}
+#menu .mhint{font-size:17px;margin-top:8px;opacity:.85}
 #menu button .n{color:var(--tt-yellow);min-width:1.6em}
 #menu button[disabled]{opacity:.45;cursor:default}
 #mapov{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:15;display:flex;flex-direction:column}
@@ -69,7 +70,7 @@ body{background:var(--mist);color:var(--tt-white);font-family:var(--font-tt);fon
 #start{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:linear-gradient(180deg,rgba(20,24,30,.35),rgba(0,0,0,.15) 40%,rgba(0,0,0,.55))}
 #start .card{width:min(660px,100%);max-height:calc(100% - 24px);overflow:auto;padding:0 0 14px;border:2px solid #333}
 #start .bar{display:flex;justify-content:space-between;background:var(--tt-blue);color:var(--tt-yellow);padding:2px 12px;font-size:22px}
-#start .logo{font-family:var(--font-logo);font-size:clamp(56px,14vw,110px);line-height:.9;margin:18px 12px 0;color:var(--svea-yellow);text-shadow:6px 6px 0 var(--svea-blue);letter-spacing:2px}
+#start .logo{margin:10px 12px 0;line-height:0}#start .logo svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
 #start .tag{margin:8px 12px 10px;font-size:26px;color:var(--tt-cyan)}
 #start p{margin:4px 12px;font-size:20px}
 #start .keys{display:grid;grid-template-columns:auto 1fr;gap:0 14px;margin:10px 12px;font-size:20px}
@@ -144,7 +145,45 @@ body{background:var(--mist);color:var(--tt-white);font-family:var(--font-tt);fon
 <div id="start">
   <div class="card tt">
     <div class="bar"><span>LAZY-TEXT 100</span><span id="start-date">Fre 17 jun 1994</span></div>
-    <div class="logo">LAZYBOY<span style="font-size:.5em;letter-spacing:0">S</span> WORLD</div>
+    <div class="logo" role="img" aria-label="Lazyboy's Seaworld"><svg viewBox="0 0 640 224" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g style="font-family:var(--font-logo)" font-size="66">
+        <text x="104" y="96" textLength="352" lengthAdjust="spacingAndGlyphs" style="fill:var(--svea-blue)">LAZYBOY</text><text x="99" y="91" textLength="352" lengthAdjust="spacingAndGlyphs" style="fill:var(--svea-yellow)">LAZYBOY</text>
+        <text x="497" y="96" textLength="48" lengthAdjust="spacingAndGlyphs" style="fill:var(--svea-blue)">S</text><text x="492" y="91" textLength="48" lengthAdjust="spacingAndGlyphs" style="fill:var(--svea-yellow)">S</text>
+        <text x="104" y="179" font-size="74" textLength="440" lengthAdjust="spacingAndGlyphs" style="fill:var(--svea-blue)">SEAWORLD</text><text x="99" y="174" font-size="74" textLength="440" lengthAdjust="spacingAndGlyphs" style="fill:var(--svea-yellow)">SEAWORLD</text>
+      </g>
+      <path d="M98 200 q14 -10 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" fill="none" style="stroke:var(--tt-cyan)" stroke-width="4" stroke-linecap="round"/>
+      <!-- the wine bottle stands in for the apostrophe -->
+      <g transform="translate(470 58) rotate(18)">
+        <path d="M-3 -40 h6 v12 q9 8 9 20 v40 q0 6 -6 6 h-12 q-6 0 -6 -6 v-40 q0 -12 9 -20 z" fill="#1f5a2a" stroke="#0b1a0e" stroke-width="2"/>
+        <rect x="-3.5" y="-46" width="7" height="9" rx="1.5" fill="#8a1c24" stroke="#0b1a0e" stroke-width="1.5"/>
+        <rect x="-8" y="2" width="16" height="17" fill="#f1e6c6" stroke="#0b1a0e" stroke-width="1.2"/><path d="M-5 8 h10 M-5 12 h10 M-4 16 h8" stroke="#8a1c24" stroke-width="1.6"/>
+        <path d="M-6 -2 q-2 10 0 24" stroke="#7ac08a" stroke-width="2" fill="none" opacity=".6"/>
+      </g>
+      <!-- cat one: fat, one-eyed, torn ear and a snaggle tooth, sitting on the left -->
+      <g stroke="#1e1a16" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M84 196 q38 -2 30 -26 q-6 -14 -20 -6" fill="none" stroke-width="7" stroke="#6e5f4e"/>
+        <ellipse cx="48" cy="160" rx="38" ry="36" fill="#8b7b66"/>
+        <path d="M20 140 l-6 -4 l7 -1 M74 146 l8 -3 l-6 -3 M36 190 l-4 6 M58 192 l3 6" fill="none"/>
+        <ellipse cx="34" cy="196" rx="11" ry="6" fill="#9a8a74"/><ellipse cx="62" cy="196" rx="11" ry="6" fill="#9a8a74"/>
+        <path d="M24 112 L18 72 L38 92 L52 88 L60 76 L64 84 L70 72 L74 112 Q74 136 48 136 Q22 136 24 112 Z" fill="#8b7b66"/>
+        <path d="M24 108 q-12 2 -16 -6 M24 116 q-14 6 -18 0 M72 108 q12 -2 18 4 M72 116 q12 4 14 10" fill="none" stroke-width="1.4"/>
+        <circle cx="38" cy="106" r="8" fill="#e8d040"/><path d="M38 99 v14" stroke-width="2.6"/>
+        <path d="M54 102 l10 8 M64 102 l-10 8" stroke-width="2.6"/><path d="M50 96 l14 20" stroke="#b8484a" stroke-width="1.6"/>
+        <path d="M44 116 l4 3 l4 -3" fill="#d86070"/><path d="M36 124 q12 6 24 -2" fill="none"/><path d="M42 125 l3 6 l2 -5" fill="#fff" stroke-width="1.4"/>
+      </g>
+      <!-- cat two: scrawny ginger, bug eyes and its tongue out, clinging on at the right -->
+      <g stroke="#1e1a16" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M600 200 q34 -6 28 -40 q-4 -18 12 -24" fill="none" stroke-width="6" stroke="#c4702e"/>
+        <path d="M572 202 q-8 -40 6 -70 q12 -10 26 0 q14 30 4 70 z" fill="#d07a34"/>
+        <path d="M580 150 l6 4 M598 150 l-5 5 M582 172 l6 3 M600 176 l-6 2" fill="none" stroke="#7a3e14" stroke-width="2"/>
+        <path d="M566 202 h18 M596 202 h18" stroke-width="6" stroke="#d07a34"/>
+        <path d="M568 122 L560 82 L580 100 L592 98 L606 80 L604 104 Q612 124 590 134 Q566 138 568 122 Z" fill="#d07a34"/>
+        <path d="M562 84 l4 6 M604 84 l-3 7" stroke="#f0b0a0" stroke-width="2"/>
+        <circle cx="578" cy="110" r="9" fill="#f4f0a0"/><circle cx="598" cy="108" r="11" fill="#f4f0a0"/><circle cx="580" cy="112" r="3" fill="#111"/><circle cx="594" cy="104" r="3.5" fill="#111"/>
+        <path d="M584 122 q4 4 10 0" fill="none"/><path d="M588 124 q0 10 5 10 q4 -1 2 -10" fill="#e86a80" stroke-width="1.6"/>
+        <path d="M570 120 q-14 -2 -18 4 M570 126 q-12 4 -14 12 M606 118 q14 -4 20 2 M604 126 q14 2 16 10" fill="none" stroke-width="1.4"/>
+      </g>
+    </svg></div>
     <div class="tag" data-sv="Sommaren 1994. Vaxholm." data-en="Summer 1994. Vaxholm."></div>
     <p data-sv="Du är Lasse &quot;LazyBoy&quot; B. Din fru har lämnat dig, precis som alla andra människor. Apokalypsen kom till slut, men du försov dig... Utforska Vaxholms skärgård en midsommarvecka 1994. Bilarna står parkerade med nyckeln i, butikerna är öppna och radion spelar. Vaxholms öar är byggda i verklig skala efter riktiga kartdata: varje väg, bro, brygga och hus där det ligger på riktigt. Gå, simma, cykla, kör, stjäl en båt eller ta färjan." data-en="You are Lasse &quot;LazyBoy&quot; B. Your wife left you, along with all other living souls. It was the apocalypse, but you overslept... Explore the Vaxholm archipelago in midsummer 1994. The cars are parked with the keys in, the shops are open and the radio is playing. The Vaxholm islands are built at real scale from real map data: every road, bridge, jetty and house where it really is. Walk, swim, cycle, drive, steal a boat or take the ferry."></p>
     <div class="keys">

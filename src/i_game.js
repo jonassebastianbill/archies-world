@@ -75,7 +75,7 @@ addEventListener('keydown',e=>{
   if(KEYMAP[e.code]){keys[KEYMAP[e.code]]=true;if(!menuOpen)e.preventDefault()}
   if(e.code==='KeyL'&&!e.repeat){setLang(LANG==='sv'?'en':'sv');if(menuOpen)closeMenu();return}
   if(!S.playing)return;
-  if(menuOpen){if(e.key==='Escape'||(e.code==='KeyI'&&menuOpen.help)){closeMenu();e.preventDefault()}else if(/^[0-9]$/.test(e.key)){const i=e.key==='0'?9:+e.key-1;const b=$('#mopt'+i);if(b&&!b.disabled)b.click()}return}
+  if(menuOpen){if(e.key==='Escape'||(e.code==='KeyI'&&menuOpen.help)){closeMenu();e.preventDefault()}else if(menuKey(e)){}else if(/^[0-9]$/.test(e.key)){const i=e.key==='0'?9:+e.key-1;const b=$('#mopt'+i);if(b&&!b.disabled)b.click()}return}
   if(e.code==='Space'&&!menuOpen&&S.playing&&!S.sauna&&!S.ride&&(P.mode==='foot'||P.mode==='skate')){if(!e.repeat){if(P.mode==='skate')kickflip();else jump()}e.preventDefault()}
   else if(e.code==='KeyE'||e.code==='Enter'||e.code==='Space'){if(!e.repeat)doInteract();e.preventDefault()}
   else if(e.code==='KeyR'){if(!e.repeat)cycleRadio()}
@@ -130,8 +130,8 @@ function nearFerry(){for(const F of FERRIES){if(Math.hypot(F.x-P.x,F.y-P.y)<40)r
 function step(dt){updateFerries(dt);updateWax(dt);
   if(S.ride){updateRide(dt);return}
   const m=P.mode;const up=keys.up?1:0,dn=keys.down?1:0,st=(keys.right?1:0)-(keys.left?1:0);
-  if(m==='foot'||m==='swim'){const sp=m==='swim'?(keys.shift?2.6:1.7):keys.shift?SPEC.foot.run:SPEC.foot.walk;const tgt=up?sp:dn?-1.0:0;P.spd+=clamp(tgt-P.spd,-10*dt,9*dt);P.a+=st*SPEC.foot.turn*dt*(m==='swim'?0.8:1);
-    moveTry(P.spd*dt,0.32,m);const as=Math.abs(P.spd);P.ph+=dt*(m==='swim'?2.2:as/(1.5+as*0.28)*TAU)}
+  if(m==='foot'||m==='swim'){const sp=m==='swim'?(keys.shift?4.4:1.7):keys.shift?SPEC.foot.run:SPEC.foot.walk;const tgt=up?sp:dn?-1.0:0;P.spd+=clamp(tgt-P.spd,-10*dt,9*dt);P.a+=st*SPEC.foot.turn*dt*(m==='swim'?0.8:1);
+    moveTry(P.spd*dt,0.32,m);const as=Math.abs(P.spd);P.ph+=dt*(m==='swim'?(keys.shift&&as>2?3.9:2.2):as/(1.5+as*0.28)*TAU)}
   else{const v=P.veh,S0=v&&v.big?SPEC.bus:v&&v.spec?v.spec:SPEC[m];const S2=(m==='bike'||m==='skate')&&keys.shift?Object.assign({},S0,{max:S0.max*1.55,acc:S0.acc*1.7}):S0;const motor=m==='car'||m==='mc'||m==='moped'||m==='boat';const dry=motor&&v.fuel<=0;
     const roll=m==='bike'||m==='skate';const sp0=P.spd;
     if(up&&!dry)P.spd+=S2.acc*dt*Math.max(0,1-Math.max(0,P.spd)/S2.max)*(P.spd<0?3:1);else if(dn){if(P.spd>0.3)P.spd-=S2.brk*dt;else P.spd=Math.max(-S2.max*0.25,P.spd-S2.acc*0.5*dt)}else if(!roll||P.spd<0)P.spd*=1-(m==='boat'?0.35:m==='skate'?0.15:0.25)*dt;
@@ -144,7 +144,7 @@ function step(dt){updateFerries(dt);updateWax(dt);
     const off=m==='car'&&!!P.offroad;const as=Math.abs(P.spd);
     const steerMax=m==='car'?(off?0.55/(1+as*0.05):0.5/(1+as*0.085)):m==='boat'?(v&&v.kind2==='jetski'?0.75/(1+as*0.02):v&&v.kind2==='cb90'?0.42:0.5):(off?0.7/(1+as*0.06):0.62/(1+as*0.09));
     const rate=off?(m==='car'?5:7):(m==='car'?1.8:m==='boat'?(v&&v.kind2==='jetski'?2.6:1.6):2.6);const tgtS=st*steerMax;P.steer+=(tgtS-P.steer)*Math.min(1,dt*(st===0?rate*1.6:rate));
-    const wb=v&&v.big?6:m==='car'?2.6:m==='boat'?(v&&v.kind2==='jetski'?1.4:v&&v.kind2==='cb90'?5:2.6):1.1;P.a+=P.spd/wb*Math.tan(P.steer)*dt*(m==='boat'?0.9:1)+(m==='boat'&&Math.abs(P.spd)<1.5?st*0.25*dt:0);
+    const wb=v&&v.big?6:m==='car'?2.6:m==='boat'?(v&&v.kind2==='jetski'?1.4:v&&v.kind2==='cb90'?5:v&&v.wb?v.wb:2.6):1.1;P.a+=P.spd/wb*Math.tan(P.steer)*dt*(m==='boat'?0.9:1)+(m==='boat'&&Math.abs(P.spd)<1.5?st*0.25*dt:0);
     if(motor&&Math.abs(P.spd)>0.3)v.fuel=Math.max(0,v.fuel-Math.abs(P.spd)*dt*(m==='car'?0.00012:m==='boat'?0.0003:0.00005)*(m==='boat'?1:1));
     if(dry&&up&&!S.warnedFuel){S.warnedFuel=true;toast(tr('Tom tank','Empty tank'),m==='boat'?tr('Motorn hostar och dör. Ro inte, kliv ur och simma.','The engine coughs and dies. Get out and swim.'):tr('Motorn hostar och dör. Macken finns vid Vaxholmsvägen, eller ta en annan bil.','The engine coughs and dies. The petrol station is by Vaxholmsvägen, or take another car.'),'#ff4a3a')}
     moveTry(P.spd*dt,S2.r,m);P.ph+=dt*Math.abs(P.spd)*1.6;v.x=P.x;v.y=P.y;v.a=P.a}
@@ -193,7 +193,7 @@ function updateKarl(dt){if(!karl)return;const m=P.mode;karl.position.set(P.x,P.h
   else if(m==='bike'){poseKarl(karl,'pedal',P.ph*1.6,0);karl.position.y=P.h+0.12}
   else if(m==='moped'||m==='mc'){poseKarl(karl,'ride',0,0);karl.position.y=P.h+(m==='mc'?0.12:0.02);karl.position.x-=Math.cos(P.a)*0.15;karl.position.z-=Math.sin(P.a)*0.15}
   else if(m==='skate'){const fl=FLIP.t>=0;poseKarl(karl,fl?'jump':'skate',P.ph,0);karl.position.y=P.h+0.12+(fl?Math.sin(Math.PI*Math.min(1,FLIP.t/0.55))*0.25:0)}
-  else if(m==='boat'){const k2=P.veh&&P.veh.kind2;const back=k2==='jetski'?0.35:k2==='speed'?1.0:0.8;poseKarl(karl,'ride',0,0);{const A=karl.userData.arms,L=karl.userData.legs;if(k2==='jetski'){for(let i=0;i<2;i++){L[i].hip.rotation.x=(i?-1:1)*0.5}}else if(k2!=='cb90')for(let i=0;i<2;i++)A[i].sh.rotation.x=(i?1:-1)*0.3}karl.position.y=P.h+(k2==='jetski'?-0.14:k2==='speed'?-0.32:-0.35);karl.position.x-=Math.cos(P.a)*back;karl.position.z-=Math.sin(P.a)*back;if(k2==='cb90')karl.visible=false}
+  else if(m==='boat'){const k2=P.veh&&P.veh.kind2;const HP=P.veh&&P.veh.helm;const back=HP?HP.back:k2==='jetski'?0.35:k2==='speed'?1.0:0.8;poseKarl(karl,'ride',0,0);{const A=karl.userData.arms,L=karl.userData.legs;if(k2==='jetski'){for(let i=0;i<2;i++){L[i].hip.rotation.x=(i?-1:1)*0.5}}else if(k2!=='cb90')for(let i=0;i<2;i++)A[i].sh.rotation.x=(i?1:-1)*0.3}karl.position.y=P.h+(HP?HP.y:k2==='jetski'?-0.14:k2==='speed'?-0.32:-0.35);if(HP&&HP.side){karl.position.x-=Math.sin(P.a)*HP.side;karl.position.z+=Math.cos(P.a)*HP.side}karl.position.x-=Math.cos(P.a)*back;karl.position.z-=Math.sin(P.a)*back;if(k2==='cb90')karl.visible=false}
   const v=P.veh;if(v&&v.mesh){v.mesh.position.set(P.x,P.h+(v.type==='boat'?Math.sin(CLOCK.t*1.6)*0.05:0),P.y);v.mesh.rotation.y=-P.a;v.mesh.rotation.x=(v.type==='bike'||v.type==='mc'||v.type==='moped')&&v.kind2!=='quad'?-P.steer*Math.min(1,Math.abs(P.spd)/6)*0.6:0;v.mesh.rotation.z=v.type==='boat'?clamp(P.spd*0.012,0,0.1):0;
     if(v.type==='skate'){v.mesh.rotation.order='YXZ';if(FLIP.t>=0){FLIP.t+=dt;const k=Math.min(1,FLIP.t/0.55);const e=k<0.5?2*k*k:1-2*(1-k)*(1-k);v.mesh.rotation.x=e*TAU;v.mesh.position.y+=Math.sin(Math.PI*k)*0.45;if(k>=1&&P.h<=surfAt(P.x,P.y,P.h)+0.1){FLIP.t=-1;v.mesh.rotation.x=0}}else v.mesh.rotation.x=0}
     if(v.mesh.userData.wheels)for(const w of v.mesh.userData.wheels)w.rotation.z-=P.spd*dt/(w.userData.r||0.31);if(v.mesh.userData.steer)for(const s of v.mesh.userData.steer)s.rotation.y=-(P.steer||0)*(v.type==='boat'?0.55:0.9);if(v.mesh.userData.prop)for(const p of v.mesh.userData.prop)p.rotation.x+=clamp(P.spd*dt*3,-0.8,0.8);if(v.mesh.userData.helm)for(const h of v.mesh.userData.helm)h.rotation.z=-(P.steer||0)*1.6;
@@ -280,7 +280,8 @@ function showHelp(){if(menuOpen){if(menuOpen.help){closeMenu();return}closeMenu(
     ['P',tr('Paus','Pause')],
     ['G',tr('Grafik: hög eller låg','Graphics: high or low')],
     ['L',tr('Svenska / English','Svenska / English')],
-    ['1–9, Esc',tr('Välj och stäng i menyer','Choose and close in menus')],
+    ['↑ ↓ / W S, E',tr('Bläddra och köp eller välj i menyer','Move through menus, buy or choose')],
+    ['1–9, Esc',tr('Välj direkt och stäng i menyer','Pick directly and close menus')],
     ['I',tr('Den här guiden','This guide')]],opts:[]})}
 addEventListener('resize',()=>{resize();if(S.map)drawBigMap()});
 

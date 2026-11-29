@@ -45,9 +45,10 @@ function makeRifleMesh(){const g=new THREE.Group();const steel=mat(0x26282a,{met
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 const RIFLE={sheds:[],cool:0,aimV:0,hit:null,aimT:0,xh:null,flash:null,flashT:0,broken:new Set(),decals:[],shards:[]};
 // a few sheds around the islands have a rifle in them; their doors stand ajar
-function makeRifleSheds(){const C=[];for(const b of BLD){if(b.custom||b.area<10||b.area>60)continue;const st=styleOf(b);if(st.kind!=='shed')continue;if(groundAt(b.cx,b.cy)<2.6)continue;C.push(b)}if(!C.length)return;
+function makeRifleSheds(extra){const C=[];for(const b of BLD){if(b.custom||b.area<10||b.area>60)continue;const st=styleOf(b);if(st.kind!=='shed')continue;if(groundAt(b.cx,b.cy)<2.6)continue;C.push(b)}if(!C.length)return;
   const pick=[];let first=null,bd=1e9;for(const b of C){const d=Math.abs(Math.hypot(b.cx-START.x,b.cy-START.y)-220);if(d<bd){bd=d;first=b}}pick.push(first);
   while(pick.length<12&&pick.length<C.length){let best=null,bv=-1;for(const b of C){let m=1e9;for(const q of pick)m=Math.min(m,Math.hypot(b.cx-q.cx,b.cy-q.cy));if(m>bv){bv=m;best=b}}if(!best||bv<150)break;pick.push(best)}
+  if(extra){pick.length=0;pick.push(...extra)}
   const g=new THREE.Group();const dark=mat(0x0a0908,{roughness:1});
   pick.forEach((b,i)=>{const st=styleOf(b);const P2=b.pts,n=b.n;const nr=nearRoad(b.cx,b.cy,80,null);const gx=nr?nr.x:b.cx+1,gy=nr?nr.y:b.cy;let E=null;
     for(let k=0;k<n;k++){const j=(k+1)%n;const ax=P2[2*k],ay=P2[2*k+1],bx=P2[2*j],by=P2[2*j+1];const L=Math.hypot(bx-ax,by-ay);if(L<1.6)continue;let nx=(by-ay)/L,ny=-(bx-ax)/L;const mx=(ax+bx)/2,my=(ay+by)/2;if(pip(P2,n,mx+nx*0.3,my+ny*0.3)){nx=-nx;ny=-ny}

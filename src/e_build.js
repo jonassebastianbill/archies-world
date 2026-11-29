@@ -35,18 +35,20 @@ uniform sampler2D tFacade;uniform float uNight,uLit;varying vec2 vUvF;varying ve
 float hh(vec2 p){p=fract(p*vec2(233.34,851.73));p+=dot(p,p+23.45);return fract(p.x*p.y);}`)
   .replace('void main() {','void main() {\nfloat gGlass=0.,gLit=0.;')
   .replace('#include <color_fragment>',`#include <color_fragment>
-{float fl=floor(vWi.w+0.5),segL=vWi.x,wallH=vWi.y,sd=floor(vWi.z*997.+0.5),seed=sd/997.;float tileW=fl>2.5?4.2:fl>1.5?3.4:2.7;
+{float fl=floor(vWi.w+0.5),segL=vWi.x,wallH=vWi.y,sd=floor(vWi.z*997.+0.5),seed=sd/997.;float tileW=fl>3.5?3.3:fl>2.5?4.2:fl>1.5?3.4:2.7;
  float tn=max(1.,floor(segL/tileW+0.5));float fu=vUvF.x/max(segL,0.01)*tn;float tu=fract(fu),ti=floor(fu);
  float v=vUvF.y;float flH=2.85;float fv=v/flH;float fi=floor(fv);float tv=fract(fv);
  vec2 fq=vec2(fu,fv);vec4 fz=textureGrad(tFacade,vec2(tu,tv),dFdx(fq),dFdy(fq));
  float bd=fl>1.5&&fl<2.5?0.35:1.;vec3 col=diffuseColor.rgb*mix(1.,fz.r,bd);
- float hasWin=step(0.5,fl)*step(1.7,segL)*step(0.,fv)*step(fi+0.86,wallH/flH)*step(0.2,hh(vec2(ti+sd*0.173,fi+sd*0.311)));
+ if(fl>3.5){float row=floor(v/0.077);float bx=vUvF.x/0.25+0.5*mod(row,2.);float fw=max(fwidth(v/0.077),fwidth(bx));float mort=max(step(0.86,fract(v/0.077)),step(0.94,fract(bx)));float bn=hh(vec2(floor(bx),row));vec3 bc=diffuseColor.rgb*(0.86+0.22*bn);bc=mix(bc,diffuseColor.rgb*0.72+vec3(0.16,0.15,0.13),mort*0.8);col=mix(bc,diffuseColor.rgb*0.95,smoothstep(0.2,0.55,fw));}
+ float hasWin=step(0.5,fl)*(1.-step(4.5,fl))*step(1.7,segL)*step(0.,fv)*step(fi+0.86,wallH/flH)*step(0.2,hh(vec2(ti+sd*0.173,fi+sd*0.311)));
  float doorT=floor(seed*tn);float isDoor=step(0.5,fl)*step(fl,1.5)*(1.-step(1.,fi))*step(abs(ti-doorT),0.1)*step(2.4,segL)*step(0.5,fract(sd*0.0073+0.31));
  float frame=fz.g*hasWin*(1.-isDoor),glass=fz.b*hasWin*(1.-isDoor);
  float wOn=hasWin*(1.-isDoor);float inCase=wOn*step(0.5,fl)*step(0.27,tu)*step(tu,0.73)*step(0.28,tv)*step(tv,0.86)*(1.-step(0.31,tu)*step(tu,0.69)*step(0.285,tv)*step(tv,0.8));
  float sillSh=wOn*step(0.29,tu)*step(tu,0.71)*smoothstep(0.2,0.27,tv)*(1.-step(0.27,tv));
  float dEnd=min(vUvF.x,segL-vUvF.x);float trim=(1.-step(0.13,dEnd))*step(-0.05,v)*step(0.5,fl);
  trim=max(trim,step(wallH-0.24,v)*step(v,wallH+0.05)*step(0.5,fl));
+ trim*=1.-step(3.5,fl);
  vec3 trimCol=vec3(0.80,0.79,0.76);col=mix(col,trimCol*0.96,inCase*0.9);col*=1.-sillSh*0.35;col=mix(col,trimCol,max(frame,trim));
  if(isDoor>0.5){float dx=abs(tu-0.5),dv=tv;if(dx<0.15&&dv<0.74){vec3 dc=mix(vec3(0.05,0.12,0.08),vec3(0.18,0.1,0.06),step(0.5,fract(sd*0.011+0.17)));col=(dx>0.13||dv>0.72)?trimCol:dc*(0.85+0.15*fz.r);}}
  float gx=clamp((tu-0.31)/0.38,0.,1.),gy=clamp((tv-0.32)/0.48,0.,1.);
@@ -97,7 +99,7 @@ function styleOf(b){const r=mulberry32(b.seed);const t=b.type,A=b.area;const s={
   if(b.levels>0&&s.kind!=='shed'){s.wallH=b.levels*2.85+0.2}
   if(b.height>0){const rh=b.height-s.wallH;if(rh<0)s.wallH=Math.max(2.2,b.height*0.75)}
   if(b.roof==='flat')s.pitch=0;else if(b.roof==='hipped'||b.roof==='pyramidal')s.roof='hip';else if(b.roof==='gabled')s.roof='gable';
-  {const ov=b.ov||houseOv(b);if(ov){if(ov.skip)s.kind='skip';if(ov.wall){s.wall=ov.wall;s.roofc=ov.roofc;if(s.kind==='shed')s.kind='house'}if(ov.kind)s.kind=ov.kind;if(ov.wallH)s.wallH=ov.wallH;if(ov.pitch!=null)s.pitch=ov.pitch;if(ov.roof)s.roof=ov.roof;if(ov.noChim)s.noChim=1}}
+  {const ov=b.ov||houseOv(b);if(ov){if(ov.skip)s.kind='skip';if(ov.wall){s.wall=ov.wall;s.roofc=ov.roofc;if(s.kind==='shed')s.kind='house'}if(ov.kind)s.kind=ov.kind;if(ov.wallH)s.wallH=ov.wallH;if(ov.pitch!=null)s.pitch=ov.pitch;if(ov.roof)s.roof=ov.roof;if(ov.noChim)s.noChim=1;if(ov.flag!=null)s.flag=ov.flag}}
   if(b.custom)s.kind='skip';
   s.wc=lin(WALLC[s.wall]||WALLC.white);s.rc=lin(ROOFC[s.roofc]||ROOFC.black);
   // slight per-house colour variation

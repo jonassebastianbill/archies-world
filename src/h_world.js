@@ -56,7 +56,11 @@ function populate(){const r=mulberry32(1994);
     for(let k=0;k<25&&C.length;k++){let bi=0;for(let i=1;i<C.length;i++)if(dm[i]>dm[bi])bi=i;const c=C[bi];got.push(c);for(let i=0;i<C.length;i++)dm[i]=Math.min(dm[i],Math.hypot(C[i].x-c.x,C[i].y-c.y))}
     got.forEach((c,i)=>VEH.push(boatKind(makeVeh('boat',c.x,c.y,c.a,rx),i%5===1||i%5===3?'jetski':'speed',rx)));
     // the coast guard's Stridsbåt 90, moored along the shore at x 5116, y 374
-    {const x=5116,y=374,gx=groundAt(x+3,y)-groundAt(x-3,y),gy=groundAt(x,y+3)-groundAt(x,y-3);VEH.push(boatKind(makeVeh('boat',x,y,Math.atan2(gx,-gy),rx),'cb90',rx))}}
+    {const x=5116,y=374,gx=groundAt(x+3,y)-groundAt(x-3,y),gy=groundAt(x,y+3)-groundAt(x,y-3);VEH.push(boatKind(makeVeh('boat',x,y,Math.atan2(gx,-gy),rx),'cb90',rx))}
+    // Jonas: an extra speedboat and a jet ski at the Badholmen pontoon (the 17 m jetty on the islet's north side)
+    {const ax=851.2,ay=372.2,bx2=859.7,by=357.8,L=Math.hypot(bx2-ax,by-ay),ux=(bx2-ax)/L,uy=(by-ay)/L,nx=-uy,ny=ux;const a=Math.atan2(uy,ux);
+      for(const [k,off,tries] of [['speed',2.75,[11,9,13,7]],['jetski',2.1,[5,7,3,9,13]]]){let done=false;for(const sd of [1,-1])for(const t of tries){if(done)break;const x=ax+ux*t+nx*sd*off,y=ay+uy*t+ny*sd*off;
+        if(groundAt(x,y)>-0.6||onPier(x,y)||VEH.some(v=>Math.hypot(v.x-x,v.y-y)<(k==='speed'?5.5:3.5)))continue;VEH.push(boatKind(makeVeh('boat',x,y,a+(k==='jetski'?Math.PI:0),rx),k,rx));done=true}}}}
 
   // empty SL buses parked at the real end stops
   for(const nm of ['Västerhamnsplan','Rindö hamn','Rindö smedja','Vaxholm kyrka']){const st=BUSSTOPS.find(b=>b.name===nm);if(!st)continue;const rx=mulberry32(hashStr(nm));let done=false;

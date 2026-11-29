@@ -123,7 +123,9 @@ function carShape(model){const P=CAR_MODELS[model]||CAR_MODELS['Volvo 240'],S=CA
     // end caps with their own vertices so the corners stay crisp
     for(const [i,sg] of [[0,-1],[xs.length-1,1]]){const base=pos.length/3;const x=xs[i];let yc=0;const ring=[];for(let k=0;k<NS;k++)ring.push(i*ROW+k);for(let k=NS-1;k>=0;k--)ring.push(i*ROW+NS+k);
       for(const v of ring){pos.push(pos[v*3]+sg*0.004,pos[v*3+1],pos[v*3+2]);uv.push(0.001,0.001);yc+=pos[v*3+1]}yc/=ring.length;pos.push(x+sg*0.004,yc,0);uv.push(0.001,0.001);const ci=base+ring.length;
-      for(let q=0;q<ring.length;q++){const a=base+q,b=base+(q+1)%ring.length;if(sg>0)idx[0].push(ci,a,b);else idx[0].push(ci,b,a)}}
+      for(let q=0;q<ring.length;q++){const a=base+q,b=base+(q+1)%ring.length;
+        // wind each cap triangle so it faces out of the car (the rear cap used to face inward and was culled)
+        const P3=i3=>[pos[i3*3],pos[i3*3+1],pos[i3*3+2]],C=P3(ci),A=P3(a),Bq=P3(b);const nx=(A[1]-C[1])*(Bq[2]-C[2])-(A[2]-C[2])*(Bq[1]-C[1]);if(Math.abs(nx)<1e-9)continue;if(nx*sg>0)idx[0].push(ci,a,b);else idx[0].push(ci,b,a)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
     const all=[];let st=0;for(let m=0;m<4;m++){g.addGroup(st,idx[m].length,m);st+=idx[m].length;for(const v of idx[m])all.push(v)}g.setIndex(all);g.computeVertexNormals();
     const doorLines=S.doors>=4?[P.ws+0.03,bp-0.025,bp+0.025,Math.max(xR+Ra+0.03,P.rr+(est?0.02:0.12))]:[P.ws+0.03,bp-0.02];
@@ -355,6 +357,8 @@ const BM={
   rail:()=>vmat('rubrail',()=>new THREE.MeshStandardMaterial({color:0x2a2b2d,roughness:0.6})),
   screen:()=>vmat('bscreen',()=>{const m=new THREE.MeshStandardMaterial({color:0x5a6a72,roughness:0.03,metalness:0.4,transparent:true,opacity:0.42,depthWrite:false,side:THREE.DoubleSide});m.userData.envK=1.6;return m})};
 // the hull: outer shell, transom, rub rail; open boats also get the liner, floor, inner transom, foredeck and bulkhead
+// writes depth only, so the water drawn after it is hidden inside open hulls
+function waterMaskMat(){return vmat('wmask',()=>{const m=new THREE.MeshBasicMaterial({colorWrite:false,side:THREE.DoubleSide});m.userData.ro=4.5;return m})}
 function buildHull(g,H){const N=H.N||30,xs=[];for(let j=0;j<=N;j++)xs.push(H.x0+(H.x1-H.x0)*(1-Math.pow(1-j/N,1.35)));const S=x=>H.sec(Math.min(1,Math.max(0,(x-H.x0)/(H.x1-H.x0))));
   const add=(geo,m,sh)=>{const o=new THREE.Mesh(geo,m);o.castShadow=sh!==false;o.receiveShadow=true;g.add(o);return o};const K=H.key;
   const rows=xs.map(x=>{const h=hullHalf(S(x));return {x,pts:h.map(([z,y])=>[-z,y]).reverse().concat(h)}});
@@ -370,6 +374,8 @@ function buildHull(g,H){const N=H.N||30,xs=[];for(let j=0;j<=N;j++)xs.push(H.x0+
     add(vgeo(K+':floor',()=>loftGeo(xl.map(x=>{const lw=Math.max(0.06,hullZ(S(x),fy)-0.05);return {x:Math.max(x,H.x0+0.03),pts:[[-lw,fy],[lw,fy]]}}),{uv:(x,y,z)=>[z*1.4,x*1.4],out:()=>[0,1,0]})),H.floorM,false);
     add(vgeo(K+':itr',()=>{const p=lp(H.x0);return polyGeo([[-p[5][0],p[5][1]],[p[5][0],p[5][1]],[p[4][0],p[4][1]],[p[3][0],p[3][1]],[p[2][0],p[2][1]],[-p[2][0],p[2][1]],[-p[3][0],p[3][1]],[-p[4][0],p[4][1]]],H.x0+0.035,[1,0,0])}),H.linerM||BM.gel());
     {const p=lp(H.x0);g.add(rbox(0.05,0.024,2*p[2][0]+0.01,0.008,H.linerM||BM.gel(),H.x0+0.02,p[2][1]-0.012,0))}
+    // depth-only lid over the cockpit, drawn after everything solid: the water plane can no longer show through the floor when the stern sits low
+    {const mk=add(vgeo(K+':mask',()=>loftGeo(xl.map(x=>{const s=S(x),hw=s.gw-cap(x)+0.012;return {x:Math.max(x,H.x0+0.005),pts:[[-hw,s.gy-0.03],[hw,s.gy-0.03]]}}),{out:()=>[0,1,0]})),waterMaskMat(),false);mk.renderOrder=4.5}
     add(vgeo(K+':bh',()=>{const p=lp(xfd),d=dp(xfd);const top=d.filter(q=>Math.abs(q[0])<p[2][0]-1e-3).reverse();return polyGeo([[-p[5][0],p[5][1]],[p[5][0],p[5][1]],[p[4][0],p[4][1]],[p[3][0],p[3][1]],[p[2][0],p[2][1]],...top,[-p[2][0],p[2][1]],[-p[3][0],p[3][1]],[-p[4][0],p[4][1]]],xfd,[-1,0,0])}),H.linerM||BM.gel())}
   const xd=[xfd].concat(xs.filter(x=>x>xfd+0.02));add(vgeo(K+':deck',()=>loftGeo(xd.map(x=>({x,pts:dp(x)})),{uv:(x,y,z)=>[x*2,z*2],out:()=>[0,1,0]})),H.deckM||BM.deck());
   return {S,lp,dp,xs}}

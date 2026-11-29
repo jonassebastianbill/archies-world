@@ -1,6 +1,6 @@
-# Archie's World
+# Lazyboy's Seaworld
 
-An original browser game set on Friday 17 June 1994 in the Vaxholm archipelago, Sweden. You are Mr Archibald P. Lago, 35. Everyone else is gone. The cars still have their keys in, the shops are open and the radio is playing.
+An original browser game set on Friday 17 June 1994 in the Vaxholm archipelago, Sweden. You are Lasse "LazyBoy" B., 35. Everyone else is gone. The cars still have their keys in, the shops are open and the radio is playing.
 
 ## Play
 
@@ -19,6 +19,8 @@ You can also turn on GitHub Pages for this repository (Settings → Pages → de
 - Space: jump on foot, kickflip on a skateboard.
 - E: interact, steal vehicles, enter shops, eat blueberries, take a sauna.
 - M: map. C: change camera view. T: fast-forward on ferries.
+- In shop and place menus: ↑ ↓ (or W S) to choose, E to buy or pick, Esc to leave.
+- Shift while swimming: swim faster.
 
 ## Building
 

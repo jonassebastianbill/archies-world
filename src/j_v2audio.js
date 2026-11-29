@@ -129,8 +129,18 @@ function openMenu(cfg){menuOpen=cfg;const m=$('#menu');m.innerHTML='';const hd=d
   cfg.opts.forEach(o=>{if(o._w)return;const f=o.f;o._w=1;o.f=()=>{const m0=S.money;f();if(S.money<m0-0.001&&typeof giveFor==='function')giveFor(o.t)}});
   cfg.opts.forEach((o,i)=>{const b=document.createElement('button');b.id='mopt'+i;b.innerHTML=`<span class="n">${i<9?i+1:i===9?0:''}</span><span></span>`;b.lastChild.textContent=o.t;if(o.dis)b.disabled=true;b.onclick=()=>{if(!o.dis)o.f()};m.appendChild(b)});
   const b=document.createElement('button');b.id='mclose';b.innerHTML='<span class="n">Esc</span><span></span>';b.lastChild.textContent=tr('Lämna','Leave');b.onclick=closeMenu;m.appendChild(b);
-  m.hidden=false;const f=m.querySelector('button:not([disabled])');if(f)f.focus({preventScroll:true})}
-function closeMenu(){menuOpen=null;$('#menu').hidden=true;if(document.activeElement)document.activeElement.blur()}
+  if(cfg.opts.length){const hn=document.createElement('p');hn.className='sub mhint';hn.textContent=tr('↑ ↓ välj · E köp/välj · Esc lämna','↑ ↓ pick · E buy/choose · Esc leave');m.appendChild(hn)}
+  m.hidden=false;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  menuBtns().forEach((b,j)=>{b.onpointerenter=()=>menuSel(j,true)});
+  const keep=menuSelT===cfg.title;menuSelT=cfg.title;menuSel(keep?Math.min(menuSelI,menuBtns().length-1):0,true)}
+let menuSelI=0,menuSelT='';
+function menuBtns(){return [...$('#menu').querySelectorAll('button:not([disabled])')]}
+function menuSel(i,noWrap){const bs=menuBtns();if(!bs.length)return;i=noWrap?Math.max(0,Math.min(bs.length-1,i)):(i+bs.length)%bs.length;menuSelI=i;bs.forEach((b,j)=>b.classList.toggle('sel',j===i));const m=$('#menu'),b=bs[i];if(b.offsetTop<m.scrollTop)m.scrollTop=b.offsetTop-8;else if(b.offsetTop+b.offsetHeight>m.scrollTop+m.clientHeight)m.scrollTop=b.offsetTop+b.offsetHeight-m.clientHeight+8}
+function menuKey(e){const c=e.code;
+  if(c==='ArrowUp'||c==='KeyW'||c==='ArrowDown'||c==='KeyS'){e.preventDefault();const d=(c==='ArrowUp'||c==='KeyW')?-1:1;const m=$('#menu');if(!menuOpen.opts.length){m.scrollTop+=d*60;return true}menuSel(menuSelI+d);return true}
+  if(c==='KeyE'||c==='Enter'||c==='NumpadEnter'||c==='Space'){e.preventDefault();if(!e.repeat){const b=menuBtns()[menuSelI];if(b)b.click()}return true}
+  return false}
+function closeMenu(){menuOpen=null;menuSelT='';$('#menu').hidden=true;if(document.activeElement)document.activeElement.blur()}
 const fmtKr=v=>Math.round(v)+' kr';
 function fmtMin(abs){const d=Math.floor(abs/1440),m=Math.floor(abs%1440);return (d>S.day?tx(DAYS[d%7])+' ':'')+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 function fmtDur(m){return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`}
