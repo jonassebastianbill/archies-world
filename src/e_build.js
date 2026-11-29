@@ -63,8 +63,8 @@ M_FACADE_UNI.tFacade.value=facadeTexture();M_ROOF.map=roofTexture();
 const M_LAMP=new THREE.MeshStandardMaterial({color:0xfff0d0,emissive:0xffc27a,emissiveIntensity:0,roughness:0.4});
 
 // ================= building styles =================
-const WALLC={falu:0x8a2c20,yellow:0xd6b25e,ochre:0xc5964a,white:0xe6e4da,cream:0xe2d6b8,grey:0xb2b4ae,lblue:0xa6b8c4,green:0x98a888,pink:0xd8ae9c,brown:0x4e3a2c,brick:0x9c5036,plaster:0xd6ccb6,metal:0x8e908c,stone:0xc9b48e,salmon:0xb8644c,sage:0x9aa48e,teal:0x3f6a6a,blush:0xe9d6cb,buff:0xd9c690,stucco:0x9c8e7c,pyellow:0xe8d69c,redbrick:0x8e4632,dbrick:0x7a3426,lgreyblue:0xb7c3c6,mint:0xbcceb4};
-const ROOFC={black:0x3c3e42,dgrey:0x55575a,tile:0x86392a,redm:0x76281f,greenm:0x4a5948,brown:0x553c2c,grey:0x6a6b6c,patina:0x6f9682,slate:0x3a3d42,mgreen:0x6e8279};
+const WALLC={falu:0x8a2c20,yellow:0xd6b25e,ochre:0xc5964a,white:0xe6e4da,cream:0xe2d6b8,grey:0xb2b4ae,lblue:0xa6b8c4,green:0x98a888,pink:0xd8ae9c,brown:0x4e3a2c,brick:0x9c5036,plaster:0xd6ccb6,metal:0x8e908c,stone:0xc9b48e,salmon:0xb8644c,sage:0x9aa48e,teal:0x3f6a6a,blush:0xe9d6cb,buff:0xd9c690,stucco:0x9c8e7c,pyellow:0xe8d69c,redbrick:0x8e4632,dbrick:0x7a3426,lgreyblue:0xb7c3c6,mint:0xbcceb4,navy:0x2a3550};
+const ROOFC={black:0x3c3e42,dgrey:0x55575a,tile:0x86392a,redm:0x76281f,greenm:0x4a5948,brown:0x553c2c,grey:0x6a6b6c,patina:0x6f9682,slate:0x3a3d42,mgreen:0x6e8279,pgreen:0xc4cc9a};
 function wpick(r,list){let s=0;for(const [,w] of list)s+=w;let x=r()*s;for(const [k,w] of list){x-=w;if(x<=0)return k}return list[0][0]}
 const OLDTOWN=(x,y)=>Math.hypot(x-60,y+20)<700&&x>-1300&&x<700&&y>-500&&y<600;
 // Jonas's place: the red houses are really yellow with red roofs, and the little white building is a round gazebo (drawn in l_life.js)
@@ -78,6 +78,8 @@ const HOUSE_OV=[{x:1200,y:-733,skip:true},{x:1213,y:-732,skip:true},{x:1189,y:-6
   {x:-11,y:-23,wall:'lgreyblue',roofc:'mgreen',kind:'apt',wallH:8.75,pitch:34},{x:26,y:-60,wall:'white',roofc:'black',kind:'apt',wallH:8.75,pitch:30},{x:49,y:-42,wall:'yellow',roofc:'redm',kind:'house',wallH:5.6,pitch:32},
   {x:58,y:-55,wall:'sage',roofc:'dgrey',kind:'house',wallH:3.0,pitch:24,roof:'hip',noChim:1},{x:-49,y:-100,wall:'blush',roofc:'black',kind:'apt',wallH:8.75,pitch:30},{x:211,y:-93,wall:'dbrick',roofc:'black',kind:'house',wallH:3.0,pitch:16,noChim:1},
   {x:194,y:45,wall:'mint',roofc:'black',kind:'apt',wallH:11.6,pitch:18},{x:-1082,y:66,wall:'brick',roofc:'redm',kind:'apt',wallH:8.75,pitch:0},{x:-1424,y:-48,wall:'white',roofc:'dgrey',kind:'big',wallH:4.2,pitch:0},
+  // Skarpö round 1248,-796 (Jonas, 29 Nov 2026): nr 7 navy with a gambrel roof, nr 12 falu red, the long falu outbuilding with a grey roof
+  {x:1293.5,y:-823.9,wall:'navy',roofc:'tile',roof:'gambrel',kind:'house',wallH:5.0,pitch:30},{x:1235.4,y:-753.9,wall:'falu',roofc:'redm',kind:'house',wallH:5.6,pitch:36},{x:1218.2,y:-760.8,wall:'falu',roofc:'grey',kind:'shed',wallH:2.6,pitch:16},
   {x:2775,y:835,wall:'pyellow',roofc:'dgrey',kind:'house',wallH:5.6,pitch:28,roof:'hip'},{x:3044,y:3084,wall:'falu',roofc:'black',kind:'big',wallH:3.2,pitch:0}];
 function houseOv(b){for(const o of HOUSE_OV)if(Math.hypot(b.cx-o.x,b.cy-o.y)<4)return o;return null}
 function styleOf(b){const r=mulberry32(b.seed);const t=b.type,A=b.area;const s={kind:'house',wallH:2.8,pitch:30,roof:'gable',flag:1,wall:0,roofc:0};
@@ -117,8 +119,9 @@ function rectsOf(b,o){const n=b.n,P=b.pts;const U=[],V=[];
     for(let jj=j;jj<=j2;jj++)for(let k=i;k<=i2;k++)used[jj][k]=true;R.push({u0:xs[i],u1:xs[i2+1],v0:ys[j],v1:ys[j2+1]})}
   return R.length&&R.length<=6?R:null}
 
+const GRPG=new Map();function grpGround(g){let v=GRPG.get(g);if(v)return v;let a=1e9,b=-1e9;for(const q of BLD){if(!q.ov||q.ov.g!==g)continue;for(let i=0;i<q.n;i++){const h=groundAt(q.pts[2*i],q.pts[2*i+1]);a=Math.min(a,h);b=Math.max(b,h)}}v=[a,b];GRPG.set(g,v);return v}
 function addBuilding(b,W,Rf){const s=styleOf(b);const r=s.rr;const P=b.pts,n=b.n;if(s.kind==='skip')return;
-  let gmin=1e9,gmax=-1e9;for(let i=0;i<n;i++){const g=groundAt(P[2*i],P[2*i+1]);gmin=Math.min(gmin,g);gmax=Math.max(gmax,g)}gmax=Math.max(gmax,0.6);
+  let gmin=1e9,gmax=-1e9;if(b.ov&&b.ov.g){[gmin,gmax]=grpGround(b.ov.g)}else for(let i=0;i<n;i++){const g=groundAt(P[2*i],P[2*i+1]);gmin=Math.min(gmin,g);gmax=Math.max(gmax,g)}gmax=Math.max(gmax,0.6);
   const floor0=Math.max(0.7,(gmin+gmax)/2+(s.kind==='shed'?0.1:0.35));const top=floor0+s.wallH;const yb=Math.min(gmin,floor0)-0.6;b.floor0=floor0;b.top=top;b.gmax=gmax;
   const seed=(b.seed%997)/997;const fl=s.flag;
   // walls along the real outline
@@ -148,6 +151,12 @@ function addRoof(W,Rf,o,R,s,top,seed,alongU){const ux=o.ux,uy=o.uy,vx=-o.uy,vy=o
   const Q=alongU?(a,c,y)=>P(a,c,y):(a,c,y)=>P(c,a,y);
   const half=(c1-c0)/2,cm=(c0+c1)/2;let pitch=s.pitch;if(half*Math.tan(pitch*Math.PI/180)>6)pitch=Math.atan(6/half)*180/Math.PI;const tp=Math.tan(pitch*Math.PI/180);
   const ridge=top+half*tp,eo=s.kind==='big'?0.25:0.5,go=s.kind==='big'?0.2:0.35;const eaveY=top-eo*tp;
+  if(s.roof==='gambrel'){const ki=half*0.3,lT=Math.tan(62*Math.PI/180),uT=Math.tan(Math.min(s.pitch,32)*Math.PI/180),eo2=0.3,kY=top+ki*lT,rY=kY+(half-ki)*uT,eY=top-eo2*lT,A0=a0-go,A1=a1+go,rc=s.rc;
+    const s1=Math.hypot(ki+eo2,(ki+eo2)*lT),s2=Math.hypot(half-ki,(half-ki)*uT),t=(s1+s2)/2,m=s2/2;
+    Rf.quad(Q(A1,c1+eo2,eY),Q(A0,c1+eo2,eY),Q(A0,c1-ki,kY),Q(A1,c1-ki,kY),rc,[A1/2,t],[A0/2,t],[A0/2,m],[A1/2,m]);Rf.quad(Q(A0,c0-eo2,eY),Q(A1,c0-eo2,eY),Q(A1,c0+ki,kY),Q(A0,c0+ki,kY),rc,[A0/2,t],[A1/2,t],[A1/2,m],[A0/2,m]);
+    Rf.quad(Q(A1,c1-ki,kY),Q(A0,c1-ki,kY),Q(A0,cm,rY),Q(A1,cm,rY),rc,[A1/2,m],[A0/2,m],[A0/2,0],[A1/2,0]);Rf.quad(Q(A0,c0+ki,kY),Q(A1,c0+ki,kY),Q(A1,cm,rY),Q(A0,cm,rY),rc,[A0/2,m],[A1/2,m],[A1/2,0],[A0/2,0]);
+    const wc=s.wc,ex=[1e3,0,seed,0];for(const [a,sg] of [[a0,-1],[a1,1]]){const q0=Q(a,cm,0),q1=Q(a+sg,cm,0),nn=[q1[0]-q0[0],0,q1[2]-q0[2]];const p1=Q(a,c0,top),p2=Q(a,c1,top),k1=Q(a,c1-ki,kY),k0=Q(a,c0+ki,kY),pr=Q(a,cm,rY);
+      W.tri(p1,p2,k1,wc,[500,0],[500,0],[500,0],ex,nn);W.tri(p1,k1,k0,wc,[500,0],[500,0],[500,0],ex,nn);W.tri(k0,k1,pr,wc,[500,0],[500,0],[500,0],ex,nn)}return}
   const hip=s.roof==='hip'&&(a1-a0)>(c1-c0)*0.8;const ra0=hip?a0+Math.min(half,(a1-a0)/2-0.01):a0-go,ra1=hip?a1-Math.min(half,(a1-a0)/2-0.01):a1+go;
   const A0=a0-go,A1=a1+go;const rc=s.rc;const sl=Math.hypot(half+eo,(half+eo)*tp);
   // two main slopes (trapezoids when hipped)

@@ -26,7 +26,7 @@ function addWin(g,x,y,z,w,h,face,fr,big){// face: 'z' front(+z) 'nz' back 'x' ri
   if(face==='z')grp.position.set(x,y,z+0.04);else if(face==='nz'){grp.position.set(x,y,z-0.04);grp.rotation.y=Math.PI}else if(face==='x'){grp.position.set(x+0.04,y,z);grp.rotation.y=Math.PI/2}else{grp.position.set(x-0.04,y,z);grp.rotation.y=-Math.PI/2}
   g.add(grp)}
 function makeVilla(){const g=new THREE.Group();const cream=new THREE.MeshStandardMaterial({map:panelTex('#ece6d6'),roughness:0.8});const wh=mat(0xf6f4ee,{roughness:0.6});
-  const st=seamTex();const roofM=new THREE.MeshStandardMaterial({map:st,color:0xffffff,metalness:0.45,roughness:0.45});
+  const st=seamTex();const roofM=new THREE.MeshStandardMaterial({map:st,color:0x6a7380,metalness:0.4,roughness:0.5});
   const gran=new THREE.MeshStandardMaterial({map:graniteTex(),roughness:0.95});const fr=mat(0x7a2e22,{roughness:0.55});const dark=mat(0x24262a,{roughness:0.85});
   const P0=1.5;// plinth height
   // block A: two storeys, gable to the front
@@ -262,7 +262,42 @@ function makeAppleTree(r){const g=new THREE.Group();const bark=mat(0x5a4a3c,{rou
   const leaf=mat(0x5e8a3a,{roughness:0.9}),leaf2=mat(0x739a44,{roughness:0.9}),bl=mat(0xf6f0f0,{roughness:0.8});
   for(let i=0;i<7;i++){const a=r()*TAU,d=0.3+r()*0.9;g.add(sph(0.6+r()*0.4,i%2?leaf:leaf2,Math.cos(a)*d,1.8+r()*0.8,Math.sin(a)*d,1,0.75,1))}
   for(let i=0;i<14;i++){const a=r()*TAU,d=0.4+r()*1.1;g.add(sph(0.07,bl,Math.cos(a)*d,1.9+r()*0.9,Math.sin(a)*d))}return g}
+// covered pool and small greenhouse east of the villa (Skarpö, around 1258,-760; traced from the aerial view)
+function makePoolCover(){const g=new THREE.Group();const wood=mat(0x8a7a62,{roughness:0.9}),alu=mat(0xc8ccce,{roughness:0.35,metalness:0.6}),liner=mat(0x4f9fb8,{roughness:0.5}),
+    water=new THREE.MeshStandardMaterial({color:0x3f93ad,roughness:0.08,metalness:0.1,transparent:true,opacity:0.82}),
+    poly=new THREE.MeshStandardMaterial({color:0xe2ebe6,roughness:0.15,metalness:0,transparent:true,opacity:0.32,side:THREE.DoubleSide,depthWrite:false});
+  const T=0.35;// deck top
+  const pu0=-2.4,pu1=7.4,pv=1.85;// pool hole
+  g.add(bx(8.5-pu1,T,7,wood,(pu1+8.5)/2,T/2,0));g.add(bx(pu0+8.5,T,7,wood,(pu0-8.5)/2,T/2,0));
+  for(const s of [-1,1])g.add(bx(pu1-pu0,T,3.5-pv,wood,(pu0+pu1)/2,T/2,s*(pv+3.5)/2));
+  g.add(bx(pu1-pu0,0.06,pv*2,liner,(pu0+pu1)/2,-0.9,0));
+  for(const s of [-1,1]){g.add(bx(pu1-pu0,1.2,0.05,liner,(pu0+pu1)/2,-0.3,s*pv));g.add(bx(0.05,1.2,pv*2,liner,s<0?pu0:pu1,-0.3,0))}
+  {const w=new THREE.Mesh(new THREE.PlaneGeometry(pu1-pu0,pv*2),water);w.rotation.x=-Math.PI/2;w.position.set((pu0+pu1)/2,T-0.12,0);g.add(w)}
+  // arched polycarbonate cover on low aluminium rails
+  const u0=-3,u1=8,hw=2.6,h=1.6,B=T+0.3,R=(hw*hw+h*h)/(2*h),yc=B+h-R,f0=Math.asin(hw/R),N=16;
+  for(const s of [-1,1])g.add(bx(u1-u0,0.3,0.08,alu,(u0+u1)/2,T+0.15,s*hw));
+  for(const s of [-1,1])g.add(bx(0.08,0.3,hw*2,alu,s<0?u0:u1,T+0.15,0));
+  {const pos=[],idx=[];for(let i=0;i<=N;i++){const f=-f0+2*f0*i/N,v=R*Math.sin(f),y=yc+R*Math.cos(f);pos.push(u0,y,v,u1,y,v)}
+   for(let i=0;i<N;i++){const a=2*i;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
+   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();g.add(new THREE.Mesh(geo,poly));
+   const sh=new THREE.Shape();sh.moveTo(-hw,B);for(let i=1;i<=N;i++){const f=-f0+2*f0*i/N;sh.lineTo(R*Math.sin(f),yc+R*Math.cos(f))}sh.lineTo(-hw,B);
+   for(const u of [u0,u1]){const e=new THREE.Mesh(new THREE.ShapeGeometry(sh),poly);e.rotation.y=Math.PI/2;e.position.x=u;g.add(e)}}
+  for(let k=0;k<=5;k++){const u=u0+(u1-u0)*k/5;const t=new THREE.Mesh(new THREE.TorusGeometry(R,0.035,4,18,2*f0),alu);t.rotation.set(0,Math.PI/2,Math.PI/2-f0);t.position.set(u,yc,0);g.add(t)}
+  return g}
+function makeGlasshouse(){const g=new THREE.Group();const fr=mat(0xeeeeea,{roughness:0.5}),base=mat(0x7a6a5a,{roughness:0.9}),
+    gl=new THREE.MeshStandardMaterial({color:0xdde8e8,roughness:0.08,metalness:0.1,transparent:true,opacity:0.3,side:THREE.DoubleSide,depthWrite:false});
+  const L=3,W=2.4,H=1.9,P=0.8;g.add(bx(L,0.3,W,base,0,0.15,0));
+  for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(L,H-0.3),gl);p.position.set(0,0.3+(H-0.3)/2,s*W/2);g.add(p);const e=new THREE.Mesh(new THREE.PlaneGeometry(W,H-0.3),gl);e.rotation.y=Math.PI/2;e.position.set(s*L/2,0.3+(H-0.3)/2,0);g.add(e)}
+  const sl=Math.hypot(W/2,P),an=Math.atan2(P,W/2);
+  for(const s of [-1,1]){const r=new THREE.Mesh(new THREE.PlaneGeometry(L,sl),gl);r.rotation.x=s>0?-(Math.PI/2-an):(Math.PI/2-an);r.rotation.order='YXZ';r.position.set(0,H+P/2,s*W/4);g.add(r)}
+  {const sh=new THREE.Shape();sh.moveTo(-W/2,H);sh.lineTo(W/2,H);sh.lineTo(0,H+P);sh.lineTo(-W/2,H);for(const s of [-1,1]){const e=new THREE.Mesh(new THREE.ShapeGeometry(sh),gl);e.rotation.y=Math.PI/2;e.position.x=s*L/2;g.add(e)}}
+  for(const x of [-L/2,-L/6,L/6,L/2])for(const z of [-W/2,W/2])g.add(bx(0.05,H-0.3,0.05,fr,x,0.3+(H-0.3)/2,z));
+  for(const z of [-W/2,W/2])g.add(bx(L,0.05,0.05,fr,0,H,z));g.add(bx(L,0.06,0.06,fr,0,H+P,0));
+  for(const x of [-L/2,L/2])for(const s of [-1,1]){const b=bx(0.05,sl,0.05,fr,x,H+P/2,s*W/4);b.rotation.x=-s*(Math.PI/2-an);g.add(b)}
+  return g}
+function placeFrame(g,c,pts){const ca=Math.cos(c.a),sa=Math.sin(c.a);let gmin=1e9;for(const [u,v] of pts)gmin=Math.min(gmin,groundAt(c.x+u*ca-v*sa,c.y+u*sa+v*ca));g.position.set(c.x,gmin,c.y);g.rotation.y=-c.a;scene.add(mergeStatic(g))}
 function addCustomPlaces(){
+  try{placeFrame(makePoolCover(),{x:1265.3,y:-754.8,a:1.03},[[-8.5,-3.5],[8.5,-3.5],[8.5,3.5],[-8.5,3.5],[0,0]]);placeFrame(makeGlasshouse(),{x:1254.1,y:-765.6,a:1.0},[[-1.5,-1.2],[1.5,-1.2],[1.5,1.2],[-1.5,1.2]])}catch(e){console.error('pool',e)}
   // Jonas's two gambrel houses and the fruit trees along the drive
   try{addJonasHouses()}catch(e){console.error('jonas houses',e)}
   { const rd=ROADS.find(r=>r.priv);if(rd){const p=rd.pts;const rnd=mulberry32(41);let acc=0;const orch=new THREE.Group();for(let i=0;i+3<p.length;i+=2){const dx=p[i+2]-p[i],dy=p[i+3]-p[i+1],L=Math.hypot(dx,dy);for(let s=3;s<L;s+=6.5){acc++;if(acc<3)continue;const x=p[i]+dx*s/L,y=p[i+1]+dy*s/L;

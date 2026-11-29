@@ -67,11 +67,42 @@ function splitBld(bd,sp){const L=Math.hypot(sp.b[0]-sp.a[0],sp.b[1]-sp.a[1]),ux=
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,cx=0,cy=0;for(let i=0;i<n;i++){const x=Q[2*i],y=Q[2*i+1];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);cx+=x;cy+=y}cx/=n;cy/=n;
     const nb=Object.assign({},bd,{i:BLD.length,pts:new Float32Array(Q),n,area:A,cx,cy,x0,y0,x1,y1,levels:0,height:0,roof:'',seed:hashStr(cx.toFixed(1)+','+cy.toFixed(1)),ov:sp.parts[Math.min(k,sp.parts.length-1)],part:k});
     BLD.push(nb);gridAdd(bGrid,BG,x0,y0,x1,y1,nb.i)}}
-const BFIX={del:[[1200,-734],[1213,-732],[1218,-720],[1189,-677],[1260,-716]],
+const BFIX={del:[[1200,-734],[1213,-732],[1218,-720],[1189,-677],[1260,-716],[1233,-810.5],[1273.7,-816.5],[1258.6,-773.2]],
   add:[{x:1178.3,y:-698.8,a:0.454,r:[-5.6,-4.4,5.6,4.4],ov:{wall:'white',roofc:'tile',roof:'hip',kind:'house',wallH:5.6,pitch:30}},
     {x:1180.2,y:-712.5,a:-0.09,r:[-2.3,-2.3,2.3,2.3],ov:{wall:'falu',roofc:'tile',kind:'shed',wallH:2.4,pitch:26}},
     {x:1261.3,y:-699,a:-0.44,r:[-2.4,-3.1,2.4,3.1],ov:{wall:'white',roofc:'black',kind:'house',wallH:2.9,pitch:28}},
-    {x:1252.3,y:-745.3,a:1.34,r:[-3.6,-2.2,3.6,2.2],ov:{wall:'white',roofc:'dgrey',kind:'house',wallH:2.8,pitch:26}}]};
+    {x:1252.3,y:-745.3,a:1.34,r:[-3.6,-2.2,3.6,2.2],ov:{wall:'white',roofc:'dgrey',kind:'house',wallH:2.8,pitch:26}},
+    // Skarpö south shore around 1248,-796 (traced from the aerial view, 2026-11-29)
+    // villa nr 1: falu red, cross gables and an octagonal tower (square here)
+    {x:1231.5,y:-814.3,a:-0.15,r:[-2.6,-3.0,2.6,3.0],ov:{wall:'falu',roofc:'tile',kind:'house',g:'A',wallH:5.6,pitch:42}},
+    {x:1228.0,y:-811.0,a:-0.15,r:[-2.7,-3.8,2.7,3.8],ov:{wall:'falu',roofc:'tile',kind:'house',g:'A',wallH:5.6,pitch:42,noChim:1}},
+    {x:1231.0,y:-805.6,a:-0.15,r:[-3.8,-2.0,3.8,2.0],ov:{wall:'falu',roofc:'tile',kind:'house',g:'A',wallH:5.6,pitch:40,noChim:1}},
+    {x:1237.5,y:-809.4,a:-0.15,r:[-1.7,-3.0,1.7,3.0],ov:{wall:'falu',roofc:'tile',kind:'house',g:'A',wallH:5.6,pitch:45,noChim:1}},
+    {x:1236.3,y:-805.0,a:-0.15,r:[-1.8,-2.3,1.8,2.3],ov:{wall:'falu',roofc:'tile',kind:'house',g:'A',wallH:5.6,pitch:42,noChim:1}},
+    {x:1232.5,y:-809.5,a:-0.15,r:[-3.0,-2.5,3.0,2.5],ov:{wall:'falu',roofc:'tile',kind:'house',g:'A',wallH:5.6,pitch:35,roof:'hip',noChim:1}},
+    {x:1233.0,y:-811.0,a:-0.15,r:[-1.9,-1.9,1.9,1.9],ov:{wall:'falu',roofc:'tile',kind:'house',g:'A',wallH:8.6,pitch:55,roof:'hip',noChim:1}},
+    {x:1224.6,y:-809.5,a:-0.15,r:[-0.9,-2.25,0.9,2.25],ov:{wall:'white',roofc:'tile',kind:'house',g:'A',wallH:2.8,pitch:15,noChim:1}},
+    // the missing falu red house with a white porch
+    {x:1250.2,y:-806.9,a:1.143,r:[-3.6,-2.3,3.0,2.3],ov:{wall:'falu',roofc:'brown',kind:'house',g:'B',wallH:3.6,pitch:42}},
+    {x:1250.2,y:-806.9,a:1.143,r:[3.0,-1.7,4.7,1.7],ov:{wall:'white',roofc:'brown',kind:'house',g:'B',wallH:2.6,pitch:20,noChim:1}},
+    // long low modern house
+    {x:1272.96,y:-813.7,a:0.610,r:[-8.0,-5.3,8.0,5.3],ov:{wall:'falu',roofc:'black',kind:'house',wallH:3.0,pitch:20,noChim:1}},
+    // nr 3A: pale blue, red hip roof, white two-storey glazed veranda with a roof terrace
+    {x:1261.05,y:-773.35,a:1.107,r:[-7.6,-3.85,4.0,3.85],ov:{wall:'lblue',roofc:'tile',kind:'house',g:'F',roof:'hip',wallH:5.6,pitch:34}},
+    {x:1261.05,y:-773.35,a:1.107,r:[4.0,-3.6,7.4,3.6],ov:{wall:'white',roofc:'grey',kind:'house',g:'F',wallH:5.4,pitch:0,noChim:1}},
+    // white veranda on nr 12
+    {x:1230.0,y:-746.5,a:0.27,r:[-1.6,-1.8,1.6,1.8],ov:{wall:'white',roofc:'grey',kind:'house',wallH:2.8,pitch:0,noChim:1}},
+    // the missing small white house to the west
+    {x:1200.1,y:-761.8,a:-0.45,r:[-3.3,-2.5,3.3,2.5],ov:{wall:'white',roofc:'slate',kind:'house',wallH:2.9,pitch:28}},
+    // sheds
+    {x:1250.6,y:-773.4,a:1.0,r:[-2.2,-1.4,2.2,1.4],ov:{wall:'grey',roofc:'black',kind:'shed',wallH:2.3,pitch:22,noChim:1}},
+    {x:1211.6,y:-761.3,a:-0.35,r:[-2.5,-1.75,2.5,1.75],ov:{wall:'falu',roofc:'redm',kind:'shed',wallH:2.3,pitch:25,noChim:1}},
+    {x:1221.2,y:-754.2,a:-0.4,r:[-1.4,-1.3,1.4,1.3],ov:{wall:'white',roofc:'black',kind:'shed',wallH:2.2,pitch:22,noChim:1}},
+    {x:1279.2,y:-765.5,a:0.9,r:[-1.75,-1.5,1.75,1.5],ov:{wall:'falu',roofc:'redm',kind:'shed',wallH:2.3,pitch:25,noChim:1}},
+    // covered pool: pool house, and collision only for the glass cover and the greenhouse (meshes in n_places)
+    {x:1265.3,y:-754.8,a:1.03,r:[-8.2,-3.0,-4.0,3.0],ov:{wall:'white',roofc:'pgreen',kind:'house',wallH:2.6,pitch:0,noChim:1}},
+    {x:1265.3,y:-754.8,a:1.03,r:[-3.0,-2.6,8.0,2.6],ov:{skip:true}},
+    {x:1254.1,y:-765.6,a:1.0,r:[-1.5,-1.2,1.5,1.2],ov:{skip:true}}]};
 const bGrid=new Map(),rGrid=new Map(),pGrid=new Map(),brGrid=new Map();
 const BG=32,RG=16;
 const gk=(i,j)=>(i+32768)*65536+(j+32768);
