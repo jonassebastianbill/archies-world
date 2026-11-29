@@ -36,3 +36,7 @@ sh build.sh
 - Character model from Sketchfab, licensed CC BY 4.0 (author credited on the start screen).
 - Leaf, needle and rock textures from the Sketchfab model "the landscape is a forest in the mountains" by dasy444, Sketchfab Standard license.
 - three.js r158 (MIT license), with an adapted copy of its GLTFLoader (MIT).
+
+## License
+
+All rights reserved. No one may copy, use, modify or distribute the code or assets of this game without prior written permission from the owner. See [LICENSE](LICENSE). Third-party material listed under Credits keeps its own licence.
