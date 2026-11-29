@@ -193,16 +193,16 @@ function updateKarl(dt){if(!karl)return;const m=P.mode;karl.position.set(P.x,P.h
   else if(m==='bike'){poseKarl(karl,'pedal',P.ph*1.6,0);karl.position.y=P.h+0.12}
   else if(m==='moped'||m==='mc'){poseKarl(karl,'ride',0,0);karl.position.y=P.h+(m==='mc'?0.12:0.02);karl.position.x-=Math.cos(P.a)*0.15;karl.position.z-=Math.sin(P.a)*0.15}
   else if(m==='skate'){const fl=FLIP.t>=0;poseKarl(karl,fl?'jump':'skate',P.ph,0);karl.position.y=P.h+0.12+(fl?Math.sin(Math.PI*Math.min(1,FLIP.t/0.55))*0.25:0)}
-  else if(m==='boat'){const k2=P.veh&&P.veh.kind2;const back=k2==='jetski'?0.35:k2==='speed'?1.0:0.8;poseKarl(karl,'ride',0,0);karl.position.y=P.h+(k2==='jetski'?0.05:k2==='speed'?-0.2:-0.35);karl.position.x-=Math.cos(P.a)*back;karl.position.z-=Math.sin(P.a)*back;if(k2==='cb90')karl.visible=false}
+  else if(m==='boat'){const k2=P.veh&&P.veh.kind2;const back=k2==='jetski'?0.35:k2==='speed'?1.0:0.8;poseKarl(karl,'ride',0,0);{const A=karl.userData.arms,L=karl.userData.legs;if(k2==='jetski'){for(let i=0;i<2;i++){L[i].hip.rotation.x=(i?-1:1)*0.5}}else if(k2!=='cb90')for(let i=0;i<2;i++)A[i].sh.rotation.x=(i?1:-1)*0.3}karl.position.y=P.h+(k2==='jetski'?-0.14:k2==='speed'?-0.32:-0.35);karl.position.x-=Math.cos(P.a)*back;karl.position.z-=Math.sin(P.a)*back;if(k2==='cb90')karl.visible=false}
   const v=P.veh;if(v&&v.mesh){v.mesh.position.set(P.x,P.h+(v.type==='boat'?Math.sin(CLOCK.t*1.6)*0.05:0),P.y);v.mesh.rotation.y=-P.a;v.mesh.rotation.x=(v.type==='bike'||v.type==='mc'||v.type==='moped')&&v.kind2!=='quad'?-P.steer*Math.min(1,Math.abs(P.spd)/6)*0.6:0;v.mesh.rotation.z=v.type==='boat'?clamp(P.spd*0.012,0,0.1):0;
     if(v.type==='skate'){v.mesh.rotation.order='YXZ';if(FLIP.t>=0){FLIP.t+=dt;const k=Math.min(1,FLIP.t/0.55);const e=k<0.5?2*k*k:1-2*(1-k)*(1-k);v.mesh.rotation.x=e*TAU;v.mesh.position.y+=Math.sin(Math.PI*k)*0.45;if(k>=1&&P.h<=surfAt(P.x,P.y,P.h)+0.1){FLIP.t=-1;v.mesh.rotation.x=0}}else v.mesh.rotation.x=0}
-    if(v.mesh.userData.wheels)for(const w of v.mesh.userData.wheels)w.rotation.z-=P.spd*dt/0.31;
+    if(v.mesh.userData.wheels)for(const w of v.mesh.userData.wheels)w.rotation.z-=P.spd*dt/(w.userData.r||0.31);if(v.mesh.userData.steer)for(const s of v.mesh.userData.steer)s.rotation.y=-(P.steer||0)*(v.type==='boat'?0.55:0.9);if(v.mesh.userData.prop)for(const p of v.mesh.userData.prop)p.rotation.x+=clamp(P.spd*dt*3,-0.8,0.8);if(v.mesh.userData.helm)for(const h of v.mesh.userData.helm)h.rotation.z=-(P.steer||0)*1.6;
     if(v.type==='car'){karl.visible=false}}
   if(typeof itemPose==='function')itemPose(karl,dt);
   // how far the fingers close: round the thing in the right hand, round handlebars, flat when swimming, half-closed and relaxed otherwise
   {const hold=m==='foot'&&HELD.kind?(HELD.kind==='cake'?0.35:HELD.kind==='bun'||HELD.kind==='sandwich'||HELD.kind==='truffles'||HELD.kind==='sausages'?0.75:1):0;const ride=m==='bike'||m==='mc'||m==='moped'||m==='boat'?0.95:m==='swim'?0.08:0.3+0.3*clamp((Math.abs(P.spd)-3)/4,0,1);karl.userData.grip=[ride,hold||ride]}
   applyArchie(karl);if(typeof itemAttach==='function'){karl.updateMatrixWorld(true);itemAttach()}
-  M_HEAD.emissiveIntensity=(P.mode==='car'||S.ride)&&TOD.night>0.3?3:0;M_TAIL.emissiveIntensity=(P.mode==='car')?(keys.down?2.5:TOD.night>0.3?1:0):0}
+  M_HEAD.emissiveIntensity=(P.mode==='car'||S.ride)&&TOD.night>0.3?3:0;M_TAIL.emissiveIntensity=(P.mode==='car')?(keys.down?2.5:TOD.night>0.3?1:0):0;if(typeof M_HEAD2!=='undefined'){M_HEAD2.emissiveIntensity=M_HEAD3.emissiveIntensity=M_HEAD.emissiveIntensity*0.8;for(const k in M_TAIL2)M_TAIL2[k].emissiveIntensity=M_TAIL.emissiveIntensity*1.2}}
 
 // ================= discovery & HUD =================
 let DISC=null,DW=0,DH=0,discT=0,lastDX=1e9,lastDY=1e9;
