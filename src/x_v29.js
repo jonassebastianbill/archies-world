@@ -720,3 +720,116 @@ function sinkBoat32(v){if(v.sunk)return;if(P.veh===v){splashVeh29();return}v.sun
   for(const v of VEH){if(v.type!=='boat'||v.sunk||v.x>1e5)continue;if(Math.hypot(v.x-x,v.y-z)<R+(v.kind2==='cb90'?4:1.5)){sinkBoat32(v);n++}}
   if(SUB.g&&SUB.sinking==null){const dx=x-SUB.x,dy=z-SUB.y,c=Math.cos(SUB.a),s=Math.sin(SUB.a);const u=dx*c+dy*s,w=-dx*s+dy*c;if(Math.abs(u)<33+R*0.5&&Math.abs(w)<subR(Math.max(-30.9,Math.min(30.9,u)))+R)sinkSub32()}
   if(n&&!(P.veh&&P.veh.sunk))toast(tr('Sänkt','Sunk'),tr(n>1?`${n} båtar går till botten.`:'Båten får ett hål i botten och går långsamt ner.',n>1?`${n} boats go to the bottom.`:'The boat gets a hole in the bottom and slowly goes down.'),'#3fa8ff')}}
+
+// ================= v33: interiors for the vehicles that had solid bodies =================
+// clear cabin glass, and a hollow box cabin: walls with a band of panes and pillars, glazed or blank ends, a light ceiling
+function cabGlass(){return vmat('cabGlass',()=>{const m=new THREE.MeshStandardMaterial({color:0x3a4a52,roughness:0.03,metalness:0.25,transparent:true,opacity:0.3,depthWrite:false,side:THREE.DoubleSide});m.userData.envK=1.4;return m})}
+function cabCeil(){return vmat('cabCeil',()=>new THREE.MeshStandardMaterial({color:0xe4e0d6,roughness:0.85,side:THREE.DoubleSide}))}
+function cabLight(){return vmat('cabLight',()=>new THREE.MeshStandardMaterial({color:0xfffbea,emissive:0xfff2d0,emissiveIntensity:0.9,roughness:0.4}))}
+function hollowCab(st,o){const {x0,x1,y0,y1,z,w0,w1,m}=o;const zc=o.zc||0,t=o.t||0.06,L=x1-x0,cx=(x0+x1)/2,pm=o.pillar||m,gl=o.glass||cabGlass(),pw=o.pw||0.09;
+  const band=(xa,xb,zz,ry,n)=>{// one wall run along x at zz: solid fillers outside [xa,xb], pillars and panes inside
+    if(xa>x0+0.01)st.add(rbox(xa-x0,w1-w0,t,0.01,m,(x0+xa)/2,(w0+w1)/2,zz));if(xb<x1-0.01)st.add(rbox(x1-xb,w1-w0,t,0.01,m,(xb+x1)/2,(w0+w1)/2,zz));
+    const s=(xb-xa)/n;for(let i=0;i<=n;i++)st.add(rbox(pw,w1-w0,t+0.01,0.01,pm,xa+i*s,(w0+w1)/2,zz));for(let i=0;i<n;i++)st.add(vplane(s-pw,w1-w0,gl,xa+(i+0.5)*s,(w0+w1)/2,zz,ry))};
+  for(const sd of [1,-1]){const zz=zc+sd*(z-t/2);st.add(rbox(L,w0-y0,t,0.01,m,cx,(y0+w0)/2,zz));st.add(rbox(L,y1-w1,t,0.01,m,cx,(w1+y1)/2,zz));
+    const r=(o.side&&o.side[sd>0?0:1])||[o.wx0==null?x0+0.25:o.wx0,o.wx1==null?x1-0.25:o.wx1,o.nx||4];if(r[2]>0)band(r[0],r[1],zz,sd>0?0:Math.PI,r[2]);else st.add(rbox(L,w1-w0,t,0.01,m,cx,(w0+w1)/2,zz))}
+  for(const [xe,n] of [[x1-t/2,o.front||0],[x0+t/2,o.back||0]]){const W=2*z-2*t;st.add(rbox(t,w0-y0,W,0.01,m,xe,(y0+w0)/2,zc));st.add(rbox(t,y1-w1,W,0.01,m,xe,(w1+y1)/2,zc));
+    if(n>0){const za=zc-z+t+0.12,zb=zc+z-t-0.12,s=(zb-za)/n;st.add(rbox(t,w1-w0,za-(zc-z+t),0.01,m,xe,(w0+w1)/2,(zc-z+t+za)/2));st.add(rbox(t,w1-w0,za-(zc-z+t),0.01,m,xe,(w0+w1)/2,(zb+zc+z-t)/2));
+      for(let i=0;i<=n;i++)st.add(rbox(t+0.01,w1-w0,pw,0.01,pm,xe,(w0+w1)/2,za+i*s));for(let i=0;i<n;i++){const p=vplane(s-pw,w1-w0,gl,xe,(w0+w1)/2,za+(i+0.5)*s,Math.PI/2);st.add(p)}}
+    else st.add(rbox(t,w1-w0,W,0.01,m,xe,(w0+w1)/2,zc))}
+  const c=vplane(L-2*t,2*z-2*t,cabCeil(),cx,y1-0.02,zc,0);c.rotation.x=Math.PI/2;st.add(c);if(o.roof!==false)st.add(rbox(L+0.04,o.roofT||0.07,2*z+0.04,0.03,o.roofM||m,cx,y1+(o.roofT||0.07)/2,zc));
+  if(o.floor)st.add(rbox(L-2*t,0.03,2*z-2*t,0.01,o.floor,cx,y0+0.015,zc))}
+function wheelAt(st,x,y,z,r,m,tilt){const g=new THREE.Group();const t=new THREE.Mesh(new THREE.TorusGeometry(r,r*0.11,6,22),m);g.add(t);for(let i=0;i<3;i++){const s=rbox(r*1.9,r*0.12,r*0.08,0.005,m,0,0,0);s.rotation.z=i*Math.PI/3;g.add(s)}
+  g.rotation.order='ZYX';g.rotation.set(0,Math.PI/2,tilt||0);g.position.set(x,y,z);st.add(g);return g}
+function chairAt(st,x,y,z,m,face,w){w=w||0.46;st.add(rbox(0.46,0.09,w,0.04,m,x,y,z));const b=rbox(0.09,0.52,w,0.04,m,x-face*0.21,y+0.3,z);b.rotation.z=face*0.12;st.add(b)}
+function screenM(c){return vmat('scr'+c,()=>new THREE.MeshStandardMaterial({color:0x101214,emissive:c,emissiveIntensity:0.7,roughness:0.3}))}
+
+// ---- the SL bus: a low floor, rows of patterned seats facing forward, yellow poles and rails, light strips, the driver's cab ----
+function busInterior(st){const fab=vmat('busFab',()=>new THREE.MeshStandardMaterial({roughness:0.95,map:vtex('busFab',64,64,(x,w,h)=>{x.fillStyle='#22366a';x.fillRect(0,0,w,h);for(let i=0;i<110;i++){x.fillStyle=['#c83a2a','#e8b818','#3a8ac8','#f2f0ea'][i%4];x.fillRect((i*23)%w,(i*41+(i>>2))%h,3,2)}},{rep:true})}));
+  const yel=vmat('busPole',()=>new THREE.MeshStandardMaterial({color:0xe8b818,roughness:0.35,metalness:0.3})),blk=VM.blackP(),grey=vmat('busInGrey',()=>new THREE.MeshStandardMaterial({color:0x8a8a86,roughness:0.8})),floor=vmat('busFloor',()=>new THREE.MeshStandardMaterial({color:0x4e4b46,roughness:0.95}));
+  st.add(rbox(11.6,0.06,2.36,0.02,floor,0,0.78,0));for(const [px,pz] of [[3.9,0.86],[3.9,-0.86],[-2.3,0.86],[-2.3,-0.86]])st.add(rbox(1.25,0.32,0.56,0.1,grey,px,0.96,pz));
+  const seat=(x,z)=>{chairAt(st,x,1.24,z,fab,1,0.42);st.add(rbox(0.05,0.44,0.05,0.02,blk,x,1.0,z))};
+  for(let x=-4.9;x<=3.3;x+=0.82)for(const z of [-0.95,-0.5,0.5,0.95]){if(z>0&&x>-0.5&&x<1.3)continue;seat(x,z)}
+  for(const z of [-0.95,-0.5,0,0.5,0.95])chairAt(st,-5.55,1.34,z,fab,1,0.42);st.add(rbox(0.5,0.4,2.36,0.04,grey,-5.55,1.0,0));
+  for(const x of [-3.4,-0.5,1.35,3.7])for(const z of [-0.26,0.26])st.add(vcyl(0.02,0.02,1.98,yel,6).translateX(x).translateY(1.79).translateZ(z));
+  for(const z of [-0.26,0.26])st.add(vtube([[-5.3,2.55,z],[4.55,2.55,z]],0.018,yel,4,6));
+  for(const z of [-0.72,0.72])st.add(rbox(9.6,0.03,0.16,0.01,cabLight(),-0.4,2.765,z));
+  // the driver's cab on the left, behind the windscreen
+  chairAt(st,5.0,1.25,-0.68,vmat('busDrv',()=>new THREE.MeshStandardMaterial({color:0x202224,roughness:0.7})),1,0.5);st.add(rbox(0.55,0.5,2.3,0.06,blk,5.62,1.12,0));
+  wheelAt(st,5.32,1.62,-0.68,0.24,blk,-0.55);st.add(rbox(0.04,1.05,0.7,0.01,grey,4.66,1.32,-0.82));st.add(rbox(0.28,0.3,0.3,0.03,grey,5.25,1.45,-0.1));
+  st.add(vplane(0.22,0.12,screenM(0x40ff60),5.36,1.62,-0.1,Math.PI/2))}
+// ---- the Waxholm boat's saloon: carpet, tables by the windows with green velvet benches, a café counter aft, lamps; the wheelhouse above ----
+function waxInterior(st,dY,sw){const vel=vmat('waxVel',()=>new THREE.MeshStandardMaterial({color:0x2c5a40,roughness:0.92})),teak=BM.teak(),carpet=vmat('waxCarpet',()=>new THREE.MeshStandardMaterial({roughness:0.98,map:vtex('waxCarpet',64,64,(x,w,h)=>{x.fillStyle='#6a2a2a';x.fillRect(0,0,w,h);x.fillStyle='#8a3c30';for(let i=0;i<8;i++)for(let j=0;j<8;j++)if((i+j)%2)x.fillRect(i*8+2,j*8+2,4,4)},{rep:true})}));
+  st.add(rbox(18.8,0.03,2*sw-0.14,0.01,carpet,-1.6,dY+0.03,0));
+  for(let x=-9.6;x<=6.4;x+=2.1)for(const sd of [1,-1]){const z=sd*(sw-0.6);st.add(rbox(0.72,0.05,0.9,0.02,teak,x,dY+0.74,z));st.add(vcyl(0.04,0.06,0.7,VM.alu(),8).translateX(x).translateY(dY+0.37).translateZ(z));
+    for(const f of [1,-1]){st.add(rbox(0.44,0.12,1.0,0.04,vel,x-f*0.66,dY+0.46,z));const b=rbox(0.1,0.6,1.0,0.04,vel,x-f*0.88,dY+0.82,z);st.add(b)}}
+  st.add(rbox(0.6,1.0,3.0,0.04,teak,-10.35,dY+0.52,0));st.add(vcyl(0.16,0.16,0.42,VM.chrome(),12).translateX(-10.35).translateY(dY+1.23).translateZ(0.7));
+  for(let x=-9.6;x<=6.4;x+=2.1)E2(st,0.14,0.05,0.14,cabLight(),x,dY+2.03,0,10);
+  // wheelhouse: a dark wooden console under the front windows, the spoked wheel, the skipper's chair, a chart table
+  const wood=vmat('waxDkWood',()=>new THREE.MeshStandardMaterial({color:0x4a2e1c,roughness:0.6})),y0=dY+2.2;st.add(rbox(4.0,0.03,4.2,0.01,BM.planks(),4.4,y0+0.02,0));
+  st.add(rbox(0.55,0.95,3.9,0.04,wood,6.65,y0+0.5,0));for(const z of [-0.9,0.9])st.add(vplane(0.3,0.2,screenM(z<0?0x30ff60:0xffb030),6.37,y0+0.85,z,-Math.PI/2));
+  wheelAt(st,6.15,y0+1.1,0,0.42,wood,-0.25);chairAt(st,5.45,y0+0.62,0,vmat('waxLeather',()=>new THREE.MeshStandardMaterial({color:0x3a2418,roughness:0.6})),1,0.55);
+  st.add(rbox(0.8,0.06,1.0,0.02,wood,2.8,y0+0.95,1.4));st.add(rbox(0.7,0.01,0.9,0.005,vmat('chart',()=>new THREE.MeshStandardMaterial({color:0xd8e4d0,roughness:0.9})),2.8,y0+0.99,1.4))}
+// ---- the road ferry's wheelhouse: a console at each end (she runs both ways), a chair in the middle ----
+function ferryInterior(st,zc){const grey=vmat('fyCon',()=>new THREE.MeshStandardMaterial({color:0x4a4e52,roughness:0.6})),y0=5.9;st.add(rbox(6.8,0.03,3.6,0.01,vmat('fyFloorIn',()=>new THREE.MeshStandardMaterial({color:0x5a6066,roughness:0.9})),0,y0+0.02,zc));
+  for(const s of [1,-1]){st.add(rbox(0.6,0.95,3.0,0.04,grey,s*3.05,y0+0.5,zc));for(const dz of [-0.7,0,0.7])st.add(vplane(0.32,0.2,screenM(dz?0x30ff60:0x40a0ff),s*2.74,y0+0.82,zc+dz,s>0?-Math.PI/2:Math.PI/2));
+    for(const dz of [-0.25,0.25]){const l=vcyl(0.02,0.02,0.3,VM.chrome(),6);l.position.set(s*2.85,y0+1.1,zc+dz);l.rotation.z=s*0.4;st.add(l)}}
+  chairAt(st,0,y0+0.6,zc,vmat('fyChair',()=>new THREE.MeshStandardMaterial({color:0x1e2a3a,roughness:0.7})),1,0.5)}
+// ---- the Stridsbåt 90: seen through the glass band, the crew seats and the consoles with their screens ----
+function cb90Interior(st){const dk=vmat('cbIn',()=>new THREE.MeshStandardMaterial({color:0x2a3034,roughness:0.6})),seatM=vmat('cbSeat',()=>new THREE.MeshStandardMaterial({color:0x1a1c1e,roughness:0.8}));
+  st.add(rbox(0.5,0.22,2.4,0.04,dk,0.05,2.26,0));for(const z of [-0.8,-0.25,0.3,0.85])st.add(vplane(0.3,0.16,screenM(z<0?0x30ff60:0xffa020),-0.21,2.38,z,-Math.PI/2));
+  wheelAt(st,-0.35,2.42,-0.55,0.17,dk,-0.6);for(const x of [-0.85,-2.0])for(const z of [-0.6,0,0.6]){st.add(rbox(0.12,0.5,0.46,0.04,seatM,x,2.4,z));E2(st,0.08,0.1,0.18,seatM,x,2.72,z,8)}
+  for(const z of [-1.1,1.1])st.add(rbox(1.6,0.2,0.3,0.03,dk,-2.7,2.25,z))}
+
+// window glass you look into: the ray from the eye is followed into the cabin box behind it, and the floor,
+// the bunks or sofas along the sides, the panelled walls and the ceiling are drawn where it lands
+function roomGlass(key,min,max,pal){return vmat('room:'+key,()=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.06,metalness:0.35});m.userData.envK=1.2;
+  m.onBeforeCompile=sh=>{sh.uniforms.rMin={value:new THREE.Vector3(...min)};sh.uniforms.rMax={value:new THREE.Vector3(...max)};
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOP;varying vec3 vOC;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOP=position;vOC=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+uniform vec3 rMin;uniform vec3 rMax;varying vec3 vOP;varying vec3 vOC;
+vec3 roomCol(){vec3 d=normalize(vOP-vOC);vec3 p=clamp(vOP,rMin+0.001,rMax-0.001);vec3 tb=(mix(rMin,rMax,step(0.,d))-p)/d;float t=min(tb.x,min(tb.y,tb.z));vec3 h=p+d*t;vec3 sz=rMax-rMin;vec3 q=(h-rMin)/sz;
+ vec3 wood=vec3(${pal.wood});vec3 cush=vec3(${pal.cush});vec3 ceil=vec3(0.75,0.72,0.66);vec3 c;
+ if(t==tb.y&&d.y<0.){c=wood*(0.75+0.25*step(0.5,fract(h.z*6.)));}
+ else if(t==tb.y){vec2 lc=h.xz-vec2(mix(rMin.x,rMax.x,0.5),mix(rMin.z,rMax.z,0.5));c=ceil+vec3(1.,0.9,0.7)*exp(-dot(lc,lc)*6.)*1.5;}
+ else{float bunk=step(q.y,0.42)*step(0.12,q.y);c=mix(wood*(0.85+0.15*step(0.5,fract(h.x*3.))),cush,bunk);c=mix(c,cush*0.7,step(q.y,0.44)*step(0.4,q.y));if(t==tb.x)c=mix(c,wood*0.6,step(0.3,abs(q.z-0.5))*0.5);
+  if(t==tb.z){float wb=step(${pal.win||'vec2(0.7,0.9)'}.x,q.y)*step(q.y,${pal.win||'vec2(0.7,0.9)'}.y)*step(0.12,q.x)*step(q.x,0.88)*step(0.06,abs(fract(h.x*0.8)-0.5));c=mix(c,vec3(0.62,0.72,0.82)*1.5,wb);}}
+ return c*(0.55+0.45*q.y);}`).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=roomCol()*0.9;')};
+  m.customProgramCacheKey=()=>'room:'+key;return m})}
+
+// ---------- v33: T speeds up time anywhere (on a ride or by a ferry it still runs the whole trip faster) ----------
+{const _up=update;update=function(dt){_up(dt);if(keys.ff&&!(S.ride||nearFerry())){S.time+=dt*11/6;normDay();S.ff=true}}}
+
+// ---------- v33: cats leap clear when you shoot at them, and now and then a cat goes for you ----------
+// every cat (the roaming one and the ten at the mint house) can be in a leap or an attack; while it is, this code moves it
+const CATX={g:14};
+function catHiss(big){if(!AC)return;const t=AC.currentTime;const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=big?3800:5200;f.Q.value=0.8;const g=AC.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(big?0.35:0.22,t+0.05);g.gain.exponentialRampToValueAtTime(0.0001,t+(big?0.9:0.5));s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*0.5);s.stop(t+1);
+  if(big){const o=AC.createOscillator(),og=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(520,t+0.1);o.frequency.exponentialRampToValueAtTime(310,t+0.7);og.gain.setValueAtTime(0.0001,t+0.1);og.gain.exponentialRampToValueAtTime(0.09,t+0.2);og.gain.exponentialRampToValueAtTime(0.0001,t+0.8);const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;o.connect(lp);lp.connect(og);og.connect(master);o.start(t+0.1);o.stop(t+0.85)}}
+function catLeap(c,dir){// c: {x,y,a,m}; dir: the way the shot came, the cat goes off to one side
+  const side=Math.random()<0.5?1:-1,a=Math.atan2(dir[1],dir[0])+side*(1.1+Math.random()*0.5);c.fx={k:'leap',vx:Math.cos(a)*6.5,vy:Math.sin(a)*6.5,h:0,vh:4.2+Math.random()*1.2,t:0};c.a=a;catHiss(false)}
+function catPounce(c){const dx=P.x-c.x,dy=P.y-c.y,d=Math.hypot(dx,dy)||1;c.fx={k:'pounce',vx:dx/d*Math.max(3,d*2),vy:dy/d*Math.max(3,d*2),h:0,vh:3.4,t:0};c.a=Math.atan2(dy,dx);catHiss(true)}
+// one step of a leaping or attacking cat; returns true while it is still busy
+function catFx(c,dt){const f=c.fx;if(!f)return false;f.t+=dt;
+  if(f.k==='leap'||f.k==='pounce'){f.vh-=CATX.g*dt;f.h=Math.max(0,f.h+f.vh*dt);const nx=c.x+f.vx*dt,ny=c.y+f.vy*dt;if(!buildingAt(nx,ny,0.3)&&groundAt(nx,ny)>0.1){c.x=nx;c.y=ny}
+    if(f.k==='pounce'&&Math.hypot(P.x-c.x,P.y-c.y)<0.7&&P.mode==='foot'){c.fx={k:'cling',t:0,h:0.25,off:Math.random()*TAU};catScratch();return true}
+    if(f.h<=0&&f.vh<0){c.fx=null;return false}return true}
+  if(f.k==='cling'){if(P.mode!=='foot'||f.t>2.2){c.fx={k:'leap',vx:Math.cos(c.a+Math.PI)*5,vy:Math.sin(c.a+Math.PI)*5,h:0.3,vh:3,t:0};c.a+=Math.PI;c.fled=true;return true}
+    const a=P.a+f.off;c.x=P.x+Math.cos(a)*0.32;c.y=P.y+Math.sin(a)*0.32;c.a=Math.atan2(P.y-c.y,P.x-c.x);f.h=0.25+Math.sin(f.t*22)*0.04;P.spd*=Math.max(0,1-dt*6);shake=Math.max(shake,0.12);
+    if(Math.random()<dt*4)catHiss(false);return true}
+  return false}
+function catScratch(){catHiss(true);shake=Math.max(shake,0.5);if(karl)karl.userData.cough=0.6;
+  const L=[['Katten flyger på dig och hugger klorna i benet. Det svider som fan.','The cat flies at you and sinks its claws into your leg. It stings like hell.'],['Fräsande päls runt anklarna. Den biter dig i vaden!','Hissing fur round your ankles. It bites your calf!'],['En katt i ansiktet hade varit värre. Men inte mycket.','A cat in the face would have been worse. But not by much.']];
+  const l=L[Math.floor(Math.random()*L.length)];toast(tr('Kattattack','Cat attack'),tr(l[0],l[1]),'#ff8040');setTimeout(()=>vox('go_to_hell_you_cat_bastard',{cd:'catatk',cdT:20}),1200)}
+function catFxPose(c,m){const f=c.fx;if(!f||!m)return;m.position.y+=f.h||0;const U=m.userData;if(U&&U.body){const air=f.k!=='cling'&&f.h>0.02;U.body.rotation.z=air?(f.vh>0?0.35:-0.3):f.k==='cling'?0.9:U.body.rotation.z;if(U.legs)for(let i=0;i<U.legs.length;i++)U.legs[i].rotation.z=air?(i<2?-0.9:0.9):f.k==='cling'?(i<2?-1.2:0.4):U.legs[i].rotation.z}}
+// the roaming cat: an attack now and then once it has sat down in front of you
+{const _uc=updateCat;updateCat=function(dt){if(CAT.m&&CAT.fx){if(catFx(CAT,dt)){const h=surfAt(CAT.x,CAT.y,P.h+2);CAT.m.position.set(CAT.x,h,CAT.y);CAT.m.rotation.y=-CAT.a;catFxPose(CAT,CAT.m);return}CAT.st='run';CAT.t=0}
+  const was=CAT.st;_uc(dt);if(!CAT.m)return;if(CAT.st==='sit'&&was!=='sit')CAT.mean=Math.random()<0.45;
+  if(CAT.st==='sit'&&CAT.mean&&CAT.t>2.4&&P.mode==='foot'&&!menuOpen){CAT.mean=false;catPounce(CAT)}}}
+// the mint house cats: one in six that looks at you up close decides you are the enemy
+{const _um=updateMintCats;updateMintCats=function(dt){const keep=MINT.cats.filter(c=>c.fx).map(c=>[c,c.x,c.y,c.a]);const looked=new Set(MINT.cats.filter(c=>c.st==='look'));_um(dt);
+  for(const [c,x,y,a] of keep){c.x=x;c.y=y;c.a=a;if(!catFx(c,dt)){c.run=1;c.t=3;c.st='walk'}c.m.position.set(c.x,groundAt(c.x,c.y),c.y);c.m.rotation.y=-c.a;catFxPose(c,c.m)}
+  for(const c of MINT.cats)if(c.st==='look'&&!looked.has(c)&&!c.fx&&Math.random()<0.17&&P.mode==='foot')catPounce(c)}}
+// a shot at (or near) a cat: it is gone sideways before the bullet gets there
+function catsDodge(){if(typeof muzzle0!=='function')return;const o=muzzle0(),d=aimDir();const L=Math.hypot(d[0],d[2])||1,dir=[d[0]/L,d[2]/L];
+  const test=(c,m)=>{if(!m||!m.visible||c.fx&&c.fx.k!=='cling')return;const vx=c.x-o[0],vz=c.y-o[2],t=vx*dir[0]+vz*dir[1];if(t<0||t>120)return;const off=Math.abs(vx*dir[1]-vz*dir[0]);if(off<1.4+t*0.05){if(c.fx&&c.fx.k==='cling')c.fx=null;catLeap(c,dir);if(c===CAT)CAT.st='run'}};
+  if(CAT.m)test(CAT,CAT.m);for(const c of MINT.cats)test(c,c.m)}
+{const _fr=fireRifle;fireRifle=function(){const ok=RIFLE.cool<=0&&S.ammo>0;if(ok)try{catsDodge()}catch(e){}return _fr.apply(this,arguments)}}

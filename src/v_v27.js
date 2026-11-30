@@ -118,7 +118,7 @@ makeCB90Mesh=function(){const g=new THREE.Group(),st=new THREE.Group();g.add(st)
   st.add(prism(0.5,5.0,1.0,1.9,1.62,1.36,0.55,0.0,grey));for(const x of [1.4,3.2])st.add(rbox(0.9,0.08,0.9,0.03,dk,x,1.93,0));
   for(const sd of [1,-1])for(const x of [1.2,2.2,3.2,4.1]){const w=vplane(0.34,0.24,glass,x,1.5,sd*1.505,sd>0?0:Math.PI);w.rotation.x=sd*-0.14;st.add(w)}
   st.add(prism(-3.7,0.6,1.0,2.15,1.66,1.52,0.12,0.06,grey));
-  st.add(prism(-3.6,0.46,2.15,2.86,1.52,1.32,0.6,0.14,glass));
+  st.add(prism(-3.6,0.46,2.15,2.86,1.52,1.32,0.6,0.14,cabGlass()));cb90Interior(st);
   for(const z of [-1.0,-0.35,0.35,1.0])st.add(vtube([[0.47,2.16,z*1.48],[-0.12,2.86,z*1.3]],0.028,grey,3));for(const x of [-2.6,-1.5,-0.4])for(const sd of [1,-1])st.add(vtube([[x,2.16,sd*1.52],[x+0.05,2.86,sd*1.33]],0.028,grey,3));
   st.add(prism(-3.5,-0.06,2.86,3.0,1.36,1.24,0.14,0.05,grey));
   {const tm=vmat('kbvT2',()=>new THREE.MeshStandardMaterial({map:kbvTex(),roughness:0.5}));for(const sd of [1,-1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(3.6,0.42),tm);p.position.set(-1.55,1.6,sd*1.605);p.rotation.set(sd>0?-0.12:0.12,sd>0?0:Math.PI,0);st.add(p)}}
@@ -152,12 +152,10 @@ makeWaxBoatMesh=function(){const g=new THREE.Group(),st=new THREE.Group();g.add(
     sec:t=>{const gw=B*(t<0.12?0.82+0.18*Math.sin(t/0.12*Math.PI/2):t<0.55?1:Math.sqrt(Math.max(0,1-Math.pow((t-0.55)/0.45,2))));const gy=1.5+0.7*Math.pow(Math.max(0,t-0.55)/0.45,2);const k=-1.25+(t<0.1?(0.1-t)/0.1*0.75:0)+1.3*Math.pow(Math.max(0,t-0.7)/0.3,2.5);const cw=gw*0.9;return {k,cw,cy:Math.min(k+cw*0.42,gy-0.7),gw,gy,fl:0.06}}};
   const hb=buildHull(st,H);const S=hb.S;const dY=1.62;
   // main saloon with a long row of windows, wheelhouse on the upper deck, a black funnel with a yellow band
-  const sw=2.95;st.add(rbox(19,2.1,2*sw,0.18,white,-1.6,dY+1.05,0));st.add(rbox(19.3,0.1,2*sw+0.3,0.04,white,-1.6,dY+2.14,0));
-  const wm=winMat('waxSal',16,'#f2f0ea',['#22303a','#3a4a56']);for(const sd of [1,-1])sidePanes(st,wm,-10.6,7.4,dY+1.25,0.95,sd*(sw+0.006),sd);
-  {const fw=winMat('waxFront',5,'#f2f0ea',['#22303a','#3a4a56']);const p=new THREE.Mesh(new THREE.PlaneGeometry(2*sw-0.5,0.95),fw);p.position.set(7.91,dY+1.25,0);p.rotation.y=Math.PI/2;st.add(p);const q=p.clone();q.position.x=-11.11;q.rotation.y=-Math.PI/2;st.add(q)}
-  for(const sd of [1,-1])st.add(rbox(19.1,0.16,0.04,0.01,navy,-1.6,dY+0.5,sd*(sw+0.01)));
-  st.add(rbox(5.2,1.9,4.4,0.14,white,4.4,dY+2.2+0.95,0));st.add(rbox(5.8,0.14,4.9,0.05,white,4.5,dY+4.18,0));
-  {const ww=winMat('waxWh',4,'#f2f0ea',['#1a2228','#34444e']);for(const sd of [1,-1])sidePanes(st,ww,2.2,6.6,dY+3.45,0.8,sd*2.206,sd);const f=new THREE.Mesh(new THREE.PlaneGeometry(4.0,0.8),winMat('waxWhF',5,'#f2f0ea',['#1a2228','#34444e']));f.position.set(7.006,dY+3.45,0);f.rotation.y=Math.PI/2;st.add(f)}
+  const sw=2.95;hollowCab(st,{x0:-11.1,x1:7.9,y0:dY,y1:dY+2.1,z:sw,w0:dY+0.775,w1:dY+1.725,m:white,wx0:-10.6,wx1:7.4,nx:16,front:5,back:5,roof:false});waxInterior(st,dY,sw);st.add(rbox(19.3,0.1,2*sw+0.3,0.04,white,-1.6,dY+2.14,0));
+    for(const sd of [1,-1])st.add(rbox(19.1,0.16,0.04,0.01,navy,-1.6,dY+0.5,sd*(sw+0.01)));
+  hollowCab(st,{x0:1.8,x1:7.0,y0:dY+2.2,y1:dY+4.1,z:2.2,w0:dY+3.05,w1:dY+3.85,m:white,wx0:2.2,wx1:6.6,nx:4,front:5,back:0,roof:false});st.add(rbox(5.8,0.14,4.9,0.05,white,4.5,dY+4.18,0));
+  
   {const fn=vcyl(0.72,0.82,2.4,blk,20);fn.position.set(-2.2,dY+3.4,0);st.add(fn);const yb=vcyl(0.745,0.76,0.42,vmat('waxYel',()=>new THREE.MeshStandardMaterial({color:0xd8b830,roughness:0.4})),20);yb.position.set(-2.2,dY+3.8,0);st.add(yb)}
   // upper deck railing, benches aft, mast forward, flag aft, lifebuoys on the saloon
   {const rl=[[-10.8,-2.75],[6.9,-2.75],[6.9,2.75],[-10.8,2.75],[-10.8,-2.75]];st.add(vtube(rl.map(([x,z])=>[x,dY+3.1,z]),0.03,VM.alu(),60,6));for(let x=-10.8;x<=6.9;x+=1.6)for(const z of [-2.75,2.75])st.add(vcyl(0.02,0.02,0.95,VM.alu(),6).translateX(x).translateY(dY+2.65).translateZ(z))}
@@ -181,10 +179,8 @@ makeFerryMesh=function(name){const g=new THREE.Group(),st=new THREE.Group();g.ad
     st.add(vtube([[-L/2+2.6,3.3,sd*(W/2-0.1)],[L/2-2.6,3.3,sd*(W/2-0.1)]],0.03,VM.alu(),8));for(let x=-L/2+2.6;x<=L/2-2.6;x+=2.6)st.add(vcyl(0.02,0.02,0.8,VM.alu(),6).translateX(x).translateY(2.9).translateZ(sd*(W/2-0.1)));
     for(const x of [-9,9]){const c=vcyl(0.3,0.3,1.1,white,14);c.rotation.z=Math.PI/2;c.position.set(x,2.82,sd*(W/2-0.3));st.add(c)}}
   // the bridge: a tower on one side and a wheelhouse across, high enough for lorries to pass under
-  {const zt=W/2-0.25;st.add(rbox(2.4,4.6,1.0,0.08,yel,0,1.08+2.3,zt));st.add(rbox(7.0,2.2,3.8,0.12,white,0,5.9+1.1,W/2-1.6));st.add(rbox(7.4,0.14,4.2,0.05,white,0,8.1,W/2-1.6));
-    const wm=winMat('fyWh',7,'#f2f0ea',['#1a2228','#34444e']);for(const sd of [1,-1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(6.6,0.95),wm);p.position.set(0,7.25,W/2-1.6+sd*1.906);p.rotation.y=sd>0?0:Math.PI;st.add(p)}
-    const fm=winMat('fyWhF',4,'#f2f0ea',['#1a2228','#34444e']);for(const sd of [1,-1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(3.4,0.95),fm);p.position.set(sd*3.506,7.25,W/2-1.6);p.rotation.y=sd*Math.PI/2;st.add(p)}
-    st.add(vcyl(0.06,0.06,2.2,grey,8).translateY(9.2).translateZ(W/2-1.6));st.add(rbox(0.16,0.1,1.4,0.03,grey,0,10.2,W/2-1.6));E2(st,0.12,0.12,0.12,vmat('navW',()=>new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x303030,roughness:0.2})),0,10.4,W/2-1.6,10)}
+  {const zt=W/2-0.25;st.add(rbox(2.4,4.6,1.0,0.08,yel,0,1.08+2.3,zt));hollowCab(st,{x0:-3.5,x1:3.5,y0:5.9,y1:8.1,z:1.9,zc:W/2-1.6,w0:6.775,w1:7.725,m:white,wx0:-3.3,wx1:3.3,nx:7,front:4,back:4,roof:false});ferryInterior(st,W/2-1.6);st.add(rbox(7.4,0.14,4.2,0.05,white,0,8.1,W/2-1.6));
+        st.add(vcyl(0.06,0.06,2.2,grey,8).translateY(9.2).translateZ(W/2-1.6));st.add(rbox(0.16,0.1,1.4,0.03,grey,0,10.2,W/2-1.6));E2(st,0.12,0.12,0.12,vmat('navW',()=>new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x303030,roughness:0.2})),0,10.4,W/2-1.6,10)}
   // ramps at both ends, ribbed, under a lifting portal
   for(const s of [-1,1]){const rp=new THREE.Group();rp.add(rbox(3.6,0.16,W-3.2,0.03,grey,0,0,0));for(let i=0;i<6;i++)rp.add(rbox(0.06,0.06,W-3.4,0.01,blk,-1.5+i*0.6,0.1,0));rp.position.set(s*(L/2+1.4),0.78,0);rp.rotation.z=s*0.18;st.add(rp);
     for(const z of [-1,1])st.add(rbox(0.35,4.6,0.35,0.05,yel,s*(L/2-0.9),1.08+2.3,z*(W/2-0.3)));st.add(rbox(0.4,0.45,W-0.4,0.05,yel,s*(L/2-0.9),5.6,0));
@@ -197,12 +193,14 @@ makeFerryMesh=function(name){const g=new THREE.Group(),st=new THREE.Group();g.ad
 makeBusMesh=function(){const g=new THREE.Group(),st=new THREE.Group();g.add(st);
   const red=vmat('busRed',()=>{const m=new THREE.MeshStandardMaterial({color:0xb8261e,roughness:0.38,metalness:0.15});m.userData.envK=1;return m}),blk=VM.blackP(),roof=vmat('busRoof',()=>new THREE.MeshStandardMaterial({color:0xdcdad2,roughness:0.6}));
   const glass=vmat('busGlass',()=>{const m=new THREE.MeshStandardMaterial({color:0x1c2428,roughness:0.05,metalness:0.6});m.userData.envK=1.6;return m});
-  st.add(rbox(11.8,2.45,2.5,0.16,red,0,1.62,0));st.add(rbox(11.4,0.14,2.36,0.06,roof,0,2.86,0));st.add(rbox(11.84,0.34,2.54,0.06,blk,0,0.55,0));
+  hollowCab(st,{x0:-5.9,x1:5.9,y0:0.4,y1:2.84,z:1.25,w0:1.59,w1:2.57,m:red,pillar:blk,side:[[-5.5,4.2,7],[-5.5,5.6,8]],front:0,back:0,roof:false});st.add(rbox(11.4,0.14,2.36,0.06,roof,0,2.86,0));st.add(rbox(11.84,0.34,2.54,0.06,blk,0,0.55,0));busInterior(st);
+  for(const [cx,cz] of [[5.86,1.21],[5.86,-1.21],[-5.86,1.21],[-5.86,-1.21]])st.add(vcyl(0.06,0.06,2.44,red,10).translateX(cx).translateY(1.62).translateZ(cz));
   for(const x of [2.2,-2.6])st.add(rbox(0.9,0.12,0.8,0.04,roof,x,2.96,0));
   // side window band with pillars, the doors on the kerb side, windscreen and rear window
-  {const wm=winMat('busSide',7,'#1a1a1c',['#1c262c','#34424a'],{gap:3,top:3,bot:3,r:3});for(const sd of [1,-1])sidePanes(st,wm,sd>0?-5.5:-5.5,sd>0?4.2:5.6,2.08,0.98,sd*1.256,sd)}
+  
   {const dm=winMat('busDoor',2,'#1a1a1c',['#1c262c','#34424a'],{gap:4,top:3,bot:3,r:2});for(const x of [4.95,0.4]){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.15,2.15),dm);p.position.set(x,1.55,1.263);st.add(p)}}
-  {const ws=rbox(0.06,1.25,2.3,0.05,glass,5.9,2.0,0);ws.rotation.z=0.05;st.add(ws);st.add(rbox(0.05,0.9,2.1,0.05,glass,-5.9,2.15,0))}
+  {const g2=cabGlass();st.add(rbox(0.06,0.98,2.5,0.02,red,5.88,0.89,0));st.add(rbox(0.06,0.24,2.5,0.02,red,5.88,2.73,0));const ws=vplane(2.36,1.23,g2,5.9,2.0,0,Math.PI/2);st.add(ws);
+   st.add(rbox(0.06,1.3,2.5,0.02,red,-5.88,1.05,0));st.add(rbox(0.06,0.24,2.5,0.02,red,-5.88,2.73,0));st.add(vplane(2.1,0.9,g2,-5.9,2.15,0,-Math.PI/2));for(const z of [-1.15,1.15])st.add(rbox(0.06,0.9,0.2,0.02,red,-5.88,2.15,z))}
   {const c=vtex('busDest',256,48,(x,w,h)=>{x.fillStyle='#111';x.fillRect(0,0,w,h);x.fillStyle='#ffb400';x.font='bold 34px monospace';x.fillText('670 VAXHOLM',12,36)});const sm=new THREE.Mesh(new THREE.PlaneGeometry(2.0,0.34),new THREE.MeshBasicMaterial({map:c}));sm.position.set(5.94,2.72,0);sm.rotation.y=Math.PI/2;st.add(sm)}
   // lamps, bumpers, mirrors, a rear engine grille
   for(const z of [-1,1]){st.add(rbox(0.06,0.18,0.42,0.04,M_HEAD,5.92,0.95,z*0.88));st.add(rbox(0.06,0.3,0.16,0.03,M_TAIL,-5.92,1.05,z*1.05));st.add(rbox(0.06,0.12,0.16,0.03,VM.amber(),5.92,1.2,z*1.08));

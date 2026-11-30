@@ -129,7 +129,7 @@ function makeSailboatMesh(size,col){const Z=SAIL_SZ[size],L=Z.L,B=Z.B/2,fb=Z.fb,
   const cabSec=x=>{const w=cw(x),y=S(x).gy+0.02,h=chh(x);return [[-w,y-0.03],[-w*0.94,y+h],[-w*0.6,y+h+0.04],[w*0.6,y+h+0.04],[w*0.94,y+h],[w,y-0.03]]};
   st.add(new THREE.Mesh(vgeo('cab'+size,()=>loftGeo(cxs.map(x=>({x,pts:cabSec(x)})),{out:p=>[0,1,0]})),gel));
   for(const [x,d] of [[xc0,-1],[xc1,1]])st.add(new THREE.Mesh(polyGeo(cabSec(x),x,[d,0,0]),gel));
-  const winM=vmat('sailWin',()=>new THREE.MeshStandardMaterial({color:0x14181c,roughness:0.08,metalness:0.5}));
+  const xcm=(xc0+xc1)/2,winM=roomGlass('sail'+size,[xc0,S(xcm).gy-1.15,-cw(xcm)],[xc1,S(xcm).gy+Z.ch,cw(xcm)],{wood:'0.42,0.24,0.12',cush:'0.16,0.24,0.42',win:'vec2(0.74,0.95)'});
   for(const sg of [1,-1])st.add(new THREE.Mesh(vgeo('cabw'+size+sg,()=>loftGeo(cxs.slice(3,14).map(x=>{const w=cw(x),y=S(x).gy+0.02,h=chh(x);return {x,pts:[[sg*(w-(w-w*0.94)*0.3+0.006),y+h*0.3],[sg*(w-(w-w*0.94)*0.8+0.006),y+h*0.8]]}}),{out:()=>[0,0,sg]})),winM));
   st.add(rbox(0.5,0.06,0.5,0.03,gel,xc1-L*0.08,S(xc1).gy+chh(xc1-L*0.08)+0.07,0));
   // cockpit benches, the companionway, winches
@@ -179,7 +179,7 @@ function makeYachtMesh(col){const g=new THREE.Group(),st=new THREE.Group();g.add
   const x0=-L/2,x1=L/2;const H={key:'hullY',open:false,x0,x1,B,y0:-hd-0.1,y1:fb*1.4,floorY:0,xfd:x0,cap:0.1,crown:0.08,hullM,N:40,railR:0.03,railM:VM.chrome(),
     sec:t=>{const gw=B*(t<0.4?0.93+0.07*Math.sin(t/0.4*Math.PI/2):Math.sqrt(Math.max(0,1-Math.pow((t-0.4)/0.6,2.3))));const gy=fb*(1+0.32*Math.pow(Math.max(0,t-0.5)/0.5,2));const k=-hd+hd*1.55*Math.pow(Math.max(0,t-0.62)/0.38,2.2);const cw=gw*0.9;return {k,cw,cy:Math.min(k+cw*0.55,k+(gy-k)*0.5),gw,gy,fl:0.05*gw/B}}};
   const hb=buildHull(st,H);const S=hb.S;const gel=BM.gel(),chr=VM.chrome(),alu=VM.alu();
-  const tint=vmat('yTint',()=>{const m=new THREE.MeshStandardMaterial({color:0x101418,roughness:0.05,metalness:0.6});m.userData.envK=1.6;return m});
+  const tint=roomGlass('yacht',[-3.7,S(0).gy-0.05,-(S(0).gw-0.42)],[2.5,S(0).gy+2.0,S(0).gw-0.42],{wood:'0.5,0.32,0.18',cush:'0.78,0.72,0.6',win:'vec2(0.42,0.9)'});
   // saloon: inset side decks, raked front, dark wrap-round windows
   const xs0=-3.7,xs1=2.5,sh=2.0;const sw=x=>Math.max(0.3,S(x).gw-0.42)*(x>xs1-1.6?1-0.18*((x-(xs1-1.6))/1.6)**2:1),shh=x=>x<xs1-1.6?sh:lerp(sh,0.75,(x-(xs1-1.6))/1.6);
   const sxs=[];for(let i=0;i<=20;i++)sxs.push(xs0+(xs1-xs0)*i/20);
