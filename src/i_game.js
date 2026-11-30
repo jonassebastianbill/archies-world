@@ -114,7 +114,7 @@ canvas.addEventListener('pointerup',()=>{CAM.drag=null;CAM.idle=0});canvas.addEv
 canvas.addEventListener('wheel',e=>{if(!S.playing)return;e.preventDefault();CAM.zoom=clamp(CAM.zoom*(e.deltaY>0?1.12:1/1.12),0.35,4)},{passive:false});
 
 // ================= simulation =================
-function blockedAt(x,y,r,mode){if(!inReg(x,y,40))return 'edge';if(buildingAt(x,y,r))return 'bld';for(const v of vNear(x,y,4)){const rr=(v.big?2.6:v.type==='car'?1.3:v.type==='boat'?1.6:0.35)+r*0.6;const dn=Math.hypot(v.x-x,v.y-y);if(dn<rr&&(mode!=='boat'||v.type==='boat')&&!(v!==P.veh&&Math.hypot(v.x-P.x,v.y-P.y)<dn))return 'veh'}return null}
+function blockedAt(x,y,r,mode){if(!inReg(x,y,40))return 'edge';{const b=buildingAt(x,y,r);if(b&&!(mode!=='foot'&&P.h>=bldTop(b)-0.25))return 'bld'}for(const v of vNear(x,y,4)){const rr=(v.big?2.6:v.type==='car'?1.3:v.type==='boat'?1.6:0.35)+r*0.6;const dn=Math.hypot(v.x-x,v.y-y);if(dn<rr&&(mode!=='boat'||v.type==='boat')&&!(v!==P.veh&&Math.hypot(v.x-P.x,v.y-P.y)<dn))return 'veh'}return null}
 function driveZone(x,y,h){if(ferryDeckAt(x,y))return 'road';const b=onBridge(x,y,h);if(b)return 'road';const nr=nearRoad(x,y,6,rd=>!rd.tunnel);if(nr&&nr.d<=1.6)return 'road';if(covAt(x,y)===C_PAVED)return 'road';if(onPier(x,y))return 'road';return 'off'}
 let edgeWarn=0;
 function update(dt){CLOCK.t+=dt;const ff=(keys.ff&&(S.ride||nearFerry()))?4:1;S.ff=ff>1;
@@ -163,7 +163,7 @@ function canMove(x,y,r,m,d){const b=blockedAt(x,y,r,m);if(b)return b;
   if(m==='foot'||m==='swim'){if(s>P.h+1.25&&!(m==='swim'&&s<1.6))return 'step';return null}
   if(s<-0.35&&!onBridge(x,y,P.h)&&!ferryDeckAt(x,y))return 'water';if(s>P.h+0.9)return 'step';
   if(m==='car'){const z=driveZone(x,y,P.h);P.offroad=z==='off';if(z==='off'){const cap=(P.veh&&P.veh.big?SPEC.bus.max:SPEC.car.max)*0.88;if(Math.abs(P.spd)>cap)P.spd*=0.995}}
-  if(m==='car'){const ca=Math.cos(P.a),sa=Math.sin(P.a);const sg=Math.sign(d)||1;if(buildingAt(x+ca*(P.veh&&P.veh.big?5.8:2.1)*sg,y+sa*(P.veh&&P.veh.big?5.8:2.1)*sg,0.5))return 'bld'}
+  if(m==='car'){const ca=Math.cos(P.a),sa=Math.sin(P.a);const sg=Math.sign(d)||1;const bb=buildingAt(x+ca*(P.veh&&P.veh.big?5.8:2.1)*sg,y+sa*(P.veh&&P.veh.big?5.8:2.1)*sg,0.5);if(bb&&P.h<bldTop(bb)-0.25)return 'bld'}
   if(m==='skate'){const nr=nearRoad(x,y,2,null);if(!nr||nr.d>0.3||!nr.rd.paved){const lim=SPEC[m].max*SPEC[m].off;if(Math.abs(P.spd)>lim)P.spd*=0.985}}
   return null}
 function settle(m,moved){if(m==='boat'){P.h=0.05;return}const g=surfAt(P.x,P.y,P.h);
@@ -272,15 +272,17 @@ function showHelp(){if(menuOpen){if(menuOpen.help){closeMenu();return}closeMenu(
     [tr('Röra sig','Moving about')],
     ['W A S D / ← ↑ → ↓',tr('Gå, kör och styr','Walk, drive and steer')],
     ['Shift',tr('Spring. På cykel och skateboard går det fortare','Run. Faster on bikes and skateboards')],
-    [tr('Mellanslag','Space'),tr('Hoppa. Kickflip på skateboarden','Jump. Kickflip on the skateboard')],
+    [tr('Mellanslag','Space'),tr('Hoppa. Kickflip på skateboarden, hopp på cykeln, handbroms i bil, på motorcykel och moped. Stig i helikoptern','Jump. Kickflip on the skateboard, a hop on the bike, the handbrake in cars and on motorbikes and mopeds. Climb in the helicopter')],
+    ['Shift',tr('I helikoptern: sjunk','In the helicopter: descend')],
+    [tr('← → ↑ ↓ i luften','← → ↑ ↓ in the air'),tr('På cykel, motorcykel, fyrhjuling och skateboard: snurra och volter. Landa rätt väg','On bikes, motorbikes, quads and skateboards: spins and flips. Land the right way round')],
     ['E / Enter',tr('Kliv in och ur, gå in, plocka upp, prata, öppna','Get in and out, go inside, pick up, open')],
     [tr('Saker och fordon','Things and vehicles')],
     ['F',tr('Använd det du håller i: drick, ät, kasta, spruta, tänd ficklampan, skjut med geväret. Tomhänt: tänd en cigg eller ta en prilla','Use what you hold: drink, eat, throw, squirt, switch on the torch, fire the rifle. Empty-handed: light a cigarette or take a pinch of snus')],
-    ['Q',tr('Ta fram en bit kött ur fickan (från ett djur du skjutit)','Take a piece of meat out of your pocket (from an animal you shot)')],
+    ['Q',tr('Byt vad du håller i (fickan, eller tomma händer)','Switch what you hold (your pocket, or bare hands)')],
     [tr('Dra med musen','Drag the mouse'),tr('Med geväret: sikta upp och ner','With the rifle: aim up and down')],
     ['H',tr('Tuta','Horn')],
     ['R',tr('Byt radiokanal','Change radio station')],
-    ['T',tr('Håll inne: snabbspola på båten, bussen och färjan','Hold: fast-forward on the boat, bus and ferry')],
+    ['T',tr('Håll inne: tiden går fortare','Hold: time goes faster')],
     [tr('Kartan och spelet','The map and the game')],
     ['M',tr('Kartan. Dubbelklicka på minikartan också','The map. Or double-click the minimap')],
     [tr('På kartan','On the map'),tr('Dra för att flytta. Dubbelklicka, nyp, hjul eller + / − zoomar','Drag to pan. Double-click, pinch, wheel or + / − zooms')],

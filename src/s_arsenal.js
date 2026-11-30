@@ -211,7 +211,7 @@ function makeTowel(cols,n){const m=new THREE.Mesh(new THREE.PlaneGeometry(0.85,1
 function makeDeckChair(cols){const g=new THREE.Group();const wood=mat(0x9a7a52,{roughness:0.8});const fab=new THREE.MeshStandardMaterial({map:stripeTex(cols,5,128,32,true),roughness:0.9,side:THREE.DoubleSide});
   for(const z of [-0.29,0.29]){const r=bx(1.2,0.04,0.04,wood,0,0.5,z);r.rotation.z=0.55;g.add(r);const l=bx(0.04,0.42,0.04,wood,0.4,0.21,z);g.add(l);const k=bx(0.04,0.6,0.04,wood,-0.15,0.3,z);k.rotation.z=-0.35;g.add(k)}
   const s=new THREE.Mesh(new THREE.PlaneGeometry(1.15,0.56),fab);s.rotation.set(-Math.PI/2,0,0);const hold=new THREE.Group();hold.add(s);hold.rotation.z=0.55;hold.position.set(0,0.47,0);g.add(hold);g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
-function makeBall(){const m=new THREE.Mesh(new THREE.SphereGeometry(0.2,18,12),new THREE.MeshStandardMaterial({map:stripeTex(['#e8261c','#f6f4ee','#1f5fd0','#f2c21a','#f6f4ee','#2a9a48'],6,256,64,true),roughness:0.35}));m.castShadow=true;return m}
+function makeBeachBall(){const m=new THREE.Mesh(new THREE.SphereGeometry(0.2,18,12),new THREE.MeshStandardMaterial({map:stripeTex(['#e8261c','#f6f4ee','#1f5fd0','#f2c21a','#f6f4ee','#2a9a48'],6,256,64,true),roughness:0.35}));m.castShadow=true;return m}
 function addBeach(){const B=BEACH;const r=mulberry32(5151);const pts=[];
   for(let y=B.y-55;y<=B.y+55;y+=2.5)for(let x=B.x-55;x<=B.x+55;x+=2.5){const px=x+(r()-0.5)*2,py=y+(r()-0.5)*2;const g=groundAt(px,py);if(covAt(px,py)!==C_SAND||g<0.2||g>3.5||buildingAt(px,py,2)||nearRoad(px,py,2,null))continue;if(shoreD(px,py)<2)continue;pts.push([px,py,Math.hypot(px-B.x,py-B.y)])}
   pts.sort((a,b)=>a[2]-b[2]);const g=new THREE.Group();const used=[];const free=(x,y,d)=>!used.some(u=>Math.hypot(u[0]-x,u[1]-y)<d);
@@ -226,7 +226,7 @@ function addBeach(){const B=BEACH;const r=mulberry32(5151);const pts=[];
   if(near[6]){const [x,y]=near[6];const t=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.11,10,20),mat(0xe86a1a,{roughness:0.4}));t.rotation.x=-Math.PI/2+0.1;t.position.set(x,groundAt(x,y)+0.1,y);t.castShadow=true;g.add(t)}
   scene.add(g);B.g=g;
   // beach balls: you can kick them, and they float
-  for(const i of [1,9,15,22]){const p=near[i]||pts[Math.min(pts.length-1,i*3)];if(!p)continue;const m=makeBall();const h=groundAt(p[0],p[1])+0.2;m.position.set(p[0],h,p[1]);scene.add(m);B.balls.push({o:m,vx:0,vy:0,vz:0})}}
+  for(const i of [1,9,15,22]){const p=near[i]||pts[Math.min(pts.length-1,i*3)];if(!p)continue;const m=makeBeachBall();const h=groundAt(p[0],p[1])+0.2;m.position.set(p[0],h,p[1]);scene.add(m);B.balls.push({o:m,vx:0,vy:0,vz:0})}}
 function updateBalls(dt){for(const b of BEACH.balls){const o=b.o.position;const dx=o.x-P.x,dz=o.z-P.y;const d=Math.hypot(dx,dz);const pr=P.veh?(P.veh.type==='car'?2.2:1.2):0.55;
     if(d<pr+0.2&&Math.abs(o.y-P.h-0.3)<1.2&&!S.ride){const sp=Math.max(1.5,Math.abs(P.spd));const nx=d>0.01?dx/d:Math.cos(P.a),nz=d>0.01?dz/d:Math.sin(P.a);const kx=Math.cos(P.a)*0.6+nx*0.4,kz=Math.sin(P.a)*0.6+nz*0.4;
       b.vx=kx*(sp*1.3+1.5);b.vz=kz*(sp*1.3+1.5);b.vy=2+sp*0.45;o.x+=nx*0.1;o.z+=nz*0.1;if(AC)blip(180,0.04)}
