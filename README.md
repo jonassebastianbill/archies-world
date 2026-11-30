@@ -1,4 +1,4 @@
-# Lazyboy's Seaworld
+# Lazyboy's Lonesome Island World
 
 An original browser game set on Friday 17 June 1994 in the Vaxholm archipelago, Sweden. You are Lasse "LazyBoy" B., 35. Everyone else is gone. The cars still have their keys in, the shops are open and the radio is playing.
 
