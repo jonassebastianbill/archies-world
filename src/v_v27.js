@@ -41,7 +41,7 @@ function carcassPOIs(){for(const A of ANIMALS){if(!A.dead||A.poi)continue;A.meat
   for(let i=POIS.length-1;i>=0;i--){const p=POIS[i];if(p.kind==='carcass'&&p.A.meat<=0){POIS.splice(i,1)}}}
 function carcassMenu(p){const A=p.A,nm=ANIMAL_NAME[A.kind]||['djuret','the animal'];
   openMenu({page:'LAZY-TEXT 455 · JAKT',title:tr(nm[0].toUpperCase(),nm[1].replace('the ','').toUpperCase()),lines:[{t:tr(`Det ligger stilla i gräset. Du har en kniv i fickan. Det räcker till ${A.meat} bitar till.`,`It lies still in the grass. You have a knife in your pocket. There is enough for ${A.meat} more pieces.`),sub:1}],opts:[
-    {t:tr('Ät en bit rått, här och nu','Eat a piece raw, here and now'),f:()=>{closeMenu();A.meat--;advance(10);blip(220,0.08);
+    {t:tr('Ät en bit rått, här och nu','Eat a piece raw, here and now'),f:()=>{closeMenu();A.meat--;advance(10);blip(220,0.08);if(typeof vox==='function')vox('eating_01_large_portion');
       const sick=Math.random()<0.35;toast(tr('Rått kött','Raw meat'),sick?tr('Segt och blodigt. Magen protesterar en stund efteråt.','Chewy and bloody. Your stomach protests for a while afterwards.'):tr('Segt och blodigt, men du blir mätt. Ingen såg dig.','Chewy and bloody, but it fills you up. Nobody saw you.'),'#c84040');
       if(sick){S.drunkT=Math.max(S.drunkT||0,90);S.drunkLv=Math.max(S.drunkLv||0,0.8)}carcassPOIs()}},
     {t:tr('Skär loss en bit och stoppa den i fickan','Cut off a piece and put it in your pocket'),f:()=>{closeMenu();A.meat--;S.meat=(S.meat||0)+1;advance(5);blip(500,0.04);
