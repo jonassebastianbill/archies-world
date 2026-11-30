@@ -192,7 +192,7 @@ function makeCarMesh(model,col,v){const sh=carShape(model),P=sh.P,S=sh.S,hl=sh.h
   const icol=[0x2a2c30,0x3a3226,0x22283a,0x3c2a24][Math.floor(r()*4)];const fab=vmat('fab:'+icol,()=>new THREE.MeshStandardMaterial({color:icol,roughness:0.92}));const dash=vmat('dash',()=>new THREE.MeshStandardMaterial({color:0x1c1d20,roughness:0.75}));
   st.add(rbox(0.4,0.16,P.W-0.22,0.05,dash,P.ws-0.24,P.belt-0.04,0));st.add(rbox(1.0,0.06,P.W-0.2,0.02,dash,(P.ws+P.rr)/2,0.42,0));
   {const sw=new THREE.Mesh(new THREE.TorusGeometry(0.19,0.016,6,24),dash);sw.position.set(P.ws-0.5,P.belt+0.02,-0.37);sw.rotation.set(0,Math.PI/2,0.45,'ZYX');st.add(sw);const col2=vcyl(0.025,0.03,0.3,dash,8);col2.position.set(P.ws-0.4,P.belt-0.03,-0.37);col2.rotation.z=1.1;st.add(col2)}
-  const sx=sh.bp-0.3;g.userData.seat=[sx,0.565,-0.37];g.userData.swheel=[P.ws-0.5,P.belt+0.02];for(const z of [-0.37,0.37]){st.add(rbox(0.5,0.13,0.48,0.05,fab,sx,0.5,z));const bk=rbox(0.13,0.56,0.48,0.05,fab,sx-0.27,0.82,z);bk.rotation.z=0.18;st.add(bk);st.add(rbox(0.09,0.17,0.26,0.04,fab,sx-0.33,1.17,z))}
+  const sx=P.ws-1.12;g.userData.seat=[sx,0.565,-0.37];g.userData.swheel=[P.ws-0.5,P.belt+0.02];for(const z of [-0.37,0.37]){st.add(rbox(0.5,0.13,0.48,0.05,fab,sx,0.5,z));const bk=rbox(0.13,0.56,0.48,0.05,fab,sx-0.27,0.82,z);bk.rotation.z=0.18;st.add(bk);st.add(rbox(0.09,0.17,0.26,0.04,fab,sx-0.33,1.17,z))}
   const rx=Math.max(P.rr+0.3,sh.bp-0.95);st.add(rbox(0.48,0.13,P.W-0.3,0.05,fab,rx,0.5,0));{const bk=rbox(0.13,0.5,P.W-0.3,0.05,fab,rx-0.27,0.78,0);bk.rotation.z=0.2;st.add(bk)}
   if(P.tail==='sedan')st.add(rbox(0.35,0.03,P.W-0.25,0.01,dash,P.rr-0.1,P.belt+0.02,0));
   // wheels, the front pair on steering pivots

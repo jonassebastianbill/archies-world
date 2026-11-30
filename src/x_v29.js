@@ -24,9 +24,13 @@ addEventListener('keydown',e=>{if(!S.playing||menuOpen||!e.key||e.key.length!==1
 
 // ---------- LazyBoy sits at the wheel and can be seen through the car windows ----------
 const _seatV=new THREE.Vector3();
+const CARP=[[1,-0.52,0.992,0.532,0.416,-0.183,-0.247],[0.941,0.346,0.983,-0.517,-0.117,-0.217,-0.114]];
 {const _k=updateKarl;updateKarl=function(dt){_k(dt);try{vehTilt29(dt)}catch(e){}const v=P.veh;if(P.mode!=='car'||!v||v.big||!v.mesh||!karl)return;const st=v.mesh.userData.seat;if(!st)return;
-  karl.visible=true;poseKarl(karl,'ride',0,0);const A=karl.userData.arms;for(let i=0;i<2;i++){A[i].sh.rotation.x=(i?1:-1)*0.22}
-  const sw=v.mesh.userData.swheel;const ox=sw?Math.max(st[0]+0.12,sw[0]-0.52):st[0]+0.12;v.mesh.updateMatrixWorld(true);_seatV.set(ox,st[1]-0.95,st[2]).applyMatrix4(v.mesh.matrixWorld);karl.position.copy(_seatV);karl.quaternion.copy(v.mesh.quaternion)}}
+  karl.visible=true;poseKarl(karl,'ride',0,0);const A=karl.userData.arms,L=karl.userData.legs;
+  // sitting: thighs along the seat, shins down to the pedals; both hands on the rim at ten to two (poses solved against the rig)
+  for(let i=0;i<2;i++){L[i].hip.rotation.z=1.65;L[i].knee.rotation.z=-0.6;L[i].hip.rotation.x=(i?1:-1)*0.06;const p=CARP[i];A[i].sh.rotation.set(p[1],p[6],p[0]);A[i].el.rotation.z=p[2];A[i].wr.rotation.set(p[3],p[4],p[5])}karl.userData.torso.rotation.z=0;karl.userData.head.rotation.z=0.05;
+  applyArchie(karl);
+  const sw=v.mesh.userData.swheel;const ox=sw?sw[0]-0.5:st[0]+0.12,oy=sw?sw[1]-1.335:st[1]-0.95;v.mesh.updateMatrixWorld(true);_seatV.set(ox,oy,st[2]).applyMatrix4(v.mesh.matrixWorld);karl.position.copy(_seatV);karl.quaternion.copy(v.mesh.quaternion)}}
 
 // ---------- his voice comes from him: placed at his head, a little quieter, with the air and a faint echo of the place around it ----------
 const VOX3={verb:null};
