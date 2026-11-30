@@ -833,3 +833,18 @@ function catsDodge(){if(typeof muzzle0!=='function')return;const o=muzzle0(),d=a
   const test=(c,m)=>{if(!m||!m.visible||c.fx&&c.fx.k!=='cling')return;const vx=c.x-o[0],vz=c.y-o[2],t=vx*dir[0]+vz*dir[1];if(t<0||t>120)return;const off=Math.abs(vx*dir[1]-vz*dir[0]);if(off<1.4+t*0.05){if(c.fx&&c.fx.k==='cling')c.fx=null;catLeap(c,dir);if(c===CAT)CAT.st='run'}};
   if(CAT.m)test(CAT,CAT.m);for(const c of MINT.cats)test(c,c.m)}
 {const _fr=fireRifle;fireRifle=function(){const ok=RIFLE.cool<=0&&S.ammo>0;if(ok)try{catsDodge()}catch(e){}return _fr.apply(this,arguments)}}
+
+// ---------- v33b: cars get their inside skin: the body shell seen from within is upholstered (door cards, a light headliner above the
+// window line), the underbody becomes carpet, and a carpeted floor runs from the footwells to the boot ----------
+function carInside(g,model,v){const body=g.children.find(o=>o.isMesh&&Array.isArray(o.material)&&o.material.length===4);if(!body)return;const sh=carShape(model),P=sh.P;
+  const cols=[0x2a2c30,0x4a3e2e,0x26304a,0x4a3028,0x3a3a3c];const icol=cols[(Math.abs(Math.floor((v?v.x*3.1+v.y*1.7:0)))|0)%cols.length];
+  const key=model+':'+icol;const trim=vmat('ctrim:'+key,()=>{const m=new THREE.MeshStandardMaterial({color:icol,roughness:0.92,side:THREE.BackSide});
+    m.onBeforeCompile=s=>{s.uniforms.uBelt={value:P.belt};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vYo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvYo=position.y;');
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uBelt;varying float vYo;').replace('#include <color_fragment>','#include <color_fragment>\nfloat hl=smoothstep(uBelt+0.02,uBelt+0.06,vYo);diffuseColor.rgb=mix(diffuseColor.rgb*(0.8+0.2*step(0.5,fract(vYo*14.))),vec3(0.42,0.4,0.36),hl);')};
+    m.customProgramCacheKey=()=>'ctrim:'+P.belt;return m});
+  const carpet=vmat('ccarpet',()=>new THREE.MeshStandardMaterial({color:0x1e1d1c,roughness:1,side:THREE.DoubleSide})),hide=vmat('chide',()=>new THREE.MeshBasicMaterial({visible:false}));
+  const inner=new THREE.Mesh(body.geometry,[trim,hide,trim,carpet]);inner.position.copy(body.position);inner.rotation.copy(body.rotation);inner.scale.copy(body.scale);inner.receiveShadow=true;g.add(inner);
+  const x0=-sh.hl+0.25,x1=P.ws-0.15;const fl=rbox(x1-x0,0.04,P.W-0.24,0.02,carpet,(x0+x1)/2,0.34,0);fl.receiveShadow=true;g.add(fl);
+  // the transmission tunnel and a parcel of door pulls, so the floor is not a bare plate
+  g.add(rbox(Math.max(0.4,x1-sh.bp+0.2),0.12,0.24,0.04,carpet,(x1+sh.bp-0.2)/2,0.4,0))}
+{const _mc=makeCarMesh;makeCarMesh=function(model,col,v){const g=_mc(model,col,v);try{carInside(g,model,v)}catch(e){console.warn('car inside',e)}return g}}
