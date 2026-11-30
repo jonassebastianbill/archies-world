@@ -614,3 +614,19 @@ const ROADKILL_N={deer:['rådjuret','the deer'],fox:['räven','the fox'],badger:
 
 // dancing with the rifle in hand: the rifle's aiming pose used to win over the dance
 {const _ip=itemPose;itemPose=function(k,dt){_ip(k,dt);if(typeof DANCE!=='undefined'&&DANCE.on&&k===karl&&HELD.kind)danceRig(k)}}
+
+// ---------- the rock causeway: blasted granite blocks piled along both sides ----------
+function addCausewayRocks(){const rds=ROADS.filter(r=>r.causeway);if(!rds.length)return;const geo=new THREE.DodecahedronGeometry(1,1);const P0=geo.attributes.position;const rr=mulberry32(5150);
+  for(let i=0;i<P0.count;i++){const f=0.75+rr()*0.5;P0.setXYZ(i,P0.getX(i)*f,P0.getY(i)*f*0.8,P0.getZ(i)*f)}geo.computeVertexNormals();
+  const mt=new THREE.MeshStandardMaterial({color:0x8a8580,roughness:0.95,flatShading:true});ENV_MATS.push(mt);const list=[];
+  for(const rd of rds){const p=rd.pts;for(let k=0;k+3<p.length;k+=2){const ax=p[k],ay=p[k+1],bx=p[k+2],by=p[k+3],L=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/L,uy=(by-ay)/L;
+    for(let s=0;s<L;s+=0.9)for(const sd of [-1,1]){if(rr()<0.25)continue;const off=6.2+rr()*4.6,x=ax+ux*s-uy*off*sd,y=ay+uy*s+ux*off*sd;const g=groundAt(x,y);if(g<-1.6)continue;list.push([x,Math.max(g,-0.9),y,0.35+rr()*0.75,rr()*TAU,rr()])}}}
+  const im=new THREE.InstancedMesh(geo,mt,list.length);const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3();const col=new THREE.Color();
+  list.forEach((r,i)=>{e.set(r[5]*0.6,r[4],r[5]*0.4);q.setFromEuler(e);sc.set(r[3]*(1+r[5]*0.4),r[3]*0.8,r[3]);v.set(r[0],r[1]-r[3]*0.15,r[2]);m4.compose(v,q,sc);im.setMatrixAt(i,m4);col.setHSL(0.07,0.06+r[5]*0.05,0.42+r[5]*0.18);im.setColorAt(i,col)});
+  im.castShadow=true;im.receiveShadow=true;scene.add(im)}
+{const _acp=addCustomPlaces;addCustomPlaces=function(){_acp();try{addCausewayRocks()}catch(e){console.warn('causeway',e)}}}
+
+// ---------- v30: the cholera cemetery plays Jonas's long cough recording instead of the synthesised cough ----------
+{const _c=cough;cough=function(){if(!AC)return;const b=VOX.buf.coughing_01_long;
+  if(b&&b!=='loading'){vox('coughing_01_long',{cd:'cholera',cdT:b.duration+1.5});return}
+  if(b===undefined)voxLoad('coughing_01_long');if(b!=='loading')_c()}}

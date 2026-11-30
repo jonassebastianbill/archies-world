@@ -346,7 +346,11 @@ const BRIDGE_OV=[{name:'Pålsundsbron',x:-1525,y:322,r:120,deck:3.0},
   // the footbridge over Stockholmsvägen west of Idrottsvägen: the road runs through a blasted rock cutting and the path crosses it
   // on a short concrete bridge only a little above the ground on either side
   {type:'path',x:-1568,y:-171,r:25,flat:true,deckAbove:1.3,slope:0.1,E:2.5,style:'gangbro',cut:{name:'Stockholmsvägen',x:-1567.5,y:-172,depth:3.8,half:6.4,fade:10.5,len:85}}];
-const CHANNELS=[{hw:6,pts:[-4720,-28,-4706.8,-23.3,-4687.2,-16.9,-4670.8,-18.5,-4654.5,-26.5,-4640,-33]}];
+// the long bridge on Stockholmsvägen south-west of Rindö (x -2876, y -2012) is really a rock causeway; the short bridge at its north-east end stays open for boats
+const CAUSEWAYS=[{name:'Stockholmsvägen',x:-2862,y:-2006,r:60,minL:100,top:1.7,open:[-2811.7,-1939.4,8]}];
+const CHANNELS=[{hw:6,pts:[-4720,-28,-4706.8,-23.3,-4687.2,-16.9,-4670.8,-18.5,-4654.5,-26.5,-4640,-33]},
+  // the boat passages under the short bridges on Stockholmsvägen (Google Earth as reference)
+  {hw:4.5,pts:[-2833.8,-1925.7,-2789.7,-1953.1]},{hw:4.5,pts:[-2247.1,-1522.8,-2208.4,-1551.3]}];
 function carveChannels(){for(const ch of CHANNELS){const p=ch.pts;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<p.length;i+=2){x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);y0=Math.min(y0,p[i+1]);y1=Math.max(y1,p[i+1])}
   const R=ch.hw;const i0=Math.max(0,Math.floor((x0-R-REG.x0)/CS)),i1=Math.min(CW-1,Math.floor((x1+R-REG.x0)/CS)),j0=Math.max(0,Math.floor((y0-R-REG.y0)/CS)),j1=Math.min(CHH-1,Math.floor((y1+R-REG.y0)/CS));
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;let d=1e9;for(let k=0;k+3<p.length;k+=2){const ax=p[k],ay=p[k+1],bx=p[k+2],by=p[k+3];const L2=(bx-ax)**2+(by-ay)**2;const t=Math.max(0,Math.min(1,((x-ax)*(bx-ax)+(y-ay)*(by-ay))/L2));d=Math.min(d,Math.hypot(ax+(bx-ax)*t-x,ay+(by-ay)*t-y))}
@@ -382,6 +386,12 @@ function decodeWorld(d,progress){
   {const M=new Float32Array(N).fill(1e6);for(const rd of ROADS){if(rd.tunnel)continue;const p=rd.pts;for(let k=0;k+3<p.length;k+=2){const ax=p[k],ay=p[k+1],bx=p[k+2],by=p[k+3];const L=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.ceil(L/2));for(let s=0;s<=n;s++){const x=lerp(ax,bx,s/n),y=lerp(ay,by,s/n);const i=Math.floor((x-REG.x0)/CS),j=Math.floor((y-REG.y0)/CS);if(i>=0&&j>=0&&i<CW&&j<CHH)M[j*CW+i]=0}}}
     chamfer(M,CW,CHH);RDIST=new Uint8Array(N);for(let i=0;i<N;i++)RDIST[i]=Math.min(255,M[i]*CS)}
   progress&&progress(0.3);
+  // causeways: long road bridges that in reality run on a bank of blasted rock, with only a short span left open for boats
+  const CAUSE=[];for(const cw of CAUSEWAYS){for(const rd of ROADS){if(!rd.bridge||rd.name!==cw.name)continue;const p=rd.pts,n=p.length>>1;let L=0;for(let k=0;k+3<p.length;k+=2)L+=Math.hypot(p[k+2]-p[k],p[k+3]-p[k+1]);
+      if(L<cw.minL||Math.hypot((p[0]+p[2*n-2])/2-cw.x,(p[1]+p[2*n-1])/2-cw.y)>cw.r)continue;rd.bridge=false;rd.causeway=true;CAUSE.push({rd,top:cw.top,open:cw.open})}}
+  const causeD=(c,x,y)=>{const p=c.rd.pts;let d=1e9;for(let k=0;k+3<p.length;k+=2)d=Math.min(d,segDist(x,y,p[k],p[k+1],p[k+2],p[k+3])[0]);return d};
+  for(const c of CAUSE){const p=c.rd.pts;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let k=0;k<p.length;k+=2){x0=Math.min(x0,p[k]);x1=Math.max(x1,p[k]);y0=Math.min(y0,p[k+1]);y1=Math.max(y1,p[k+1])}c.bb=[x0-14,y0-14,x1+14,y1+14];
+    for(let j=Math.max(0,Math.floor((c.bb[1]-REG.y0)/CS));j<=Math.min(CHH-1,Math.floor((c.bb[3]-REG.y0)/CS));j++)for(let i=Math.max(0,Math.floor((c.bb[0]-REG.x0)/CS));i<=Math.min(CW-1,Math.floor((c.bb[2]-REG.x0)/CS));i++){const x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;if(c.open&&Math.hypot(x-c.open[0],y-c.open[1])<c.open[2])continue;if(causeD(c,x,y)<7.6&&COV[j*CW+i]===C_WATER)COV[j*CW+i]=C_ROCK}}
   // height grid
   {const land=new Float32Array(N),wat=new Float32Array(N);for(let i=0;i<N;i++){const l=COV[i]!==0;land[i]=l?1e6:0;wat[i]=l?0:1e6}
     chamfer(land,CW,CHH);chamfer(wat,CW,CHH);
@@ -403,6 +413,9 @@ function decodeWorld(d,progress){
     // Söderhamnen: the harbour front is a low stone quay with a paved square in front of Waxholms Hotell
     for(let j=0;j<CHH;j++)for(let i=0;i<CW;i++){const k=j*CW+i;if(COV[k]===0)continue;const x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;if(x<100||x>345||y<-50||y>160)continue;
       const bw=Math.min(x-140,305-x,y+10,118-y);const dl=land[k]*CS;const w=(1-sstep(70,110,dl))*sstep(-30,0,bw);if(w>0)HG[k]=lerp(HG[k],1.5,w);if(bw>0&&dl<30&&y>-5)COV[k]=C_PAVED}}
+  // raise the causeway banks: a level top under the road, rough rock sides running down into the water
+  for(const c of CAUSE)for(let j=Math.max(0,Math.floor((c.bb[1]-REG.y0)/CS));j<=Math.min(CHH-1,Math.floor((c.bb[3]-REG.y0)/CS));j++)for(let i=Math.max(0,Math.floor((c.bb[0]-REG.x0)/CS));i<=Math.min(CW-1,Math.floor((c.bb[2]-REG.x0)/CS));i++){
+    const x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS,d=causeD(c,x,y);if(d>13)continue;if(c.open&&Math.hypot(x-c.open[0],y-c.open[1])<c.open[2]+(COV[j*CW+i]===C_WATER?8:-2))continue;const k=j*CW+i;const t=d<6.4?c.top:c.top-(d-6.4)*0.62+(hash2(i,j,9)-0.5)*0.5;if(t>HG[k])HG[k]=t}
   // level the roads across: the ground under a road takes the (smoothed) height of its centre line, so roads never tilt sideways
   {const Wt=new Float32Array(N),Tg=new Float32Array(N);const H0=HG.slice();const hAt=(x,y)=>{const fx=clamp((x-REG.x0)/CS-0.5,0,CW-1.001),fy=clamp((y-REG.y0)/CS-0.5,0,CHH-1.001);const i=fx|0,j=fy|0,u=fx-i,v=fy-j,k=j*CW+i;return lerp(lerp(H0[k],H0[k+1],u),lerp(H0[k+CW],H0[k+CW+1],u),v)};
     for(const rd of ROADS){if(rd.tunnel||rd.bridge)continue;const p=rd.pts;const S=[];for(let k=0;k+3<p.length;k+=2){const ax=p[k],ay=p[k+1],bx=p[k+2],by=p[k+3];const L=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.ceil(L/2));for(let t=(k?1:0);t<=n;t++){const x=lerp(ax,bx,t/n),y=lerp(ay,by,t/n);S.push([x,y,hAt(x,y)])}}
@@ -11231,6 +11244,22 @@ const ROADKILL_N={deer:['rådjuret','the deer'],fox:['räven','the fox'],badger:
 
 // dancing with the rifle in hand: the rifle's aiming pose used to win over the dance
 {const _ip=itemPose;itemPose=function(k,dt){_ip(k,dt);if(typeof DANCE!=='undefined'&&DANCE.on&&k===karl&&HELD.kind)danceRig(k)}}
+
+// ---------- the rock causeway: blasted granite blocks piled along both sides ----------
+function addCausewayRocks(){const rds=ROADS.filter(r=>r.causeway);if(!rds.length)return;const geo=new THREE.DodecahedronGeometry(1,1);const P0=geo.attributes.position;const rr=mulberry32(5150);
+  for(let i=0;i<P0.count;i++){const f=0.75+rr()*0.5;P0.setXYZ(i,P0.getX(i)*f,P0.getY(i)*f*0.8,P0.getZ(i)*f)}geo.computeVertexNormals();
+  const mt=new THREE.MeshStandardMaterial({color:0x8a8580,roughness:0.95,flatShading:true});ENV_MATS.push(mt);const list=[];
+  for(const rd of rds){const p=rd.pts;for(let k=0;k+3<p.length;k+=2){const ax=p[k],ay=p[k+1],bx=p[k+2],by=p[k+3],L=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/L,uy=(by-ay)/L;
+    for(let s=0;s<L;s+=0.9)for(const sd of [-1,1]){if(rr()<0.25)continue;const off=6.2+rr()*4.6,x=ax+ux*s-uy*off*sd,y=ay+uy*s+ux*off*sd;const g=groundAt(x,y);if(g<-1.6)continue;list.push([x,Math.max(g,-0.9),y,0.35+rr()*0.75,rr()*TAU,rr()])}}}
+  const im=new THREE.InstancedMesh(geo,mt,list.length);const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sc=new THREE.Vector3();const col=new THREE.Color();
+  list.forEach((r,i)=>{e.set(r[5]*0.6,r[4],r[5]*0.4);q.setFromEuler(e);sc.set(r[3]*(1+r[5]*0.4),r[3]*0.8,r[3]);v.set(r[0],r[1]-r[3]*0.15,r[2]);m4.compose(v,q,sc);im.setMatrixAt(i,m4);col.setHSL(0.07,0.06+r[5]*0.05,0.42+r[5]*0.18);im.setColorAt(i,col)});
+  im.castShadow=true;im.receiveShadow=true;scene.add(im)}
+{const _acp=addCustomPlaces;addCustomPlaces=function(){_acp();try{addCausewayRocks()}catch(e){console.warn('causeway',e)}}}
+
+// ---------- v30: the cholera cemetery plays Jonas's long cough recording instead of the synthesised cough ----------
+{const _c=cough;cough=function(){if(!AC)return;const b=VOX.buf.coughing_01_long;
+  if(b&&b!=='loading'){vox('coughing_01_long',{cd:'cholera',cdT:b.duration+1.5});return}
+  if(b===undefined)voxLoad('coughing_01_long');if(b!=='loading')_c()}}
 
 // ================= main loop & boot =================
 let last=performance.now(),dataReady=false,worldReady=false,loadStage='',pendingN=0,timeT=0,slowT=0,miniT=0,discT2=0;
