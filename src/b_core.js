@@ -17,7 +17,8 @@ const NT=(()=>{const N=256,a=new Float32Array(N*N);const per=(x,y,p,s)=>{const x
 function nt(x,y){x=x-Math.floor(x/256)*256;y=y-Math.floor(y/256)*256;const xi=x|0,yi=y|0,xf=x-xi,yf=y-yi,x1=(xi+1)&255,y1=(yi+1)&255;const a=NT[yi*256+xi],b=NT[yi*256+x1],c=NT[y1*256+xi],d=NT[y1*256+x1];return a+(b-a)*xf+(c-a)*yf+(a-b-c+d)*xf*yf}
 
 // ================= language =================
-let LANG='sv';try{const l=localStorage.getItem('svea-lang');if(l==='en'||l==='sv')LANG=l}catch(e){}
+// English by default; a player's own choice is remembered (new key, so the old Swedish default does not stick)
+let LANG='en';try{const l=localStorage.getItem('lazy-lang');if(l==='en'||l==='sv')LANG=l}catch(e){}
 const tr=(sv,en)=>LANG==='en'?en:sv;
 const tx=a=>Array.isArray(a)?(LANG==='en'?a[1]:a[0]):a;
 function applyLang(){
@@ -30,7 +31,7 @@ function applyLang(){
   if(S.playing){setRadioText();updateHUD()}
   updateLoadMsg();
 }
-function setLang(l){LANG=l;try{localStorage.setItem('svea-lang',l)}catch(e){}applyLang()}
+function setLang(l){LANG=l;try{localStorage.setItem('lazy-lang',l)}catch(e){}applyLang()}
 
 // ================= world data =================
 // Units are metres. x = east, y = south (three.js: X = x, Z = y, Y = up). Origin: Vaxholm harbour.

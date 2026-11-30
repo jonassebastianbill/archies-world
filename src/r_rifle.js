@@ -71,7 +71,11 @@ function rifleMenu(p){const R=RIFLE.sheds[p.shed];if(!R)return true;
       toast(tr('Älgstudsaren','The hunting rifle'),tr(`Den är laddad och fungerar. ${S.ammo} patroner. F skjuter, dra med musen för att sikta upp och ner. Fönster går sönder och djuren faller.`,`It is loaded and it works. ${S.ammo} cartridges. F fires, drag the mouse to aim up and down. Windows break and animals fall.`),'#ffb040')}},
     {t:tr('Ta bara patronerna','Take only the cartridges'),f:()=>{closeMenu();R.taken=true;S.ammo=(S.ammo||0)+10;toast(tr('Patroner','Cartridges'),tr(`Du stoppar asken i fickan. ${S.ammo} patroner.`,`You pocket the box. ${S.ammo} cartridges.`))}}]});return true}
 // where the barrel points: the way he faces, tilted by how the camera looks
-function aimDir(){const v=RIFLE.aimV,c=Math.cos(v);return [Math.cos(P.a)*c,Math.sin(v),Math.sin(P.a)*c]}
+function animalCentre(A){const s=A.sp.scale||1;return [A.x,groundAt(A.x,A.y)+(A.sp.leg+A.sp.bh*0.5)*s,A.y]}
+// free aim: the player's heading and the camera pitch; locked onto an animal when the aim passes close to one
+function aimFree(){const v=RIFLE.aimV,c=Math.cos(v);return [Math.cos(P.a)*c,Math.sin(v),Math.sin(P.a)*c]}
+function aimDir(){const A=RIFLE.lockA;if(A&&!A.dead&&A.mesh&&A.mesh.visible){const o=muzzle0(),C=animalCentre(A);const dx=C[0]-o[0],dy=C[1]-o[1],dz=C[2]-o[2],L=Math.hypot(dx,dy,dz)||1;return [dx/L,dy/L,dz/L]}return aimFree()}
+function muzzle0(){const d=aimFree();if(typeof handWorld==='function'&&karl){handWorld(_iv);if(Math.hypot(_iv.x-P.x,_iv.z-P.y)<1.5&&Math.abs(_iv.y-P.h-1.3)<1.2)return [_iv.x+d[0]*0.8,_iv.y+d[1]*0.8+0.04,_iv.z+d[2]*0.8]}return [P.x+d[0]*0.9,P.h+1.45+d[1]*0.9,P.y+d[2]*0.9]}
 function muzzle(){const d=aimDir();if(typeof handWorld==='function'&&karl){handWorld(_iv);if(Math.hypot(_iv.x-P.x,_iv.z-P.y)<1.5&&Math.abs(_iv.y-P.h-1.3)<1.2)return [_iv.x+d[0]*0.8,_iv.y+d[1]*0.8+0.04,_iv.z+d[2]*0.8]}return [P.x+d[0]*0.9,P.h+1.45+d[1]*0.9,P.y+d[2]*0.9]}
 function bldTop(b){if(b.top!=null)return b.top;const st=styleOf(b);let gmin=1e9,gmax=-1e9;for(let i=0;i<b.n;i++){const g=groundAt(b.pts[2*i],b.pts[2*i+1]);gmin=Math.min(gmin,g);gmax=Math.max(gmax,g)}gmax=Math.max(gmax,0.6);
   b.floor0=Math.max(0.7,(gmin+gmax)/2+(st.kind==='shed'?0.1:0.35));return b.floor0+st.wallH}
@@ -118,9 +122,9 @@ function fireRifle(){if(RIFLE.cool>0)return;if(!(S.ammo>0)){RIFLE.cool=0.4;blip(
   const h=traceShot(o,d,420);if(!h)return;
   if(h.kind==='animal'){const A=h.A;A.dead=true;A.deadT=0;A.st='dead';A.spd=0;thud(h.x,h.z);puff(h.x,h.y,h.z,0x8a7a64,4,0.06,0.3);const nm={deer:['Rådjuret','The deer'],fox:['Räven','The fox'],badger:['Grävlingen','The badger'],moose:['Älgen','The moose'],hare:['Haren','The hare']}[A.kind]||['Djuret','The animal'];
     S.shot=(S.shot||0)+1;toast(tr('Träff','Hit'),tr(`${nm[0]} faller ihop i gräset.`,`${nm[1]} collapses in the grass.`),'#ffb040');return}
-  if(h.kind==='wall'){const W=shopGlassAt(h.x,h.y,h.z)||windowAt(h.b,h.x,h.y,h.z);if(W&&breakGlass(W))return;puff(h.x,h.y,h.z,0xb8b0a0,5,0.05,0.2);ricochet(h.x,h.z);return}
+  if(h.kind==='wall'){const W=shopGlassAt(h.x,h.y,h.z)||windowAt(h.b,h.x,h.y,h.z);if(W&&breakGlass(W))return;puff(h.x,h.y,h.z,0xb8b0a0,5,0.05,0.2);ricochet(h.x,h.z);bulletHole(h,d);return}
   if(h.kind==='water'){if(typeof splash==='function')splash(h.x,h.z,0.5);return}
-  puff(h.x,h.y+0.05,h.z,0x7a6a52,6,0.06,0.5)}
+  puff(h.x,h.y+0.05,h.z,0x7a6a52,6,0.06,0.5);bulletHole(h,d)}
 function updateRifle(dt){RIFLE.cool=Math.max(0,RIFLE.cool-dt);if(RIFLE.flashT>0){RIFLE.flashT-=dt;if(RIFLE.flashT<=0)RIFLE.flash.visible=false}updateSmoke(dt);
   for(let i=RIFLE.shards.length-1;i>=0;i--){const s=RIFLE.shards[i];s.life-=dt;s.vy-=9.8*dt;s.o.position.x+=s.vx*dt;s.o.position.y+=s.vy*dt;s.o.position.z+=s.vz*dt;s.o.rotation.x+=s.sx*dt;s.o.rotation.z+=s.sz*dt;
     const g=groundAt(s.o.position.x,s.o.position.z);if(s.o.position.y<g+0.01){s.o.position.y=g+0.01;s.vx=s.vy=s.vz=s.sx=s.sz=0}if(s.life<=0){scene.remove(s.o);s.o.geometry.dispose();RIFLE.shards.splice(i,1)}}
@@ -130,11 +134,13 @@ function updateRifle(dt){RIFLE.cool=Math.max(0,RIFLE.cool-dt);if(RIFLE.flashT>0)
   if(!armed){RIFLE.xh.style.display='none';return}
   // drag the camera down to aim up; small help onto an animal close to the line of fire
   let v=clamp((0.3-CAM.pitch)*1.3+0.02,-0.45,0.6);RIFLE.aimT-=dt;
-  if(RIFLE.aimT<=0){RIFLE.aimT=0.12;const o=muzzle();let snap=null,sd=0.06;for(const A of ANIMALS){if(A.dead||!A.mesh||!A.mesh.visible)continue;const dx=A.x-o[0],dz=A.y-o[2],L=Math.hypot(dx,dz);if(L>250||L<2)continue;const da=Math.abs(angDiff(P.a,Math.atan2(dz,dx)));if(da<sd){sd=da;const cy=groundAt(A.x,A.y)+(A.sp.leg+A.sp.bh*0.5)*(A.sp.scale||1);snap=Math.atan2(cy-o[1],L)}}
-    RIFLE.snap=snap;RIFLE.aimV=snap!=null?snap:v;const h=traceShot(o,aimDir(),420);RIFLE.hit=h?[h.x,h.y,h.z]:[o[0]+aimDir()[0]*120,o[1]+aimDir()[1]*120,o[2]+aimDir()[2]*120]}
-  else if(RIFLE.snap==null)RIFLE.aimV=v;
+  RIFLE.aimV=v;
+  if(RIFLE.aimT<=0){RIFLE.aimT=0.1;const o=muzzle0(),f=aimFree();let lock=null,sd=0.085;
+    for(const A of ANIMALS){if(A.dead||!A.mesh||!A.mesh.visible)continue;const C=animalCentre(A);const dx=C[0]-o[0],dy=C[1]-o[1],dz=C[2]-o[2],L=Math.hypot(dx,dy,dz);if(L>260||L<2)continue;
+      const ang=Math.acos(clamp((dx*f[0]+dy*f[1]+dz*f[2])/L,-1,1));const tol=Math.max(sd*0.5,Math.min(sd,Math.atan2(2.2,L)));if(ang<tol){const h=traceShot(o,[dx/L,dy/L,dz/L],L+2);if(h&&h.kind==='animal'&&h.A===A){sd=ang;lock=A}}}
+    RIFLE.lockA=lock;const d=aimDir();const h=traceShot(muzzle(),d,420);const o2=muzzle();RIFLE.hit=h?[h.x,h.y,h.z]:[o2[0]+d[0]*120,o2[1]+d[1]*120,o2[2]+d[2]*120]}
   const p=_v1.set(RIFLE.hit[0],RIFLE.hit[1],RIFLE.hit[2]).project(camera);const vis=p.z<1&&Math.abs(p.x)<1.05&&Math.abs(p.y)<1.05;RIFLE.xh.style.display=vis?'block':'none';
-  RIFLE.xh.style.transform=`translate(${(p.x*0.5+0.5)*innerWidth}px,${(-p.y*0.5+0.5)*innerHeight}px)`;RIFLE.xh.lastChild.textContent=tr(`${S.ammo||0} patroner`,`${S.ammo||0} rounds`)}
+  RIFLE.xh.style.transform=`translate(${(p.x*0.5+0.5)*innerWidth}px,${(-p.y*0.5+0.5)*innerHeight}px)`;RIFLE.xh.lastChild.textContent=tr(`${S.ammo||0} patroner`,`${S.ammo||0} rounds`)+(RIFLE.lockA?tr(' · låst',' · locked'):'');RIFLE.xh.firstChild.style.filter=RIFLE.lockA?'drop-shadow(0 0 2px #f00) hue-rotate(0deg)':'';{const gs=RIFLE.xh.querySelectorAll('g')[1];if(gs)gs.setAttribute('stroke',RIFLE.lockA?'#ff3a2a':'#fff')}}
 // ---------- sounds ----------
 function gunSound(){if(!AC)return;const t=AC.currentTime;const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(6000,t);f.frequency.exponentialRampToValueAtTime(260,t+0.5);
   const g=AC.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.9,t+0.004);g.gain.exponentialRampToValueAtTime(0.0008,t+0.7);
@@ -152,3 +158,19 @@ function ricochet(x,z){if(!AC)return;const t=AC.currentTime+0.02;const v=1/(1+Ma
 function deadAnimal(A,dt,d){if(d>420){if(A.mesh)A.mesh.visible=false;return}if(!A.mesh){A.mesh=makeAnimalMesh(A.kind);scene.add(A.mesh)}const m=A.mesh;m.visible=true;A.deadT=(A.deadT||0)+dt;const f=Math.min(1,A.deadT/0.45);const sp=A.sp,s=sp.scale||1;
   m.position.set(A.x,groundAt(A.x,A.y)+sp.bw*0.5*s*f,A.y);m.quaternion.setFromAxisAngle(_yAx,-A.a);_qR.setFromAxisAngle(_xAx,f*f*Math.PI/2);m.quaternion.multiply(_qR)}
 const _yAx=new THREE.Vector3(0,1,0),_xAx=new THREE.Vector3(1,0,0),_qR=new THREE.Quaternion();
+
+// ---------- bullet holes: a dark hole with a ring of chipped paint or dirt, left where the bullet stopped ----------
+let HOLE_TEX=null;
+function holeTex(){if(HOLE_TEX)return HOLE_TEX;const N=64,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d');const r=mulberry32(31);
+  for(let i=0;i<26;i++){const a=r()*TAU,d=6+r()*9;c.fillStyle=`rgba(${200+r()*40},${190+r()*40},${170+r()*40},${0.35+r()*0.3})`;c.beginPath();c.arc(32+Math.cos(a)*d,32+Math.sin(a)*d,1.5+r()*3,0,TAU);c.fill()}
+  const g=c.createRadialGradient(32,32,1,32,32,11);g.addColorStop(0,'rgba(8,6,4,1)');g.addColorStop(0.45,'rgba(20,16,12,0.95)');g.addColorStop(1,'rgba(40,32,24,0)');c.fillStyle=g;c.beginPath();c.arc(32,32,11,0,TAU);c.fill();
+  for(let i=0;i<7;i++){const a=r()*TAU;c.strokeStyle='rgba(20,16,12,0.6)';c.lineWidth=1;c.beginPath();c.moveTo(32+Math.cos(a)*6,32+Math.sin(a)*6);c.lineTo(32+Math.cos(a)*(12+r()*8),32+Math.sin(a)*(12+r()*8));c.stroke()}
+  HOLE_TEX=new THREE.CanvasTexture(cv);HOLE_TEX.colorSpace=THREE.SRGBColorSpace;return HOLE_TEX}
+let HOLE_MAT=null;const HOLES=[];
+function bulletHole(h,d){if(!HOLE_MAT)HOLE_MAT=new THREE.MeshStandardMaterial({map:holeTex(),transparent:true,depthWrite:false,roughness:0.95,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+  let nx=-d[0],ny=-d[1],nz=-d[2];
+  if(h.kind==='wall'&&h.b){const b=h.b,P2=b.pts,n=b.n;let best=1e9,e=null;for(let i=0;i<n;i++){const j=(i+1)%n;const r2=segDist(h.x,h.z,P2[2*i],P2[2*i+1],P2[2*j],P2[2*j+1]);if(r2[0]<best){best=r2[0];e=[P2[2*j]-P2[2*i],P2[2*j+1]-P2[2*i+1]]}}
+    if(e){const L=Math.hypot(e[0],e[1])||1;nx=e[1]/L;nz=-e[0]/L;ny=0;if(nx*d[0]+nz*d[2]>0){nx=-nx;nz=-nz}}}
+  else if(h.kind==='ground'){nx=0;ny=1;nz=0}else return;
+  const sz=h.kind==='ground'?0.16:0.12;const m=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz),HOLE_MAT);m.position.set(h.x+nx*0.012,h.y+ny*0.012,h.z+nz*0.012);
+  m.lookAt(m.position.x+nx,m.position.y+ny,m.position.z+nz);m.rotateZ(Math.random()*TAU);m.receiveShadow=true;scene.add(m);HOLES.push(m);if(HOLES.length>120){const o=HOLES.shift();scene.remove(o);o.geometry.dispose()}}

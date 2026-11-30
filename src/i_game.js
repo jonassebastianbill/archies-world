@@ -276,6 +276,7 @@ function showHelp(){if(menuOpen){if(menuOpen.help){closeMenu();return}closeMenu(
     ['E / Enter',tr('Kliv in och ur, gå in, plocka upp, prata, öppna','Get in and out, go inside, pick up, open')],
     [tr('Saker och fordon','Things and vehicles')],
     ['F',tr('Använd det du håller i: drick, ät, kasta, spruta, tänd ficklampan, skjut med geväret. Tomhänt: tänd en cigg eller ta en prilla','Use what you hold: drink, eat, throw, squirt, switch on the torch, fire the rifle. Empty-handed: light a cigarette or take a pinch of snus')],
+    ['Q',tr('Ta fram en bit kött ur fickan (från ett djur du skjutit)','Take a piece of meat out of your pocket (from an animal you shot)')],
     [tr('Dra med musen','Drag the mouse'),tr('Med geväret: sikta upp och ner','With the rifle: aim up and down')],
     ['H',tr('Tuta','Horn')],
     ['R',tr('Byt radiokanal','Change radio station')],
