@@ -490,7 +490,7 @@ const OUT29={suit:{sv:'kostym',en:'suit'},swim:{sv:'badbyxor',en:'swim shorts'},
 const SHOE29={slippers:{sv:'tofflorna',en:'the slippers'},sneakers:{sv:'vita sneakers med tennisstrumpor',en:'white sneakers with tennis socks'},leather:{sv:'svarta lackskor',en:'black leather shoes'},boots:{sv:'gröna gummistövlar',en:'green rubber boots'}};
 S.look.outfit='robe';S.look.shoes='slippers';
 const GAR={src:null,cache:{},mats:{}};
-function garSrc(){if(GAR.src)return GAR.src;const s={};karl.traverse(o=>{if(!o.isSkinnedMesh)return;const n=o.material.name;if(n==='Std_Skin_Body')s.body=o;else if(n==='Std_Skin_Arm')s.arm=o;else if(n==='Std_Skin_Leg')s.leg=o;else if(n==='Slippers_Socks')s.feet=o});
+function garSrc(){if(GAR.src)return GAR.src;const s={};karl.traverse(o=>{if(!o.isSkinnedMesh)return;const n=o.material.name;if(n==='Std_Skin_Body')s.body=o;else if(n==='Std_Skin_Arm')s.arm=o;else if(n==='Std_Skin_Leg')s.leg=o;else if(n==='Slippers_Socks')s.feet=o;else if(n==='Std_Skin_Head')s.head=o});
   if(s.body){s.pelvis=s.body.skeleton.bones.findIndex(b=>/Pelvis/.test(b.name))}GAR.src=s;return s}
 // the cloth is painted per pixel from the body's rest position (in cm), so collars, ties, dots and stripes stay sharp
 const GAR_KIND={suit:1,swim:2,dress:3,ski:4,shell:5,denim:6,sneakers:11,leather:12,boots:13};
@@ -498,11 +498,12 @@ const GAR_GLSL=`
 float gaa(float d){float w=max(fwidth(d),1e-3);return smoothstep(-w,w,d);}
 vec3 gl2(vec3 c){return pow(c,vec3(2.2));}
 vec3 garCol(float k,vec3 r,float part){float x=r.x,y=r.y,z=r.z,ax=abs(x);float front=step(0.5,z);
+ if(part>4.5){float edge=gaa(abs(y-155.)-0.35);vec3 c=k<1.5?gl2(vec3(0.95,0.94,0.91)):k<4.5?gl2(vec3(0.12,0.66,0.69)):k<5.5?gl2(vec3(0.1,0.16,0.48)):gl2(vec3(0.42,0.54,0.7));return c*(0.85+0.15*edge);}
  if(k<1.5){vec3 cloth=gl2(vec3(0.17,0.185,0.225));cloth*=0.94+0.06*gaa(0.06-abs(fract(x*0.55)-0.5));
    if(part<0.5&&y>94.){float vw=(y-114.)*0.34;float shirt=front*gaa(vw-ax)*step(114.,y);float lap=front*gaa(vw+3.4-ax)*step(108.,y)*(1.-shirt);
      float tie=shirt*gaa(1.35+(y-114.)*0.04-ax)*step(y,147.);vec3 tc=mix(gl2(vec3(0.48,0.08,0.14)),gl2(vec3(0.62,0.17,0.2)),gaa(fract((y+x)*0.42)-0.5));
      float btn=front*(1.-shirt)*gaa(0.7-length(vec2(x,mod(y-100.,7.)-3.5)))*step(y,114.)*step(98.,y);
-     shirt=max(shirt,gaa(y-151.));vec3 c=mix(cloth,cloth*0.78,lap);c=mix(c,gl2(vec3(0.95,0.94,0.91)),shirt);c=mix(c,tc,tie);c=mix(c,vec3(0.01),btn);return c;}
+     vec3 c=mix(cloth,cloth*0.78,lap);c=mix(c,gl2(vec3(0.95,0.94,0.91)),shirt);c=mix(c,tc,tie);c=mix(c,vec3(0.01),btn);return c;}
    if(part>0.5&&part<1.5)return mix(cloth,cloth*0.7,gaa(ax-54.5));
    return cloth*(1.-0.18*front*gaa(0.5-abs(x-sign(x)*11.5))*step(part,2.5)*step(1.5,part));}
  if(k<2.5){vec3 b=gl2(vec3(0.1,0.35,0.72)),yl=gl2(vec3(0.97,0.82,0.12)),w=gl2(vec3(0.94));float side=part<0.5?gaa(ax-15.5):gaa(ax-11.5);vec3 c=mix(b,yl,side);c=mix(c,w,part<0.5?gaa(y-100.8):gaa(70.5-y));return c;}
@@ -522,37 +523,79 @@ vec3 garCol(float k,vec3 r,float part){float x=r.x,y=r.y,z=r.z,ax=abs(x);float f
  if(k<12.5){return y>20.5?gl2(vec3(0.1,0.1,0.13)):y<14.8?gl2(vec3(0.16,0.1,0.06)):vec3(0.004);}
  return y<14.8?gl2(vec3(0.1,0.1,0.08)):mix(gl2(vec3(0.22,0.35,0.16)),gl2(vec3(0.15,0.22,0.1)),gaa(y-35.5));}
 `;
+// soft folds pressed into the cloth (a bump in the shading only): creases behind the knees and inside the elbows, gathers at the waist,
+// breaks where the trouser legs meet the shoes and a slow, uneven drape everywhere else. Units are the model's centimetres.
+const GAR_FOLD=`
+float garFold(float k,vec3 r,float part){if(k>10.5)return 0.;float x=r.x,y=r.y,z=r.z,ax=abs(x);
+ float h=sin(x*0.31+sin(y*0.23)*2.)*sin(y*0.27+z*0.2)*0.9+sin(y*0.11-x*0.17)*0.6;
+ if(part>1.5&&part<2.5){h*=0.4;float th=atan(ax-9.,z+6.);h+=sin(th*5.+y*0.04)*1.1*smoothstep(85.,40.,y);float kn=exp(-pow((y-50.)/6.,2.));h+=kn*sin(y*0.9+th*2.)*1.1;float br=exp(-pow((y-25.)/4.,2.));h+=br*sin(th*3.+y*0.7)*0.9;h+=exp(-pow((y-88.)/6.,2.))*sin(ax*0.8+z*0.4)*1.0;}
+ if(part>0.5&&part<1.5){float el=exp(-pow((ax-38.)/6.,2.));h+=el*sin(ax*1.2+y*0.5)*2.2;h+=exp(-pow((ax-21.)/5.,2.))*sin(ax*0.9+z*0.6)*1.2;}
+ if(part<0.5){h+=exp(-pow((y-99.)/4.,2.))*sin(x*0.9)*1.6;h+=exp(-pow((y-132.)/14.,2.))*sin(x*0.22+y*0.3)*sin(z*0.3)*1.2;}
+ if(part>2.5)h+=sin(atan(x,z+3.2)*8.)*2.5*smoothstep(99.,60.,y);
+ return h;}
+`;
 function garMat(kind,r,mt){const key=kind+':'+r;if(GAR.mats[key])return GAR.mats[key];const m=new THREE.MeshStandardMaterial({roughness:r,metalness:mt||0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
-  m.onBeforeCompile=sh=>{sh.uniforms.uKind={value:GAR_KIND[kind]||1};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aRest;attribute float aPart;varying vec3 vR;varying float vPart;').replace('#include <begin_vertex>','#include <begin_vertex>\nvR=aRest;vPart=aPart;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uKind;varying vec3 vR;varying float vPart;'+GAR_GLSL).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=garCol(uKind,vR,vPart);')};
+  m.onBeforeCompile=sh=>{sh.uniforms.uKind={value:GAR_KIND[kind]||1};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aRest;attribute float aPart;attribute float aCut;varying vec3 vR;varying float vPart;varying float vCut;').replace('#include <begin_vertex>','#include <begin_vertex>\nvR=aRest;vPart=aPart;vCut=aCut;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uKind;varying vec3 vR;varying float vPart;varying float vCut;'+GAR_GLSL+GAR_FOLD).replace('#include <color_fragment>','#include <color_fragment>\nif(vCut<0.)discard;diffuseColor.rgb=garCol(uKind,vR,vPart)*mix(0.72,1.,smoothstep(0.15,0.9,vCut));')
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 R1=cross(sy,normal),R2=cross(normal,sx);float det=dot(sx,R1)*faceDirection;float h=garFold(uKind,vR,vPart)*0.4;vec2 dH=vec2(dFdx(h),dFdy(h));normal=normalize(abs(det)*normal-sign(det)*(dH.x*R1+dH.y*R2)*0.01);}')};
   m.customProgramCacheKey=()=>'gar29';ENV_MATS.push(m);GAR.mats[key]=m;return m}
-function garPart(src,keep,off,part,kind,o){o=o||{};const g=src.geometry,P=g.attributes.position,N=g.attributes.normal,n=P.count;const pos=new Float32Array(n*3),rest=new Float32Array(n*3),pa=new Float32Array(n).fill(part);const ok=new Uint8Array(n);
-  for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);ok[i]=keep(x,y,z)?1:0;const of=typeof off==='function'?off(x,y,z):off;pos[3*i]=x+N.getX(i)*of;pos[3*i+1]=y+N.getY(i)*of;pos[3*i+2]=z+N.getZ(i)*of;rest[3*i]=x;rest[3*i+1]=y;rest[3*i+2]=z}
-  const I=g.index?g.index.array:null,tri=[];const cnt=I?I.length:n;for(let k=0;k<cnt;k+=3){const a=I?I[k]:k,b=I?I[k+1]:k+1,c=I?I[k+2]:k+2;if(ok[a]&&ok[b]&&ok[c])tri.push(a,b,c)}
-  const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.BufferAttribute(pos,3));ng.setAttribute('normal',N.clone());ng.setAttribute('aRest',new THREE.BufferAttribute(rest,3));ng.setAttribute('aPart',new THREE.BufferAttribute(pa,1));
+// keep(x,y,z) returns a distance in cm inside the garment's edge (or a boolean); the edge is cut per pixel from it, so hems are clean lines.
+// The copied skin is then relaxed: a few rounds of smoothing take out the muscles, navel and crotch, the cloth may only move outwards,
+// and edges shared with the other body pieces stay put so seams at the shoulders and hips stay closed.
+const GAR_WELD=new Map();
+function garWeld(src){if(GAR_WELD.has(src))return GAR_WELD.get(src);const g=src.geometry,P=g.attributes.position,n=P.count,id=new Int32Array(n),map=new Map();let m=0;
+  for(let i=0;i<n;i++){const k=Math.round(P.getX(i)*50)+','+Math.round(P.getY(i)*50)+','+Math.round(P.getZ(i)*50);let v=map.get(k);if(v===undefined){v=m++;map.set(k,v)}id[i]=v}
+  const I=g.index?g.index.array:null,cnt=I?I.length:n,ec=new Map();const ek=(a,b)=>a<b?a*1e6+b:b*1e6+a;
+  for(let k=0;k<cnt;k+=3){const t=[id[I?I[k]:k],id[I?I[k+1]:k+1],id[I?I[k+2]:k+2]];for(let e=0;e<3;e++){const q=ek(t[e],t[(e+1)%3]);ec.set(q,(ec.get(q)||0)+1)}}
+  const bnd=new Uint8Array(m);for(const [q,c] of ec)if(c===1){bnd[Math.floor(q/1e6)]=1;bnd[q%1e6]=1}
+  const r={id,m,bnd};GAR_WELD.set(src,r);return r}
+function garPart(src,keep,off,part,kind,o){o=o||{};const g=src.geometry,P=g.attributes.position,N=g.attributes.normal,n=P.count;const W=garWeld(src),id=W.id,m=W.m;
+  const pos=new Float32Array(n*3),rest=new Float32Array(n*3),pa=new Float32Array(n).fill(part),cut=new Float32Array(n);
+  const wp=new Float64Array(m*3),wr=new Float64Array(m*3),wn=new Float64Array(m*3),wo=new Float64Array(m),wc=new Float32Array(m);
+  for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);let c=keep(x,y,z);c=typeof c==='number'?c:(c?1:-1);cut[i]=c;rest[3*i]=x;rest[3*i+1]=y;rest[3*i+2]=z;
+    const w=id[i];wr[3*w]=x;wr[3*w+1]=y;wr[3*w+2]=z;wn[3*w]+=N.getX(i);wn[3*w+1]+=N.getY(i);wn[3*w+2]+=N.getZ(i);wo[w]=typeof off==='function'?off(x,y,z):off;wc[w]=c}
+  for(let w=0;w<m;w++){const l=Math.hypot(wn[3*w],wn[3*w+1],wn[3*w+2])||1;for(let a=0;a<3;a++){wn[3*w+a]/=l;wp[3*w+a]=wr[3*w+a]+wn[3*w+a]*wo[w]}}
+  const I=g.index?g.index.array:null,tri=[];const cnt=I?I.length:n;
+  for(let k=0;k<cnt;k+=3){const a=I?I[k]:k,b=I?I[k+1]:k+1,c=I?I[k+2]:k+2;if(Math.max(cut[a],cut[b],cut[c])>0)tri.push(a,b,c)}
+  // relax: Laplacian rounds over the kept triangles, never inside the offset skin, never more than o.slide cm sideways
+  const it=o.smooth==null?18:o.smooth;if(it>0){const nb=Array.from({length:m},()=>[]);const use=new Uint8Array(m);
+    for(let k=0;k<tri.length;k+=3){const t=[id[tri[k]],id[tri[k+1]],id[tri[k+2]]];for(let e=0;e<3;e++){const a=t[e],b=t[(e+1)%3];use[a]=1;if(a!==b&&nb[a].indexOf(b)<0){nb[a].push(b);nb[b].push(a)}}}
+    const slide=o.slide||4.5,tmp=new Float64Array(m*3);
+    for(let r=0;r<it;r++){tmp.set(wp);for(let w=0;w<m;w++){if(!use[w]||W.bnd[w]||nb[w].length<3)continue;let sx=0,sy=0,sz=0;for(const q of nb[w]){sx+=tmp[3*q];sy+=tmp[3*q+1];sz+=tmp[3*q+2]}const L=nb[w].length;
+        let px=tmp[3*w]+(sx/L-tmp[3*w])*0.55,py=tmp[3*w+1]+(sy/L-tmp[3*w+1])*0.55,pz=tmp[3*w+2]+(sz/L-tmp[3*w+2])*0.55;
+        const dx=px-wr[3*w],dy=py-wr[3*w+1],dz=pz-wr[3*w+2],nx=wn[3*w],ny=wn[3*w+1],nz=wn[3*w+2];let d=dx*nx+dy*ny+dz*nz;
+        let tx=dx-nx*d,ty=dy-ny*d,tz=dz-nz*d;const tl=Math.hypot(tx,ty,tz);if(tl>slide){tx*=slide/tl;ty*=slide/tl;tz*=slide/tl}d=Math.min(Math.max(d,wo[w]),wo[w]+slide);
+        wp[3*w]=wr[3*w]+tx+nx*d;wp[3*w+1]=wr[3*w+1]+ty+ny*d;wp[3*w+2]=wr[3*w+2]+tz+nz*d}}}
+  // smooth normals from the relaxed cloth, shared across the UV splits
+  const fn=new Float64Array(m*3);for(let k=0;k<tri.length;k+=3){const a=id[tri[k]],b=id[tri[k+1]],c=id[tri[k+2]];const ux=wp[3*b]-wp[3*a],uy=wp[3*b+1]-wp[3*a+1],uz=wp[3*b+2]-wp[3*a+2],vx=wp[3*c]-wp[3*a],vy=wp[3*c+1]-wp[3*a+1],vz=wp[3*c+2]-wp[3*a+2];
+    const cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;for(const q of [a,b,c]){fn[3*q]+=cx;fn[3*q+1]+=cy;fn[3*q+2]+=cz}}
+  const nrm=new Float32Array(n*3);for(let i=0;i<n;i++){const w=id[i];let x=fn[3*w],y=fn[3*w+1],z=fn[3*w+2],l=Math.hypot(x,y,z);if(l<1e-9){x=wn[3*w];y=wn[3*w+1];z=wn[3*w+2];l=1}
+    nrm[3*i]=x/l;nrm[3*i+1]=y/l;nrm[3*i+2]=z/l;pos[3*i]=wp[3*w];pos[3*i+1]=wp[3*w+1];pos[3*i+2]=wp[3*w+2]}
+  const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.BufferAttribute(pos,3));ng.setAttribute('normal',new THREE.BufferAttribute(nrm,3));ng.setAttribute('aRest',new THREE.BufferAttribute(rest,3));ng.setAttribute('aPart',new THREE.BufferAttribute(pa,1));ng.setAttribute('aCut',new THREE.BufferAttribute(cut,1));
   ng.setAttribute('skinIndex',g.attributes.skinIndex.clone());ng.setAttribute('skinWeight',g.attributes.skinWeight.clone());ng.setIndex(tri);
-  const m=new THREE.SkinnedMesh(ng,garMat(kind,o.rough==null?0.85:o.rough,o.metal));m.bind(src.skeleton,src.bindMatrix);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;return m}
+  const mt=garMat(kind,o.rough==null?0.85:o.rough,o.metal);const sm=new THREE.SkinnedMesh(ng,mt);sm.bind(src.skeleton,src.bindMatrix);sm.castShadow=true;sm.receiveShadow=true;sm.frustumCulled=false;return sm}
 // a flared skirt hanging from the hips, carried by the pelvis
 function garSkirt(src,kind){const segA=48,segY=14,pos=[],si=[],sw=[],idx=[];const pi=Math.max(0,src.pelvis);
   for(let j=0;j<=segY;j++){const t=j/segY,y=99-t*44,rx=17.8+t*12.5,rz=13.2+t*10.5,zc=-3.2;for(let i=0;i<=segA;i++){const a=i/segA*TAU,x=Math.sin(a)*rx,z=zc+Math.cos(a)*rz+Math.sin(a*8)*0.5*t;pos.push(x,y,z);si.push(pi,0,0,0);sw.push(1,0,0,0)}}
   for(let j=0;j<segY;j++)for(let i=0;i<segA;i++){const a=j*(segA+1)+i,b=a+segA+1;idx.push(a,b,a+1,b,b+1,a+1)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aRest',new THREE.Float32BufferAttribute(pos.slice(),3));g.setAttribute('aPart',new THREE.Float32BufferAttribute(new Array(pos.length/3).fill(3),1));
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aRest',new THREE.Float32BufferAttribute(pos.slice(),3));g.setAttribute('aPart',new THREE.Float32BufferAttribute(new Array(pos.length/3).fill(3),1));g.setAttribute('aCut',new THREE.Float32BufferAttribute(new Array(pos.length/3).fill(5),1));
   g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));g.setIndex(idx);g.computeVertexNormals();
   const mt=garMat(kind,0.8).clone();mt.onBeforeCompile=garMat(kind,0.8).onBeforeCompile;mt.customProgramCacheKey=()=>'gar29d';mt.side=THREE.DoubleSide;const m=new THREE.SkinnedMesh(g,mt);m.bind(src.body.skeleton,src.body.bindMatrix);m.castShadow=true;m.frustumCulled=false;return m}
-const SLEEVE=lim=>(x,y,z)=>Math.abs(x)<lim,LEGS=lo=>(x,y,z)=>y>lo;
+const SLEEVE=lim=>(x,y,z)=>lim-Math.abs(x),LEGS=lo=>(x,y,z)=>y-lo;
 // loose fits: jackets stand off the body, trouser legs hang straight down to the shoe
 const LOOSE=(a,b)=>(x,y,z)=>a+Math.max(0,62-y)*b;
 function buildOutfit(k){const s=garSrc();if(!s.body||!s.arm||!s.leg)return null;const g=new THREE.Group();const add=m=>{if(m)g.add(m)};
-  if(k==='suit'){add(garPart(s.body,(x,y,z)=>y>=89&&y<=155.5,(x,y,z)=>2.0+(y<100?(100-y)*0.12:0),0,k));add(garPart(s.arm,SLEEVE(56.5),(x,y,z)=>1.5+Math.abs(x)*0.012,1,k));add(garPart(s.leg,LEGS(21.5),LOOSE(1.4,0.045),2,k));add(garPart(s.body,(x,y,z)=>y<95,1.4,2,k))}
-  else if(k==='swim'){add(garPart(s.body,(x,y,z)=>y<104,1.1,0,k,{rough:0.55}));add(garPart(s.leg,LEGS(66),(x,y,z)=>1.1+Math.max(0,80-y)*0.06,2,k,{rough:0.55}))}
-  else if(k==='dress'){add(garPart(s.body,(x,y,z)=>y>=93&&(y<=145||(Math.abs(Math.abs(x)-8.5)<2.6&&y<=153)),1.0,0,k));add(garSkirt(s,k))}
-  else if(k==='ski'){add(garPart(s.body,(x,y,z)=>y>=88&&y<=153,(x,y,z)=>3.0+0.6*Math.max(0,Math.sin(y*0.52)),0,k,{rough:0.5}));add(garPart(s.arm,SLEEVE(57),(x,y,z)=>2.4+0.5*Math.max(0,Math.sin(Math.abs(x)*0.52)),1,k,{rough:0.5}));
-    add(garPart(s.leg,LEGS(21),LOOSE(2.2,0.05),2,k,{rough:0.55}));add(garPart(s.body,(x,y,z)=>y<96,2.2,2,k,{rough:0.55}))}
-  else if(k==='shell'){add(garPart(s.body,(x,y,z)=>y>=90&&y<=152,2.0,0,k,{rough:0.3}));add(garPart(s.arm,SLEEVE(56),1.8,1,k,{rough:0.3}));add(garPart(s.leg,LEGS(21),LOOSE(1.8,0.03),2,k,{rough:0.3}));add(garPart(s.body,(x,y,z)=>y<94,1.8,2,k,{rough:0.3}))}
-  else if(k==='denim'){add(garPart(s.body,(x,y,z)=>y>=94&&y<=152,2.0,0,k,{rough:0.9}));add(garPart(s.arm,SLEEVE(56),1.6,1,k,{rough:0.9}));add(garPart(s.leg,LEGS(21.5),LOOSE(1.2,0.035),2,k,{rough:0.9}));add(garPart(s.body,(x,y,z)=>y<100,1.2,2,k,{rough:0.9}))}
+  if(k==='suit'){add(garPart(s.body,(x,y,z)=>y-80,(x,y,z)=>2.2+(y<100?(100-y)*0.12:0),0,k));add(garPart(s.leg,(x,y,z)=>y-80.5,(x,y,z)=>3.0+(90-y)*0.12,0,k,{smooth:6}));add(garPart(s.arm,SLEEVE(56.5),(x,y,z)=>1.5+Math.abs(x)*0.012,1,k));add(garPart(s.leg,LEGS(21.5),LOOSE(1.4,0.045),2,k));add(garPart(s.body,(x,y,z)=>95-y,1.4,2,k))}
+  else if(k==='swim'){add(garPart(s.body,(x,y,z)=>104-y,1.1,0,k,{rough:0.55}));add(garPart(s.leg,LEGS(66),(x,y,z)=>1.1+Math.max(0,80-y)*0.06,2,k,{rough:0.55}))}
+  else if(k==='dress'){add(garPart(s.body,(x,y,z)=>Math.min(y-93,Math.max(145-y,Math.min(2.6-Math.abs(Math.abs(x)-8.5),153-y))),1.0,0,k,{smooth:6}));add(garSkirt(s,k))}
+  else if(k==='ski'){add(garPart(s.body,(x,y,z)=>Math.min(y-88,153.5-y),(x,y,z)=>3.0+0.6*Math.max(0,Math.sin(y*0.52)),0,k,{rough:0.5}));add(garPart(s.arm,SLEEVE(57),(x,y,z)=>2.4+0.5*Math.max(0,Math.sin(Math.abs(x)*0.52)),1,k,{rough:0.5}));
+    add(garPart(s.leg,LEGS(21),LOOSE(2.2,0.05),2,k,{rough:0.55}));add(garPart(s.body,(x,y,z)=>96-y,2.2,2,k,{rough:0.55}))}
+  else if(k==='shell'){add(garPart(s.body,(x,y,z)=>Math.min(y-90,152.5-y),2.0,0,k,{rough:0.3}));add(garPart(s.arm,SLEEVE(56),1.8,1,k,{rough:0.3}));add(garPart(s.leg,LEGS(21),LOOSE(1.8,0.03),2,k,{rough:0.3}));add(garPart(s.body,(x,y,z)=>94-y,1.8,2,k,{rough:0.3}))}
+  else if(k==='denim'){add(garPart(s.body,(x,y,z)=>Math.min(y-94,152.5-y),2.0,0,k,{rough:0.9}));add(garPart(s.arm,SLEEVE(56),1.6,1,k,{rough:0.9}));add(garPart(s.leg,LEGS(21.5),LOOSE(1.2,0.035),2,k,{rough:0.9}));add(garPart(s.body,(x,y,z)=>100-y,1.2,2,k,{rough:0.9}))}
+  if(s.head&&/suit|ski|shell|denim/.test(k))add(garPart(s.head,(x,y,z)=>(z<-6?158.5:156.5)-y,(x,y,z)=>1.0+Math.max(0,y-150)*0.12,5,k,{smooth:4,slide:1}));
   for(const m of g.children)m.userData.outfit=k;return g}
 function buildShoes(k){const s=garSrc();if(!s.feet||k==='slippers')return null;const f=s.feet;
-  if(k==='sneakers')return garPart(f,()=>true,0.5,4,k,{rough:0.6});if(k==='leather')return garPart(f,()=>true,0.4,4,k,{rough:0.22,metal:0.1});if(k==='boots')return garPart(f,()=>true,(x,y,z)=>y>21?1.6:0.6,4,k,{rough:0.4});return null}
+  if(k==='sneakers')return garPart(f,()=>9,0.5,4,k,{rough:0.6,smooth:5,slide:1.5});if(k==='leather')return garPart(f,()=>9,0.4,4,k,{rough:0.22,metal:0.1,smooth:5,slide:1.5});if(k==='boots')return garPart(f,()=>9,(x,y,z)=>y>21?1.6:0.6,4,k,{rough:0.4,smooth:5,slide:1.5});return null}
 function applyOutfit(){const s=garSrc();if(!s.body)return;const k=S.look.outfit||'robe',h=karl.userData.hair;
   for(const id in GAR.cache){const g=GAR.cache[id];if(g)g.visible=id===k}
   if(k!=='robe'&&!(k in GAR.cache)){GAR.cache[k]=buildOutfit(k);if(GAR.cache[k])s.body.parent.add(GAR.cache[k])}
@@ -583,11 +626,14 @@ function itemName(k){const I=ITEMS[k];return I?tr(I.sv,I.en):k}
 {const _g=give;give=function(k){if(!POCK.swap&&HELD.kind&&HELD.kind!==k&&!TENNIS.on){const I=ITEMS[HELD.kind]||{};const used=(I.drink||I.eat||I.smoke)&&!(HELD.left>0);
     if(!used&&HELD.kind!=='cig'&&HELD.kind!=='fish'){S.pocket.push({k:HELD.kind,left:HELD.left});if(S.pocket.length>8)S.pocket.shift()}}
   _g(k)}}
-function pocketToast(){const now=HELD.kind?itemName(HELD.kind):tr('ingenting','nothing');const rest=S.pocket.map(e=>itemName(e.k));if(S.meat>0)rest.push(tr(`${S.meat} bitar kött`,`${S.meat} pieces of meat`));
+function pocketToast(){const now=HELD.kind?itemName(HELD.kind):tr('ingenting','nothing');const rest=S.pocket.filter(e=>e.k).map(e=>itemName(e.k));if(S.meat>0)rest.push(tr(`${S.meat} bitar kött`,`${S.meat} pieces of meat`));
   toast(tr('Q: byt','Q: switch'),tr(`I handen: ${now}.`,`In your hand: ${now}.`)+(rest.length?tr(` I fickorna: ${rest.join(', ')}.`,` In your pockets: ${rest.join(', ')}.`):tr(' Fickorna är tomma.',' Your pockets are empty.')),'#ffd84a')}
 {const _mo=meatOut;meatOut=function(){if(P.mode!=='foot'||TENNIS.on)return;
+  // bare hands are one stop in the round: whenever something is in the hand, an empty slot waits in the pocket queue
+  S.pocket=S.pocket.filter((e,i,a)=>e.k||a.findIndex(q=>!q.k)===i);if(HELD.kind&&!S.pocket.some(e=>!e.k))S.pocket.push({k:null});if(!HELD.kind)S.pocket=S.pocket.filter(e=>e.k);
   const meatTurn=S.meat>0&&HELD.kind!=='meat'&&!S.pocket.some(e=>e.k==='meat')&&(POCK.n|0)>=S.pocket.length;
   if(S.pocket.length&&!meatTurn){POCK.n=(POCK.n|0)+1;const e=S.pocket.shift();if(HELD.kind){const I=ITEMS[HELD.kind]||{};const used=(I.drink||I.eat||I.smoke)&&!(HELD.left>0);if(!used&&HELD.kind!=='cig')S.pocket.push({k:HELD.kind,left:HELD.left})}
+    if(!e.k){POCK.swap=true;try{dropHeld()}finally{POCK.swap=false}blip(500,0.04);pocketToast();return}
     POCK.swap=true;try{give(e.k)}finally{POCK.swap=false}if(e.left!=null)HELD.left=e.left;blip(700,0.04);pocketToast();return}
   if(S.meat>0&&HELD.kind!=='meat'){POCK.n=0;if(HELD.kind){S.pocket.push({k:HELD.kind,left:HELD.left});POCK.swap=true;try{dropHeld()}finally{POCK.swap=false}}_mo();return}
   if(HELD.kind){S.pocket.push({k:HELD.kind,left:HELD.left});dropHeld();blip(500,0.04);pocketToast();return}
@@ -641,3 +687,36 @@ function sysbOpen(){const h=SYSB_HRS[gameDate().getUTCDay()],m=S.time%1440;retur
     toast('Systembolaget',tr('Kassörskan slår in den utan att titta upp. Flaskan åker ner i en grön påse.','The cashier rings it up without looking up. It goes into a green bag.'),'#0b6b3a')}});
   openMenu({page:'LAZY-TEXT 216',title:'SYSTEMBOLAGET',lines:[{t:tr('Det är tyst och ljust. Du tar en nummerlapp, fast ingen annan står i kö. Varorna står bakom disken.','It is quiet and bright. You take a queue ticket, though nobody else is waiting. The goods are behind the counter.'),sub:1},SYSB_NOTE()],opts:[
     buy('beer',12,'En starköl','A strong beer'),buy('wine',59,'En flaska rött','A bottle of red wine'),buy('vodka',179,'En flaska vodka','A bottle of vodka')]})}}
+
+// ---------- v32: a Soviet flag and CCCP on the submarine; dynamite sinks boats and the submarine ----------
+function sovietFlagTex(){const c=document.createElement('canvas');c.width=192;c.height=128;const q=c.getContext('2d');q.fillStyle='#c8161e';q.fillRect(0,0,192,128);q.fillStyle=q.strokeStyle='#f2c23a';
+  // star outline, then the hammer and sickle in the upper corner by the staff
+  q.lineWidth=2;q.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?3.2:8;q.lineTo(34+Math.cos(a)*r,16+Math.sin(a)*r)}q.closePath();q.stroke();
+  q.lineWidth=5;q.beginPath();q.arc(34,46,14,Math.PI*1.15,Math.PI*0.45,false);q.stroke();q.lineWidth=4;q.beginPath();q.moveTo(26,60);q.lineTo(18,68);q.stroke();
+  q.save();q.translate(34,46);q.rotate(-0.78);q.fillRect(-2.5,-4,5,26);q.fillRect(-9,-8,18,7);q.restore();
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function addSubFlag(){if(!SUB.g||SUB.flag)return;const fg=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.045,3.4,8),mat(0xd8d6ce,{roughness:0.6}));pole.position.set(-6,3.1,0);fg.add(pole);
+  const geo=new THREE.PlaneGeometry(2.1,1.4,12,4);geo.translate(-1.05,0,0);const fl=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:sovietFlagTex(),side:THREE.DoubleSide,roughness:0.85}));fl.position.set(-6.03,4.05,0);fl.castShadow=true;fg.add(fl);
+  // CCCP in white on both sides of the sail, above the number
+  const c=document.createElement('canvas');c.width=256;c.height=96;const q=c.getContext('2d');q.fillStyle='#e6e4dc';q.font='bold 80px Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('CCCP',128,52);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const nm=new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:0.4,roughness:0.7,polygonOffset:true,polygonOffsetFactor:-2});
+  for(const z of [-1,1]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(3.0,1.1),nm);pl.position.set(6.2,5.05,z*1.075);pl.rotation.y=z>0?0:Math.PI;fg.add(pl)}
+  SUB.g.add(fg);SUB.flag=fl;SUB.flagP=Float32Array.from(geo.attributes.position.array)}
+{const _ac=addCustomPlaces;addCustomPlaces=function(){_ac.apply(this,arguments);try{addSubFlag()}catch(e){console.warn('subflag',e)}}}
+// the flag waves; the submarine settles to the bottom once it has been blown open
+function updateSub32(dt){if(SUB.flag&&SUB.g&&SUB.g.visible&&Math.hypot(P.x-SUB.x,P.y-SUB.y)<400){const p=SUB.flag.geometry.attributes.position,b=SUB.flagP,t=CLOCK.t;
+    for(let i=0;i<p.count;i++){const x=b[3*i],y=b[3*i+1];p.setZ(i,Math.sin(x*3.1-t*5.5+y*0.6)*0.12*(-x/2.1));}p.needsUpdate=true;SUB.flag.geometry.computeVertexNormals()}
+  if(SUB.sinking!=null&&SUB.sinking<26){SUB.sinking+=dt;const f=Math.min(1,SUB.sinking/26),e=f*f*(3-2*f);SUB.g.position.y=0.15-7.6*e;SUB.g.rotation.x=0.07+0.42*e;SUB.g.rotation.z=SUB.pitch-0.1*e;
+    if(Math.random()<dt*8)puff(SUB.x+(Math.random()-0.5)*40*Math.cos(SUB.a),0.3,SUB.y+(Math.random()-0.5)*40*Math.sin(SUB.a),0xf2f4f4,2,0.4,0.8);
+    if(SUB.sinking>=26){SUB.g.visible=false}}}
+{const _u=updateLife;updateLife=function(dt){_u(dt);try{updateSub32(dt)}catch(e){}}}
+{const _sd=subDeckAt;subDeckAt=function(x,y){return SUB.sinking!=null?null:_sd(x,y)}}
+function sinkSub32(){if(SUB.sinking!=null||!SUB.g)return;SUB.sinking=0;const i=SHIP_OBST.findIndex(o=>Math.abs(o.x-SUB.x)<0.1&&Math.abs(o.y-SUB.y)<0.1);if(i>=0)SHIP_OBST.splice(i,1);
+  const k=POIS.findIndex(p=>p.kind==='sub');if(k>=0)POIS.splice(k,1);if(menuOpen)closeMenu();
+  toast(tr('Ubåten sjunker','The submarine sinks'),tr('Skrovet spricker längs svetsfogen. Det bubblar och gurglar, och sakta glider hon ner mot botten med flaggan sist.','The hull splits along a weld. It bubbles and gurgles, and slowly she slides down to the bottom, the flag going last.'),'#c8161e')}
+function sinkBoat32(v){if(v.sunk)return;if(P.veh===v){splashVeh29();return}v.sunk=true;v.sinkT=0;v.ridden=false}
+{const _p=placeVeh;placeVeh=function(v){_p(v);if(v.sunk&&v.mesh){v.mesh.position.y=-v.sinkT*0.5;v.mesh.rotation.z=Math.min(0.5,v.sinkT*0.06)}}}
+{const _ex=explode;explode=function(x,y,z,pow){_ex(x,y,z,pow);const R=5+4*pow;let n=0;
+  for(const v of VEH){if(v.type!=='boat'||v.sunk||v.x>1e5)continue;if(Math.hypot(v.x-x,v.y-z)<R+(v.kind2==='cb90'?4:1.5)){sinkBoat32(v);n++}}
+  if(SUB.g&&SUB.sinking==null){const dx=x-SUB.x,dy=z-SUB.y,c=Math.cos(SUB.a),s=Math.sin(SUB.a);const u=dx*c+dy*s,w=-dx*s+dy*c;if(Math.abs(u)<33+R*0.5&&Math.abs(w)<subR(Math.max(-30.9,Math.min(30.9,u)))+R)sinkSub32()}
+  if(n&&!(P.veh&&P.veh.sunk))toast(tr('Sänkt','Sunk'),tr(n>1?`${n} båtar går till botten.`:'Båten får ett hål i botten och går långsamt ner.',n>1?`${n} boats go to the bottom.`:'The boat gets a hole in the bottom and slowly goes down.'),'#3fa8ff')}}
