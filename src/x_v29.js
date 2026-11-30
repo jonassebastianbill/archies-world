@@ -1,0 +1,616 @@
+
+// ================= v29 (Jonas 2026-11-30): cheats, LazyBoy at the wheel, his voice in the world, aiming, animals =================
+
+// ---------- cheat codes: 80085 a Porsche (on land) or a Stridsbåt 90 (on the water), 7015 a bottle of wine ----------
+ITEMS.wine={sv:'vinflaska',en:'bottle of wine',drink:8,alc:1.3};
+if(ARMP.vodka)ARMP.wine=ARMP.vodka;GRIP.wine={g:0.1,r:0.037};
+SIP_L.wine=['Rött, direkt ur flaskan. Det smakar ek och söndagsmiddag.','Red, straight from the bottle. It tastes of oak and Sunday dinner.'];
+THROW_L.wine=[['Flaskan landar i gräset utan att gå sönder. Det känns som slöseri.','The bottle lands in the grass without breaking. It feels like a waste.']];
+{const _m=makeItemMesh;makeItemMesh=function(k){if(k!=='wine')return _m(k);const g=new THREE.Group();
+  const gl=new THREE.MeshStandardMaterial({color:0x1c3a1e,roughness:0.08,metalness:0.2,transparent:true,opacity:0.85});g.add(lathe([[0,0],[0.037,0],[0.038,0.19],[0.034,0.215],[0.016,0.25],[0.014,0.3],[0,0.3]],gl,20));
+  const lb=new THREE.Mesh(new THREE.CylinderGeometry(0.0385,0.0385,0.08,20,1,true),new THREE.MeshStandardMaterial({map:labelTex('#efe6cc','#6a1420','VIN'),roughness:0.7}));lb.position.y=0.1;g.add(lb);
+  g.add(cyl(0.0155,0.0155,0.04,mat(0x7a1424,{roughness:0.5,metalness:0.3}),0,0.3,0));return g}}
+function cheatSpawn(){const onWater=P.mode==='boat'||P.mode==='swim'||groundAt(P.x,P.y)<0;const rx=mulberry32((Math.random()*1e9)|0);let v=null;
+  if(!onWater){for(const r of [4,6,8,11])for(let k=0;k<16&&!v;k++){const a=P.a+Math.PI/2+k/16*TAU,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(groundAt(x,y)>0.3&&!buildingAt(x,y,1.6)){v=makeVeh('car',x,y,P.a,rx);v.model='Porsche Boxster';v.col=0x8a0c14;v.spec=SPEC2.boxster;v.fuel=64;v.max=64}}
+    if(!v)return toast('80085',tr('Det finns ingen plats för en Porsche här.','There is no room for a Porsche here.'),'#aaaaaa')}
+  else{for(const r of [10,14,18,24])for(let k=0;k<16&&!v;k++){const a=P.a+Math.PI/2+k/16*TAU,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;let ok=true;for(const [dx,dy] of [[0,0],[8,0],[-8,0],[0,3],[0,-3]])if(groundAt(x+dx*Math.cos(P.a)-dy*Math.sin(P.a),y+dx*Math.sin(P.a)+dy*Math.cos(P.a))>-0.8)ok=false;if(ok)v=boatKind(makeVeh('boat',x,y,P.a,rx),'cb90',rx)}
+    if(!v)return toast('80085',tr('För grunt för en Stridsbåt 90 här. Ut på djupare vatten.','Too shallow for a Combat Boat 90 here. Head for deeper water.'),'#aaaaaa')}
+  v.own=true;v.cheat=true;VEH.push(v);vAdd(v);blip(880,0.1);
+  toast('80085',v.type==='car'?tr('En röd Porsche Boxster står plötsligt bredvid dig. Nycklarna sitter i.','A red Porsche Boxster is suddenly parked next to you. The keys are in it.'):tr('Kustbevakningens Stridsbåt 90 gungar plötsligt bredvid dig. Ingen ombord.','The coast guard\'s Combat Boat 90 is suddenly bobbing next to you. Nobody on board.'),'#ffe81a')}
+const CHEAT29={typed:''};
+addEventListener('keydown',e=>{if(!S.playing||menuOpen||!e.key||e.key.length!==1)return;CHEAT29.typed=(CHEAT29.typed+e.key).slice(-8);
+  if(/80085$/.test(CHEAT29.typed)){CHEAT29.typed='';cheatSpawn()}
+  else if(/7015$/.test(CHEAT29.typed)){CHEAT29.typed='';if(P.mode!=='foot'){toast('7015',tr('Kliv ur först, sedan blir det vin.','Get out first, then there will be wine.'),'#aaaaaa');return}give('wine');toast('7015',tr('En flaska rött dyker upp i handen. Korken är redan dragen.','A bottle of red appears in your hand. The cork is already out.'),'#ffe81a')}});
+
+// ---------- LazyBoy sits at the wheel and can be seen through the car windows ----------
+const _seatV=new THREE.Vector3();
+{const _k=updateKarl;updateKarl=function(dt){_k(dt);try{vehTilt29(dt)}catch(e){}const v=P.veh;if(P.mode!=='car'||!v||v.big||!v.mesh||!karl)return;const st=v.mesh.userData.seat;if(!st)return;
+  karl.visible=true;poseKarl(karl,'ride',0,0);const A=karl.userData.arms;for(let i=0;i<2;i++){A[i].sh.rotation.x=(i?1:-1)*0.22}
+  const sw=v.mesh.userData.swheel;const ox=sw?Math.max(st[0]+0.12,sw[0]-0.52):st[0]+0.12;v.mesh.updateMatrixWorld(true);_seatV.set(ox,st[1]-0.95,st[2]).applyMatrix4(v.mesh.matrixWorld);karl.position.copy(_seatV);karl.quaternion.copy(v.mesh.quaternion)}}
+
+// ---------- his voice comes from him: placed at his head, a little quieter, with the air and a faint echo of the place around it ----------
+const VOX3={verb:null};
+function voxVerb(){if(VOX3.verb||!AC)return VOX3.verb;const len=Math.floor(AC.sampleRate*0.9),ir=AC.createBuffer(2,len,AC.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++){const t=i/AC.sampleRate;d[i]=(Math.random()*2-1)*Math.exp(-t*7)*(t<0.012?0:1)}}
+  const cv=AC.createConvolver();cv.buffer=ir;const wet=AC.createGain();wet.gain.value=0.14;cv.connect(wet);wet.connect(master);VOX3.verb=cv;return cv}
+const _vh=new THREE.Vector3(),_vf=new THREE.Vector3(),_vu=new THREE.Vector3();
+function voxListener(){if(!AC||!camera)return;const L=AC.listener;camera.getWorldDirection(_vf);_vu.set(0,1,0).applyQuaternion(camera.quaternion);const p=camera.position;
+  if(L.positionX){L.positionX.value=p.x;L.positionY.value=p.y;L.positionZ.value=p.z;L.forwardX.value=_vf.x;L.forwardY.value=_vf.y;L.forwardZ.value=_vf.z;L.upX.value=_vu.x;L.upY.value=_vu.y;L.upZ.value=_vu.z}
+  else if(L.setPosition){L.setPosition(p.x,p.y,p.z);L.setOrientation(_vf.x,_vf.y,_vf.z,_vu.x,_vu.y,_vu.z)}}
+function voxHeadPos(){if(karl&&karl.visible&&typeof headWorld==='function'){headWorld(_vh);if(isFinite(_vh.x))return _vh}return _vh.set(P.x,P.h+1.5,P.y)}
+function panAt(pn,h){if(pn.positionX){pn.positionX.value=h.x;pn.positionY.value=h.y;pn.positionZ.value=h.z}else pn.setPosition(h.x,h.y,h.z)}
+// each sound: a gentle band-pass (the close-mic boom and hiss go), half the old level, placed at his head in 3D, with a faint echo of the surroundings
+vox=function(k,o){o=o||{};if(Array.isArray(k))k=k[Math.floor(Math.random()*k.length)];if(!AC||!S.playing)return false;const now=AC.currentTime,dl=o.delay||0;
+  if(!o.over&&VOX.busy>now+dl)return false;if(o.cd&&VOX.cd[o.cd]>CLOCK.t)return false;const b=voxLoad(k);if(!b||b==='loading')return false;voxListener();
+  const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=0.985+Math.random()*0.03;
+  const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=140;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;lp.Q.value=0.5;
+  const g=AC.createGain();g.gain.value=(o.vol||1)*0.5;const pn=AC.createPanner();pn.panningModel='HRTF';pn.distanceModel='inverse';pn.refDistance=2.2;pn.rolloffFactor=1;pn.maxDistance=200;panAt(pn,voxHeadPos());
+  s.connect(hp);hp.connect(lp);lp.connect(g);g.connect(pn);pn.connect(master);const v=voxVerb();if(v){const sd=AC.createGain();sd.gain.value=(o.vol||1)*0.35;g.connect(sd);sd.connect(v)}
+  s.start(now+dl);s.onended=()=>{try{pn.disconnect();g.disconnect()}catch(e){}};VOX.live=VOX.live||[];VOX.live.push({pn,end:now+dl+b.duration+0.2});
+  if(!o.over)VOX.busy=now+dl+b.duration;if(o.cd)VOX.cd[o.cd]=CLOCK.t+(o.cdT||60);return true};
+// he moves while he talks: keep the sound on his head
+{const _u=update;update=function(dt){_u(dt);if(!AC||!VOX.live||!VOX.live.length)return;voxListener();const h=voxHeadPos(),now=AC.currentTime;
+  for(let i=VOX.live.length-1;i>=0;i--){const L=VOX.live[i];if(now>L.end){VOX.live.splice(i,1);continue}panAt(L.pn,h)}}}
+
+// ---------- aiming the rifle: the crosshair stays in the middle and the bullet goes where it points; near an animal it locks on ----------
+const AIM={t:0,pt:null,on:false,br:null,down:null};
+const _ad=new THREE.Vector3(),_ao=new THREE.Vector3();
+function aimArmed(){return HELD.kind==='rifle'&&P.mode==='foot'&&!menuOpen&&!S.ride&&!(typeof CANNON!=='undefined'&&CANNON.on)}
+function aimTarget(){camera.updateMatrixWorld();camera.getWorldDirection(_ad);_ao.copy(camera.position);const s=Math.max(0.5,(P.x-_ao.x)*_ad.x+(P.h+1.4-_ao.y)*_ad.y+(P.y-_ao.z)*_ad.z+0.6);
+  const o=[_ao.x+_ad.x*s,_ao.y+_ad.y*s,_ao.z+_ad.z*s],d=[_ad.x,_ad.y,_ad.z];const h=traceShot(o,d,420);return h?[h.x,h.y,h.z]:[o[0]+d[0]*400,o[1]+d[1]*400,o[2]+d[2]*400]}
+aimDir=function(){const o=muzzle0();const A=RIFLE.lockA;let T=null;if(A&&!A.dead&&A.mesh&&A.mesh.visible)T=animalCentre(A);else if(aimArmed())T=AIM.pt;if(!T)return aimFree();
+  const dx=T[0]-o[0],dy=T[1]-o[1],dz=T[2]-o[2],L=Math.hypot(dx,dy,dz)||1;return [dx/L,dy/L,dz/L]};
+{const _r=updateRifle;updateRifle=function(dt){_r(dt);const armed=aimArmed();
+  if(!AIM.br){const b=document.createElement('div');b.style.cssText='position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;z-index:30;display:none';
+    b.innerHTML='<svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#ff3a2a" stroke-width="2.4"><path d="M3 13V3h10M31 3h10v10M41 31v10H31M13 41H3V31"/></svg>';document.body.appendChild(b);AIM.br=b}
+  if(!armed){AIM.on=false;AIM.br.style.display='none';return}
+  if(!AIM.on){AIM.on=true;AIM.v=0}
+  AIM.t-=dt;if(AIM.t<=0){AIM.t=0.08;AIM.pt=aimTarget();
+    // lock onto the animal nearest the crosshair, within about 50 px, with a clear line of fire
+    let lock=null,best=1e9;const o=muzzle0(),W=innerWidth/2,H=innerHeight/2;for(const A of ANIMALS){if(A.dead||!A.mesh||!A.mesh.visible)continue;const C=animalCentre(A);const L=Math.hypot(C[0]-o[0],C[1]-o[1],C[2]-o[2]);if(L>260||L<2)continue;
+      const p=_v1.set(C[0],C[1],C[2]).project(camera);if(p.z>1)continue;const px=Math.hypot(p.x*W,p.y*H);const tol=50+Math.min(60,900*(A.sp.len||1)/L);if(px>tol||px>=best)continue;
+      const h=traceShot(o,[(C[0]-o[0])/L,(C[1]-o[1])/L,(C[2]-o[2])/L],L+2);if(h&&h.kind==='animal'&&h.A===A){best=px;lock=A}}
+    if(lock&&!RIFLE.lockA)blip(1400,0.03);RIFLE.lockA=lock}
+  const d=aimDir();RIFLE.aimV=Math.asin(clamp(d[1],-1,1));
+  // the crosshair in the middle of the screen; a red bracket around a locked animal
+  RIFLE.xh.style.display='block';RIFLE.xh.style.transform=`translate(${innerWidth/2}px,${innerHeight/2}px)`;
+  const A=RIFLE.lockA;if(A){const C=animalCentre(A);const p=_v1.set(C[0],C[1],C[2]).project(camera);AIM.br.style.display='block';AIM.br.style.transform=`translate(${(p.x*0.5+0.5)*innerWidth}px,${(-p.y*0.5+0.5)*innerHeight}px)`}else AIM.br.style.display='none'}}
+// with the rifle: drag left/right to turn, up/down to raise and lower the rifle; a short click fires
+canvas.addEventListener('pointerdown',e=>{AIM.down={x:e.clientX,y:e.clientY,t:performance.now()};AIM.last={x:e.clientX,y:e.clientY}});
+canvas.addEventListener('pointermove',e=>{if(!CAM.drag||!aimArmed())return;const L=AIM.last||{x:e.clientX,y:e.clientY};const dx=e.clientX-L.x,dy=e.clientY-L.y;AIM.last={x:e.clientX,y:e.clientY};
+  CAM.yawOff=0;CAM.pitch=CAM.drag.p;P.a+=dx*0.0032;AIM.v=clamp(AIM.v-dy*0.0028,-0.6,0.75)});
+canvas.addEventListener('pointerup',e=>{const D=AIM.down;AIM.down=null;if(!D||!aimArmed()||!S.playing||S.paused)return;if(Math.hypot(e.clientX-D.x,e.clientY-D.y)<5&&performance.now()-D.t<300)fireRifle()});
+// the aiming camera: just behind and above the right shoulder, looking exactly along the aim, so the crosshair in the middle is where the bullet goes
+AIM.v=0;const _aq1=new THREE.Quaternion(),_aq2=new THREE.Quaternion(),_am1=new THREE.Matrix4(),_av3=new THREE.Vector3(),_av4=new THREE.Vector3(),_aup=new THREE.Vector3(0,1,0);
+{const _c=updateCamera;updateCamera=function(dt){_c(dt);const k=CAM.aimK||0;if(k<0.01||!aimArmed())return;
+  const A=RIFLE.lockA;if(A&&!A.dead){const C=animalCentre(A),ex=P.x,ey=P.h+1.62,ez=P.y;const tv=Math.atan2(C[1]-ey,Math.hypot(C[0]-ex,C[2]-ez));AIM.v+=(tv-AIM.v)*Math.min(1,dt*4)}
+  const v=AIM.v,a=P.a,fx=Math.cos(a)*Math.cos(v),fy=Math.sin(v),fz=Math.sin(a)*Math.cos(v),rx=-Math.sin(a),rz=Math.cos(a);
+  const sx=P.x+rx*0.45,sy=P.h+1.66,sz=P.y+rz*0.45;let cx=sx-fx*2.4,cy=sy-fy*2.4+0.12,cz=sz-fz*2.4;cy=Math.max(cy,surfAt(cx,cz,cy+1)+0.35);
+  _am1.lookAt(_av3.set(cx,cy,cz),_av4.set(cx+fx,cy+fy,cz+fz),_aup);_aq2.setFromRotationMatrix(_am1);_aq1.copy(camera.quaternion);
+  camera.position.lerp(_av3.set(cx,cy,cz),k);camera.quaternion.copy(_aq1).slerp(_aq2,k)}}
+// ---------- animals: one smooth body each, jointed legs, proper heads, and they look up at you ----------
+function profAt(keys,t){if(t<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++)if(t<=keys[i][0]){const a=keys[i-1],b=keys[i];const s=(t-a[0])/(b[0]-a[0]);const u=s*s*(3-2*s);return a[1]+(b[1]-a[1])*u}return keys[keys.length-1][1]}
+// a lofted blob along x: w(t), h(t) half sizes, c(t) centre height, t from back (0) to front (1)
+function blobGeo(x0,x1,W,Hh,C,nr,na,e){const rows=[];for(let j=0;j<=nr;j++){const t=j/nr,x=x0+(x1-x0)*t,w=Math.max(0.004,profAt(W,t)),h=Math.max(0.004,profAt(Hh,t)),c=profAt(C,t);const pts=[];
+    for(let i=0;i<=na;i++){const a=i/na*TAU,ca=Math.cos(a),sa=Math.sin(a);const k=e||2.2;const cz=Math.sign(ca)*Math.pow(Math.abs(ca),2/k),sy=Math.sign(sa)*Math.pow(Math.abs(sa),2/k);pts.push([cz*w,c+sy*h])}rows.push({x,pts})}
+  let ylo=1e9,yhi=-1e9;for(const r of rows)for(const p of r.pts){ylo=Math.min(ylo,p[1]);yhi=Math.max(yhi,p[1])}
+  return loftGeo(rows,{y0:ylo,y1:yhi,out:p=>{const t=clamp((p.x-x0)/(x1-x0),0,1);return [0,p.y-profAt(C,t),p.z]}})}
+// fur: belly colour below, coat on the sides, a darker back, and fine hair strokes along the body
+function furMat(key,belly,coat,back,o){o=o||{};return vmat('fur:'+key,()=>new THREE.MeshStandardMaterial({roughness:0.93,map:vtex('fur:'+key,128,256,(x,w,h)=>{const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,belly);g.addColorStop(o.b0||0.3,belly);g.addColorStop(o.b1||0.42,coat);g.addColorStop(0.8,coat);g.addColorStop(1,back);x.fillStyle=g;x.fillRect(0,0,w,h);
+  const r=mulberry32(key.length*977+key.charCodeAt(0));for(let i=0;i<2600;i++){const px=r()*w,py=r()*h;x.strokeStyle=r()<0.5?'rgba(0,0,0,0.09)':'rgba(255,240,220,0.07)';x.lineWidth=1;x.beginPath();x.moveTo(px,py);x.lineTo(px+4+r()*7,py+(r()-0.5)*2);x.stroke()}
+  if(o.patch)o.patch(x,w,h)})}))}
+function segLeg(pv,segs,mats,r0){// a chain of tapered segments: each [length, angle, r top, r bottom]; returns the joint groups
+  let parent=pv;const joints=[];let a0=0;for(let i=0;i<segs.length;i++){const [l,a,ra,rb]=segs[i];const j=new THREE.Group();j.rotation.z=a-a0;a0=a;parent.add(j);joints.push(j);
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(ra,rb,l,8),mats[Math.min(i,mats.length-1)]);m.position.y=-l/2;m.castShadow=true;j.add(m);const k=new THREE.Mesh(new THREE.SphereGeometry(rb*1.08,8,6),mats[Math.min(i,mats.length-1)]);k.position.y=-l;j.add(k);
+    const nx=new THREE.Group();nx.position.y=-l;j.add(nx);parent=nx}
+  return {joints,foot:parent}}
+const ANI29={
+  deer:{belly:'#e6d6bc',coat:'#a5602e',back:'#7a4420',legc:0x8a5530,dark:0x2a1e16,
+    W:[[0,0.02],[0.06,0.12],[0.25,0.17],[0.55,0.15],[0.8,0.15],[0.95,0.1],[1,0.03]],H:[[0,0.04],[0.08,0.2],[0.28,0.24],[0.55,0.21],[0.8,0.25],[0.95,0.17],[1,0.04]],C:[[0,0.86],[0.3,0.84],[0.55,0.8],[0.8,0.85],[1,0.9]]},
+  moose:{belly:'#3a2c22',coat:'#33261c',back:'#1e1610',legc:0xb8ab98,dark:0x1a1410,
+    W:[[0,0.04],[0.06,0.3],[0.25,0.36],[0.55,0.36],[0.8,0.35],[0.95,0.24],[1,0.05]],H:[[0,0.06],[0.08,0.42],[0.3,0.46],[0.55,0.44],[0.78,0.55],[0.92,0.48],[1,0.08]],C:[[0,1.72],[0.3,1.7],[0.55,1.68],[0.78,1.84],[1,1.85]]},
+  fox:{belly:'#f2ebe0',coat:'#cc6a2a',back:'#a4501c',legc:0x1e1612,dark:0x161210,
+    W:[[0,0.02],[0.08,0.08],[0.3,0.11],[0.6,0.1],[0.85,0.1],[1,0.03]],H:[[0,0.03],[0.08,0.1],[0.3,0.13],[0.6,0.11],[0.85,0.14],[1,0.04]],C:[[0,0.41],[0.5,0.4],[1,0.43]]},
+  badger:{belly:'#262422',coat:'#8a8680',back:'#9a9690',legc:0x1c1a18,dark:0x141210,
+    W:[[0,0.03],[0.1,0.15],[0.4,0.19],[0.7,0.18],[0.92,0.12],[1,0.03]],H:[[0,0.03],[0.1,0.11],[0.4,0.14],[0.7,0.13],[0.92,0.1],[1,0.03]],C:[[0,0.27],[0.5,0.28],[1,0.25]]},
+  hare:{belly:'#ece4d6',coat:'#8a7456',back:'#6a5a44',legc:0x8a7456,dark:0x1a1410,
+    W:[[0,0.03],[0.12,0.1],[0.35,0.11],[0.7,0.08],[0.9,0.07],[1,0.02]],H:[[0,0.04],[0.12,0.12],[0.35,0.12],[0.7,0.09],[0.9,0.09],[1,0.03]],C:[[0,0.3],[0.35,0.31],[0.8,0.34],[1,0.37]]}};
+makeAnimalMesh=function(kind){const sp=SPECIES[kind],D=ANI29[kind];if(!D)return null;const g=new THREE.Group();const L=sp.len,x0=-L*0.55,x1=L*0.55;
+  const fm=furMat(kind,D.belly,D.coat,D.back,{patch:kind==='deer'?(x,w,h)=>{x.fillStyle='#f4efe4';x.beginPath();x.ellipse(4,h*0.62,10,26,0,0,TAU);x.fill()}:kind==='badger'?(x,w,h)=>{x.fillStyle='rgba(30,28,26,0.6)';x.fillRect(0,0,w,h*0.32)}:null});
+  const body=new THREE.Mesh(blobGeo(x0,x1,D.W,D.H,D.C,22,18,2.3),fm);body.castShadow=true;g.add(body);
+  const legM=mat(D.legc,{roughness:0.9}),dark=mat(D.dark,{roughness:0.6}),coatM=mat(new THREE.Color(D.coat).getHex(),{roughness:0.93});
+  // legs: shoulders and hips sit inside the body; hind legs bend at the stifle and the hock
+  const legs=[],knees=[];const top=(t)=>profAt(D.C,t)-profAt(D.H,t)*0.35;
+  for(const [fx,fz] of [[1,1],[1,-1],[-1,1],[-1,-1]]){const t=fx>0?0.8:0.2,lx=x0+(x1-x0)*t,ly=top(t),wz=profAt(D.W,t)*0.6;const pv=new THREE.Group();pv.position.set(lx,ly,fz*wz);g.add(pv);const Hp=ly;
+    const th=kind==='badger'?0.05:kind==='moose'?0.1:kind==='hare'&&fx<0?0.05:L*0.06;let ch;
+    if(fx>0)ch=segLeg(pv,[[Hp*0.52,-0.12,th,th*0.55],[Hp*0.5,0.03,th*0.45,th*0.32]],[coatM,legM]);
+    else ch=segLeg(pv,[[Hp*(kind==='hare'?0.45:0.4),0.42,th*1.25,th*0.6],[Hp*(kind==='hare'?0.4:0.38),-0.5,th*0.5,th*0.36],[Hp*0.3,0.02,th*0.34,th*0.3]],[coatM,legM,legM]);
+    const ft=kind==='fox'||kind==='badger'||kind==='hare'?ell(th*0.9,th*0.45,th*0.75,dark,th*0.4,0,0,8):new THREE.Mesh(new THREE.CylinderGeometry(th*0.35,th*0.45,th*0.7,8),dark);if(!ft.isGroup&&!ft.geometry.parameters.radius)ft.position.y=-th*0.2;ch.foot.add(ft);
+    legs.push(pv);knees.push(ch.joints)}
+  // neck and head on one pivot at the withers, so it can drop to graze and turn to look
+  const hp=new THREE.Group();const tf=0.9;hp.position.set(x0+(x1-x0)*tf,profAt(D.C,tf)+profAt(D.H,tf)*0.2,0);g.add(hp);const hs=sp.head;
+  const nk=sp.neck,na=kind==='badger'?0.2:kind==='fox'?0.75:kind==='hare'?0.6:kind==='deer'?0.55:0.85;const nx=Math.sin(na)*nk*0.7,ny=Math.cos(na)*nk;
+  {const nr=profAt(D.H,0.92)*0.9,nw=profAt(D.W,0.92)*0.8;const ng=blobGeo(0,1,[[0,nw],[1,hs*0.38]],[[0,nr],[1,hs*0.42]],[[0,0],[1,0]],8,12,2);const nm=new THREE.Mesh(ng,fm);nm.scale.set(Math.hypot(nx,ny)+hs*0.2,1,1);nm.rotation.z=Math.atan2(ny,nx);nm.castShadow=true;hp.add(nm)}
+  const hd=new THREE.Group();hd.position.set(nx,ny,0);hp.add(hd);
+  const sl=kind==='moose'?1.55:kind==='fox'?1.25:kind==='badger'?1.1:kind==='hare'?0.85:1.05;const hl=hs*sl;
+  const HW=kind==='moose'?[[0,hs*0.32],[0.35,hs*0.36],[0.7,hs*0.24],[0.9,hs*0.24],[1,hs*0.12]]:kind==='fox'?[[0,hs*0.34],[0.35,hs*0.36],[0.65,hs*0.16],[1,hs*0.05]]:kind==='badger'?[[0,hs*0.4],[0.4,hs*0.32],[0.8,hs*0.14],[1,hs*0.06]]:[[0,hs*0.32],[0.35,hs*0.34],[0.7,hs*0.2],[1,hs*0.08]];
+  const HH=kind==='moose'?[[0,hs*0.34],[0.35,hs*0.36],[0.7,hs*0.3],[0.92,hs*0.3],[1,hs*0.12]]:kind==='fox'?[[0,hs*0.3],[0.35,hs*0.3],[0.65,hs*0.14],[1,hs*0.05]]:[[0,hs*0.32],[0.35,hs*0.34],[0.75,hs*0.18],[1,hs*0.07]];
+  const HC=kind==='moose'?[[0,0],[0.6,-hs*0.08],[1,-hs*0.18]]:[[0,0],[0.6,-hs*0.06],[1,-hs*0.12]];
+  const hm=furMat(kind+'H',kind==='fox'?'#f4efe6':D.belly,D.coat,D.back,{b0:0.2,b1:0.35,patch:kind==='badger'?(x,w,h)=>{x.fillStyle='#f2efe8';x.fillRect(0,0,w,h);x.fillStyle='#141210';for(const y of [0.62,0.78])x.fillRect(0,h*(y-0.06),w*0.85,h*0.08)}:null});
+  const head=new THREE.Mesh(blobGeo(-hl*0.25,hl*0.75,HW,HH,HC,14,14,2.2),hm);head.castShadow=true;hd.add(head);
+  hd.add(ell(hs*0.07,hs*0.06,hs*0.08,dark,hl*0.75,HC[HC.length-1][1]+hs*0.02,0,8));
+  const eyeM=vmat('aniEye',()=>new THREE.MeshStandardMaterial({color:0x0c0a08,roughness:0.08,metalness:0.2}));for(const z of [-1,1])hd.add(ell(hs*0.055,hs*0.055,hs*0.04,eyeM,hl*0.12,hs*0.12,z*profAt(HW,0.37)*0.96,8));
+  if(kind==='deer'||kind==='fox')hd.add(ell(hl*0.22,hs*0.08,hs*0.14,mat(0xf2ede4,{roughness:0.9}),hl*0.5,-hs*0.22,0,8));
+  if(kind==='moose'){const bell=ell(hs*0.1,hs*0.32,hs*0.06,coatM,hl*0.05,-hs*0.55,0,8);hd.add(bell);hd.add(ell(hs*0.36,hs*0.3,hs*0.3,coatM,hl*0.62,-hs*0.2,0,10))}
+  // ears: thin curved leaves
+  if(kind!=='badger'){const el=kind==='hare'?hs*1.5:kind==='fox'?hs*0.45:kind==='moose'?hs*0.45:hs*0.55,ew=kind==='hare'?hs*0.2:kind==='fox'?hs*0.24:hs*0.26;
+    const eg=vgeo('ear:'+kind,()=>{const s=new THREE.Shape();s.moveTo(-ew/2,0);s.quadraticCurveTo(-ew*0.6,el*0.6,0,el);s.quadraticCurveTo(ew*0.6,el*0.6,ew/2,0);s.closePath();const g2=new THREE.ExtrudeGeometry(s,{depth:0.006,bevelEnabled:false});g2.translate(0,0,-0.003);return g2});
+    const em=kind==='fox'?dark:kind==='hare'?coatM:coatM;for(const z of [-1,1]){const e=new THREE.Mesh(eg,em);e.position.set(-hl*0.05,hs*0.26,z*hs*0.2);e.rotation.set(z*(kind==='hare'?0.25:0.55),z>0?-0.4:0.4,kind==='hare'?0.35:0.15,'YXZ');e.castShadow=true;hd.add(e);
+      if(kind==='hare'){const tip=ell(ew*0.4,el*0.1,0.008,dark,0,el*0.9,0,6);e.add(tip)}}}
+  // antlers: a roe buck's short three-tined ones, a bull moose's palms still in velvet in June
+  if(kind==='deer'&&Math.random()<0.5){const am=mat(0x6a5038,{roughness:1});for(const z of [-1,1]){hd.add(vtube([[-hl*0.02,hs*0.25,z*hs*0.12],[-hl*0.05,hs*0.55,z*hs*0.17],[-hl*0.1,hs*0.85,z*hs*0.15]],0.012,am,8,5));hd.add(vtube([[-hl*0.04,hs*0.5,z*hs*0.16],[hl*0.06,hs*0.65,z*hs*0.17]],0.009,am,4,5))}}
+  if(kind==='moose'&&Math.random()<0.6){const am=mat(0x5a4636,{roughness:1});for(const z of [-1,1]){hd.add(vtube([[-hl*0.1,hs*0.26,z*hs*0.2],[-hl*0.12,hs*0.36,z*hs*0.5]],0.035,am,4,6));const pl=ell(0.24,0.04,0.17,am,-hl*0.12,hs*0.4,z*hs*0.68,10);pl.rotation.set(z*0.3,0,0.15);hd.add(pl)}}
+  // tails
+  const tl=new THREE.Group();tl.position.set(x0+0.02,profAt(D.C,0.05)+profAt(D.H,0.05)*0.6,0);g.add(tl);
+  if(kind==='fox'){tl.add(new THREE.Mesh(blobGeo(-0.62,0,[[0,0.02],[0.3,0.085],[0.75,0.07],[1,0.03]],[[0,0.02],[0.3,0.085],[0.75,0.07],[1,0.03]],[[0,0],[1,0]],12,10,2),furMat('foxT','#a4501c','#c8642a','#a4501c',{patch:(x,w,h)=>{x.fillStyle='#f4f0e8';x.fillRect(0,0,w*0.18,h)}})));tl.rotation.z=0.4}
+  else if(kind==='hare')tl.add(ell(0.045,0.05,0.04,mat(0xf4f0e8,{roughness:0.95}),-0.01,0.0,0,8));
+  else if(kind==='badger')tl.add(ell(0.09,0.035,0.05,coatM,-0.06,0,0,8));
+  else if(kind==='deer')tl.add(ell(0.03,0.05,0.03,coatM,-0.02,-0.02,0,6));else tl.add(ell(0.05,0.1,0.04,coatM,-0.03,-0.06,0,6));
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.userData={legs,head:hp,hd,tail:tl,knees};return g};
+// bend the knees and hocks with the stride, and lift the head to watch you when you are close
+{const _u=updateLife;updateLife=function(dt){_u(dt);for(const A of ANIMALS){const m=A.mesh;if(!m||!m.visible||A.dead)continue;const u=m.userData;if(!u.knees)continue;
+  const gal=A.st==='flee'&&A.kind!=='badger'&&A.kind!=='moose';const amp=Math.min(1,A.spd/Math.max(0.3,A.sp.walk))*(gal?1.4:1);
+  for(let i=0;i<4;i++){const off=gal?(i<2?0:Math.PI*0.85)+(i%2)*0.35:[0,Math.PI,Math.PI,0][i];const sw=Math.cos(A.ph+off),lift=Math.max(0,sw)*amp;const J=u.knees[i];
+    if(i<2){J[1].rotation.z=0.15-lift*0.9}else{J[1].rotation.z=-0.92-lift*0.5;if(J[2])J[2].rotation.z=0.52+lift*0.6}}
+  const d=Math.hypot(P.x-A.x,P.y-A.y);const alert=A.st==='idle'&&d<A.sp.flee*2.2&&d>A.sp.flee*0.8?1:0;A.alert=(A.alert||0)+(alert-(A.alert||0))*Math.min(1,dt*2);
+  if(A.alert>0.01){u.head.rotation.z+=(0.25-u.head.rotation.z)*A.alert;const la=angDiff(A.a,Math.atan2(P.y-A.y,P.x-A.x));u.head.rotation.y=clamp(-la,-1.1,1.1)*A.alert}else u.head.rotation.y*=Math.exp(-dt*3)}}}
+
+// ---------- the mint green house on Skarpö (x1250 y-793): ten cats and wine bottles in the grass around it ----------
+WALLC.mintg=0x9fd6bc;
+const MINT={x:1250,y:-793,a:1.12,cats:[],bottles:[]};
+BFIX.add.push({x:MINT.x,y:MINT.y,a:MINT.a,r:[-4.6,-3.4,4.6,3.4],ov:{wall:'mintg',roofc:'black',kind:'house',g:'M',wallH:3.4,pitch:38}});
+BFIX.add.push({x:MINT.x,y:MINT.y,a:MINT.a,r:[-1.4,3.4,1.4,5.0],ov:{wall:'white',roofc:'black',kind:'house',g:'M',wallH:2.5,pitch:18,noChim:1}});
+function mintW(u,v){const c=Math.cos(MINT.a),s=Math.sin(MINT.a);return [MINT.x+u*c-v*s,MINT.y+u*s+v*c]}
+function mintSpot(r0,r1,rx){for(let k=0;k<40;k++){const a=rx()*TAU,r=r0+rx()*(r1-r0),x=MINT.x+Math.cos(a)*r,y=MINT.y+Math.sin(a)*r;if(groundAt(x,y)>0.3&&!buildingAt(x,y,0.8))return [x,y]}return null}
+function addMintGarden(){const rx=mulberry32(19940617);
+  // wine bottles lying in the grass, some empty-looking, all with a cork in
+  for(let i=0;i<8;i++){const p=mintSpot(6,16,rx);if(!p)continue;const m=makeItemMesh('wine');const g=new THREE.Group();m.rotation.z=Math.PI/2;m.position.set(0.15,0.038,0);g.add(m);
+    g.position.set(p[0],groundAt(p[0],p[1]),p[1]);g.rotation.y=rx()*TAU;g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(g);
+    const b={x:p[0],y:p[1],m:g,got:false};b.poi={kind:'mintwine',b,name:'',x:p[0],y:p[1],r:1.5};POIS.push(b.poi);MINT.bottles.push(b)}
+  // ten cats: some asleep in the sun, some sitting, some washing, some strolling about
+  const st=['lie','lie','sit','sit','groom','walk','lie','sit','walk','groom'];
+  for(let i=0;i<10;i++){const p=mintSpot(4.5,14,rx);if(!p)continue;const m=makeCatMesh();m.scale.setScalar(0.9+rx()*0.25);scene.add(m);
+    MINT.cats.push({m,x:p[0],y:p[1],a:rx()*TAU,st:st[i],t:rx()*20,tx:p[0],ty:p[1],ph:rx()*10,run:0})}}
+function mintCatPose(c,dt){const U=c.m.userData,k=Math.min(1,dt*5);let by=0,bz=0,leg=null;
+  if(c.st==='lie'){by=-0.13;leg=[1.35,1.35,-1.25,-1.25]}else if(c.st==='sit'||c.st==='groom'||c.st==='look'){by=-0.05;bz=0.45;leg=[0,0,-1.1,-1.1]}
+  U.body.position.y+=(by-U.body.position.y)*k;U.body.rotation.z+=(bz-U.body.rotation.z)*k;
+  if(leg)U.legs.forEach((l,i)=>{l.rotation.z+=(leg[i]-l.rotation.z)*k});
+  else{const sp=c.run?6:0.7,ph=c.ph*sp*3.2;U.legs.forEach((l,i)=>{l.rotation.z=Math.sin(ph+(i%2?Math.PI:0)+(i>1?Math.PI/2:0))*0.6})}
+  U.hd.rotation.x=c.st==='groom'?Math.sin(c.ph*3)*0.25:0;U.hd.rotation.z=c.st==='lie'?-0.2:c.st==='groom'?-0.6+Math.sin(c.ph*4)*0.15:0}
+function updateMintCats(dt){if(!MINT.cats.length)return;const far=Math.hypot(P.x-MINT.x,P.y-MINT.y)>160;
+  for(const c of MINT.cats){c.m.visible=!far;if(far)continue;c.t-=dt;c.ph+=dt;const dx=P.x-c.x,dy=P.y-c.y,d=Math.hypot(dx,dy);let sp=0;
+    if(P.mode==='foot'&&d<1.4&&!c.run){c.run=1;c.t=3;c.st='walk';c.a=Math.atan2(-dy,-dx)}
+    else if(P.mode==='foot'&&d<3.5&&!c.run&&c.st!=='look'){c.st='look';c.t=4+Math.random()*3;if(vox('go_to_hell_you_cat_bastard',{cd:'mcat',cdT:50}))toast(tr('Katterna','The cats'),tr('"Dra åt helvete, din jävla katt!"','"Go to hell you cat bastard!"'))}
+    if(c.run){sp=6;c.a+=angDiff(c.a,Math.atan2(-dy,-dx))*Math.min(1,dt*6);if(c.t<=0){c.run=0;c.st='walk';const p=mintSpot(4.5,14,Math.random);if(p){c.tx=p[0];c.ty=p[1]}}}
+    else if(c.st==='look'){c.a+=angDiff(c.a,Math.atan2(dy,dx))*Math.min(1,dt*4);if(c.t<=0||d>6){c.st=Math.random()<0.5?'sit':'lie';c.t=10+Math.random()*30}}
+    else if(c.st==='walk'){const ex=c.tx-c.x,ey=c.ty-c.y,e=Math.hypot(ex,ey);c.a+=angDiff(c.a,Math.atan2(ey,ex))*Math.min(1,dt*3);sp=0.7;if(e<0.4||c.t<-25){c.st=['lie','sit','groom'][Math.floor(Math.random()*3)];c.t=15+Math.random()*40}}
+    else if(c.t<=0){c.st='walk';c.t=0;const p=mintSpot(4.5,14,Math.random);if(p){c.tx=p[0];c.ty=p[1]}else c.st='sit'}
+    if(sp){const nx=c.x+Math.cos(c.a)*sp*dt,ny=c.y+Math.sin(c.a)*sp*dt;if(!buildingAt(nx,ny,0.3)&&groundAt(nx,ny)>0.2&&Math.hypot(nx-MINT.x,ny-MINT.y)<26){c.x=nx;c.y=ny}else c.a+=dt*4}
+    c.m.position.set(c.x,groundAt(c.x,c.y),c.y);c.m.rotation.y=-c.a;mintCatPose(c,dt)}}
+function mintWineMenu(p){const b=p.b;if(b.got)return true;
+  b.got=true;scene.remove(b.m);const i=POIS.indexOf(p);if(i>=0)POIS.splice(i,1);give('wine');blip(660,0.08);
+  const left=MINT.bottles.filter(q=>!q.got).length;toast(tr('Vinflaska','Bottle of wine'),tr(`En hel flaska rött i gräset, korken i. ${left?`${left} till ligger kvar här.`:'Det var den sista.'}`,`A full bottle of red in the grass, cork still in. ${left?`${left} more are lying around here.`:'That was the last one.'}`),'#c84060');return true}
+{const _acp=addCustomPlaces;addCustomPlaces=function(){_acp();try{addMintGarden()}catch(e){console.warn('mint',e)}}}
+{const _x=extraPOIMenu;extraPOIMenu=function(p){if(p.kind==='mintwine')return mintWineMenu(p);return _x(p)}}
+{const _l=poiLabel;poiLabel=function(p){if(p.kind==='mintwine')return tr('Plocka upp vinflaskan','Pick up the bottle of wine');return _l(p)}}
+{const _u=updateLife;updateLife=function(dt){_u(dt);updateMintCats(dt)}}
+
+// ---------- windows: no more flicker, and closer to real Swedish windows (casing, frame, two casements with glazing bars, sill, a room behind the glass) ----------
+// the hand-built houses drew the glass in exactly the same plane as the frame behind it, so the two fought on screen; now every part has its own depth
+const WIN29={tex:[],mats:new Map(),lit:[]};
+function winRoomTex(k,lit){const key=k+(lit?'L':'');if(WIN29.tex[key])return WIN29.tex[key];const W=128,H=160,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const r=mulberry32(77+k*13);
+  const gr=g.createLinearGradient(0,0,0,H);if(lit){gr.addColorStop(0,'#6a4a2a');gr.addColorStop(0.5,'#c88a48');gr.addColorStop(1,'#7a5434')}else{gr.addColorStop(0,'#0c0f12');gr.addColorStop(0.55,'#1a1f24');gr.addColorStop(1,'#101316')}g.fillStyle=gr;g.fillRect(0,0,W,H);
+  // something in the room: a doorway, a picture, a lamp shade
+  g.fillStyle=lit?'rgba(60,30,10,0.45)':'rgba(0,0,0,0.35)';g.fillRect(W*(0.3+r()*0.3),H*0.35,W*0.18,H*0.65);
+  g.fillStyle=lit?'rgba(255,230,170,0.5)':'rgba(120,120,110,0.18)';g.fillRect(W*(0.15+r()*0.5),H*(0.25+r()*0.1),W*0.14,H*0.1);
+  if(lit){const rg=g.createRadialGradient(W*0.5,H*0.3,2,W*0.5,H*0.3,W*0.7);rg.addColorStop(0,'rgba(255,220,150,0.7)');rg.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=rg;g.fillRect(0,0,W,H)}
+  // curtains, gathered at both sides, in one of a few 90s colours
+  if(k%4!==3){const cc=['#e8e0cc','#c8b48a','#a8c0b0','#d8c8d8','#b84a3a','#e0d6a8'][Math.floor(r()*6)];for(const sd of [0,1]){const cw=W*(0.16+r()*0.08);for(let x=0;x<cw;x++){const f=0.72+0.28*Math.sin(x*0.9+sd*2);g.fillStyle=cc;g.globalAlpha=lit?0.92:0.8;g.fillRect(sd?W-1-x:x,0,1,H);g.globalAlpha=1;g.fillStyle=`rgba(0,0,0,${(1-f)*0.6})`;g.fillRect(sd?W-1-x:x,0,1,H)}}
+    if(k%4===1){g.fillStyle=cc;g.globalAlpha=0.85;g.fillRect(0,0,W,H*0.1);g.globalAlpha=1}}
+  // a pot plant on the sill now and then
+  if(k%3===0){g.fillStyle=lit?'#3a2414':'#14100c';g.fillRect(W*0.42,H*0.88,W*0.16,H*0.12);g.fillStyle=lit?'#2a4a1a':'#0e1a0c';for(let i=0;i<7;i++){g.beginPath();g.ellipse(W*(0.5+(r()-0.5)*0.25),H*(0.82-r()*0.12),W*0.06,H*0.035,r()*3,0,TAU);g.fill()}}
+  // shadow of the frame on the inside: the glass sits in a deep reveal
+  const sh=g.createLinearGradient(0,0,0,H*0.18);sh.addColorStop(0,'rgba(0,0,0,0.55)');sh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sh;g.fillRect(0,0,W,H*0.18);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;WIN29.tex[key]=t;return t}
+function winGlass(k,lit){const key=k+':'+(lit?1:0);let m=WIN29.mats.get(key);if(m)return m;
+  m=new THREE.MeshStandardMaterial({map:winRoomTex(k,false),roughness:0.06,metalness:0.25,color:0xb8c0c8});m.userData.envK=1.6;ENV_MATS.push(m);
+  if(lit){m.emissive=new THREE.Color(0xffffff);m.emissiveMap=winRoomTex(k,true);m.emissiveIntensity=0;WIN29.lit.push(m)}WIN29.mats.set(key,m);return m}
+const M_SILL29=mat(0x5c6064,{metalness:0.45,roughness:0.45});
+addWin=function(g,x,y,z,w,h,face,fr,big){const grp=new THREE.Group();const hs=Math.abs(Math.floor(x*7.3+y*3.1+z*5.7))%997;
+  const ring=(W,H,b,d,z0,m)=>{for(const [bw,bh,px,py] of [[W,b,0,H/2-b/2],[W,b,0,-H/2+b/2],[b,H-2*b,-W/2+b/2,0],[b,H-2*b,W/2-b/2,0]])grp.add(bx(bw,bh,d,m,px,py,z0+d/2))};
+  const fb=0.065,cb=0.085;// frame (karm) and casing (foder) widths
+  // casing around the frame, a crown above it, and a sheet metal sill below
+  ring(w+2*cb,h+2*cb,cb,0.035,0.004,fr);
+  grp.add(bx(w+2*cb+0.1,0.05,0.09,fr,0,h/2+cb+0.025,0.045));grp.add(bx(w+2*cb+0.06,0.03,0.05,fr,0,h/2+cb+0.065,0.03));
+  grp.add(bx(w+2*cb+0.04,0.035,0.15,M_SILL29,0,-h/2-cb-0.0175,0.075));
+  // the frame stands proud of the casing, the casements sit inside it, the glass is set back behind them
+  ring(w,h,fb,0.07,0.004,fr);
+  const iw=w-2*fb,ih=h-2*fb,two=iw>0.62,sb=0.045;const lit=(hs%5)<2;const gm=winGlass(hs%8,lit);
+  const gl=new THREE.Mesh(new THREE.PlaneGeometry(iw,ih),gm);gl.position.z=0.012;grp.add(gl);
+  const sashes=two?[[-iw/4,iw/2],[iw/4,iw/2]]:[[0,iw]];
+  for(const [sx,sw] of sashes){for(const [bw,bh,px,py] of [[sw,sb,0,ih/2-sb/2],[sw,sb,0,-ih/2+sb/2],[sb,ih-2*sb,-sw/2+sb/2,0],[sb,ih-2*sb,sw/2-sb/2,0]])grp.add(bx(bw,bh,0.035,fr,sx+px,py,0.03));
+    // glazing bar (spröjs): one across each casement, two on tall windows
+    const nb=ih>1.3?2:ih>0.75?1:0;for(let i=1;i<=nb;i++)grp.add(bx(sw-2*sb,0.022,0.02,fr,sx,-ih/2+sb+(ih-2*sb)*(nb===1?0.62:i/(nb+1)),0.026));
+    // the handle
+    if(two)grp.add(bx(0.02,0.09,0.03,M_SILL29,sx+(sx<0?sw/2-sb/2:-sw/2+sb/2),0,0.06))}
+  grp.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=false}});
+  if(face==='z')grp.position.set(x,y,z);else if(face==='nz'){grp.position.set(x,y,z);grp.rotation.y=Math.PI}else if(face==='x'){grp.position.set(x,y,z);grp.rotation.y=Math.PI/2}else{grp.position.set(x,y,z);grp.rotation.y=-Math.PI/2}
+  g.add(grp)};
+{const _u=updateLife;updateLife=function(dt){_u(dt);const n=typeof TOD!=='undefined'?TOD.night:0;for(const m of WIN29.lit)m.emissiveIntensity=n*0.9}}
+
+// the painted windows on all other buildings: casing, crown, metal sill, frame, two casements with a glazing bar, the glass set back in shadow;
+// every edge is now filtered, so the windows no longer shimmer and flicker as you move
+function facadeTex29(){const N=256,D=new Uint8Array(N*N*4);const ex=(d,k)=>Math.exp(-Math.max(0,d)/k);
+  const inR=(u,v,a,b,c,d)=>u>a&&u<b&&v>c&&v<d;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const tu=(x+0.5)/N,tv=(y+0.5)/N;const bw=1/13;const bu=(tu%bw)/bw;let r=0.9+0.08*hash2(Math.floor(tu/bw),0,3)-0.18*sstep(0.86,0.97,bu)+0.05*sstep(0.0,0.12,bu);
+    r*=0.96+0.04*NT[((N-1-y)&255)*256+((x*3)&255)];let G=0,B=0,A=1;
+    if(inR(tu,tv,0.262,0.738,0.82,0.852)){G=1;A=tv<0.826?0.78:0.97}// crown
+    else if(inR(tu,tv,0.27,0.73,0.28,0.302)){G=1;A=tv>0.296?0.74:0.6}// sheet metal sill
+    else if(inR(tu,tv,0.275,0.725,0.302,0.82)){
+      if(!inR(tu,tv,0.31,0.69,0.322,0.797)){G=1;A=0.9+0.08*(tv-0.3)/0.5;if(inR(tu,tv,0.306,0.694,0.318,0.801))A=0.7}// casing, with the shadow line where it meets the frame
+      else if(!inR(tu,tv,0.332,0.668,0.338,0.781)){G=1;A=0.97}// frame
+      else{const L=tu<0.5,s0=L?0.332:0.5,s1=L?0.5:0.668;const su=0.015,sv=0.012;
+        if(tu<s0+su||tu>s1-su||tv<0.338+sv||tv>0.781-sv){G=1;A=0.86+0.06*(tv-0.338)/0.44}// casement
+        else if(Math.abs(tv-0.61)<0.0045){G=1;A=0.84}// glazing bar
+        else{B=1;const top=tv>0.61?0.781-sv:0.61-0.0045,lft=s0+su;A=clamp(1-0.6*ex(top-tv,0.03)-0.35*ex(tu-lft,0.018),0,1)}}}// glass, shaded by the frame above and to the left
+    const k=4*(y*N+x);D[k]=clamp(r,0,1)*255;D[k+1]=G*255;D[k+2]=B*255;D[k+3]=A*255}
+  const t=new THREE.DataTexture(D,N,N,THREE.RGBAFormat);t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=ANISO;t.needsUpdate=true;return t}
+M_FACADE_UNI.tFacade.value=facadeTex29();
+{const _ob=M_WALL.onBeforeCompile;M_WALL.onBeforeCompile=sh=>{_ob(sh);let f=sh.fragmentShader;const R=(a,b)=>{if(f.indexOf(a)<0){console.warn('win29 patch miss',a.slice(0,40));return}f=f.replace(a,b)};
+  R('float inCase=wOn*step(0.5,fl)*step(0.27,tu)*step(tu,0.73)*step(0.28,tv)*step(tv,0.86)*(1.-step(0.31,tu)*step(tu,0.69)*step(0.285,tv)*step(tv,0.8));','float inCase=0.;');
+  R('float sillSh=wOn*step(0.29,tu)*step(tu,0.71)*smoothstep(0.2,0.27,tv)*(1.-step(0.27,tv));','float aw=fwidth(fu)*0.7+1e-4,av=fwidth(fv)*0.7+1e-4;float sillSh=wOn*smoothstep(0.28-aw,0.28+aw,tu)*(1.-smoothstep(0.72-aw,0.72+aw,tu))*smoothstep(0.21,0.28,tv)*(1.-smoothstep(0.28-av,0.28+av,tv));');
+  R('float trim=(1.-step(0.13,dEnd))*step(-0.05,v)*step(0.5,fl);','float ax=fwidth(vUvF.x)*0.7+1e-4,ay=fwidth(v)*0.7+1e-4;float trim=(1.-smoothstep(0.13-ax,0.13+ax,dEnd))*step(-0.05,v)*step(0.5,fl);');
+  R('trim=max(trim,step(wallH-0.24,v)*step(v,wallH+0.05)*step(0.5,fl));','trim=max(trim,smoothstep(wallH-0.24-ay,wallH-0.24+ay,v)*step(v,wallH+0.05)*step(0.5,fl));');
+  R('col=mix(col,trimCol,max(frame,trim));','col=mix(col,trimCol,trim);col=mix(col,trimCol*fz.a,frame);');
+  R('col=mix(col,gcol,glass);','gcol*=mix(0.3,1.,fz.a);gcol+=vec3(0.045,0.055,0.07)*(1.-uNight)*smoothstep(0.35,1.,gy)*(1.-cur);col=mix(col,gcol,glass);');
+  R('roughnessFactor=mix(roughnessFactor,0.05,gGlass);','roughnessFactor=mix(roughnessFactor,mix(0.07,0.55,clamp(length(fwidth(vUvF))*5.,0.,1.)),gGlass);');
+  sh.fragmentShader=f};M_WALL.needsUpdate=true}
+
+// ---------- more clothes: dressing gowns in new colours and patterns, hats, glasses; bought in the clothes shops and the optician's, or found out in the world ----------
+S.owned=new Set(['robe:blue','shoe:slippers']);S.look.hat=null;S.look.glasses='aviator';
+// gowns: plain colours and patterns are painted over the gown's own cloth texture, so the folds and shading stay
+const ROBE29={white:{sv:'vit hotell',en:'white hotel',c:'#eeebe2'},yellow:{sv:'citrongul',en:'lemon yellow',c:'#e8c83a'},turq:{sv:'turkos',en:'turquoise',c:'#2aa6a0'},purple:{sv:'lila',en:'purple',c:'#6a3a8a'},
+  tartan:{sv:'rutig skotsk',en:'tartan',p:'tartan'},stripes:{sv:'randig frotté',en:'striped terry',p:'stripes'},tiger:{sv:'tigermönstrad',en:'tiger print',p:'tiger'},leopard:{sv:'leopardmönstrad',en:'leopard print',p:'leopard'},hawaii:{sv:'hawaiiblommig',en:'Hawaiian flower',p:'hawaii'}};
+const ROBE_NAME={blue:['blå','blue'],red:['vinröd','wine red'],green:['skogsgrön','forest green'],brown:['kamelbrun','camel brown'],black:['svart','black'],pink:['laxrosa','salmon pink'],gold:['guld','gold']};
+for(const k in ROBE29)ROBE_NAME[k]=[ROBE29[k].sv,ROBE29[k].en];
+const ROBE_TEX={};let ROBE_ORIG=null;
+function robePattern(kind,u,v,r){const hx=s=>{const n=parseInt(s.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]};
+  if(kind==='tartan'){const a=Math.sin(u*TAU*14),b=Math.sin(v*TAU*14),fa=Math.abs(Math.sin(u*TAU*42))>0.92,fb=Math.abs(Math.sin(v*TAU*42))>0.92;let c=[0.12,0.26,0.16];if(a>0.55)c=[0.1,0.12,0.3];if(b>0.55)c=a>0.55?[0.06,0.08,0.16]:[0.14,0.18,0.34];if(fa||fb)c=[0.62,0.1,0.1];return c}
+  if(kind==='stripes'){const s=(v*18)%1;return s<0.35?[0.92,0.9,0.86]:s<0.7?[0.16,0.36,0.62]:s<0.85?[0.92,0.9,0.86]:[0.8,0.2,0.2]}
+  if(kind==='tiger'){const w=Math.sin(u*TAU*9+Math.sin(v*TAU*3)*2.2+Math.sin(v*TAU*11)*0.6);return w>0.72?[0.08,0.05,0.03]:[0.92,0.52,0.14]}
+  if(kind==='leopard'){const s=r.spots;let c=[0.86,0.66,0.34];for(const p of s){const d=Math.hypot(u-p[0],(v-p[1])*1.2);if(d<p[2]){c=d>p[2]*0.62?[0.1,0.07,0.04]:[0.66,0.42,0.18];break}}return c}
+  if(kind==='hawaii'){let c=[0.1,0.46,0.6];for(const f of r.flowers){const dx=u-f[0],dy=v-f[1],d=Math.hypot(dx,dy);if(d<f[2]){const a=Math.atan2(dy,dx);const pet=f[2]*(0.6+0.4*Math.abs(Math.cos(a*2.5)));if(d<f[2]*0.22)return [0.98,0.86,0.2];if(d<pet)return f[3]}}
+    const lf=Math.sin(u*TAU*7+v*TAU*5)*Math.sin(u*TAU*5-v*TAU*9);if(lf>0.6)c=[0.12,0.42,0.2];return c}
+  return hx(ROBE29[kind].c)}
+function robeTex(kind){if(ROBE_TEX[kind])return ROBE_TEX[kind];const src=ROBE_ORIG&&ROBE_ORIG.image;if(!src)return null;const N=512;const cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d');
+  try{g.drawImage(src,0,0,N,N)}catch(e){return null}const img=g.getImageData(0,0,N,N),D=img.data;let mean=0;for(let i=0;i<D.length;i+=4)mean+=D[i]*0.3+D[i+1]*0.59+D[i+2]*0.11;mean/=N*N;
+  const rr=mulberry32(4242),R={spots:[],flowers:[]};for(let i=0;i<900;i++)R.spots.push([rr(),rr(),0.008+rr()*0.009]);
+  const fc=[[0.95,0.3,0.45],[0.98,0.95,0.92],[0.95,0.55,0.15],[0.85,0.2,0.25]];for(let i=0;i<260;i++)R.flowers.push([rr(),rr(),0.016+rr()*0.014,fc[i%4]]);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const k=4*(y*N+x);const L=(D[k]*0.3+D[k+1]*0.59+D[k+2]*0.11)/Math.max(1,mean);const c=robePattern(kind,x/N,y/N,R);const s=Math.min(1.6,0.25+0.75*L);
+    D[k]=Math.min(255,c[0]*s*255);D[k+1]=Math.min(255,c[1]*s*255);D[k+2]=Math.min(255,c[2]*s*255)}
+  g.putImageData(img,0,0);const t=new THREE.CanvasTexture(cv);t.colorSpace=ROBE_ORIG.colorSpace;t.flipY=ROBE_ORIG.flipY;t.wrapS=ROBE_ORIG.wrapS;t.wrapT=ROBE_ORIG.wrapT;t.anisotropy=ANISO;ROBE_TEX[kind]=t;return t}
+{const _al=applyLook;applyLook=function(){_al();const h=karl&&karl.userData&&karl.userData.hair;if(!h||!h.robe.length)return;const m=h.robe[0].material;if(!ROBE_ORIG)ROBE_ORIG=m.map;
+  const k=S.look.robe;if(ROBE29[k]){const t=robeTex(k);if(t){for(const o of h.robe){o.material.map=t;o.material.color.setRGB(1,1,1);o.material.needsUpdate=true}}}
+  else if(m.map!==ROBE_ORIG){for(const o of h.robe){o.material.map=ROBE_ORIG;o.material.needsUpdate=true}}
+  applyHat()}}
+
+// hats: built around the top of his head, +x forward
+const HAT29={kapten:{sv:'kaptensmössa',en:'captain\'s cap'},keps:{sv:'keps',en:'baseball cap'},bucket:{sv:'fiskehatt',en:'bucket hat'},cowboy:{sv:'cowboyhatt',en:'cowboy hat'},luva:{sv:'toppluva',en:'bobble hat'},viking:{sv:'vikingahjälm',en:'Viking helmet'},sydvast:{sv:'sydväst',en:'sou\'wester'}};
+function knitTex(){const c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d');const cols=['#1e3e8a','#e8e2d0','#c8202a'];for(let y=0;y<64;y++){g.fillStyle=cols[Math.floor(y/8)%3];g.fillRect(0,y,64,1)}
+  g.fillStyle='rgba(0,0,0,0.18)';for(let y=0;y<64;y+=2)for(let x=0;x<64;x+=4)g.fillRect(x+(y%4?2:0),y,1,1);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,1);return t}
+function makeHat(k){const g=new THREE.Group();const M=(c,o)=>mat(c,Object.assign({roughness:0.85},o||{}));
+  if(k==='kapten'){const w=M(0xf4f2ec),bk=M(0x101014,{roughness:0.4}),au=M(0xd8b040,{metalness:0.8,roughness:0.3});
+    g.add(cyl(0.104,0.1,0.05,bk,0,0.025,0,24));g.add(cyl(0.128,0.106,0.045,w,0,0.072,0,24));const top=cyl(0.128,0.128,0.008,w,0,0.098,0,24);g.add(top);
+    g.add(cyl(0.106,0.106,0.006,au,0,0.051,0,24));const pk=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,0.006,24,1,false,-Math.PI/2.6,Math.PI/1.3),bk);pk.position.set(0.035,0.004,0);pk.rotation.z=-0.25;pk.scale.set(1,1,1.05);g.add(pk);
+    const bd=new THREE.Mesh(new THREE.TorusGeometry(0.02,0.006,6,12),au);bd.position.set(0.106,0.07,0);bd.rotation.y=Math.PI/2;g.add(bd)}
+  else if(k==='keps'){const c=M(0xb8202a),wt=M(0xf0ece2);const d=sph(0.104,c,0,0.0,0,1,0.72,1);d.geometry=new THREE.SphereGeometry(0.104,20,12,0,TAU,0,Math.PI/2);g.add(d);
+    const pk=new THREE.Mesh(new THREE.CylinderGeometry(0.095,0.095,0.007,20,1,false,-Math.PI/2.4,Math.PI/1.2),c);pk.position.set(0.06,0.004,0);pk.rotation.z=-0.12;g.add(pk);g.add(sph(0.012,c,0,0.075,0));
+    const lg=new THREE.Mesh(new THREE.PlaneGeometry(0.07,0.035),new THREE.MeshStandardMaterial({map:labelTex('#b8202a','#f0ece2','LB',128,64),roughness:0.8}));lg.position.set(0.098,0.04,0);lg.rotation.y=Math.PI/2;lg.rotation.x=0;lg.rotation.z=0;lg.rotateX(-0.5);g.add(lg)}
+  else if(k==='bucket'){const c=M(0xd8ccaa);g.add(lathe([[0,0.1],[0.09,0.1],[0.104,0.085],[0.11,0.0],[0.16,-0.035],[0.165,-0.04],[0.11,-0.004],[0,0.0]],c,24))}
+  else if(k==='sydvast'){const c=M(0xf0c018,{roughness:0.35});const h=lathe([[0,0.115],[0.07,0.11],[0.105,0.07],[0.112,0.0],[0.15,-0.03],[0.155,-0.036],[0.11,-0.004],[0,0.0]],c,24);h.scale.set(1.15,1,1);h.position.x=-0.015;g.add(h)}
+  else if(k==='cowboy'){const c=M(0x7a5232);const cr=lathe([[0,0.12],[0.06,0.13],[0.09,0.1],[0.1,0.0],[0,0.0]],c,24);cr.scale.set(1.12,1,0.95);g.add(cr);
+    const br=new THREE.Mesh(new THREE.CylinderGeometry(0.21,0.21,0.008,32),c);br.scale.set(1.1,1,0.92);g.add(br);for(const s of [-1,1]){const cu=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.2,12,1,true,0,Math.PI),c);cu.rotation.x=Math.PI/2;cu.rotation.y=0;cu.position.set(0,0.035,s*0.175);cu.rotation.z=Math.PI/2;g.add(cu)}
+    g.add(cyl(0.101,0.101,0.022,M(0x2a1a10),0,0.014,0,24))}
+  else if(k==='luva'){const t=knitTex();const c=new THREE.MeshStandardMaterial({map:t,roughness:1});const d=new THREE.Mesh(new THREE.SphereGeometry(0.108,20,12,0,TAU,0,Math.PI/2),c);d.scale.y=1.2;g.add(d);g.add(cyl(0.11,0.11,0.04,M(0x1e3e8a,{roughness:1}),0,0.0,0,24));
+    const pp=sph(0.035,M(0xe8e2d0,{roughness:1}),0,0.135,0);g.add(pp)}
+  else if(k==='viking'){const fe=M(0x8a8c8e,{metalness:0.8,roughness:0.35}),hn=M(0xe8dcc0,{roughness:0.6});const d=new THREE.Mesh(new THREE.SphereGeometry(0.112,20,12,0,TAU,0,Math.PI/2),fe);d.scale.y=1.05;g.add(d);
+    g.add(cyl(0.114,0.114,0.022,M(0x6a5030,{metalness:0.4}),0,0.006,0,24));const ns=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.07,0.018),fe);ns.position.set(0.112,-0.03,0);g.add(ns);
+    for(const s of [-1,1]){const hp=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0.05,s*0.1),new THREE.Vector3(0.01,0.09,s*0.17),new THREE.Vector3(0.04,0.17,s*0.2),new THREE.Vector3(0.07,0.22,s*0.18)]);
+      const tg=new THREE.TubeGeometry(hp,12,0.022,8,false);const p=tg.attributes.position;// taper the horn to a point
+      for(let i=0;i<p.count;i++){const seg=Math.floor(i/9)/12;const c=hp.getPoint(Math.min(1,seg));const x=p.getX(i)-c.x,y=p.getY(i)-c.y,z=p.getZ(i)-c.z,f=1-seg*0.85;p.setXYZ(i,c.x+x*f,c.y+y*f,c.z+z*f)}tg.computeVertexNormals();g.add(new THREE.Mesh(tg,hn))}}
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+const HATW={m:null,k:null,rel:null};const _htM=new THREE.Matrix4(),_htQ=new THREE.Quaternion(),_htP=new THREE.Vector3(),_htS=new THREE.Vector3(1,1,1),_htE=new THREE.Euler();const HAT_OFF={f:0.03,u:0.135};
+function applyHat(){const k=S.look.hat;if(HATW.k!==k){if(HATW.m){scene.remove(HATW.m);HATW.m=null}HATW.k=k;if(k){HATW.m=makeHat(k);scene.add(HATW.m)}}
+  const W=HELD.wear;if(W&&W.crown&&k)W.crown.visible=false}
+function placeHat(){const m=HATW.m;if(!m||!karl)return;const show=karl.visible&&P.mode!=='car'&&!S.sauna;m.visible=show;if(!show)return;
+  if(S.look.crown&&HELD.wear&&HELD.wear.crown)HELD.wear.crown.visible=false;
+  if(S.look.hair==='afro'){m.scale.setScalar(1.45)}else m.scale.setScalar(1);
+  headWorld(_iv);const a=P.a,cx=Math.cos(a),cz=Math.sin(a);
+  if(HEADB){HEADB.updateWorldMatrix(true,false);if(!HATW.rel&&P.mode==='foot'&&Math.abs(P.spd)<0.05&&!HELD.act){_htE.set(0,-a,0);_htQ.setFromEuler(_htE);_htP.set(_iv.x+cx*HAT_OFF.f,_iv.y+HAT_OFF.u,_iv.z+cz*HAT_OFF.f);_htM.compose(_htP,_htQ,_htS);HATW.rel=new THREE.Matrix4().copy(HEADB.matrixWorld).invert().multiply(_htM)}
+    if(HATW.rel){_htM.multiplyMatrices(HEADB.matrixWorld,HATW.rel);const sc=m.scale.x;_htM.decompose(m.position,m.quaternion,_htP);m.scale.setScalar(sc);if(S.look.hair==='afro')m.position.y+=0.08;return}}
+  _htE.set(0,-a,0);m.quaternion.setFromEuler(_htE);m.position.set(_iv.x+cx*HAT_OFF.f,_iv.y+HAT_OFF.u+(S.look.hair==='afro'?0.08:0),_iv.z+cz*HAT_OFF.f)}
+{const _ia=itemAttach;itemAttach=function(){_ia.apply(this,arguments);try{placeHat()}catch(e){}}}
+
+// glasses: the aviators, round metal ones and a 90s wraparound sports pair
+const GL29={aviator:{sv:'pilotsolglasögon',en:'aviator sunglasses'},round:{sv:'runda glasögon',en:'round glasses'},sport:{sv:'sportsolglasögon',en:'wraparound sports shades'}};
+function glassesParts(kind){const g=new THREE.Group();
+  if(kind==='round'){const fr=mat(0x2a2a2c,{metalness:0.8,roughness:0.3}),ln=new THREE.MeshStandardMaterial({color:0x2a4a3a,roughness:0.05,metalness:0.6,transparent:true,opacity:0.75});
+    for(const z of [-0.034,0.034]){const l=new THREE.Mesh(new THREE.CircleGeometry(0.022,20),ln);l.rotation.y=Math.PI/2;l.position.set(0,0,z);g.add(l);const r=new THREE.Mesh(new THREE.TorusGeometry(0.022,0.0018,6,24),fr);r.rotation.y=Math.PI/2;r.position.set(0.001,0,z);g.add(r)}
+    const br=new THREE.Mesh(new THREE.TorusGeometry(0.012,0.0016,6,10,Math.PI),fr);br.rotation.y=Math.PI/2;br.position.set(0.002,0.004,0);g.add(br);
+    for(const z of [-1,1]){const a=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.003,0.003),fr);a.position.set(-0.06,0.004,z*0.06);a.rotation.y=z*0.12;g.add(a)}}
+  else{const fr=mat(0x18181c,{roughness:0.4}),ln=new THREE.MeshStandardMaterial({color:0x5a2a8a,roughness:0.04,metalness:0.95,emissive:0x100818});
+    const band=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.085,0.032,24,1,true,Math.PI/2-0.9,1.8),ln);band.position.set(-0.075,-0.002,0);g.add(band);
+    const top=new THREE.Mesh(new THREE.TorusGeometry(0.085,0.004,6,24,1.8),fr);top.rotation.x=Math.PI/2;top.rotation.z=-0.9;top.position.set(-0.075,0.016,0);g.add(top);
+    for(const z of [-1,1]){const a=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.008,0.004),fr);a.position.set(-0.08,0.008,z*0.074);a.rotation.y=z*0.06;g.add(a)}}
+  g.traverse(o=>{if(o.isMesh)o.castShadow=false});return g}
+function applyGlasses(){const W=HELD.wear;if(!W||!W.shades)return;const kind=S.look.glasses||'aviator';if(W.shades.userData.kind29===kind)return;
+  if(!W.shades.userData.avi){W.shades.userData.avi=W.shades.children.slice()}
+  for(const c of W.shades.children.slice())W.shades.remove(c);if(kind==='aviator')for(const c of W.shades.userData.avi)W.shades.add(c);else W.shades.add(...glassesParts(kind).children.slice());W.shades.userData.kind29=kind}
+{const _aw=applyWear;applyWear=function(){_aw();applyGlasses();applyHat()}}
+function wearGlasses(k){S.look.glasses=k;S.shades=!!k;S.look.shades=!!k;applyWear();if(HELD.wear.shades)HELD.wear.shades.visible=!!k}
+
+// the shops
+function clothesMenu(p){const nm=p.name||'';const O=[];const opt=(t,price,f)=>O.push({t:t+(price?` (${price} kr)`:''),dis:price>0&&S.money<price,f:()=>{if(price&&!pay(price))return;f();closeMenu()}});
+  const robe=(k,price)=>{if(S.look.robe===k)return;const n=ROBE_NAME[k];opt(tr(`Byt till en ${n[0]} morgonrock`,`Change into a ${n[1]} dressing gown`),S.owned.has('robe:'+k)?0:price,()=>{S.owned.add('robe:'+k);S.look.robe=k;S.look.outfit='robe';applyLook();blip(880,0.06);toast(tr('Ny morgonrock','New dressing gown'),tr('Den sitter bra. Tofflorna behåller du.','It fits well. You keep the slippers.'))})};
+  const hat=(k,price)=>{if(S.look.hat===k)return;const n=HAT29[k];opt(tr(`Ta en ${n.sv}`,`Take a ${n.en}`),S.owned.has('hat:'+k)?0:price,()=>{S.owned.add('hat:'+k);S.look.hat=k;applyHat();blip(880,0.06);toast(tr('Ny hatt','New hat'),tr(`Du sätter på dig ${n.sv}n och tittar dig i spegeln. Det funkar.`,`You put on the ${n.en} and look in the mirror. It works.`))})};
+  let line;const sport=/sport|didrik/i.test(nm),second=/second|studion/i.test(nm);
+  if(sport){line=tr('Vindjackor, regnställ och mössor. Det luktar gummi och nytt nylon.','Windcheaters, rain gear and hats. It smells of rubber and new nylon.');for(const k of ['keps','luva','bucket','sydvast'])hat(k,k==='sydvast'?180:k==='luva'?90:120);for(const k of ['blue','black','turq','stripes'])robe(k,k==='blue'?60:140)}
+  else if(second){line=tr('Second hand. Galgarna skramlar. Det mesta luktar mottfärg och någon annans parfym.','Second hand. The hangers rattle. Most things smell of mothballs and someone else\'s perfume.');for(const k of ['tiger','leopard','tartan','brown','pink','gold'].filter(k=>k!=='gold'))robe(k,k==='tiger'||k==='leopard'?95:70);for(const k of ['cowboy','kapten','bucket'])hat(k,k==='cowboy'?140:110)}
+  else{line=tr('Klädställningarna står i rader. Det spelar Ace of Base ur en bandspelare bakom disken. Ingen tar betalt, men du lägger pengarna i kassalådan.','The racks stand in rows. Ace of Base plays from a tape deck behind the counter. Nobody takes payment, but you leave the money in the till.');
+    for(const k of ['red','green','brown','black','pink','white','yellow','turq','purple','tartan','stripes','blue'])robe(k,k==='blue'?60:ROBE29[k]&&ROBE29[k].p?180:120);for(const k of ['luva','bucket'])hat(k,k==='luva'?90:120)}
+  const out=(k,price)=>{if(S.look.outfit===k)return;const n=OUT29[k];opt(tr(`Klä dig i ${n.sv}`,`Put on the ${n.en}`),S.owned.has('out:'+k)?0:price,()=>{S.owned.add('out:'+k);putOn('out',k);blip(880,0.06);toast(tr('Nya kläder','New clothes'),OUT_L[k]?tr(OUT_L[k][0],OUT_L[k][1]):'')})};
+  const shoe=(k,price)=>{if(S.look.shoes===k)return;const n=SHOE29[k];opt(k==='slippers'?tr('Byt tillbaka till tofflorna','Change back into the slippers'):tr(`Ta ${n.sv}`,`Take ${n.en}`),S.owned.has('shoe:'+k)||k==='slippers'?0:price,()=>{S.owned.add('shoe:'+k);putOn('shoe',k);blip(880,0.06)})};
+  if(sport){out('ski',890);out('shell',450);out('swim',149);shoe('sneakers',399);shoe('boots',229)}else if(second){out('denim',220);out('dress',160);out('suit',390);shoe('leather',150);shoe('boots',90)}else{out('suit',1490);out('dress',590);out('denim',690);out('swim',199);shoe('leather',699);shoe('sneakers',499)}
+  shoe('slippers',0);
+  if(S.look.hat)opt(tr('Ta av dig hatten','Take your hat off'),0,()=>{S.look.hat=null;applyHat()});
+  openMenu({page:'LAZY-TEXT 215',title:nm.toUpperCase(),lines:[{t:line,sub:1}],opts:O});return true}
+function opticianMenu(p){const O=[];const opt=(t,price,f)=>O.push({t:t+(price?` (${price} kr)`:''),dis:price>0&&S.money<price,f:()=>{if(price&&!pay(price))return;f();closeMenu()}});
+  opt(tr('Läs syntavlan','Read the eye chart'),0,()=>toast(tr('Syntavlan','Eye chart'),tr('Du ser ända ner till nästsista raden. Bra nog för att köra.','You can read down to the second-last line. Good enough to drive.')));
+  for(const [k,price] of [['aviator',95],['round',150],['sport',220]]){if(S.shades&&S.look.glasses===k)continue;const n=GL29[k];opt(tr(`Ta ett par ${n.sv}`,`Take a pair of ${n.en}`),S.owned.has('gl:'+k)?0:price,()=>{S.owned.add('gl:'+k);wearGlasses(k);blip(880,0.06);toast(tr('Glasögon','Glasses'),k==='sport'?tr('Lila spegelglas. Du ser ut som en längdåkare 1992.','Purple mirror lenses. You look like a cross-country skier in 1992.'):k==='round'?tr('Runda metallbågar. Lite intellektuell, lite Lennon.','Round metal frames. A bit intellectual, a bit Lennon.'):tr('Kvällssolen bländar inte längre. Du ser coolare ut än någonsin.','The evening sun no longer dazzles you. You look cooler than ever.'))})}
+  if(S.shades)opt(tr('Ta av dig glasögonen','Take your glasses off'),0,()=>wearGlasses(null));
+  openMenu({page:'LAZY-TEXT 216',title:(p.name||'').toUpperCase(),lines:[{t:tr('Glasögonbågar i alla färger. En syntavla hänger på väggen: E, F P, T O Z.','Frames in every colour. An eye chart hangs on the wall: E, F P, T O Z.'),sub:1}],opts:O});return true}
+{const _sm=shopMenu;shopMenu=function(p){if(p.type==='clothes')return clothesMenu(p);if(p.type==='optician')return opticianMenu(p);return _sm(p)}}
+
+// the wardrobe: V puts on anything you own
+function wardrobeMenu(){const O=[];const L=S.look;
+  for(const s of S.owned){const [t,k]=s.split(':');if(t==='robe'&&(L.robe!==k||L.outfit!=='robe')){const n=ROBE_NAME[k]||[k,k];O.push({t:tr(`Morgonrock: ${n[0]}`,`Dressing gown: ${n[1]}`),f:()=>{L.robe=k;L.outfit='robe';applyLook();closeMenu()}})}
+    if(t==='out'&&L.outfit!==k){const n=OUT29[k];O.push({t:tr(`Kläder: ${n.sv}`,`Clothes: ${n.en}`),f:()=>{putOn('out',k);closeMenu()}})}
+    if(t==='shoe'&&L.shoes!==k){const n=SHOE29[k];O.push({t:tr(`Skor: ${n.sv}`,`Shoes: ${n.en}`),f:()=>{putOn('shoe',k);closeMenu()}})}
+    if(t==='hat'&&L.hat!==k){const n=HAT29[k];O.push({t:tr(`Hatt: ${n.sv}`,`Hat: ${n.en}`),f:()=>{L.hat=k;applyHat();closeMenu()}})}
+    if(t==='gl'&&!(S.shades&&L.glasses===k)){const n=GL29[k];O.push({t:tr(`Glasögon: ${n.sv}`,`Glasses: ${n.en}`),f:()=>{wearGlasses(k);closeMenu()}})}}
+  if(L.hat)O.push({t:tr('Ta av hatten','Take the hat off'),f:()=>{L.hat=null;applyHat();closeMenu()}});
+  if(S.shades)O.push({t:tr('Ta av glasögonen','Take the glasses off'),f:()=>{wearGlasses(null);closeMenu()}});
+  O.push({t:tr('Stäng','Close'),f:()=>closeMenu()});
+  openMenu({page:'LAZY-TEXT 217',title:tr('GARDEROBEN','WARDROBE'),lines:[{t:tr(`Du har ${S.owned.size} plagg och saker att välja bland. Hittar du fler ute i världen hamnar de här.`,`You have ${S.owned.size} clothes and things to choose from. Anything you find out in the world ends up here.`),sub:1}],opts:O})}
+addEventListener('keydown',e=>{if(e.code!=='KeyV'||!S.playing||S.paused||e.repeat)return;if(menuOpen){if(menuOpen.page==='LAZY-TEXT 217')closeMenu();return}if(P.mode!=='foot')return;wardrobeMenu()});
+
+// clothes to find: lying where they belong, glowing faintly like the cans
+const FINDS29=[{id:'robe:white',x:247,y:53,near:'hotel',sv:'En vit hotellmorgonrock hänger på ett räcke. Ingen saknar den.',en:'A white hotel dressing gown hangs on a railing. Nobody will miss it.'},
+  {id:'hat:viking',x:514,y:46,sv:'En vikingahjälm ligger vid Kastellet. Kvar efter något spel för turister.',en:'A Viking helmet lies by the fortress. Left over from some show for tourists.'},
+  {id:'hat:keps',x:-357.3,y:-435.8,sv:'En keps med LB på glömd på skolgården.',en:'A cap with LB on it, forgotten in the schoolyard.'},
+  {id:'robe:hawaii',x:-1889.4,y:-278,sv:'En hawaiiblommig morgonrock på en solstol. Den doftar kokos.',en:'A Hawaiian flower dressing gown on a sun lounger. It smells of coconut.'},
+  {id:'hat:bucket',x:900,y:382,sv:'En fiskehatt ligger kvar på Badholmen.',en:'A bucket hat has been left behind on Badholmen.'},
+  {id:'hat:kapten',x:294,y:33,sv:'En kaptensmössa ligger på kajen vid Waxholmsbåtarna.',en:'A captain\'s cap lies on the quay by the Waxholm boats.'},
+  {id:'hat:cowboy',x:1416,y:-725,sv:'En cowboyhatt flyter nästan i land vid pontonen.',en:'A cowboy hat has nearly washed ashore by the pontoon.'},
+  {id:'robe:leopard',x:MINT.x,y:MINT.y,sv:'En leopardmönstrad morgonrock på trappan till det mintgröna huset. Full av katthår.',en:'A leopard print dressing gown on the steps of the mint green house. Covered in cat hair.'},
+  {id:'out:swim',x:900,y:382,sv:'Ett par badbyxor hänger på tork vid Badholmen.',en:'A pair of swim shorts hangs out to dry at Badholmen.'},
+  {id:'shoe:boots',x:68,y:-280,sv:'Ett par gröna gummistövlar står vid Norrhamnen. Precis din storlek.',en:'A pair of green rubber boots stands by Norrhamnen. Exactly your size.'},
+  {id:'out:ski',x:-357.3,y:-435.8,sv:'En skidoverall från sportlovet ligger kvar i skolans hittegodslåda. Mitt i juni.',en:'A ski suit from the winter holiday is still in the school lost property box. In the middle of June.'},
+  {id:'gl:sport',x:-11,y:-23,sv:'Ett par lila sportsolglasögon ligger på en parkbänk.',en:'A pair of purple sports shades lies on a park bench.'}];
+function findSpot(x,y){if(typeof BADH!=='undefined'&&Math.hypot(x-900,y-382)<1){x=BADH.px;y=BADH.py}for(const r of [3,5,8,12,16,22])for(let k=0;k<16;k++){const a=k/16*TAU,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(groundAt(px,py)>0.25&&!buildingAt(px,py,0.6)&&!onPier(px,py))return [px,py]}
+  for(const r of [3,6,10])for(let k=0;k<16;k++){const a=k/16*TAU,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(onPier(px,py))return [px,py]}return null}
+function findMesh(id){const [t,k]=id.split(':');let m;if(t==='hat')m=makeHat(k);else if(t==='gl'){m=new THREE.Group();m.add(...glassesParts(k).children.slice());m.scale.setScalar(1.6);m.position.y=0.03}
+  else{m=new THREE.Group();const c=ROBE29[k];const col=t==='out'?({swim:'#1a5ab8',ski:'#e0207a',suit:'#2a2e38',dress:'#c41e2c',shell:'#21c0b0',denim:'#6f8fb8'})[k]:t==='shoe'?({boots:'#3a5a2a',sneakers:'#f4f2ee',leather:'#111111'})[k]:c&&c.c?c.c:k==='hawaii'?'#1a7698':k==='leopard'?'#d8a858':'#ffffff';const f=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.08,0.35),new THREE.MeshStandardMaterial({color:col,roughness:0.95}));f.position.y=0.04;m.add(f);
+    const bl=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.02,0.06),new THREE.MeshStandardMaterial({color:col,roughness:0.95}));bl.position.set(0,0.08,0.05);m.add(bl)}
+  const w=new THREE.Group();w.add(m);const ring=new THREE.Mesh(new THREE.RingGeometry(0.32,0.42,32),new THREE.MeshBasicMaterial({color:0xffe070,transparent:true,opacity:0.5,depthWrite:false,blending:THREE.AdditiveBlending}));ring.rotation.x=-Math.PI/2;ring.position.y=0.02;w.add(ring);w.userData.ring=ring;return w}
+function addFinds29(){for(const F of FINDS29){const s=findSpot(F.x,F.y);if(!s)continue;const m=findMesh(F.id);const h=surfAt(s[0],s[1],30);m.position.set(s[0],h,s[1]);m.rotation.y=Math.random()*TAU;scene.add(m);F.m=m;F.poi={kind:'cloth29',F,name:'',x:s[0],y:s[1],r:1.6};POIS.push(F.poi)}}
+function takeFind(F){S.owned.add(F.id);const [t,k]=F.id.split(':');if(t==='robe'){S.look.robe=k;S.look.outfit='robe';applyLook()}else if(t==='out'||t==='shoe')putOn(t,k);else if(t==='hat'){S.look.hat=k;applyHat()}else wearGlasses(k);
+  scene.remove(F.m);const i=POIS.indexOf(F.poi);if(i>=0)POIS.splice(i,1);F.got=true;blip(990,0.12);const got=FINDS29.filter(q=>q.got).length;
+  toast(tr('Hittat','Found'),tr(`${F.sv} Du tar på dig den. (${got} av ${FINDS29.length} upphittade plagg. V öppnar garderoben.)`,`${F.en} You put it on. (${got} of ${FINDS29.length} found clothes. V opens the wardrobe.)`),'#ffd84a');return true}
+{const _acp=addCustomPlaces;addCustomPlaces=function(){_acp();try{addFinds29()}catch(e){console.warn('finds',e)}}}
+{const _x=extraPOIMenu;extraPOIMenu=function(p){if(p.kind==='cloth29')return takeFind(p.F);return _x(p)}}
+{const _l=poiLabel;poiLabel=function(p){if(p.kind==='cloth29'){const [t,k]=p.F.id.split(':');const n=t==='hat'?[HAT29[k].sv,HAT29[k].en]:t==='gl'?[GL29[k].sv,GL29[k].en]:t==='out'?[OUT29[k].sv,OUT29[k].en]:t==='shoe'?[SHOE29[k].sv,SHOE29[k].en]:[`${ROBE_NAME[k][0]} morgonrock`,`${ROBE_NAME[k][1]} dressing gown`];return tr(`Ta upp: ${n[0]}`,`Pick up: ${n[1]}`)}return _l(p)}}
+{const _u=updateLife;updateLife=function(dt){_u(dt);const t=CLOCK.t;for(const F of FINDS29)if(F.m&&!F.got){const r=F.m.userData.ring;r.material.opacity=0.3+0.25*Math.sin(t*3);r.scale.setScalar(1+0.08*Math.sin(t*3))}}}
+
+// ---------- vehicle physics: bodies follow the slope of the road, vehicles leave the ground over crests and cliffs, and nothing steers in the air ----------
+const LANDV={car:1,mc:1,moped:1,bike:1,skate:1};const VP29={dt:1/60,air:false,pitch:0,roll:0,airT:0};
+function landVeh(m){return !!LANDV[m]}
+function vehDims(v){const big=v&&v.big;const two=v&&(v.type==='bike'||v.type==='mc'||v.type==='moped'||v.type==='skate')&&v.kind2!=='quad';return {wb:big?6:v&&v.type==='car'?2.6:v&&v.type==='skate'?0.6:1.3,tr:big?2.3:v&&v.type==='car'?1.5:two?0:1.1,two}}
+function groundTilt(x,y,a,h,d){const ca=Math.cos(a),sa=Math.sin(a),hw=d.wb/2,ht=d.tr/2;const f=surfAt(x+ca*hw,y+sa*hw,h+0.6),b=surfAt(x-ca*hw,y-sa*hw,h+0.6);let pitch=Math.atan2(f-b,d.wb),roll=0;
+  if(ht>0){const l=surfAt(x+sa*ht,y-ca*ht,h+0.6),r=surfAt(x-sa*ht,y+ca*ht,h+0.6);roll=Math.atan2(l-r,d.tr)}return [clamp(pitch,-0.7,0.7),clamp(roll,-0.6,0.6)]}
+// the height and vertical speed of a land vehicle: it sticks to the road through small dips (the suspension), and flies when the ground falls away faster than gravity can follow
+{const _st=settle;settle=function(m,moved){if(!landVeh(m)||!P.veh){_st(m,moved);return}const dt=VP29.dt,g=surfAt(P.x,P.y,P.h+0.4);const vy=P.vy||0;
+  if(VP29.air){P.vy=vy-9.8*dt;P.h+=P.vy*dt;VP29.airT+=dt;if(P.h<=g){const hit=-P.vy;P.h=g;VP29.air=false;P.vy=0;if(hit>7.5){crash();P.spd*=0.6;toast(tr('Pang!','Bang!'),tr('Hård landning. Det small i hela bilen.','A hard landing. The whole thing banged.'),'#ffb040')}else if(hit>3)shake=Math.max(shake||0,0.15);
+      if(g<-0.35&&!onBridge(P.x,P.y,P.h)&&!ferryDeckAt(P.x,P.y))splashVeh29()}return}
+  const ball=P.h+vy*dt-4.9*dt*dt;
+  if(g<ball-0.06&&Math.abs(P.spd)>4){VP29.air=true;VP29.airT=0;P.h=ball;P.vy=vy-9.8*dt;return}
+  P.vy=clamp((g-P.h)/Math.max(dt,1e-3),-25,25)*0.6+vy*0.4;if(Math.abs(g-P.h)>1.2)P.vy=0;P.h=g}}
+// in the air the wheels grip nothing: no steering, no throttle, no brakes
+{const _s=step;step=function(dt){VP29.dt=Math.min(dt,0.05);const m=P.mode;if(!(landVeh(m)&&P.veh&&VP29.air)||S.ride){if(!landVeh(m)){VP29.air=false}_s(dt);return}
+  const k={u:keys.up,d:keys.down,l:keys.left,r:keys.right};keys.up=keys.down=keys.left=keys.right=false;const a0=P.a,sp0=P.spd;P.steer=0;
+  try{_s(dt)}finally{keys.up=k.u;keys.down=k.d;keys.left=k.l;keys.right=k.r}P.a=a0;if(m!=='car'){const st=(k.r?1:0)-(k.l?1:0);P.a+=st*(m==='skate'?1.1:0.55)*dt}if(VP29.air)P.spd=sp0*(1-0.02*dt)}}
+// high above water (off a cliff or a jetty) the car may go over the edge; on the ground it still stops at the water
+{const _c=canMove;canMove=function(x,y,r,m,d){const w=_c(x,y,r,m,d);if(w==='water'&&landVeh(m)&&P.veh&&(VP29.air||P.h-groundAt(x,y)>1.6&&Math.abs(P.spd)>5))return null;if(w==='step'&&VP29.air&&surfAt(x,y,P.h)<P.h+0.3)return null;return w}}
+// landing in the water: the vehicle sinks and you swim
+function splashVeh29(){const v=P.veh;if(!v)return;if(AC){const t=AC.currentTime;const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=700;const g=AC.createGain();g.gain.setValueAtTime(0.5,t);g.gain.exponentialRampToValueAtTime(0.001,t+1.4);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+1.5)}
+  const x=P.x,y=P.y;leaveVehicle(true);P.mode='swim';P.x=x+Math.cos(P.a+Math.PI/2)*1.5;P.y=y+Math.sin(P.a+Math.PI/2)*1.5;P.h=0;P.vy=0;karl.visible=true;setRadioText();
+  v.sunk=true;v.sinkT=0;toast(tr('Plask','Splash'),tr('Rakt ner i sjön. Den sjunker som en sten. Du simmar.','Straight into the water. It sinks like a stone. You swim.'),'#3fa8ff')}
+{const _u=updateLife;updateLife=function(dt){_u(dt);for(const v of VEH)if(v.sunk&&v.mesh&&v.sinkT<12){v.sinkT+=dt;v.mesh.position.y=-v.sinkT*0.5;v.mesh.rotation.z=Math.min(0.5,v.sinkT*0.06);if(v.sinkT>=12){scene.remove(v.mesh);v.x=v.y=1e6}}}}
+{const _p=placeVeh;placeVeh=function(v){_p(v);if(!v.mesh||v.type==='boat'||v.type==='skate'||v.sunk)return;const d=vehDims(v);const [pi,ro]=groundTilt(v.x,v.y,v.a,v.h,d);v.mesh.rotation.order='YZX';v.mesh.rotation.set(d.two?0:ro,-v.a,pi)}}
+// the body tilts with the ground: pitch over front and rear wheels, roll across the axle; in the air the nose slowly drops
+function vehTilt29(dt){const v=P.veh;if(!v||!v.mesh||!landVeh(P.mode)||S.ride||v.type==='skate')return;const d=vehDims(v);let tp,tr2;
+  if(VP29.air){tp=clamp(Math.atan2(P.vy,Math.max(4,Math.abs(P.spd)))*0.8,-0.8,0.5);tr2=VP29.roll*0.98}else{[tp,tr2]=groundTilt(P.x,P.y,P.a,P.h,d)}
+  const k=Math.min(1,dt*(VP29.air?2.5:12));VP29.pitch+=(tp-VP29.pitch)*k;VP29.roll+=(tr2-VP29.roll)*k;
+  const lean=v.mesh.rotation.x;v.mesh.rotation.order='YZX';v.mesh.rotation.set(d.two?lean:VP29.roll,-P.a,VP29.pitch);
+  if(d.two&&P.mode!=='car'&&karl&&karl.visible){/* riders keep their own pose */}}
+
+// ---------- tennis: a real grip, forehand on the right and backhand on the left, with the racket taken back as the ball comes ----------
+// arm poses solved against the rig: the racket handle runs across the palm and the head points the way each stroke needs
+const TEN29={rdy:[0.809,0.328,0.03,-0.15,0.154,-0.194,-0.604,0,0],fb:[-0.23,0.33,1.851,0.137,0.54,-0.474,1.213,0,0],fc:[0.808,-0.214,0,-0.07,0.39,-0.427,0.942,0,0],ff:[1.603,0.491,1.285,0.147,0.355,-0.612,-1.6,0,0],
+  bb:[0.353,1.133,0,-0.203,-0.698,0.128,-1.364,0,0],bc:[0.878,0.778,0,-0.333,-0.402,-0.203,-0.913,0,0],bf:[0.858,-0.174,1.585,0.358,0.301,-0.983,0.386,0,0],
+  lr:[0.934,-0.452,0.158,0.136,-0.407,-0.179,1.098,0,0],lb:[-0.24,-0.014,1.71,-0.102,0.002,-0.446,0.067,0,0],lo:[0.436,0.715,1.08,0.148,-0.423,-0.177,0.596,0,0]};
+const _t29=new Array(9).fill(0);
+function ten29Mix(a,b,s){for(let q=0;q<9;q++)_t29[q]=a[q]+(b[q]-a[q])*s;return _t29}
+function ten29Side(){const T=TENNIS,b=T.b;if(!b)return T.prepSide||1;return b.t>T.pt?-1:1}// +1 forehand (ball on his right), -1 backhand
+tennisSwing=function(){const T=TENNIS;if(T.sw>=0&&T.sw<0.38)return;T.sw=0;T.hitThis=false;T.swSide=ten29Side();woosh()};
+tennisRig=function(k){const T=TENNIS,u=k.userData,A=u.arms;const dt=Math.min(0.05,CLOCK.dt||1/60);
+  // take the racket back early when a ball from the machine is on its way
+  const b=T.b;const coming=b&&b.from==='m'&&b.bn<2&&b.s>-4&&b.s<T.ps+0.6;if(coming)T.prepSide=ten29Side();T.prep=(T.prep||0)+((coming?1:0)-(T.prep||0))*Math.min(1,dt*5);
+  for(const i of [0,1]){A[i].sh.rotation.set(0,0,0);A[i].el.rotation.set(0,0,0);if(A[i].wr)A[i].wr.rotation.set(0,0,0)}
+  const fh=(T.sw>=0?T.swSide:T.prepSide||1)>0;let tw;
+  if(T.sw>=0){const t=clamp(T.sw/0.5,0,1);
+    armTrack(k,1,fh?[[0,'fb'],[0.34,'fc'],[0.7,'ff'],[1,'rdy']]:[[0,'bb'],[0.34,'bc'],[0.7,'bf'],[1,'rdy']],TEN29,t);
+    armTrack(k,0,fh?[[0,'lr'],[0.3,'lo'],[1,'lr']]:[[0,'lb'],[0.25,'lb'],[0.6,'lo'],[1,'lr']],TEN29,t);
+    const K=fh?[-0.85,-0.1,0.6,0.2]:[0.9,0.2,-0.45,0.2];const tt=[0,0.34,0.7,1];let j=0;while(j<2&&t>tt[j+1])j++;tw=K[j]+(K[j+1]-K[j])*sstep(0,1,(t-tt[j])/(tt[j+1]-tt[j]))}
+  else{const p=T.prep||0;armTo(k,1,ten29Mix(TEN29.rdy,fh?TEN29.fb:TEN29.bb,p),1);armTo(k,0,ten29Mix(TEN29.lr,fh?TEN29.lo:TEN29.lb,p),1);tw=0.2+((fh?-0.85:0.9)-0.2)*p}
+  k.rotation.y+=tw};
+const _tqx=new THREE.Vector3(),_tqy=new THREE.Vector3(),_tqz=new THREE.Vector3(),_tqh=new THREE.Vector3(),_tqm=new THREE.Vector3(),_tqi=new THREE.Vector3(),_tqp=new THREE.Vector3(),_tqM=new THREE.Matrix4();
+tennisRacket=function(){const T=TENNIS;if(!T.racket||!karl)return;findBones();if(!HANDB||!HANDM1||!HANDI1||!HANDP1)return;karl.updateMatrixWorld(true);
+  HANDB.getWorldPosition(_tqh);HANDM1.getWorldPosition(_tqm);HANDI1.getWorldPosition(_tqi);HANDP1.getWorldPosition(_tqp);
+  _tqx.copy(_tqm).sub(_tqh).normalize();_tqy.copy(_tqi).sub(_tqp);_tqy.addScaledVector(_tqx,-_tqy.dot(_tqx)).normalize();_tqz.crossVectors(_tqy,_tqx);if(HANDSIDE==='L')_tqz.negate();_tqz.normalize();
+  // the handle along the palm's width, the strings facing the way the palm faces
+  const c=_tqm.clone().addScaledVector(_tqz,0.03).addScaledVector(_tqx,-0.01);const X=new THREE.Vector3().crossVectors(_tqy,_tqz).normalize();_tqM.makeBasis(X,_tqy,_tqz);
+  T.racket.quaternion.setFromRotationMatrix(_tqM);T.racket.position.copy(c).addScaledVector(_tqy,-0.06)};
+{const _ts=tennisStop;tennisStop=function(){const n=TENNIS.balls;_ts();if(n>0)setTimeout(()=>toast('Coach Berry',tr('Coach Berry skulle vara stolt.','Coach Berry would be proud.'),'#dcf23a'),600)}}
+
+// ---------- whole outfits and shoes: suit, swim shorts, dress, ski suit, shell suit, denim; sneakers, leather shoes, rubber boots ----------
+// garments are made from his own skinned body: the skin is copied, pushed out a little along its normals, cut to the garment's shape and painted,
+// so they bend with every joint exactly like he does. Model space is in centimetres: y up, z forward, hands at x ±60, ankles at y 21.
+const OUT29={suit:{sv:'kostym',en:'suit'},swim:{sv:'badbyxor',en:'swim shorts'},dress:{sv:'sommarklänning',en:'summer dress'},ski:{sv:'skidoverall',en:'ski suit'},shell:{sv:'mjukisdress i glansnylon',en:'shell suit'},denim:{sv:'jeansjacka och jeans',en:'denim jacket and jeans'}};
+const SHOE29={slippers:{sv:'tofflorna',en:'the slippers'},sneakers:{sv:'vita sneakers med tennisstrumpor',en:'white sneakers with tennis socks'},leather:{sv:'svarta lackskor',en:'black leather shoes'},boots:{sv:'gröna gummistövlar',en:'green rubber boots'}};
+S.look.outfit='robe';S.look.shoes='slippers';
+const GAR={src:null,cache:{},mats:{}};
+function garSrc(){if(GAR.src)return GAR.src;const s={};karl.traverse(o=>{if(!o.isSkinnedMesh)return;const n=o.material.name;if(n==='Std_Skin_Body')s.body=o;else if(n==='Std_Skin_Arm')s.arm=o;else if(n==='Std_Skin_Leg')s.leg=o;else if(n==='Slippers_Socks')s.feet=o});
+  if(s.body){s.pelvis=s.body.skeleton.bones.findIndex(b=>/Pelvis/.test(b.name))}GAR.src=s;return s}
+// the cloth is painted per pixel from the body's rest position (in cm), so collars, ties, dots and stripes stay sharp
+const GAR_KIND={suit:1,swim:2,dress:3,ski:4,shell:5,denim:6,sneakers:11,leather:12,boots:13};
+const GAR_GLSL=`
+float gaa(float d){float w=max(fwidth(d),1e-3);return smoothstep(-w,w,d);}
+vec3 gl2(vec3 c){return pow(c,vec3(2.2));}
+vec3 garCol(float k,vec3 r,float part){float x=r.x,y=r.y,z=r.z,ax=abs(x);float front=step(0.5,z);
+ if(k<1.5){vec3 cloth=gl2(vec3(0.17,0.185,0.225));cloth*=0.94+0.06*gaa(0.06-abs(fract(x*0.55)-0.5));
+   if(part<0.5&&y>94.){float vw=(y-114.)*0.34;float shirt=front*gaa(vw-ax)*step(114.,y);float lap=front*gaa(vw+3.4-ax)*step(108.,y)*(1.-shirt);
+     float tie=shirt*gaa(1.35+(y-114.)*0.04-ax)*step(y,147.);vec3 tc=mix(gl2(vec3(0.48,0.08,0.14)),gl2(vec3(0.62,0.17,0.2)),gaa(fract((y+x)*0.42)-0.5));
+     float btn=front*(1.-shirt)*gaa(0.7-length(vec2(x,mod(y-100.,7.)-3.5)))*step(y,114.)*step(98.,y);
+     shirt=max(shirt,gaa(y-151.));vec3 c=mix(cloth,cloth*0.78,lap);c=mix(c,gl2(vec3(0.95,0.94,0.91)),shirt);c=mix(c,tc,tie);c=mix(c,vec3(0.01),btn);return c;}
+   if(part>0.5&&part<1.5)return mix(cloth,cloth*0.7,gaa(ax-54.5));
+   return cloth*(1.-0.18*front*gaa(0.5-abs(x-sign(x)*11.5))*step(part,2.5)*step(1.5,part));}
+ if(k<2.5){vec3 b=gl2(vec3(0.1,0.35,0.72)),yl=gl2(vec3(0.97,0.82,0.12)),w=gl2(vec3(0.94));float side=part<0.5?gaa(ax-15.5):gaa(ax-11.5);vec3 c=mix(b,yl,side);c=mix(c,w,part<0.5?gaa(y-100.8):gaa(70.5-y));return c;}
+ if(k<3.5){float u=part>2.5?atan(x,z+3.2)*22.:x;vec2 q=vec2(u,y);q=mod(q,5.)-2.5;float d=gaa(1.2-length(q));vec3 red=gl2(vec3(0.77,0.12,0.17));vec3 c=mix(red,gl2(vec3(0.97,0.95,0.91)),d);if(part>2.5)c=mix(c,gl2(vec3(0.97,0.95,0.91)),gaa(57.-y));return c;}
+ if(k<4.5){if(part>1.5){vec3 c=gl2(vec3(0.09,0.09,0.11));return c*(1.+0.4*gaa(1.-abs(z+5.))*step(y,60.));}
+   vec3 teal=gl2(vec3(0.12,0.66,0.69)),mag=gl2(vec3(0.88,0.13,0.48)),pur=gl2(vec3(0.29,0.16,0.54));float t=part>0.5?ax:y;vec3 c=part>0.5?mix(mix(pur,mag,gaa(ax-28.)),teal,gaa(ax-40.)):mix(mix(pur,mag,gaa(y-124.)),teal,gaa(y-138.));
+   if(part>0.5)c=mix(c,gl2(vec3(0.08)),gaa(ax-53.5));c*=0.86+0.14*gaa(abs(fract((part>0.5?ax:y)/6.)-0.5)-0.08);c=mix(c,gl2(vec3(0.55)),front*gaa(0.45-ax)*step(part,0.5)*step(100.,y));return c;}
+ if(k<5.5){if(part>1.5){vec3 c=gl2(vec3(0.1,0.16,0.48));return mix(c,gl2(vec3(0.13,0.75,0.69)),gaa(1.-abs(ax-11.5))*step(40.,y));}
+   float b=y+ax*0.55;vec3 c=gl2(vec3(0.1,0.16,0.48));c=mix(c,gl2(vec3(0.13,0.75,0.69)),gaa(b-128.));c=mix(c,gl2(vec3(0.94,0.29,0.6)),gaa(b-136.));c=mix(c,gl2(vec3(0.35,0.16,0.63)),gaa(b-142.));c=mix(c,gl2(vec3(0.1,0.16,0.48)),gaa(b-150.));
+   if(part>0.5)c=mix(c,gl2(vec3(0.1,0.16,0.48)),gaa(ax-54.));return c;}
+ if(k<6.5){float tw=0.9+0.1*gaa(fract((x+y)*1.6)-0.5);vec3 st=gl2(vec3(0.85,0.62,0.25));
+   if(part>1.5||(part<0.5&&y<98.)){vec3 c=gl2(vec3(0.2,0.33,0.52))*tw;return mix(c,st,gaa(0.25-abs(ax-12.))*step(1.5,part));}
+   vec3 c=gl2(vec3(0.42,0.54,0.7))*tw;if(part<0.5){c=mix(c,gl2(vec3(0.95,0.94,0.91)),front*gaa(5.5-ax)*step(100.,y));c=mix(c,st,gaa(0.22-abs(y-136.))+front*gaa(0.22-abs(ax-9.))*step(122.,y)*step(y,136.));c*=1.-0.15*gaa(0.6-abs(y-96.));}
+   else c=mix(c,c*0.8,gaa(ax-53.));return c;}
+ if(k<11.5){vec3 w=gl2(vec3(0.96,0.95,0.93));if(y>20.5)return mix(w,mix(gl2(vec3(0.1,0.29,0.69)),gl2(vec3(0.82,0.13,0.19)),step(26.,y)),gaa(0.8-abs(y-25.))+gaa(0.8-abs(y-27.2)));
+   vec3 c=mix(gl2(vec3(0.85,0.83,0.8)),w,gaa(y-15.2));return mix(c,gl2(vec3(0.1,0.29,0.69)),gaa(1.3-abs(mod(z*0.9+y,5.)-2.5))*gaa(ax-9.5)*step(16.,y)*step(y,19.5));}
+ if(k<12.5){return y>20.5?gl2(vec3(0.1,0.1,0.13)):y<14.8?gl2(vec3(0.16,0.1,0.06)):vec3(0.004);}
+ return y<14.8?gl2(vec3(0.1,0.1,0.08)):mix(gl2(vec3(0.22,0.35,0.16)),gl2(vec3(0.15,0.22,0.1)),gaa(y-35.5));}
+`;
+function garMat(kind,r,mt){const key=kind+':'+r;if(GAR.mats[key])return GAR.mats[key];const m=new THREE.MeshStandardMaterial({roughness:r,metalness:mt||0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+  m.onBeforeCompile=sh=>{sh.uniforms.uKind={value:GAR_KIND[kind]||1};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aRest;attribute float aPart;varying vec3 vR;varying float vPart;').replace('#include <begin_vertex>','#include <begin_vertex>\nvR=aRest;vPart=aPart;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uKind;varying vec3 vR;varying float vPart;'+GAR_GLSL).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=garCol(uKind,vR,vPart);')};
+  m.customProgramCacheKey=()=>'gar29';ENV_MATS.push(m);GAR.mats[key]=m;return m}
+function garPart(src,keep,off,part,kind,o){o=o||{};const g=src.geometry,P=g.attributes.position,N=g.attributes.normal,n=P.count;const pos=new Float32Array(n*3),rest=new Float32Array(n*3),pa=new Float32Array(n).fill(part);const ok=new Uint8Array(n);
+  for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);ok[i]=keep(x,y,z)?1:0;const of=typeof off==='function'?off(x,y,z):off;pos[3*i]=x+N.getX(i)*of;pos[3*i+1]=y+N.getY(i)*of;pos[3*i+2]=z+N.getZ(i)*of;rest[3*i]=x;rest[3*i+1]=y;rest[3*i+2]=z}
+  const I=g.index?g.index.array:null,tri=[];const cnt=I?I.length:n;for(let k=0;k<cnt;k+=3){const a=I?I[k]:k,b=I?I[k+1]:k+1,c=I?I[k+2]:k+2;if(ok[a]&&ok[b]&&ok[c])tri.push(a,b,c)}
+  const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.BufferAttribute(pos,3));ng.setAttribute('normal',N.clone());ng.setAttribute('aRest',new THREE.BufferAttribute(rest,3));ng.setAttribute('aPart',new THREE.BufferAttribute(pa,1));
+  ng.setAttribute('skinIndex',g.attributes.skinIndex.clone());ng.setAttribute('skinWeight',g.attributes.skinWeight.clone());ng.setIndex(tri);
+  const m=new THREE.SkinnedMesh(ng,garMat(kind,o.rough==null?0.85:o.rough,o.metal));m.bind(src.skeleton,src.bindMatrix);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;return m}
+// a flared skirt hanging from the hips, carried by the pelvis
+function garSkirt(src,kind){const segA=48,segY=14,pos=[],si=[],sw=[],idx=[];const pi=Math.max(0,src.pelvis);
+  for(let j=0;j<=segY;j++){const t=j/segY,y=99-t*44,rx=17.8+t*12.5,rz=13.2+t*10.5,zc=-3.2;for(let i=0;i<=segA;i++){const a=i/segA*TAU,x=Math.sin(a)*rx,z=zc+Math.cos(a)*rz+Math.sin(a*8)*0.5*t;pos.push(x,y,z);si.push(pi,0,0,0);sw.push(1,0,0,0)}}
+  for(let j=0;j<segY;j++)for(let i=0;i<segA;i++){const a=j*(segA+1)+i,b=a+segA+1;idx.push(a,b,a+1,b,b+1,a+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aRest',new THREE.Float32BufferAttribute(pos.slice(),3));g.setAttribute('aPart',new THREE.Float32BufferAttribute(new Array(pos.length/3).fill(3),1));
+  g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));g.setIndex(idx);g.computeVertexNormals();
+  const mt=garMat(kind,0.8).clone();mt.onBeforeCompile=garMat(kind,0.8).onBeforeCompile;mt.customProgramCacheKey=()=>'gar29d';mt.side=THREE.DoubleSide;const m=new THREE.SkinnedMesh(g,mt);m.bind(src.body.skeleton,src.body.bindMatrix);m.castShadow=true;m.frustumCulled=false;return m}
+const SLEEVE=lim=>(x,y,z)=>Math.abs(x)<lim,LEGS=lo=>(x,y,z)=>y>lo;
+// loose fits: jackets stand off the body, trouser legs hang straight down to the shoe
+const LOOSE=(a,b)=>(x,y,z)=>a+Math.max(0,62-y)*b;
+function buildOutfit(k){const s=garSrc();if(!s.body||!s.arm||!s.leg)return null;const g=new THREE.Group();const add=m=>{if(m)g.add(m)};
+  if(k==='suit'){add(garPart(s.body,(x,y,z)=>y>=89&&y<=155.5,(x,y,z)=>2.0+(y<100?(100-y)*0.12:0),0,k));add(garPart(s.arm,SLEEVE(56.5),(x,y,z)=>1.5+Math.abs(x)*0.012,1,k));add(garPart(s.leg,LEGS(21.5),LOOSE(1.4,0.045),2,k));add(garPart(s.body,(x,y,z)=>y<95,1.4,2,k))}
+  else if(k==='swim'){add(garPart(s.body,(x,y,z)=>y<104,1.1,0,k,{rough:0.55}));add(garPart(s.leg,LEGS(66),(x,y,z)=>1.1+Math.max(0,80-y)*0.06,2,k,{rough:0.55}))}
+  else if(k==='dress'){add(garPart(s.body,(x,y,z)=>y>=93&&(y<=145||(Math.abs(Math.abs(x)-8.5)<2.6&&y<=153)),1.0,0,k));add(garSkirt(s,k))}
+  else if(k==='ski'){add(garPart(s.body,(x,y,z)=>y>=88&&y<=153,(x,y,z)=>3.0+0.6*Math.max(0,Math.sin(y*0.52)),0,k,{rough:0.5}));add(garPart(s.arm,SLEEVE(57),(x,y,z)=>2.4+0.5*Math.max(0,Math.sin(Math.abs(x)*0.52)),1,k,{rough:0.5}));
+    add(garPart(s.leg,LEGS(21),LOOSE(2.2,0.05),2,k,{rough:0.55}));add(garPart(s.body,(x,y,z)=>y<96,2.2,2,k,{rough:0.55}))}
+  else if(k==='shell'){add(garPart(s.body,(x,y,z)=>y>=90&&y<=152,2.0,0,k,{rough:0.3}));add(garPart(s.arm,SLEEVE(56),1.8,1,k,{rough:0.3}));add(garPart(s.leg,LEGS(21),LOOSE(1.8,0.03),2,k,{rough:0.3}));add(garPart(s.body,(x,y,z)=>y<94,1.8,2,k,{rough:0.3}))}
+  else if(k==='denim'){add(garPart(s.body,(x,y,z)=>y>=94&&y<=152,2.0,0,k,{rough:0.9}));add(garPart(s.arm,SLEEVE(56),1.6,1,k,{rough:0.9}));add(garPart(s.leg,LEGS(21.5),LOOSE(1.2,0.035),2,k,{rough:0.9}));add(garPart(s.body,(x,y,z)=>y<100,1.2,2,k,{rough:0.9}))}
+  for(const m of g.children)m.userData.outfit=k;return g}
+function buildShoes(k){const s=garSrc();if(!s.feet||k==='slippers')return null;const f=s.feet;
+  if(k==='sneakers')return garPart(f,()=>true,0.5,4,k,{rough:0.6});if(k==='leather')return garPart(f,()=>true,0.4,4,k,{rough:0.22,metal:0.1});if(k==='boots')return garPart(f,()=>true,(x,y,z)=>y>21?1.6:0.6,4,k,{rough:0.4});return null}
+function applyOutfit(){const s=garSrc();if(!s.body)return;const k=S.look.outfit||'robe',h=karl.userData.hair;
+  for(const id in GAR.cache){const g=GAR.cache[id];if(g)g.visible=id===k}
+  if(k!=='robe'&&!(k in GAR.cache)){GAR.cache[k]=buildOutfit(k);if(GAR.cache[k])s.body.parent.add(GAR.cache[k])}
+  if(h&&h.robe)for(const o of h.robe)o.visible=k==='robe'||!GAR.cache[k];
+  const sk=S.look.shoes||'slippers';GAR.shoes=GAR.shoes||{};for(const id in GAR.shoes)if(GAR.shoes[id])GAR.shoes[id].visible=id===sk;
+  if(sk!=='slippers'&&!(sk in GAR.shoes)){GAR.shoes[sk]=buildShoes(sk);if(GAR.shoes[sk])s.feet.parent.add(GAR.shoes[sk])}
+  if(s.feet)s.feet.visible=sk==='slippers'||!GAR.shoes[sk]}
+{const _al=applyLook;applyLook=function(){_al();try{applyOutfit()}catch(e){console.warn('outfit',e)}}}
+function putOn(t,k){if(t==='out'){S.look.outfit=k}else if(t==='shoe'){S.look.shoes=k}applyLook()}
+for(const k in OUT29)ROBE_NAME['out:'+k]=[OUT29[k].sv,OUT29[k].en];
+const OUT_L={suit:['Kostymen sitter som gjuten. Du ser ut som en bankdirektör 1989.','The suit fits like a glove. You look like a bank director in 1989.'],swim:['Badbyxor. Nu är det bara att hoppa i.','Swim shorts. Now just jump in.'],dress:['Röd med vita prickar. Det fläktar skönt om benen.','Red with white polka dots. It is nice and breezy round the legs.'],
+  ski:['Skidoverall i juni. Du svettas redan.','A ski suit in June. You are already sweating.'],shell:['Det prasslar när du går. Turkos, lila och rosa. Precis som det ska vara.','It rustles when you walk. Turquoise, purple and pink. Just as it should be.'],denim:['Jeans på jeans. En kanadensisk smoking.','Denim on denim. A Canadian tuxedo.']};
+
+// ---------- cheat 6769: a quad bike on land, a jet ski on the water ----------
+function cheatSpawn2(){const onWater=P.mode==='boat'||P.mode==='swim'||groundAt(P.x,P.y)<0;const rx=mulberry32((Math.random()*1e9)|0);let v=null;
+  if(!onWater){for(const r of [3,5,7,10])for(let k=0;k<16&&!v;k++){const a=P.a+Math.PI/2+k/16*TAU,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(groundAt(x,y)>0.3&&!buildingAt(x,y,1.2)){v=makeVeh('mc',x,y,P.a,rx);v.model='Yamaha Banshee 350';v.kind2='quad';v.col=[0x1d4fb0,0xd81e1e,0xf0c020,0x1a1a1a][Math.floor(Math.random()*4)];v.spec=SPEC2.quad;v.fuel=10;v.max=10}}
+    if(!v)return toast('6769',tr('Ingen plats för en fyrhjuling här.','No room for a quad bike here.'),'#aaaaaa')}
+  else{for(const r of [4,6,9,13])for(let k=0;k<16&&!v;k++){const a=P.a+Math.PI/2+k/16*TAU,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;let ok=true;for(const [dx,dy] of [[0,0],[2.5,0],[-2.5,0],[0,1.2],[0,-1.2]])if(groundAt(x+dx,y+dy)>-0.6)ok=false;if(ok)v=boatKind(makeVeh('boat',x,y,P.a,rx),'jetski',rx)}
+    if(!v)return toast('6769',tr('För grunt för en vattenskoter här.','Too shallow for a jet ski here.'),'#aaaaaa')}
+  v.own=true;v.cheat=true;VEH.push(v);vAdd(v);blip(880,0.1);
+  toast('6769',v.type==='boat'?tr('En vattenskoter guppar bredvid dig. Nyckeln i tändningen.','A jet ski bobs next to you. The key is in the ignition.'):tr('En fyrhjuling står plötsligt bredvid dig. Full tank.','A quad bike is suddenly standing next to you. Full tank.'),'#ffe81a')}
+const CHEAT30={typed:''};
+addEventListener('keydown',e=>{if(!S.playing||menuOpen||!e.key||e.key.length!==1)return;CHEAT30.typed=(CHEAT30.typed+e.key).slice(-8);if(/6769$/.test(CHEAT30.typed)){CHEAT30.typed='';cheatSpawn2()}});
+
+// ---------- Q switches between the things you carry: picking something new puts the old thing in your pocket instead of losing it ----------
+S.pocket=[];const POCK={swap:false};
+function itemName(k){const I=ITEMS[k];return I?tr(I.sv,I.en):k}
+{const _g=give;give=function(k){if(!POCK.swap&&HELD.kind&&HELD.kind!==k&&!TENNIS.on){const I=ITEMS[HELD.kind]||{};const used=(I.drink||I.eat||I.smoke)&&!(HELD.left>0);
+    if(!used&&HELD.kind!=='cig'&&HELD.kind!=='fish'){S.pocket.push({k:HELD.kind,left:HELD.left});if(S.pocket.length>8)S.pocket.shift()}}
+  _g(k)}}
+function pocketToast(){const now=HELD.kind?itemName(HELD.kind):tr('ingenting','nothing');const rest=S.pocket.map(e=>itemName(e.k));if(S.meat>0)rest.push(tr(`${S.meat} bitar kött`,`${S.meat} pieces of meat`));
+  toast(tr('Q: byt','Q: switch'),tr(`I handen: ${now}.`,`In your hand: ${now}.`)+(rest.length?tr(` I fickorna: ${rest.join(', ')}.`,` In your pockets: ${rest.join(', ')}.`):tr(' Fickorna är tomma.',' Your pockets are empty.')),'#ffd84a')}
+{const _mo=meatOut;meatOut=function(){if(P.mode!=='foot'||TENNIS.on)return;
+  const meatTurn=S.meat>0&&HELD.kind!=='meat'&&!S.pocket.some(e=>e.k==='meat')&&(POCK.n|0)>=S.pocket.length;
+  if(S.pocket.length&&!meatTurn){POCK.n=(POCK.n|0)+1;const e=S.pocket.shift();if(HELD.kind){const I=ITEMS[HELD.kind]||{};const used=(I.drink||I.eat||I.smoke)&&!(HELD.left>0);if(!used&&HELD.kind!=='cig')S.pocket.push({k:HELD.kind,left:HELD.left})}
+    POCK.swap=true;try{give(e.k)}finally{POCK.swap=false}if(e.left!=null)HELD.left=e.left;blip(700,0.04);pocketToast();return}
+  if(S.meat>0&&HELD.kind!=='meat'){POCK.n=0;if(HELD.kind){S.pocket.push({k:HELD.kind,left:HELD.left});POCK.swap=true;try{dropHeld()}finally{POCK.swap=false}}_mo();return}
+  if(HELD.kind){S.pocket.push({k:HELD.kind,left:HELD.left});dropHeld();blip(500,0.04);pocketToast();return}
+  _mo()}}
+
+// ---------- a shot into the water: a spout of spray and rings spreading out ----------
+const SPRAY={g:null,m:null,p:[]};
+function waterHit(x,z){if(typeof ripple==='function'){ripple(x,z,0.45);setTimeout(()=>ripple(x,z,0.7),140);setTimeout(()=>ripple(x,z,1.0),380)}
+  if(!SPRAY.g){SPRAY.g=new THREE.SphereGeometry(0.035,6,4);SPRAY.m=new THREE.MeshStandardMaterial({color:0xe8f0f4,roughness:0.1,transparent:true,opacity:0.8})}
+  for(let i=0;i<16;i++){let d=SPRAY.p.find(q=>!q.on);if(!d){if(SPRAY.p.length>64)break;d={m:new THREE.Mesh(SPRAY.g,SPRAY.m),on:false};scene.add(d.m);SPRAY.p.push(d)}
+    const a=Math.random()*TAU,h=Math.random()*1.3;Object.assign(d,{on:true,x,y:0.02,z,vx:Math.cos(a)*h,vz:Math.sin(a)*h,vy:2.2+Math.random()*3.2});d.m.visible=true;d.m.scale.setScalar(0.6+Math.random()*0.9)}}
+{const _f=fireRifle;fireRifle=function(){const tw=traceShot;let hit=null;traceShot=function(o,d,m){const h=tw(o,d,m);if(h&&m>=400)hit=h;return h};try{_f()}finally{traceShot=tw}if(hit&&hit.kind==='water')waterHit(hit.x,hit.z)}}
+{const _u=updateLife;updateLife=function(dt){_u(dt);for(const d of SPRAY.p){if(!d.on)continue;d.vy-=9.8*dt;d.x+=d.vx*dt;d.z+=d.vz*dt;d.y+=d.vy*dt;if(d.y<0){d.on=false;d.m.visible=false;continue}d.m.position.set(d.x,d.y,d.z)}}}
+
+// ---------- driving into an animal kills it ----------
+const ROADKILL_N={deer:['rådjuret','the deer'],fox:['räven','the fox'],badger:['grävlingen','the badger'],moose:['älgen','the moose'],hare:['haren','the hare']};
+{const _u=updateLife;updateLife=function(dt){_u(dt);const v=P.veh;if(!v||S.ride||P.mode==='boat'||P.mode==='foot'||P.mode==='swim'||Math.abs(P.spd)<3.5)return;
+  const vr=v.big?3.2:v.type==='car'?1.7:0.9,ca=Math.cos(P.a),sa=Math.sin(P.a);
+  for(const A of ANIMALS){if(A.dead||!A.mesh)continue;const sp=A.sp||{},sc=sp.scale||1;const ar=Math.max(0.25,(sp.len||1)*0.42*sc);
+    let dx=A.x-P.x,dy=A.y-P.y;if(dx*dx+dy*dy>64)continue;const along=dx*ca+dy*sa,side=-dx*sa+dy*ca;const halfL=v.big?6:v.type==='car'?2.2:1.0;
+    if(Math.abs(along)<halfL+ar&&Math.abs(side)<vr*0.7+ar){A.dead=true;A.deadT=0;A.st='dead';A.spd=0;S.shot=(S.shot||0)+1;A.x+=ca*Math.min(3,Math.abs(P.spd)*0.12);A.y+=sa*Math.min(3,Math.abs(P.spd)*0.12);
+      if(typeof thud==='function')thud(A.x,A.y);const big=A.kind==='moose'||A.kind==='deer';shake=Math.max(shake||0,big?0.45:0.15);if(A.kind==='moose'){crash();P.spd*=0.25}else P.spd*=big?0.7:0.95;
+      const n=ROADKILL_N[A.kind]||['djuret','the animal'];toast(tr('Smack','Thud'),A.kind==='moose'?tr(`Du körde rakt in i ${n[0]}. Motorhuven är intryckt. Älgen ligger kvar på vägen.`,`You drove straight into ${n[1]}. The bonnet is dented. The moose lies there on the road.`):tr(`Du körde på ${n[0]}. Den rör sig inte mer.`,`You hit ${n[1]}. It does not move any more.`),'#c84040')}}}}
+
+// dancing with the rifle in hand: the rifle's aiming pose used to win over the dance
+{const _ip=itemPose;itemPose=function(k,dt){_ip(k,dt);if(typeof DANCE!=='undefined'&&DANCE.on&&k===karl&&HELD.kind)danceRig(k)}}

@@ -556,7 +556,7 @@ function updateEggs(dt){if(!EGG.ufo)initEggs();
 addEventListener('keydown',e=>{if(!S.playing||menuOpen)return;if(e.key&&e.key.length===1){EGG.typed=(EGG.typed+e.key.toLowerCase()).slice(-12);
   if(/himmel$|heaven$/.test(EGG.typed)){EGG.typed='';goHeaven(true)}
   else if(/abba$/.test(EGG.typed)){EGG.typed='';toast('Waterloo?',tr('Någonstans långt bort spelar någon fyra ackord på ett piano. Sedan tystnar det.','Somewhere far away someone plays four chords on a piano. Then silence.'),'#ff9ad8')}
-  else if(/1994$/.test(EGG.typed)){EGG.typed='';if(S.cheat94)toast('1994',tr('Den koden har du redan använt.','You have already used that code.'),'#aaaaaa');else{S.cheat94=true;S.money+=1000;blip(880,0.1);toast('1994',tr('Fusk! 1 000 kr dyker upp i plånboken. Det funkar bara en gång.','Cheat! 1,000 kr appears in your wallet. It only works once.'),'#ffe81a')}}
+  else if(/1994$/.test(EGG.typed)){EGG.typed='';{S.cheat94=(S.cheat94|0)+1;S.money+=1000;blip(880,0.1);toast('1994',tr('Fusk! 1 000 kr dyker upp i plånboken.','Cheat! 1,000 kr appears in your wallet.'),'#ffe81a')}}
   else if(/brons$/.test(EGG.typed)){EGG.typed='';S.money+=94;toast(tr('VM 94','World Cup 94'),tr('Sverige tar brons i USA! Fast det har inte hänt än. Du hittar 94 kr i fickan.','Sweden take bronze in the USA! Though it has not happened yet. You find 94 kr in your pocket.'),'#ffe81a')}}});
 
 // ---------- the end: discover every place and you go to heaven ----------

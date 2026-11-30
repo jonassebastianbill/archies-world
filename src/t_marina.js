@@ -73,7 +73,7 @@ function makeBoxsterMesh(col){const g=new THREE.Group(),st=new THREE.Group();g.a
   // roll hoops with a wind deflector between them, seats, dash, steering wheel on the left
   for(const z of [-0.36,0.36]){const pts=[];for(let i=0;i<=10;i++){const a=i/10*Math.PI;pts.push([-0.86,0.9+0.24*Math.sin(a),z+0.2*Math.cos(a)])}st.add(vtube(pts,0.024,alu,20))}
   st.add(rbox(0.02,0.18,0.5,0.01,vmat('bxMesh',()=>new THREE.MeshStandardMaterial({color:0x111214,roughness:0.6,transparent:true,opacity:0.75})),-0.85,1.0,0));
-  for(const z of [-0.36,0.36]){st.add(rbox(0.48,0.12,0.46,0.05,leather,-0.42,0.46,z));const bk=rbox(0.12,0.56,0.46,0.05,leather,-0.68,0.78,z);bk.rotation.z=0.22;st.add(bk);st.add(rbox(0.08,0.16,0.24,0.04,leather,-0.76,1.12,z))}
+  g.userData.seat=[-0.42,0.52,-0.36];g.userData.swheel=[0.12,0.84];for(const z of [-0.36,0.36]){st.add(rbox(0.48,0.12,0.46,0.05,leather,-0.42,0.46,z));const bk=rbox(0.12,0.56,0.46,0.05,leather,-0.68,0.78,z);bk.rotation.z=0.22;st.add(bk);st.add(rbox(0.08,0.16,0.24,0.04,leather,-0.76,1.12,z))}
   st.add(rbox(0.3,0.14,1.4,0.05,blk,0.42,0.78,0));st.add(rbox(0.12,0.1,0.38,0.04,blk,0.32,0.86,-0.36));
   {const sw=new THREE.Mesh(new THREE.TorusGeometry(0.18,0.018,6,24),blk);sw.position.set(0.12,0.84,-0.36);sw.rotation.set(0,Math.PI/2,0.5,'ZYX');st.add(sw);E2(st,0.05,0.05,0.03,blk,0.12,0.84,-0.36,10)}
   // teardrop headlights sloping back along the fenders, with the amber indicator under the lens

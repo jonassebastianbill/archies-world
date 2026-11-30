@@ -20,7 +20,7 @@ function normDay(){if(typeof S.time!=='number'||!isFinite(S.time))return;while(S
 {const _c=updateCamera;updateCamera=function(dt){const armed=HELD.kind==='rifle'&&P.mode==='foot'&&!menuOpen&&!S.ride;
   if(armed){if(Math.abs(CAM.yawOff)>1e-4){P.a+=CAM.yawOff;CAM.yaw+=0;CAM.yawOff=0}
     // turn towards a locked animal so the body, the gun and the shot agree
-    const A=RIFLE.lockA;if(A&&!A.dead){const tA=Math.atan2(A.y-P.y,A.x-P.x);P.a+=angDiff(P.a,tA)*Math.min(1,dt*10)}}
+    const A=RIFLE.lockA;if(A&&!A.dead){const tA=Math.atan2(A.y-P.y,A.x-P.x);P.a+=angDiff(P.a,tA)*Math.min(1,dt*4)}}
   const z0=CAM.zoom;CAM.aimK=(CAM.aimK||0)+((armed?1:0)-(CAM.aimK||0))*Math.min(1,dt*5);if(CAM.aimK>0.01)CAM.zoom=z0*(1-0.55*CAM.aimK);
   _c(dt);CAM.zoom=z0;
   if(CAM.aimK>0.01){const k=CAM.aimK*0.75;const rx=-Math.sin(P.a),rz=Math.cos(P.a);camera.position.x+=rx*k;camera.position.z+=rz*k;camera.position.y+=0.15*CAM.aimK;

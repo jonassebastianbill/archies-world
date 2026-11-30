@@ -308,7 +308,7 @@ function decodeWorld(d,progress){
           // no road or path leads on at this end: run a straight embankment out from the deck so it can still be walked or driven up
           if(!built&&top-groundAt(ex,ey)>0.8){const D=(top-groundAt(ex,ey))/SL+8+br.E;ramp(ex,ey,[ex,ey,ex+Math.cos(ea)*D,ey+Math.sin(ea)*D],rd.hw)}}}}
     rd.br=br;BRIDGES.push(br);
-    {const p2=br.pts||p;for(let k=0;k+3<p2.length;k+=2)gridAdd(brGrid,RG,Math.min(p[k],p[k+2])-br.hw,Math.min(p[k+1],p[k+3])-br.hw,Math.max(p[k],p[k+2])+br.hw,Math.max(p2[k+1],p2[k+3])+br.hw,BRIDGES.length-1)}}
+    {const p2=br.pts||p;for(let k=0;k+3<p2.length;k+=2)gridAdd(brGrid,RG,Math.min(p2[k],p2[k+2])-br.hw,Math.min(p2[k+1],p2[k+3])-br.hw,Math.max(p2[k],p2[k+2])+br.hw,Math.max(p2[k+1],p2[k+3])+br.hw,BRIDGES.length-1)}}
   // the fortress stands on a level granite plateau with its walls dropping straight into the water
   {const P=FORT.outer;for(let j=0;j<CHH;j++){const y=REG.y0+(j+0.5)*CS;if(y<-170||y>60)continue;for(let i=0;i<CW;i++){const x=REG.x0+(i+0.5)*CS;if(x<390||x>620)continue;const k=j*CW+i;
       const inside=pipF(P,x,y);const d=inside?0:polyDistF(P,x,y);if(inside){HG[k]=FORT.h;if(pipF(FORT.inner,x,y))COV[k]=C_PAVED;else if(COV[k]===0)COV[k]=C_GRASS}else if(d<9&&HG[k]>0)HG[k]=Math.min(HG[k],lerp(FORT.h,0.6,d/9))}}}
