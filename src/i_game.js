@@ -180,7 +180,14 @@ function updateCamera(dt){const R=S.ride;const m=R?R.kind:P.mode;
   const inVeh=!!(P.veh||R);const base=CAM.mode===2?P.a+Math.PI/2:CAM.mode===1&&!inVeh?P.a+Math.PI+0.62:P.a+Math.PI;const tgt=base+CAM.yawOff;if(!camInit){CAM.yaw=tgt}CAM.yaw+=angDiff(CAM.yaw,tgt)*Math.min(1,dt*(CAM.mode===2?0.9:CAM.drag?8:2.4));
   const pitch=CAM.pitch+(m==='bus'||m==='boat'?0.08:0);const lead=CAM.mode===2?Math.min(Math.abs(P.spd)*0.5,10)*Math.sign(P.spd):0;
   const lx=P.x+Math.cos(P.a)*lead,ly=P.y+Math.sin(P.a)*lead;const lh=P.h+(m==='swim'?0.3:1.3);
-  const cx=lx+Math.cos(CAM.yaw)*Math.cos(pitch)*dist,cy=ly+Math.sin(CAM.yaw)*Math.cos(pitch)*dist;let ch=lh+Math.sin(pitch)*dist;
+  // keep houses out of the way: if a wall or roof stands between the player and the camera, bring the camera in front of it
+  // (eases back out once the view is clear); buildings the player is standing in or under are ignored
+  {let lim=dist;if(!R){const hd=Math.cos(pitch)*dist,ux=Math.cos(CAM.yaw),uy=Math.sin(CAM.yaw),own=buildingAt(lx,ly,0);
+      for(let s=0.8;s<=hd;s+=0.5){const x=lx+ux*s,y=ly+uy*s,h=lh+Math.tan(pitch)*s;const b=buildingAt(x,y,0.45);if(!b||b===own||b.top==null)continue;
+        if(h<b.top+3.4){lim=Math.max(2.2,s-0.7)/Math.cos(pitch);break}}}
+    CAM.lim=(CAM.lim==null||!camInit||lim<CAM.lim)?lim:CAM.lim+(lim-CAM.lim)*Math.min(1,dt*1.2);}
+  const dist2=Math.min(dist,CAM.lim);
+  const cx=lx+Math.cos(CAM.yaw)*Math.cos(pitch)*dist2,cy=ly+Math.sin(CAM.yaw)*Math.cos(pitch)*dist2;let ch=lh+Math.sin(pitch)*dist2;
   ch=Math.max(ch,surfAt(cx,cy,ch)+1.2,0.8);
   _v1.set(cx,ch,cy);if(!camInit){camPos.copy(_v1);camLook.set(lx,lh,ly);camInit=true}else{camPos.lerp(_v1,Math.min(1,dt*4));camLook.lerp(_rt.set(lx,lh,ly),Math.min(1,dt*6))}
   camera.position.copy(camPos);if(shake>0){camera.position.x+=(Math.random()-0.5)*shake;camera.position.y+=(Math.random()-0.5)*shake;shake=Math.max(0,shake-dt)}camera.lookAt(camLook)}
