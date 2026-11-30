@@ -630,3 +630,14 @@ function addCausewayRocks(){const rds=ROADS.filter(r=>r.causeway);if(!rds.length
 {const _c=cough;cough=function(){if(!AC)return;const b=VOX.buf.coughing_01_long;
   if(b&&b!=='loading'){vox('coughing_01_long',{cd:'cholera',cdT:b.duration+1.5});return}
   if(b===undefined)voxLoad('coughing_01_long');if(b!=='loading')_c()}}
+
+// ---------- v30: Systembolaget opens Monday to Friday 9.30–18.00 and Saturday 10.00–15.00, and sells beer, wine and vodka ----------
+const SYSB_HRS=[null,[570,1080],[570,1080],[570,1080],[570,1080],[570,1080],[600,900]];// by getUTCDay(), minutes of the day
+const SYSB_NOTE=()=>tr('Mån–fre 9.30–18.00, lör 10.00–15.00','Mon–Fri 9.30–18.00, Sat 10.00–15.00');
+function sysbOpen(){const h=SYSB_HRS[gameDate().getUTCDay()],m=S.time%1440;return !!h&&m>=h[0]&&m<h[1]}
+{const _ip=interactPOI;interactPOI=function(p){if(p.kind!=='systemet')return _ip(p);
+  if(!sysbOpen()){openMenu({page:'LAZY-TEXT 216',title:'SYSTEMBOLAGET',lines:[{t:tr(`Stängt. Lappen på dörren: "${SYSB_NOTE()}". Bakom glaset står flaskorna i rader, utom räckhåll.`,`Closed. The note on the door: "${SYSB_NOTE()}". Behind the glass the bottles stand in rows, out of reach.`),sub:1}],opts:[]});return}
+  const buy=(k,kr,sv,en)=>({t:tr(`${sv} (${kr} kr)`,`${en} (${kr} kr)`),dis:S.money<kr,f:()=>{S.money-=kr;closeMenu();give(k);blip(660,0.08);
+    toast('Systembolaget',tr('Kassörskan slår in den utan att titta upp. Flaskan åker ner i en grön påse.','The cashier rings it up without looking up. It goes into a green bag.'),'#0b6b3a')}});
+  openMenu({page:'LAZY-TEXT 216',title:'SYSTEMBOLAGET',lines:[{t:tr('Det är tyst och ljust. Du tar en nummerlapp, fast ingen annan står i kö. Varorna står bakom disken.','It is quiet and bright. You take a queue ticket, though nobody else is waiting. The goods are behind the counter.'),sub:1},SYSB_NOTE()],opts:[
+    buy('beer',12,'En starköl','A strong beer'),buy('wine',59,'En flaska rött','A bottle of red wine'),buy('vodka',179,'En flaska vodka','A bottle of vodka')]})}}
