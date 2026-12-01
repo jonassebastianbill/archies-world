@@ -18,7 +18,7 @@ function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;
     renderer.shadowMap.needsUpdate=GFX.high;
     renderScene();renderReflection();
     if(S.playing){if((hudT+=dt)>0.12){hudT=0;updateHUD()}if((miniT+=dt)>0.2){miniT=0;drawMinimap()}if((discT2+=dt)>0.3){discT2=0;reveal(P.x,P.y,S.ride?260:P.mode==='car'?220:170);checkPlaces()}}
-    if(AC&&engGain){const m=P.mode;const motor=(m==='car'||m==='moped'||m==='mc'||m==='boat'||S.ride)&&!S.paused;const mx=S.ride?12:SPEC[m]?SPEC[m].max||10:10;const r=motor?Math.min(1,Math.abs(P.spd)/mx):0;
+    if(AC&&engGain){const m=P.mode;const motor=(m==='car'||m==='moped'||m==='mc'||(m==='boat'&&!(P.veh&&P.veh.model==='Eka'))||S.ride)&&!S.paused;const mx=S.ride?12:SPEC[m]?SPEC[m].max||10:10;const r=motor?Math.min(1,Math.abs(P.spd)/mx):0;
       engOsc.frequency.setTargetAtTime(m==='moped'?70+r*160:m==='mc'?48+r*150:m==='boat'?40+r*60:S.ride?32+r*40:36+r*80,AC.currentTime,0.1);engFilt.frequency.setTargetAtTime(m==='moped'?900:280+r*480,AC.currentTime,0.1);engOsc.type=m==='moped'?'square':'sawtooth';engGain.gain.setTargetAtTime(motor?(m==='moped'?0.02:m==='mc'?0.035:S.ride?0.025:0.04):0,AC.currentTime,0.15)}
   }else{renderScene()}
   requestAnimationFrame(frame)}

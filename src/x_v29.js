@@ -11,9 +11,9 @@ THROW_L.wine=[['Flaskan landar i gräset utan att gå sönder. Det känns som sl
   const lb=new THREE.Mesh(new THREE.CylinderGeometry(0.0385,0.0385,0.08,20,1,true),new THREE.MeshStandardMaterial({map:labelTex('#efe6cc','#6a1420','VIN'),roughness:0.7}));lb.position.y=0.1;g.add(lb);
   g.add(cyl(0.0155,0.0155,0.04,mat(0x7a1424,{roughness:0.5,metalness:0.3}),0,0.3,0));return g}}
 function cheatSpawn(){const onWater=P.mode==='boat'||P.mode==='swim'||groundAt(P.x,P.y)<0;const rx=mulberry32((Math.random()*1e9)|0);let v=null;
-  if(!onWater){for(const r of [4,6,8,11])for(let k=0;k<16&&!v;k++){const a=P.a+Math.PI/2+k/16*TAU,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(groundAt(x,y)>0.3&&!buildingAt(x,y,1.6)){v=makeVeh('car',x,y,P.a,rx);v.model='Porsche Boxster';v.col=0x8a0c14;v.spec=SPEC2.boxster;v.fuel=64;v.max=64}}
+  if(!onWater){for(const r of [4.2,6,8,11])for(let k=0;k<16&&!v;k++){const a=P.a+((k+1)>>1)*(k&1?1:-1)*TAU/16,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(groundAt(x,y)>0.3&&!buildingAt(x,y,1.6)){v=makeVeh('car',x,y,P.a,rx);v.model='Porsche Boxster';v.col=0x8a0c14;v.spec=SPEC2.boxster;v.fuel=64;v.max=64}}
     if(!v)return toast('80085',tr('Det finns ingen plats för en Porsche här.','There is no room for a Porsche here.'),'#aaaaaa')}
-  else{for(const r of [10,14,18,24])for(let k=0;k<16&&!v;k++){const a=P.a+Math.PI/2+k/16*TAU,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;let ok=true;for(const [dx,dy] of [[0,0],[8,0],[-8,0],[0,3],[0,-3]])if(groundAt(x+dx*Math.cos(P.a)-dy*Math.sin(P.a),y+dx*Math.sin(P.a)+dy*Math.cos(P.a))>-0.8)ok=false;if(ok)v=boatKind(makeVeh('boat',x,y,P.a,rx),'cb90',rx)}
+  else{for(const r of [10,14,18,24])for(let k=0;k<16&&!v;k++){const a=P.a+((k+1)>>1)*(k&1?1:-1)*TAU/16,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;let ok=true;for(const [dx,dy] of [[0,0],[8,0],[-8,0],[0,3],[0,-3]])if(groundAt(x+dx*Math.cos(P.a)-dy*Math.sin(P.a),y+dx*Math.sin(P.a)+dy*Math.cos(P.a))>-0.8)ok=false;if(ok)v=boatKind(makeVeh('boat',x,y,P.a,rx),'cb90',rx)}
     if(!v)return toast('80085',tr('För grunt för en Stridsbåt 90 här. Ut på djupare vatten.','Too shallow for a Combat Boat 90 here. Head for deeper water.'),'#aaaaaa')}
   v.own=true;v.cheat=true;VEH.push(v);vAdd(v);blip(880,0.1);
   toast('80085',v.type==='car'?tr('En röd Porsche Boxster står plötsligt bredvid dig. Nycklarna sitter i.','A red Porsche Boxster is suddenly parked next to you. The keys are in it.'):tr('Kustbevakningens Stridsbåt 90 gungar plötsligt bredvid dig. Ingen ombord.','The coast guard\'s Combat Boat 90 is suddenly bobbing next to you. Nobody on board.'),'#ffe81a')}
@@ -619,9 +619,9 @@ const OUT_L={suit:['Kostymen sitter som gjuten. Du ser ut som en bankdirektör 1
 
 // ---------- cheat 6769: a quad bike on land, a jet ski on the water ----------
 function cheatSpawn2(){const onWater=P.mode==='boat'||P.mode==='swim'||groundAt(P.x,P.y)<0;const rx=mulberry32((Math.random()*1e9)|0);let v=null;
-  if(!onWater){for(const r of [3,5,7,10])for(let k=0;k<16&&!v;k++){const a=P.a+Math.PI/2+k/16*TAU,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(groundAt(x,y)>0.3&&!buildingAt(x,y,1.2)){v=makeVeh('mc',x,y,P.a,rx);v.model='Yamaha Banshee 350';v.kind2='quad';v.col=[0x1d4fb0,0xd81e1e,0xf0c020,0x1a1a1a][Math.floor(Math.random()*4)];v.spec=SPEC2.quad;v.fuel=10;v.max=10}}
+  if(!onWater){for(const r of [3,5,7,10])for(let k=0;k<16&&!v;k++){const a=P.a+((k+1)>>1)*(k&1?1:-1)*TAU/16,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(groundAt(x,y)>0.3&&!buildingAt(x,y,1.2)){v=makeVeh('mc',x,y,P.a,rx);v.model='Yamaha Banshee 350';v.kind2='quad';v.col=[0x1d4fb0,0xd81e1e,0xf0c020,0x1a1a1a][Math.floor(Math.random()*4)];v.spec=SPEC2.quad;v.fuel=10;v.max=10}}
     if(!v)return toast('6769',tr('Ingen plats för en fyrhjuling här.','No room for a quad bike here.'),'#aaaaaa')}
-  else{for(const r of [4,6,9,13])for(let k=0;k<16&&!v;k++){const a=P.a+Math.PI/2+k/16*TAU,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;let ok=true;for(const [dx,dy] of [[0,0],[2.5,0],[-2.5,0],[0,1.2],[0,-1.2]])if(groundAt(x+dx,y+dy)>-0.6)ok=false;if(ok)v=boatKind(makeVeh('boat',x,y,P.a,rx),'jetski',rx)}
+  else{for(const r of [4,6,9,13])for(let k=0;k<16&&!v;k++){const a=P.a+((k+1)>>1)*(k&1?1:-1)*TAU/16,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;let ok=true;for(const [dx,dy] of [[0,0],[2.5,0],[-2.5,0],[0,1.2],[0,-1.2]])if(groundAt(x+dx,y+dy)>-0.6)ok=false;if(ok)v=boatKind(makeVeh('boat',x,y,P.a,rx),'jetski',rx)}
     if(!v)return toast('6769',tr('För grunt för en vattenskoter här.','Too shallow for a jet ski here.'),'#aaaaaa')}
   v.own=true;v.cheat=true;VEH.push(v);vAdd(v);blip(880,0.1);
   toast('6769',v.type==='boat'?tr('En vattenskoter guppar bredvid dig. Nyckeln i tändningen.','A jet ski bobs next to you. The key is in the ignition.'):tr('En fyrhjuling står plötsligt bredvid dig. Full tank.','A quad bike is suddenly standing next to you. Full tank.'),'#ffe81a')}
@@ -902,7 +902,7 @@ function impact33(why,nx,ny,r,m){const v=P.veh,ca=Math.cos(P.a),sa=Math.sin(P.a)
   // what it does to car and driver
   shake=Math.max(shake,Math.min(1.3,0.15+sev/11));metalCrunch(sev);S.crashCd=0.4;
   const hx=P.x+cr[0],hy=P.y+cr[1],hh=P.h+0.6;if(sev>3)debris(hx,hh,hy,v&&v.col!=null?v.col:0x888888,Math.round(4+sev*1.5),Math.min(6,1+sev*0.3),2+sev*0.2);if(sev>9)debris(hx,hh+0.3,hy,0xd8e8f0,Math.round(sev*1.5),3,3);
-  if(v){v.dmg=(v.dmg||0)+sev*sev;if(v.dmg>300&&!v.wreck&&v.type!=='bike'&&v.type!=='skate'){v.wreck=true;v.fuel=0;toast(tr('Kvaddad','Written off'),tr('Kylaren ångar, motorn tystnar. Den här kommer ingenstans mer.','The radiator steams and the engine dies. This one is going nowhere any more.'),'#ff4a3a')}}
+  if(v){v.dmg=(v.dmg||0)+Math.max(0,sev-4)**2*0.6;if(v.dmg>300&&!v.wreck&&v.type!=='bike'&&v.type!=='skate'){v.wreck=true;v.fuel=0;toast(tr('Kvaddad','Written off'),tr('Kylaren ångar, motorn tystnar. Den här kommer ingenstans mer.','The radiator steams and the engine dies. This one is going nowhere any more.'),'#ff4a3a')}}
   const two=m==='mc'||m==='moped'||m==='bike'||m==='skate'||(v&&v.kind2==='quad');
   if(two&&sev>4.5){throwRider(v,pre,V);return}
   if(sev>13&&m==='car')toast(tr('Krock','Crash'),tr(sev>20?'Ratten lämnar ett märke i pannan. Bältet? Det är 1994.':'Det smäller. Huvudet slår i nackstödet och allt i bilen hamnar på golvet.',sev>20?'The steering wheel leaves a mark on your forehead. Seatbelt? It is 1994.':'Bang. Your head hits the headrest and everything in the car ends up on the floor.'),'#ff8040')
@@ -914,7 +914,7 @@ function throwRider(v,pre,V){const dir=Math.atan2(V[1],V[0]);leaveVehicle(true);
 // a vehicle that has been hit slides and spins until the tyres (about 0.8 g) stop it; it stops dead against a wall
 function knock(o,dv,w){if(o===P.veh)return;o.cv=o.cv||{vx:0,vy:0,w:0};o.cv.vx+=dv[0];o.cv.vy+=dv[1];o.cv.w+=w;VP33.moving.add(o)}
 function updateKnocked(dt){for(const o of VP33.moving){const c=o.cv;const sp=Math.hypot(c.vx,c.vy);if((sp<0.05&&Math.abs(c.w)<0.05)||o===P.veh){VP33.moving.delete(o);o.cv=null;continue}
-    const g=o.type==='boat'?1.2:7.5,dec=Math.min(sp,g*dt);if(sp>0){c.vx-=c.vx/sp*dec;c.vy-=c.vy/sp*dec}c.w*=Math.exp(-3*dt);
+    const g=o.type==='boat'?1.2:o.fallH!=null?0.3:7.5,dec=Math.min(sp,g*dt);if(sp>0){c.vx-=c.vx/sp*dec;c.vy-=c.vy/sp*dec}c.w*=Math.exp(-3*dt);
     const nx=o.x+c.vx*dt,ny=o.y+c.vy*dt;const b=buildingAt(nx,ny,o.type==='car'?1.0:0.4);if(b||(o.type!=='boat'&&groundAt(nx,ny)<-0.6)){c.vx*=-0.15;c.vy*=-0.15}else{vRemove(o);o.x=nx;o.y=ny;vAdd(o)}o.a+=c.w*dt;if(o.mesh)placeVeh(o)}}
 // a bike or motorbike that threw its rider lies on its side until someone picks it up
 {const _p=placeVeh;placeVeh=function(v){_p(v);if(v.fallen&&v.mesh&&!v.ridden){v.mesh.rotation.order='YXZ';v.mesh.rotation.set(1.35,-v.a,0);v.mesh.position.y=v.h+0.15}if(v.ridden)v.fallen=false}}
@@ -1021,7 +1021,7 @@ function heliStep(dt){const v=P.veh,H=HELI;if(!v.mesh){v.mesh=vehMesh(v);scene.a
   // vertical: the collective sets a climb rate; without rotor speed there is only a falling autorotation
   let vt=lift?(col>0?7.5:col<0?-7:-1.4):(v.rpm>0.4&&!v.wreck?-7:-30);if(lift&&!landed&&col<0&&P.h<F.g+4)vt=-2.5;if(lift&&!landed&&col===0&&P.h<F.g+1.5)vt=-0.8;
   P.vy+=clamp(vt-P.vy,-(lift?6:9.8)*dt,(lift?5:0)*dt);P.h+=P.vy*dt;
-  if(P.h<=F.g){const hit=-P.vy;P.h=F.g;P.vy=Math.max(0,P.vy);if(hit>4){const sev=hit*1.6;v.dmg=(v.dmg||0)+sev*sev;metalCrunch(sev);shake=Math.max(shake,Math.min(1.3,hit/10));if(v.dmg>300&&!v.wreck){heliWreck(v)}else if(hit>6)toast(tr('Hård landning','Hard landing'),tr('Medarna tar emot. Det knakar i hela kabinen.','The skids take it. The whole cabin creaks.'),'#ffb060')}
+  if(P.h<=F.g){const hit=-P.vy;P.h=F.g;P.vy=Math.max(0,P.vy);if(hit>4){const sev=hit*1.6;v.dmg=(v.dmg||0)+Math.max(0,sev-6)**2*0.6;metalCrunch(sev);shake=Math.max(shake,Math.min(1.3,hit/10));if(v.dmg>300&&!v.wreck){heliWreck(v)}else if(hit>6)toast(tr('Hård landning','Hard landing'),tr('Medarna tar emot. Det knakar i hela kabinen.','The skids take it. The whole cabin creaks.'),'#ffb060')}
     if(F.water&&!v.floats){v.floats=true;if(v.mesh&&v.mesh.userData.floats)v.mesh.userData.floats.visible=true;toast(tr('Nödflottörer','Emergency floats'),tr('Flottörerna blåses upp med en smäll. Du flyter.','The floats inflate with a bang. You are floating.'),'#3fa8ff')}}
   // horizontal
   const ca=Math.cos(P.a),sa=Math.sin(P.a);const fwd=(keys.up?1:0)-(keys.down?1:0);const air=!landed;
@@ -1037,7 +1037,7 @@ function heliStep(dt){const v=P.veh,H=HELI;if(!v.mesh){v.mesh=vehMesh(v);scene.a
   // move, with walls, hills and the edge of the world in the way
   const nx=P.x+H.vx*dt,ny=P.y+H.vy*dt;let why=null;if(!inReg(nx,ny,40))why='edge';
   else{const b=buildingAt(nx,ny,1.0);if(b&&P.h<roofAt(b,nx,ny)-0.3)why='bld';else{const s2=surfAt(nx,ny,P.h);if(s2>P.h+0.35){if(s2<P.h+1.2&&lift){P.h=s2+0.02;P.vy=Math.max(P.vy,0)}else why='hill'}}}
-  if(!why){P.x=nx;P.y=ny}else{const s3=Math.hypot(H.vx,H.vy);if(why!=='edge'&&s3>2){const sev=s3;v.dmg=(v.dmg||0)+sev*sev*0.6;metalCrunch(sev);shake=Math.max(shake,Math.min(1.3,sev/12));if(v.dmg>300&&!v.wreck)heliWreck(v);else if(sev>6)toast(tr('Pang','Crunch'),tr('Rotorbladen ryker nästan. Backa undan.','The blades nearly go. Back away.'),'#ffb060')}
+  if(!why){P.x=nx;P.y=ny}else{const s3=Math.hypot(H.vx,H.vy);if(why!=='edge'&&s3>2){const sev=s3;v.dmg=(v.dmg||0)+Math.max(0,sev-4)**2*0.4;metalCrunch(sev);shake=Math.max(shake,Math.min(1.3,sev/12));if(v.dmg>300&&!v.wreck)heliWreck(v);else if(sev>6)toast(tr('Pang','Crunch'),tr('Rotorbladen ryker nästan. Backa undan.','The blades nearly go. Back away.'),'#ffb060')}
     H.vx*=-0.25;H.vy*=-0.25}
   P.spd=H.vx*ca+H.vy*sa;
   // body attitude: nose down to accelerate, up to slow; banked in turns
@@ -1093,7 +1093,7 @@ function airTrick(dt,k){// a key held since before take-off does nothing: let go
 function trickName(){const sp=Math.round(Math.abs(TRK.spin)/Math.PI)*180,fl=Math.round(TRK.flip/TAU);const p=[];if(fl>0)p.push(tr(fl>1?fl+' x backflip':'Backflip',fl>1?fl+'x backflip':'Backflip'));if(fl<0)p.push(tr(-fl>1?(-fl)+' x frontflip':'Frontflip',-fl>1?(-fl)+'x front flip':'Front flip'));if(sp>=180)p.push(String(sp));return p.join(' + ')}
 function landTrick(){TRK.inAir=false;if(!TRK.on){TRK.spin=TRK.flip=TRK.ws=TRK.wf=0;return}const v=P.veh;const wrap=x=>{x=((x%TAU)+TAU)%TAU;return x>Math.PI?x-TAU:x};
   const ef=Math.abs(wrap(TRK.flip)),es0=wrap(TRK.spin),skate=P.mode==='skate';const back=skate&&Math.abs(Math.abs(es0)-Math.PI)<0.7;const es=back?Math.abs(Math.abs(es0)-Math.PI):Math.abs(es0);const name=trickName();
-  TRK.on=false;TRK.inAir=false;const ok=ef<1.15&&es<1.15;TRK.spin=TRK.flip=TRK.ws=TRK.wf=0;
+  TRK.on=false;TRK.inAir=false;const two=P.mode==='bike'||P.mode==='skate';const ok=ef<(two?0.9:1.15)&&es<(two?0.75:1.15);TRK.spin=TRK.flip=TRK.ws=TRK.wf=0;
   if(ok){if(back){P.a+=Math.PI;P.spd=-P.spd}if(name){S.tricks=(S.tricks||0)+1;toast(name+'!',tr(['Ren landning.','Ingen såg det. Ingen alls.','Mamma hade blundat.','Det där borde ha filmats.'][S.tricks%4],['Clean landing.','Nobody saw it. Nobody at all.','Mum would have looked away.','Somebody should have filmed that.'][S.tricks%4]),'#ffd84a');blip(880,0.08)}}
   else{const V=[Math.cos(P.a)*P.spd,Math.sin(P.a)*P.spd];if(v){v.dmg=(v.dmg||0)+30;metalCrunch(6)}toast(tr('Vurpa','Bail'),tr('Fel ände ner.','Wrong end down.'),'#ff8040');throwRider(v,Math.max(4,Math.abs(P.spd)),V)}}
 {const _s=step;step=function(dt){const was=VP29.air&&landVeh(P.mode)&&P.mode!=='car';_s(dt);if(was&&!VP29.air&&P.veh)landTrick();if(!VP29.air&&TRK.on&&!P.veh){TRK.on=false;TRK.spin=TRK.flip=0}if(!VP29.air)TRK.inAir=false}}
@@ -1116,7 +1116,7 @@ function screech(l){if(!AC)return;if(!HB.snd){const n=AC.createBufferSource();n.
   _s(dt);const sl=Math.abs(VP33.slip);screech(P.veh&&!S.ride&&(m==='car'||m==='mc'||m==='moped')?Math.min(0.12,Math.max(0,sl-1)*0.02+(VP33.hb&&Math.abs(P.spd)>2?0.03:0)):0)}}
 
 // ---------- cheat 4371: a helicopter next to you ----------
-function cheatHeli(){let x=null,y=null;for(const r of [9,12,16,22,30])for(let k=0;k<16&&x==null;k++){const a=P.a+Math.PI/2+k/16*TAU,px=P.x+Math.cos(a)*r,py=P.y+Math.sin(a)*r;let ok=true;for(const [dx,dy] of [[0,0],[5,0],[-5,0],[0,5],[0,-5],[3.5,3.5],[-3.5,-3.5],[3.5,-3.5],[-3.5,3.5]]){const g=groundAt(px+dx,py+dy);if(g<0.2||buildingAt(px+dx,py+dy,0.5))ok=false}if(ok){x=px;y=py}}
+function cheatHeli(){let x=null,y=null;for(const r of [8,10,13,17,22,30])for(let k=0;k<16&&x==null;k++){const a=P.a+((k+1)>>1)*(k&1?1:-1)*TAU/16,px=P.x+Math.cos(a)*r,py=P.y+Math.sin(a)*r;let ok=true;for(const [dx,dy] of [[0,0],[5,0],[-5,0],[0,5],[0,-5],[3.5,3.5],[-3.5,-3.5],[3.5,-3.5],[-3.5,3.5]]){const g=groundAt(px+dx,py+dy);if(g<0.2||buildingAt(px+dx,py+dy,0.5))ok=false}if(ok){x=px;y=py}}
   if(x==null){const b=P.mode==='foot'?buildingAt(P.x,P.y,0.3):null;if(b&&P.h>=roofAt(b,P.x,P.y)-0.5){x=P.x+Math.cos(P.a)*6;y=P.y+Math.sin(P.a)*6;if(buildingAt(x,y,0)!==b){x=null}}}
   if(x==null)return toast('4371',tr('Ingen plats för en helikopter här. Ställ dig på en öppen plats.','No room for a helicopter here. Find an open spot.'),'#aaaaaa');
   const rx=mulberry32((Math.random()*1e9)|0);const v=makeVeh('heli',x,y,P.a,rx);v.kind2='heli';v.model='Bell 206 JetRanger';v.col=0xf2f1ec;v.fuel=300;v.max=340;v.rpm=0;v.h=surfAt(x,y,P.h+1);v.own=true;v.cheat=true;VEH.push(v);vAdd(v);blip(880,0.1);
@@ -1251,7 +1251,7 @@ function vehRay(o,d,maxT){let best=null;
     _vrc.set(_vro.set(o[0],o[1],o[2]),_vrd.set(d[0],d[1],d[2]));_vrc.far=maxT;v.mesh.updateMatrixWorld(true);const hits=_vrc.intersectObject(v.mesh,true);
     for(const h of hits){let vis=true;for(let q=h.object;q;q=q.parent)if(q.visible===false){vis=false;break}if(!vis||h.object.isSprite||(VHOLE_MAT&&h.object.material===VHOLE_MAT))continue;if(!best||h.distance<best.t){const n=h.face?h.face.normal.clone().transformDirection(h.object.matrixWorld):new THREE.Vector3(-d[0],-d[1],-d[2]);best={t:h.distance,kind:'veh',v,x:h.point.x,y:h.point.y,z:h.point.z,n,obj:h.object}}break}}
   return best}
-const VHP={car:100,bus:220,mc:45,moped:35,bike:25,skate:15,boat:120,heli:90,quad:60,cb90:400};
+const VHP={car:160,bus:340,mc:80,moped:60,bike:40,skate:25,boat:180,heli:150,quad:100,cb90:600};
 function vehHP0(v){return v.kind2==='cb90'?VHP.cb90:v.kind2==='quad'?VHP.quad:v.type==='heli'||v.kind2==='heli'?VHP.heli:v.big?VHP.bus:VHP[v.type]||80}
 let VHOLE_MAT=null;
 function vehHole(v,p,n){if(!v.mesh)return;if(!VHOLE_MAT)VHOLE_MAT=new THREE.MeshBasicMaterial({map:holeTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
@@ -1352,10 +1352,11 @@ function sysbBroken(){for(const k of RIFLE.broken)if(String(k).startsWith('shop:
 let BAIL37=false;
 {const _lv=leaveVehicle;leaveVehicle=function(silent){const v=P.veh;if(BAIL37||!v||S.ride||v.type==='boat'||v.type==='heli'||P.mode==='heli')return _lv(silent);
   const sp=P.spd,air=!!(VP29.air&&landVeh(P.mode)),as=Math.abs(sp);if(as<4.5&&!air)return _lv(silent);
-  const fa=P.a+(sp<0?Math.PI:0),V=[Math.cos(P.a)*sp,Math.sin(P.a)*sp],vy=P.vy||0;BAIL37=true;try{_lv(true)}finally{BAIL37=false}
+  const fa=P.a+(sp<0?Math.PI:0),V=[Math.cos(P.a)*sp,Math.sin(P.a)*sp],vy=P.vy||0,h0=P.h;BAIL37=true;try{_lv(true)}finally{BAIL37=false}
+  if(air){const gV=groundAt(v.x,v.y);if(h0>gV+0.3){v.fallH=h0;v.fallVy=vy;if(v.mesh)v.mesh.position.y=h0}P.x=v.x+Math.cos(P.a+Math.PI/2)*1.4;P.y=v.y+Math.sin(P.a+Math.PI/2)*1.4;P.h=Math.max(surfAt(P.x,P.y,h0),h0)}
   if(typeof knock==='function')knock(v,[V[0]*0.92,V[1]*0.92],(Math.random()-0.5)*0.6);
   // he rolls out sideways, carrying most of the speed
-  const side=v.big?3.4:v.type==='car'?1.6:0.5;P.mode='foot';P.a=fa;P.spd=as*0.6;P.vy=Math.max(1.2,vy*0.5)+(air?0:0.8);P.h+=air?0:0.4;
+  const side=v.big?3.4:v.type==='car'?1.6:0.5;P.mode='foot';P.a=fa;P.spd=as*0.6;P.vy=air?vy*0.8+0.6:Math.max(1.2,vy*0.5)+0.8;P.h+=air?0:0.4;
   S.flung=2.2+Math.min(1.2,as*0.03);S.flungV=null;S.flungRot=0;S.flungWall=0;shake=Math.max(shake,0.6);setRadioText();blip(200,0.1);
   toast(tr('Ut i farten','Bailing out'),tr(air?'Du hoppar ut mitt i luften. Marken kommer fort.':'Du kastar dig ut. Fordonet rullar vidare utan dig.',air?'You jump out in mid-air. The ground comes fast.':'You throw yourself out. The vehicle rolls on without you.'),'#ff8040')}}
 {const _t=throwRider;throwRider=function(){BAIL37=true;try{return _t.apply(this,arguments)}finally{BAIL37=false}}}
@@ -1483,3 +1484,78 @@ try{carShape=(0,eval)('('+carShape.toString().replace('else if(k>=10)m=gh>0.5&&r
 {const _mc=makeCarMesh;makeCarMesh=function(model,col,v){const g=_mc(model,col,v);try{const sh=carShape(model),hl=sh.hl,S=sh.S;const st=g.children.find(o=>o.isGroup)||g;
     // number plates: out in front of the rubber strip on black and body-coloured bumpers
     if(S.bump!=='chrome')g.traverse(o=>{if(o.isMesh&&o.material&&o.material.map&&o.material.map.image&&o.material.map.image.width===256&&o.material.map.image.height===56){const sx=Math.sign(o.position.x);if(Math.abs(o.position.x)>hl)o.position.x=sx*(hl+0.128)}})}catch(e){console.warn('rear37',e)}return g}}
+
+// ================= v38 =================
+// standing on a car no longer counts as being in the air (the pose check now sees vehicle tops)
+{const _uk=updateKarl;updateKarl=function(dt){if(P.mode!=='foot'||P.veh)return _uk(dt);VT.on=1;try{return _uk(dt)}finally{VT.on=0}}}
+
+// ---- every solid static model has a walkable top: a downward ray against the real meshes, cached per 0.5 m cell ----
+const SOLID38={grid:new Map(),cache:new Map(),seen:new WeakSet(),t:-99,n:0,rc:new THREE.Raycaster(),o:new THREE.Vector3(),d:new THREE.Vector3(0,-1,0),box:new THREE.Box3()};
+function solidSkipRoots(){const s=new Set();for(const v of VEH)if(v.mesh)s.add(v.mesh);for(const F of FERRIES)if(F.mesh)s.add(F.mesh);for(const B of WAX)if(B.mesh)s.add(B.mesh);for(const A of ANIMALS)if(A.mesh)s.add(A.mesh);
+  if(typeof karl!=='undefined'&&karl)s.add(karl);if(CAT&&CAT.m)s.add(CAT.m);if(typeof SWANS!=='undefined')for(const w of SWANS)if(w.m)s.add(w.m);return s}
+function solidIndex(){const now=CLOCK.t;if(now-SOLID38.t<3&&SOLID38.n===scene.children.length)return;SOLID38.t=now;SOLID38.n=scene.children.length;const skip=solidSkipRoots();
+  const add=(o)=>{if(SOLID38.seen.has(o))return;SOLID38.seen.add(o);if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.isSprite||!o.visible)return;const g=o.geometry;if(!g||!g.attributes.position||g.attributes.position.count<6)return;
+    const ms=Array.isArray(o.material)?o.material:[o.material];if(ms.every(m=>!m||m.transparent||m.blending===THREE.AdditiveBlending||m.isShaderMaterial||m.isPointsMaterial||m.isLineBasicMaterial))return;
+    for(let q=o;q;q=q.parent)if(skip.has(q))return;o.updateMatrixWorld(true);const B=SOLID38.box.setFromObject(o);if(!isFinite(B.max.x))return;const w=B.max.x-B.min.x,dz=B.max.z-B.min.z;
+    if(w>420||dz>420||(w<1.2&&dz<1.2)||B.max.y-B.min.y>2000)return;const e={o,x0:B.min.x,x1:B.max.x,z0:B.min.z,z1:B.max.z,y0:B.min.y,y1:B.max.y};
+    for(let i=Math.floor(B.min.x/40);i<=Math.floor(B.max.x/40);i++)for(let j=Math.floor(B.min.z/40);j<=Math.floor(B.max.z/40);j++){const k=i*100003+j;let a=SOLID38.grid.get(k);if(!a)SOLID38.grid.set(k,a=[]);a.push(e)}};
+  for(const c of scene.children){if(skip.has(c))continue;c.traverse(add)}}
+// all upward-facing surface heights at x,y, highest first
+function solidHits(x,y){const ix=Math.round(x*2),iy=Math.round(y*2),key=ix*200003+iy;let r=SOLID38.cache.get(key);if(r)return r;
+  solidIndex();const L=SOLID38.grid.get(Math.floor(x/40)*100003+Math.floor(y/40));r=[];
+  if(L){const cx=ix/2,cy=iy/2;SOLID38.rc.set(SOLID38.o.set(cx,900,cy),SOLID38.d);SOLID38.rc.far=2000;
+    for(const e of L){if(cx<e.x0||cx>e.x1||cy<e.z0||cy>e.z1||!e.o.parent)continue;let vis=true;for(let q=e.o;q;q=q.parent)if(q.visible===false){vis=false;break}if(!vis)continue;
+      for(const h of SOLID38.rc.intersectObject(e.o,false)){r.push(h.point.y)}}}
+  r.sort((a,b)=>b-a);if(SOLID38.cache.size>40000)SOLID38.cache.clear();SOLID38.cache.set(key,r);return r}
+// the highest solid top you could be standing on at height curH (a little step allowed)
+function solidTopAt(x,y,curH,step){step=step==null?0.45:step;const r=solidHits(x,y);for(const h of r)if(h<=curH+step)return h;return null}
+{const _sa=surfAt;surfAt=function(x,y,curH){const h=_sa(x,y,curH);if(curH==null||curH<h+0.9||P.mode==='boat'&&!P.veh)return h;const q=solidTopAt(x,y,curH);return q!==null&&q>h?q:h}}
+// when a new building cell or chunk is added the cache may be stale near it
+{const _ub=updateBCells;updateBCells=function(){const n=_ub.apply(this,arguments);if(n!==updateBCells._n){updateBCells._n=n;if(SOLID38.n!==scene.children.length)SOLID38.cache.clear()}return n}}
+
+// ---- the eka is a rowing boat: no motor, two oars in oarlocks, the rower faces the stern; no water inside ----
+const EKA={ph:0,spec:{max:2.5,acc:0.75,brk:0.9,turn:0.9,r:1.2}};
+makeEka=function(){const L=4.1,B=1.45,D=0.62;const g=makeHollowHull(L,B,D,0x2a5a9a,0xf2f0ea,0.75);const wood=mat(0xb08a5a,{roughness:0.85}),white=mat(0xf2f0ea,{roughness:0.7});
+  for(const x of [-1.2,0.05,1.0])g.add(bx(0.24,0.04,1.3*(x>0.8?0.75:1),white,x,0.12,0));
+  // the hull opening at the gunwale writes depth only, so the sea is not drawn inside the boat
+  {const k=0.95,Lh=L/2*k,Bh=B/2*k,s=new THREE.Shape();s.moveTo(Lh,0);s.bezierCurveTo(Lh*0.7,Bh*0.75,Lh*0.15,Bh,0,Bh);s.lineTo(-Lh*0.92,Bh*0.92);s.quadraticCurveTo(-Lh,Bh*0.88,-Lh,Bh*0.6);s.lineTo(-Lh,-Bh*0.6);s.quadraticCurveTo(-Lh,-Bh*0.88,-Lh*0.92,-Bh*0.92);s.lineTo(0,-Bh);s.bezierCurveTo(Lh*0.15,-Bh,Lh*0.7,-Bh*0.75,Lh,0);
+    const mg=new THREE.ShapeGeometry(s,20);mg.rotateX(-Math.PI/2);const mk=new THREE.Mesh(mg,waterMaskMat());mk.position.y=D*0.55-0.04;mk.renderOrder=4.5;mk.castShadow=false;mk.userData.mask=true;g.add(mk)}
+  // oarlocks and oars: each oar turns about its lock, the blade dips on the pull
+  const oars=[];for(const sd of [1,-1]){const pv=new THREE.Group();pv.position.set(-0.32,D*0.55+0.04,sd*0.64);const tilt=new THREE.Group();pv.add(tilt);
+    const sh=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.026,2.45,8),wood);sh.rotation.x=Math.PI/2;sh.position.z=sd*0.55;tilt.add(sh);
+    const grip=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.22,8),mat(0x6a4a2a,{roughness:0.8}));grip.rotation.x=Math.PI/2;grip.position.z=-sd*0.58;tilt.add(grip);
+    const bl=bx(0.15,0.018,0.55,wood,0,0,sd*1.52);tilt.add(bl);
+    pv.add(bx(0.05,0.08,0.05,mat(0x3a3a3c,{roughness:0.5,metalness:0.6}),0,-0.03,0));pv.userData={sd,tilt};g.add(pv);oars.push(pv)}
+  eka38Oars({userData:{oars}},0,false);g.traverse(o=>{if(o.isMesh&&!o.userData.mask)o.castShadow=true});const root=new THREE.Group();g.position.y=-0.17;root.add(g);root.userData.oars=oars;return root};
+function eka38Oars(g,ph,rowing){const s=Math.cos(ph),dip=Math.sin(ph);for(const o of g.userData.oars||[]){const sd=o.userData.sd;o.rotation.y=rowing?sd*0.5*s:sd*0.15;
+  o.userData.tilt.rotation.x=sd*(rowing?0.34+0.1*Math.max(0,dip)-0.08*Math.max(0,-dip):0.2)}}
+{const _vm=vehMesh;vehMesh=function(v){if(v&&v.model==='Eka'){v.spec=EKA.spec;v.wb=2.0;v.fuel=v.max=10}return _vm.apply(this,arguments)}}
+function ekaRowing(){return P.mode==='boat'&&P.veh&&P.veh.model==='Eka'}
+{const _s=step;step=function(dt){_s(dt);if(!ekaRowing())return;const v=P.veh;v.fuel=v.max;const pull=keys.up||keys.down||((keys.left||keys.right)&&Math.abs(P.spd)<1.2);if(pull)EKA.ph+=dt*(keys.down&&!keys.up?-4.2:4.2);else{const k=EKA.ph%TAU;EKA.ph+=Math.sin(k)*-dt*0}
+  if(v.mesh)eka38Oars(v.mesh,EKA.ph,pull||Math.abs(P.spd)>0.4);
+  // a soft splash at each catch
+  const c=Math.floor(EKA.ph/TAU);if(pull&&c!==EKA.c){EKA.c=c;if(AC&&noiseBuf){const t=AC.currentTime;const s2=AC.createBufferSource();s2.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=900;const g2=AC.createGain();g2.gain.setValueAtTime(0.06,t);g2.gain.exponentialRampToValueAtTime(0.001,t+0.4);s2.connect(f);f.connect(g2);g2.connect(master);s2.start(t,Math.random());s2.stop(t+0.45)}}}}
+{const _k=updateKarl;updateKarl=function(dt){_k(dt);if(!ekaRowing()||!karl)return;const u=karl.userData,A=u.arms,L=u.legs;const s=Math.cos(EKA.ph);const rowing=Math.abs(P.spd)>0.4||keys.up||keys.down;const k=rowing?s:0.4;
+  karl.rotation.y=-P.a+Math.PI;karl.position.set(P.x+Math.cos(P.a)*0.12,P.h+EKA.y0,P.y+Math.sin(P.a)*0.12);
+  for(let i=0;i<2;i++){A[i].sh.rotation.set((i?1:-1)*0.12,0,0.62+0.4*k);A[i].el.rotation.z=0.7+0.8*(1-k)/2;L[i].hip.rotation.z=1.25;L[i].knee.rotation.z=-1.0-0.3*(1-k)/2;L[i].hip.rotation.x=(i?-1:1)*0.18}
+  u.torso.rotation.z=0.28*k;u.head.rotation.z=-0.2*k;applyArchie(karl)}}
+EKA.y0=-0.42;
+// a vehicle left in mid-air keeps falling until it hits the ground
+{const _p=placeVeh;placeVeh=function(v){_p(v);if(v.fallH!=null&&v.mesh)v.mesh.position.y=v.fallH}}
+{const _u=updateLife;updateLife=function(dt){_u(dt);for(const v of VEH){if(v.fallH==null)continue;v.fallVy-=9.8*dt;v.fallH+=v.fallVy*dt;const g=surfAt(v.x,v.y,v.fallH);
+    if(v.fallH<=g){const hit=-v.fallVy;v.fallH=null;v.fallVy=0;v.h=g;if(hit>3){metalCrunch(Math.min(20,hit*1.5));if(Math.hypot(v.x-P.x,v.y-P.y)<40)shake=Math.max(shake,Math.min(0.8,hit/20));v.dmg=(v.dmg||0)+Math.max(0,hit*1.5-6)**2*0.6}}
+    if(v.mesh)placeVeh(v)}}}
+// a kickflip is a real jump now: no steering in the air, ←→ spins the board and a landing off the line throws you
+{const _kf=kickflip;kickflip=function(){const t0=FLIP.t;_kf();if(FLIP.t===0&&t0<0&&P.mode==='skate'&&P.veh){VP29.air=true;VP29.airT=0;TRK.inAir=false}}}
+// ---- the old Söderhamnen quay: fill the dip behind its cap so the stone deck meets the shore with no ditch ----
+function quayFill38(){const old=QSEG.filter(s=>s.top===1.45&&s.w===1.5&&s.o===-0.9);if(!old.length)return null;
+  for(const s of old){const mx=(s.ax+s.bx)/2,my=(s.ay+s.by)/2;let W=1.5;for(let d=1.5;d<=10;d+=0.5){W=d;if(groundAt(mx+s.nx*d,my+s.ny*d)>=1.36)break}s._W=W+0.3;s._mx=mx;s._my=my}
+  for(let it=0;it<2;it++)for(const s of old){let sum=0,n=0;for(const q of old)if(Math.abs(q._mx-s._mx)<4.5&&Math.abs(q._my-s._my)<4.5){sum+=q._W;n++}s._W2=sum/n}
+  const pos=[],uv=[];const tri=(p,q,r)=>{for(const v of [p,q,r]){pos.push(v[0],v[1],v[2]);uv.push(v[0]/2.2,v[2]/2.2)}};
+  for(const s of old){const W=Math.max(s._W2||s._W,1.5);if(W<=1.7)continue;const T=1.446;const a0=[s.ax+s.nx*1.4,T,s.ay+s.ny*1.4],b0=[s.bx+s.nx*1.4,T,s.by+s.ny*1.4],a1=[s.ax+s.nx*W,T,s.ay+s.ny*W],b1=[s.bx+s.nx*W,T,s.by+s.ny*W];
+    tri(a0,b0,b1);tri(a0,b1,a1);const ga=[a1[0],Math.min(T-0.02,groundAt(a1[0],a1[2])-0.35),a1[2]],gb=[b1[0],Math.min(T-0.02,groundAt(b1[0],b1[2])-0.35),b1[2]];tri(a1,b1,gb);tri(a1,gb,ga);s.w=W}
+  quayIndex();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+  const m=new THREE.MeshStandardMaterial({map:graniteTex(),color:0xc9c5bd,roughness:0.95,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});const mesh=new THREE.Mesh(g,m);mesh.receiveShadow=true;return mesh}
+{const _mq=makeQuay;makeQuay=function(){const g=_mq();try{const f=quayFill38();if(f)g.add(f)}catch(e){console.error('quay38',e)}return g}}
+// what he wears and holds is placed again after every late change to his body (tumbling, climbing, rowing, air tricks), so it stays on him
+{const _k=updateKarl;updateKarl=function(dt){_k(dt);if(!karl||typeof itemAttach!=='function')return;if(S.flung>0||CLB.t>=0||TRK.on||ekaRowing()||S.flungRot){karl.updateMatrixWorld(true);try{itemAttach()}catch(e){}}}}

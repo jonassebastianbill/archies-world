@@ -19,7 +19,7 @@ const VOX_BEER=/^(beer|lattol|galopp)$/,VOX_POUR=/^(vodka|cock_)/,VOX_BIG=/^(hot
   else if(VOX_POUR.test(k))vox('pouring_drink');else if(k==='cig')vox('smoking_lighting_cigarette')}}
 // every sip, bite and drag gets its sound; cigarettes sometimes end in a cough, food sometimes in a fart
 {const _u=updateConsume;updateConsume=function(dt){const k=HELD.kind,l0=HELD.left;_u(dt);if(!k||HELD.kind!==k||!(HELD.left<l0))return;const I=ITEMS[k];
-  if(I.drink){const k2=Math.random()<0.5?'drink_taking_a_sip_01':'drink_taking_a_sip_02';if(vox(k2,{delay:0.45})&&k2==='drink_taking_a_sip_01'){const h=Math.max(0,0.45+voxLen(k2)-0.85);HELD.hold=h;HELD.act+=h}}
+  if(I.drink){const k2=VOX_BEER.test(k)||Math.random()<0.5?'drink_taking_a_sip_02':'drink_taking_a_sip_01';if(vox(k2,{delay:0.45})&&k2==='drink_taking_a_sip_01'){const h=Math.max(0,0.45+voxLen(k2)-0.85);HELD.hold=h;HELD.act+=h}}
   else if(I.eat){vox(VOX_BIG.test(k)?'eating_01_large_portion':'eating_02_small_portion',{delay:0.35});if(HELD.left<=0&&Math.random()<0.5)VOX.fartAt=CLOCK.t+25+Math.random()*50}
   else if(I.smoke){vox('smoking_taking_a_drag',{delay:0.15});if(Math.random()<0.3)VOX.coughAt=CLOCK.t+9+Math.random()*3}}}
 {const _t=takeSnus;takeSnus=function(first){const n=S.snus;_t(first);if(S.snus<n)vox('opening_and_closing_snus_box',{over:true})}}
