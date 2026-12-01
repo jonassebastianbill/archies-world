@@ -116,7 +116,7 @@ function itemPose(k,dt){if(k&&P.mode==='foot'&&FISH.on){fishPose(k);return}if(!k
     armTrack(k,0,[[0,null],[0.2,'t'],[0.82,'t'],[1,null]],SNUSP,t);armTrack(k,1,[[0,null],[0.22,null],[0.36,'p'],[0.46,'p'],[0.62,'m'],[0.8,'m'],[1,null]],SNUSP,t);if(!HELD.kind)return}
   if(!HELD.kind)return;const A=k.userData.arms[1];const I=ITEMS[HELD.kind];const AP=ARMP[HELD.kind];
   const sw=A.sh.rotation.z;
-  if(HELD.act>0){HELD.act=Math.max(0,HELD.act-dt);const t=1-HELD.act/(HELD.actKind==='throw'?0.45:1.6);
+  if(HELD.act>0){HELD.act=Math.max(0,HELD.act-dt);const t=HELD.actKind==='throw'?1-HELD.act/0.45:useT();
     if(HELD.actKind==='throw'){const s=t<0.45?-0.9*t/0.45:-0.9+3.4*(t-0.45)/0.55;A.sh.rotation.z=s;A.el.rotation.z=t<0.45?1.6:1.6-1.4*(t-0.45)/0.55;A.sh.rotation.x=0.15}
     else if(AP){armTrack(k,1,ARMK[I.smoke?'smoke':I.eat?'eat':'drink'],AP,t)}
     else{const e=Math.sin(Math.min(1,t)*Math.PI);A.sh.rotation.z=0.35+0.75*e;A.el.rotation.z=1.25+0.95*e;A.sh.rotation.x=0.25*e}return}
@@ -143,7 +143,7 @@ function itemAttach(){const onFoot=P.mode==='foot'&&karl&&karl.visible&&!S.sauna
   else if(m){m.visible=onFoot;if(onFoot){handWorld(_iv);const a=P.a;const cx=Math.cos(a),cz=Math.sin(a);
     // a little in front of the palm
     m.position.set(_iv.x+cx*0.03-cz*0.01,_iv.y-0.05,_iv.z+cz*0.03+cx*0.01);
-    let tilt=0;if(HELD.act>0&&HELD.actKind==='use'){const t=1-HELD.act/1.6;tilt=Math.sin(Math.min(1,t)*Math.PI)*1.5}
+    let tilt=0;if(HELD.act>0&&HELD.actKind==='use'){const t=useT();tilt=Math.sin(Math.min(1,t)*Math.PI)*1.5}
     _ie.set(0,-a,(HELD.kind==='pistol'||HELD.kind==='torch'||HELD.kind==='chart'?0:tilt));m.quaternion.setFromEuler(_ie);
     if(HELD.kind==='pistol'&&keys.use)m.position.y+=0.02;
     if(m.userData.lens)m.userData.lens.material.emissiveIntensity=S.torch?2:0}}
@@ -164,7 +164,7 @@ function itemUse(){if(!HELD.kind&&P.mode==='foot'&&!menuOpen){if(HELD.snusT>0)re
   if(k==='rifle'){fireRifle();return}
   if(k==='torch'){S.torch=!S.torch;blip(S.torch?990:660,0.04);return}
   if(k==='pistol')return;// squirting is continuous while F is held
-  if(k==='magazine'){if(HELD.act>0)return;HELD.act=1.6;HELD.actKind='use';const L=[['Du bläddrar. Sjömän i randiga tröjor, en novell om en ensam fyrvaktare och kontaktannonser från Murmansk.','You leaf through it. Sailors in striped shirts, a short story about a lonely lighthouse keeper and personal ads from Murmansk.'],['Någon har strukit under en kontaktannons med blyerts: "Ensam matros söker vän för långa promenader i Kronstadt."','Someone has underlined an ad in pencil: "Lonely sailor seeks friend for long walks in Kronstadt."'],['Mittuppslaget är en ubåtskapten i full uniform. Någon har ritat ett hjärta bredvid.','The centrefold is a submarine captain in full uniform. Someone has drawn a heart next to him.']];const l=L[(HELD.readN=(HELD.readN||0)+1)%L.length];toast(tr('Matros nr 3, 1993','Matros no. 3, 1993'),tr(l[0],l[1]),'#f07ab0');return}
+  if(k==='magazine'){if(HELD.act>0)return;HELD.act=1.6;HELD.hold=0;HELD.actKind='use';const L=[['Du bläddrar. Sjömän i randiga tröjor, en novell om en ensam fyrvaktare och kontaktannonser från Murmansk.','You leaf through it. Sailors in striped shirts, a short story about a lonely lighthouse keeper and personal ads from Murmansk.'],['Någon har strukit under en kontaktannons med blyerts: "Ensam matros söker vän för långa promenader i Kronstadt."','Someone has underlined an ad in pencil: "Lonely sailor seeks friend for long walks in Kronstadt."'],['Mittuppslaget är en ubåtskapten i full uniform. Någon har ritat ett hjärta bredvid.','The centrefold is a submarine captain in full uniform. Someone has drawn a heart next to him.']];const l=L[(HELD.readN=(HELD.readN||0)+1)%L.length];toast(tr('Matros nr 3, 1993','Matros no. 3, 1993'),tr(l[0],l[1]),'#f07ab0');return}
   if(HELD.act>0)return;HELD.act=0.45;HELD.actKind='throw';HELD.pend=0.19}
 function throwHeld(){if(!HELD.mesh||!HELD.kind)return;const k=HELD.kind,m=HELD.mesh;const a=P.a;const sp=8.5+Math.max(0,P.spd)*0.6;
   HELD.thrown.push({m,k,f:HELD.fish,vx:Math.cos(a)*sp,vy:4.6,vz:Math.sin(a)*sp,spin:6+Math.random()*6,life:60,landed:false,full:HELD.left>0});
@@ -206,7 +206,7 @@ function updateDrops(dt){for(let i=HELD.drops.length-1;i>=0;i--){const d=HELD.dr
 const SIP_L={cock_blue:['Söt och blå som en glasspinne. Smakar mest Sockerdricka.','Sweet and blue like an ice lolly. Tastes mostly of lemonade.'],cock_sunrise:['Apelsin, grenadin och tequila. Det känns som Ibiza fast det är Vaxholm.','Orange, grenadine and tequila. It feels like Ibiza even though it is Vaxholm.'],cock_pina:['Kokos och ananas. Paraplyet kittlar dig i näsan.','Coconut and pineapple. The umbrella tickles your nose.'],cock_gt:['Bitter och kall. Limen gör det.','Bitter and cold. The lime does it.'],vodka:['Det bränner hela vägen ner. Någon har skrivit "За Родину" på etiketten med kulspetspenna.','It burns all the way down. Someone has written "За Родину" on the label in biro.'],coffee:['Starkt och lite bränt. Precis som på jobbet.','Strong and a bit burnt. Just like at work.'],mug:['Grädden fastnar i mustaschen du inte har.','The cream sticks to the moustache you do not have.'],lattol:['Två komma åtta procent. Smakar som en tisdag.','Two point eight per cent. Tastes like a Tuesday.'],beer:['Ljummen. Men den är gratis, nästan.','Lukewarm. But it is almost free.'],milk:['Pucko. Smaken av varje skolutflykt.','Chocolate milk. The taste of every school trip.'],
   cig:['Prince. Det river i halsen och smakar 1994.','Prince. It scratches your throat and tastes of 1994.'],icecream:['Det droppar på morgonrocken.','It drips onto the dressing gown.'],bun:['Kardemumma. Mormor hade godkänt.','Cardamom. Grandma would approve.'],hotdog:['Senapen hamnar på kinden.','The mustard ends up on your cheek.'],sandwich:['Dillen fastnar mellan tänderna.','The dill gets stuck between your teeth.'],truffles:['En till. Bara en till.','One more. Just one more.']};
 function updateConsume(dt){const k=HELD.kind;if(!k||P.mode!=='foot')return;const I=ITEMS[k];if(!(I.drink||I.eat||I.smoke)||HELD.left<=0)return;if(HELD.act>0)return;HELD.sipT-=dt;if(HELD.sipT>0)return;
-  HELD.sipT=6+Math.random()*4;HELD.act=1.6;HELD.actKind='use';HELD.left--;if(I.alc)drinkAlc(I.alc);if(I.smoke){setTimeout(()=>{if(HELD.kind===k)exhale()},1300)}
+  HELD.sipT=6+Math.random()*4;HELD.act=1.6;HELD.hold=0;HELD.actKind='use';HELD.left--;if(I.alc)drinkAlc(I.alc);if(I.smoke){setTimeout(()=>{if(HELD.kind===k)exhale()},1300)}
   if(!I.smoke&&typeof VOX==='undefined')setTimeout(()=>{if(AC){const t=AC.currentTime;const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(I.drink?220:160,t);o.frequency.exponentialRampToValueAtTime(I.drink?140:90,t+0.12);g.gain.setValueAtTime(0.05,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.15);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.16)}},650);
   if(HELD.left===I.drink-1||HELD.left===I.eat-1){const l=SIP_L[k];if(l&&Math.random()<0.7)toast(tr(ITEMS[k].sv[0].toUpperCase()+ITEMS[k].sv.slice(1),ITEMS[k].en[0].toUpperCase()+ITEMS[k].en.slice(1)),tr(l[0],l[1]))}
   if(I.eat&&HELD.mesh){const s=0.35+0.65*HELD.left/I.eat;HELD.mesh.scale.setScalar(s)}
@@ -238,6 +238,8 @@ function makeFishMesh(f){const sp=FISH_SP.find(s=>s.id===f.sp)||FISH_SP[0];const
     const e=new THREE.Mesh(new THREE.SphereGeometry(Math.max(0.004,D*0.08),8,6),mat(0x101010,{roughness:0.2}));e.position.set(L*0.32,D*0.1,z*W*0.3);g.add(e)}
   if(sp.bars){const dk=mat(0x2a3020,{roughness:0.5});for(let i=0;i<5;i++){const x=L*(-0.2+i*0.095);const e=Math.sqrt(Math.max(0.05,1-(x/(L*0.41))**2));const o=new THREE.Mesh(new THREE.BoxGeometry(L*0.035,D*0.6*e,W*1.03*e),dk);o.position.set(x,D*0.12,0);g.add(o)}}
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+// how far through a sip or bite (0..1, the mouth at 0.5); HELD.hold keeps it at the mouth longer
+function useT(){const h=HELD.hold||0,e=1.6+h-HELD.act;return e<0.8?e/1.6:e<0.8+h?0.5:(e-h)/1.6}
 function giveFish(f){const h=HELD.hint;HELD.hint=true;HELD.fish=f;give('fish');HELD.hint=h}
 function makeRod(){const g=new THREE.Group();const blank=mat(0x23252b,{roughness:0.35,metalness:0.25}),cork=mat(0xb8905a,{roughness:0.9});
   const r=new THREE.Mesh(new THREE.CylinderGeometry(0.0035,0.011,2.5,6),blank);r.position.y=1.15;g.add(r);

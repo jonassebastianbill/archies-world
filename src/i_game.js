@@ -114,7 +114,7 @@ canvas.addEventListener('pointerup',()=>{CAM.drag=null;CAM.idle=0});canvas.addEv
 canvas.addEventListener('wheel',e=>{if(!S.playing)return;e.preventDefault();CAM.zoom=clamp(CAM.zoom*(e.deltaY>0?1.12:1/1.12),0.35,4)},{passive:false});
 
 // ================= simulation =================
-function blockedAt(x,y,r,mode){if(!inReg(x,y,40))return 'edge';{const b=buildingAt(x,y,r);if(b&&!(mode!=='foot'&&P.h>=bldTop(b)-0.25))return 'bld'}for(const v of vNear(x,y,4)){const rr=(v.big?2.6:v.type==='car'?1.3:v.type==='boat'?1.6:0.35)+r*0.6;const dn=Math.hypot(v.x-x,v.y-y);if(dn<rr&&(mode!=='boat'||v.type==='boat')&&!(v!==P.veh&&Math.hypot(v.x-P.x,v.y-P.y)<dn))return 'veh'}return null}
+function blockedAt(x,y,r,mode){if(!inReg(x,y,40))return 'edge';{const b=buildingAt(x,y,r);if(b&&!(P.h>=(typeof roofAt==='function'?roofAt(b,x,y):bldTop(b))-(mode==='foot'?0.45:0.25)))return 'bld'}for(const v of vNear(x,y,4)){const rr=(v.big?2.6:v.type==='car'?1.3:v.type==='boat'?1.6:0.35)+r*0.6;const dn=Math.hypot(v.x-x,v.y-y);if(dn<rr&&(mode!=='boat'||v.type==='boat')&&!(v!==P.veh&&Math.hypot(v.x-P.x,v.y-P.y)<dn))return 'veh'}return null}
 function driveZone(x,y,h){if(ferryDeckAt(x,y))return 'road';const b=onBridge(x,y,h);if(b)return 'road';const nr=nearRoad(x,y,6,rd=>!rd.tunnel);if(nr&&nr.d<=1.6)return 'road';if(covAt(x,y)===C_PAVED)return 'road';if(onPier(x,y))return 'road';return 'off'}
 let edgeWarn=0;
 function update(dt){CLOCK.t+=dt;const ff=(keys.ff&&(S.ride||nearFerry()))?4:1;S.ff=ff>1;
@@ -163,7 +163,7 @@ function canMove(x,y,r,m,d){const b=blockedAt(x,y,r,m);if(b)return b;
   if(m==='foot'||m==='swim'){if(s>P.h+1.25&&!(m==='swim'&&s<1.6))return 'step';return null}
   if(s<-0.35&&!onBridge(x,y,P.h)&&!ferryDeckAt(x,y))return 'water';if(s>P.h+0.9)return 'step';
   if(m==='car'){const z=driveZone(x,y,P.h);P.offroad=z==='off';if(z==='off'){const cap=(P.veh&&P.veh.big?SPEC.bus.max:SPEC.car.max)*0.88;if(Math.abs(P.spd)>cap)P.spd*=0.995}}
-  if(m==='car'){const ca=Math.cos(P.a),sa=Math.sin(P.a);const sg=Math.sign(d)||1;const bb=buildingAt(x+ca*(P.veh&&P.veh.big?5.8:2.1)*sg,y+sa*(P.veh&&P.veh.big?5.8:2.1)*sg,0.5);if(bb&&P.h<bldTop(bb)-0.25)return 'bld'}
+  if(m==='car'){const ca=Math.cos(P.a),sa=Math.sin(P.a);const sg=Math.sign(d)||1;const bb=buildingAt(x+ca*(P.veh&&P.veh.big?5.8:2.1)*sg,y+sa*(P.veh&&P.veh.big?5.8:2.1)*sg,0.5);if(bb&&P.h<(typeof roofAt==='function'?roofAt(bb,x,y):bldTop(bb))-0.25)return 'bld'}
   if(m==='skate'){const nr=nearRoad(x,y,2,null);if(!nr||nr.d>0.3||!nr.rd.paved){const lim=SPEC[m].max*SPEC[m].off;if(Math.abs(P.spd)>lim)P.spd*=0.985}}
   return null}
 function settle(m,moved){if(m==='boat'){P.h=0.05;return}const g=surfAt(P.x,P.y,P.h);

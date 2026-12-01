@@ -193,12 +193,15 @@ makeFerryMesh=function(name){const g=new THREE.Group(),st=new THREE.Group();g.ad
 makeBusMesh=function(){const g=new THREE.Group(),st=new THREE.Group();g.add(st);
   const red=vmat('busRed',()=>{const m=new THREE.MeshStandardMaterial({color:0xb8261e,roughness:0.38,metalness:0.15});m.userData.envK=1;return m}),blk=VM.blackP(),roof=vmat('busRoof',()=>new THREE.MeshStandardMaterial({color:0xdcdad2,roughness:0.6}));
   const glass=vmat('busGlass',()=>{const m=new THREE.MeshStandardMaterial({color:0x1c2428,roughness:0.05,metalness:0.6});m.userData.envK=1.6;return m});
-  hollowCab(st,{x0:-5.9,x1:5.9,y0:0.4,y1:2.84,z:1.25,w0:1.59,w1:2.57,m:red,pillar:blk,side:[[-5.5,4.2,7],[-5.5,5.6,8]],front:0,back:0,roof:false});st.add(rbox(11.4,0.14,2.36,0.06,roof,0,2.86,0));st.add(rbox(11.84,0.34,2.54,0.06,blk,0,0.55,0));busInterior(st);
+  hollowCab(st,{x0:-5.9,x1:5.9,y0:0.4,y1:2.84,z:1.25,w0:1.59,w1:2.57,m:red,pillar:blk,side:[[-5.5,4.2,7],[-5.5,5.6,8]],front:-1,back:-1,roof:false,doors:[[4.95,1.2,2.62],[0.4,1.2,2.62]]});st.add(rbox(11.4,0.14,2.36,0.06,roof,0,2.86,0));st.add(rbox(11.84,0.34,2.54,0.06,blk,0,0.55,0));busInterior(st);
   for(const [cx,cz] of [[5.86,1.21],[5.86,-1.21],[-5.86,1.21],[-5.86,-1.21]])st.add(vcyl(0.06,0.06,2.44,red,10).translateX(cx).translateY(1.62).translateZ(cz));
   for(const x of [2.2,-2.6])st.add(rbox(0.9,0.12,0.8,0.04,roof,x,2.96,0));
   // side window band with pillars, the doors on the kerb side, windscreen and rear window
   
-  {const dm=winMat('busDoor',2,'#1a1a1c',['#1c262c','#34424a'],{gap:4,top:3,bot:3,r:2});for(const x of [4.95,0.4]){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.15,2.15),dm);p.position.set(x,1.55,1.263);st.add(p)}}
+  // glazed folding doors: black rubber frames round tall panes, so you see the steps and the aisle through them
+  {const g3=cabGlass();for(const x of [4.95,0.4])for(const lf of [-1,1]){const cx=x+lf*0.3,zz=1.24;for(const [w,h,px,py] of [[0.6,0.07,cx,2.585],[0.6,0.09,cx,0.52],[0.07,2.13,cx-0.265,1.55],[0.07,2.13,cx+0.265,1.55],[0.6,0.06,cx,1.5]])st.add(rbox(w,h,0.05,0.01,blk,px,py,zz));
+    st.add(vplane(0.48,0.98,g3,cx,2.03,zz+0.005,0));st.add(vplane(0.48,0.9,g3,cx,0.99,zz+0.005,0))}
+   const stepM=vmat('busStep',()=>new THREE.MeshStandardMaterial({color:0x3a3936,roughness:0.9}));for(const x of [4.95,0.4]){st.add(rbox(1.15,0.06,0.5,0.01,stepM,x,0.5,0.98));st.add(rbox(1.15,0.06,0.3,0.01,stepM,x,0.68,0.75))}}
   {const g2=cabGlass();st.add(rbox(0.06,0.98,2.5,0.02,red,5.88,0.89,0));st.add(rbox(0.06,0.24,2.5,0.02,red,5.88,2.73,0));const ws=vplane(2.36,1.23,g2,5.9,2.0,0,Math.PI/2);st.add(ws);
    st.add(rbox(0.06,1.3,2.5,0.02,red,-5.88,1.05,0));st.add(rbox(0.06,0.24,2.5,0.02,red,-5.88,2.73,0));st.add(vplane(2.1,0.9,g2,-5.9,2.15,0,-Math.PI/2));for(const z of [-1.15,1.15])st.add(rbox(0.06,0.9,0.2,0.02,red,-5.88,2.15,z))}
   {const c=vtex('busDest',256,48,(x,w,h)=>{x.fillStyle='#111';x.fillRect(0,0,w,h);x.fillStyle='#ffb400';x.font='bold 34px monospace';x.fillText('670 VAXHOLM',12,36)});const sm=new THREE.Mesh(new THREE.PlaneGeometry(2.0,0.34),new THREE.MeshBasicMaterial({map:c}));sm.position.set(5.94,2.72,0);sm.rotation.y=Math.PI/2;st.add(sm)}

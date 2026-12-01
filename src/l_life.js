@@ -538,7 +538,7 @@ function initEggs(){
   u.visible=false;scene.add(u);EGG.ufo={m:u,x:2350,y:420}}
 function eggMenu(p){if(p.kind!=='booth')return false;const L=[['Hallå? ... Det är din fru. Jag glömde stänga av spisen. Kan du kolla? ... Klick.','Hello? ... It is your wife. I forgot to turn off the stove. Can you check? ... Click.'],
   ['Grattis! Du har vunnit en weekendresa till Vaxholm. Du är redan här. Tack för samtalet.','Congratulations! You have won a weekend trip to Vaxholm. You are already here. Thank you for calling.'],
-  ['Det här är Fröken Ur. Klockan är... ingen vet längre. Pip.','This is the speaking clock. The time is... nobody knows any more. Beep.'],
+  ['Det här är Fröken Ur. Vid nästa ton är klockan... tidernas ände. Apokalypsen har redan varit. Pip, pip, pip.','This is Fröken Ur, the speaking clock. At the third stroke it will be... the end of times. The apocalypse has already happened. Beep, beep, beep.'],
   ['Hej, är det Pizzeria Kastellet? En Vesuvio och en Hawaii. ... Va? Fel nummer?','Hi, is this Pizzeria Kastellet? One ham pizza and one Hawaiian. ... What? Wrong number?'],
   ['En röst viskar: "Du försov dig, Lasse. Upptäck allt, så ses vi." Sedan bara brus.','A voice whispers: "You overslept, Lasse. Discover everything, and we will meet." Then only static.']];
   const l=EGG.ringing?pick(L,Math.random):['Kopplingstonen surrar. Du har inga 50-öringar.','The dial tone hums. You have no coins.'];EGG.ringing=false;EGG.ringT=40+Math.random()*60;
