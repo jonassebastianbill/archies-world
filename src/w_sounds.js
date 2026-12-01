@@ -13,7 +13,7 @@ const voxLen=k=>{const b=VOX.buf[k];return b&&b.duration?b.duration:2};
 {const _i=initAudio;initAudio=function(){_i();voxPreload()}}
 
 // getting something: a can is opened (and praised), a drink is poured, a cigarette lit
-const VOX_BEER=/^(beer|lattol|galopp)$/,VOX_POUR=/^(vodka|cock_)/,VOX_BIG=/^(hotdog|sandwich|pizza|meat|truffles)$/;
+const VOX_BEER=/^(beer|lattol|galopp)$/,VOX_POUR=/^(vodka|cock_)/,VOX_BIG=/^(hotdog|sandwich|pizza|meat|truffles|toast)$/;
 {const _g=give;give=function(k){_g(k);if(!AC)return;
   if(VOX_BEER.test(k)){const praise=vox('beer_nice',{cd:'beer',cdT:300});vox('opening_beer_can',{delay:praise?voxLen('beer_nice')+0.1:0,over:praise})}
   else if(VOX_POUR.test(k))vox('pouring_drink');else if(k==='cig')vox('smoking_lighting_cigarette')}}

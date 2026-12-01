@@ -120,7 +120,7 @@ let edgeWarn=0;
 function update(dt){CLOCK.t+=dt;const ff=(keys.ff&&(S.ride||nearFerry()))?4:1;S.ff=ff>1;
   for(let it=0;it<ff;it++)step(dt);
   S.time+=dt*ff/6;if(S.time>=1440){S.time-=1440;S.day++}}
-function jump(){const g=surfAt(P.x,P.y,P.h);if(P.h>g+0.12)return;P.vy=4.6;P.h=g+0.1;P.air=true;if(AC){const t=AC.currentTime;const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=600;const g2=AC.createGain();g2.gain.setValueAtTime(0.06,t);g2.gain.exponentialRampToValueAtTime(0.0001,t+0.12);s.connect(f);f.connect(g2);g2.connect(master);s.start(t);s.stop(t+0.15)}}
+function jump(){const g=surfAt(P.x,P.y,P.h);if(P.h>g+(P.vy>-3&&P.vy<=0.5?0.35:0.12))return;P.vy=4.6;P.h=g+0.1;P.air=true;if(AC){const t=AC.currentTime;const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=600;const g2=AC.createGain();g2.gain.setValueAtTime(0.06,t);g2.gain.exponentialRampToValueAtTime(0.0001,t+0.12);s.connect(f);f.connect(g2);g2.connect(master);s.start(t);s.stop(t+0.15)}}
 let FLIP={t:-1,n:0};
 function kickflip(){if(FLIP.t>=0)return;const g=surfAt(P.x,P.y,P.h);if(P.h>g+0.12)return;P.vy=4.2;P.h=g+0.1;FLIP.t=0;FLIP.n++;
   if(AC){const t=AC.currentTime;for(const [dl,fq,gn] of [[0,1800,0.09],[0.52,900,0.12]]){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=fq;const g2=AC.createGain();g2.gain.setValueAtTime(gn,t+dl);g2.gain.exponentialRampToValueAtTime(0.0001,t+dl+0.09);s.connect(f);f.connect(g2);g2.connect(master);s.start(t+dl);s.stop(t+dl+0.12)}}
@@ -168,7 +168,7 @@ function canMove(x,y,r,m,d){const b=blockedAt(x,y,r,m);if(b)return b;
   return null}
 function settle(m,moved){if(m==='boat'){P.h=0.05;return}const g=surfAt(P.x,P.y,P.h);
   if(m==='foot'||m==='swim'){const wet=g<-0.95;if(wet){if(P.mode!=='swim'){P.mode='swim';setRadioText()}P.h=lerp(P.h,0,0.3);P.vy=0;return}if(P.mode==='swim'&&!wet){P.mode='foot';setRadioText()}}
-  if(P.h>g+0.08){P.vy-=9.8*1/60;P.h+=P.vy*1/60;if(P.h<=g){P.h=g;if(P.vy<-6)crash();P.vy=0}}else{P.h=g;P.vy=0}}
+  if(P.h>g+0.08||P.vy>0){P.vy-=9.8*1/60;P.h+=P.vy*1/60;if(P.h<=g){P.h=g;if(P.vy<-6)crash();P.vy=0}}else{P.h=g;P.vy=0}}
 function crash(){shake=0.5;if(AC){const t=AC.currentTime;const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const g=AC.createGain();g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.5);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+0.6)}}
 let shake=0,canDirty=true;
 

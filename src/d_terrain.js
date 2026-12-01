@@ -6,6 +6,7 @@ const PAL={
   scrub:[[78,92,46],[104,98,62]],paved:[[78,78,78],[104,102,98]],rock:[[116,113,108],[138,133,126],[86,84,80]],sea:[[124,116,94],[64,70,56]]};
 function mix3(o,a,b,t){o[0]=a[0]+(b[0]-a[0])*t;o[1]=a[1]+(b[1]-a[1])*t;o[2]=a[2]+(b[2]-a[2])*t;return o}
 const _pc=[0,0,0],_pc2=[0,0,0];
+let GCR=0;// the rock share of the last ground colour (v40 ground materials)
 function groundColor(x,y,c,h,slope){const n1=nt(x*0.7,y*0.7),n2=nt(x*0.07+31,y*0.07+17),n3=nt(x*0.23+70,y*0.23+9);const o=_pc;
   if(c===C_WATER){mix3(o,PAL.sea[0],PAL.sea[1],sstep(-0.6,-2.5,h));const k=0.8+n1*0.3;o[0]*=k;o[1]*=k;o[2]*=k;return o}
   let rock=0;
@@ -14,7 +15,7 @@ function groundColor(x,y,c,h,slope){const n1=nt(x*0.7,y*0.7),n2=nt(x*0.07+31,y*0
     case C_NAT:mix3(o,PAL.nat[0],PAL.nat[1],sstep(0.35,0.7,n3));if(n1<0.3)mix3(o,o,PAL.nat[2],0.6);rock=sstep(0.6,0.74,n2);break;
     case C_GRASS:mix3(o,PAL.grass[0],PAL.grass[1],n1);break;
     case C_RES:mix3(o,PAL.res[0],PAL.res[1],n1);if(n3>0.72)mix3(o,o,PAL.res[2],0.7);rock=sstep(0.78,0.86,n2)*0.8;break;
-    case C_ROCK:mix3(o,PAL.rock[0],PAL.rock[1],sstep(0.5,0.8,n1));if(n3<0.3)mix3(o,o,PAL.rock[2],0.6);break;
+    case C_ROCK:mix3(o,PAL.rock[0],PAL.rock[1],sstep(0.5,0.8,n1));if(n3<0.3)mix3(o,o,PAL.rock[2],0.6);rock=1-0.45*sstep(0.6,0.78,n3);break;
     case C_FARM:mix3(o,PAL.farm[0],PAL.farm[1],0.5+0.5*Math.sin(x*1.6+n2*6));break;
     case C_WET:mix3(o,PAL.wet[0],PAL.wet[1],sstep(0.6,0.75,n1));break;
     case C_SAND:o[0]=PAL.sand[0][0];o[1]=PAL.sand[0][1];o[2]=PAL.sand[0][2];break;
@@ -32,7 +33,7 @@ function groundColor(x,y,c,h,slope){const n1=nt(x*0.7,y*0.7),n2=nt(x*0.07+31,y*0
       const n4=nt(x*1.7+5,y*1.7+9);if(n4>0.72)mix3(_pc2,_pc2,[74,72,66],0.5);if(h<1.2&&n4<0.12)mix3(_pc2,_pc2,[176,124,58],0.45);
       mix3(o,o,_pc2,rock)}
     if(h<0.62&&h>-0.2){const k=sstep(0.62,0.4,h)*0.75;mix3(o,o,[44,42,36],k)}}
-  const k=0.88+n1*0.2;o[0]*=k;o[1]*=k;o[2]*=k;return o}
+  const k=0.88+n1*0.2;o[0]*=k;o[1]*=k;o[2]*=k;GCR=rock;return o}
 
 const RSTY={secondary:{c:'#4a4a48',sh:'#7a7462',cl:1,el:1},secondary_link:{c:'#4a4a48',sh:'#7a7462'},tertiary:{c:'#4d4d4a',sh:'#7a7462',cl:1},unclassified:{c:'#515150',sh:'#7a7462'},
   residential:{c:'#545452',sh:'#7e7866'},living_street:{c:'#58575a',sh:'#7e7866'},road:{c:'#545452',sh:'#7e7866'},rest_area:{c:'#696965'},service:{c:'#5a5a57',g:'#9a8e70'},

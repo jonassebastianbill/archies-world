@@ -230,18 +230,18 @@ function makeSkate(col){const g=new THREE.Group();const dk=new THREE.Shape();con
   for(const x of [0.25,-0.25]){g.add(rbox(0.05,0.035,0.16,0.01,VM.alu(),x,0.06,0));const ax=vcyl(0.006,0.006,0.21,VM.alu(),6);ax.rotation.x=Math.PI/2;ax.position.set(x,0.035,0);g.add(ax);for(const z of [0.085,-0.085]){const w=vcyl(0.027,0.027,0.032,mat(0xe8dcc0,{roughness:0.5}),14);w.rotation.x=Math.PI/2;w.position.set(x,0.03,z);g.add(w)}}
   const m=mergeStatic(g);m.traverse(o=>{if(o.isMesh)o.castShadow=true});return m}
 // a classic Swedish town bike: diamond frame, swept-back bars, mudguards, chain guard, rack, dynamo lamp, bell and kickstand
-function makeBicycle(col,seed){const g=new THREE.Group(),st=new THREE.Group();g.add(st);const fm=mat(col,{roughness:0.35,metalness:0.25});const R=0.34,xr=-0.53,xf=0.53;const blk=VM.blackP(),chr=VM.chrome();
+function makeBicycle(col,seed){const g=new THREE.Group(),st=new THREE.Group();g.add(st);const fm=mat(col,{roughness:0.35,metalness:0.25});const R=0.34,xr=-0.53,xf=0.62;const blk=VM.blackP(),chr=VM.chrome();
   const BB=[-0.04,0.3,0],HT=[0.4,0.88,0],HB=[0.44,0.7,0],ST=[-0.17,0.86,0];
   T2(st,[BB,[0.18,0.48,0],HB],0.017,fm,6);T2(st,[ST,[0.15,0.865,0],HT],0.016,fm,6);T2(st,[BB,[-0.1,0.6,0],ST],0.017,fm,6);T2(st,[HB,HT,[0.39,0.93,0]],0.022,fm,4);
   for(const s of [-1,1]){T2(st,[BB,[-0.3,0.32,s*0.04],[xr,R,s*0.06]],0.009,fm,6);T2(st,[[-0.16,0.84,s*0.01],[-0.35,0.6,s*0.045],[xr,R,s*0.06]],0.008,fm,6);
-    T2(st,[[0.44,0.72,s*0.01],[0.47,0.55,s*0.05],[0.5,0.42,s*0.055],[xf,R,s*0.055]],0.01,fm,8)}
+    T2(st,[[0.44,0.72,s*0.012],[0.455,0.69,s*0.05],[0.49,0.56,s*0.056],[0.55,0.43,s*0.056],[xf,R,s*0.056]],0.01,fm,10)}
   // saddle on its post, sprung
   T2(st,[ST,[-0.2,0.96,0]],0.011,chr,3);E2(st,0.14,0.035,0.085,mat(0x3a2418,{roughness:0.6}),-0.2,1.0,0);E2(st,0.05,0.03,0.04,mat(0x3a2418,{roughness:0.6}),-0.08,0.995,0);for(const z of [-0.05,0.05])C2(st,0.012,0.012,0.05,chr,-0.27,0.97,z);
   // swept-back bars with grips, bell, stem
   T2(st,[[0.39,0.93,0],[0.4,1.02,0],[0.37,1.04,0]],0.011,chr,4);T2(st,[[0.15,1.06,-0.3],[0.28,1.05,-0.27],[0.37,1.04,-0.1],[0.37,1.04,0.1],[0.28,1.05,0.27],[0.15,1.06,0.3]],0.0105,chr,20);
   for(const z of [-1,1]){const gr=C2(st,0.017,0.017,0.11,mat(0x2a1c14,{roughness:0.8}),0.14,1.06,z*0.32,Math.PI/2)}C2(st,0.025,0.025,0.02,chr,0.33,1.065,-0.17,0,0,0,14);
   // mudguards
-  const mg=(x,a0,a1)=>{const geo=new THREE.CylinderGeometry(R+0.04,R+0.04,0.06,24,1,true,a0,a1);geo.rotateX(Math.PI/2);geo.rotateZ(Math.PI/2);const o=new THREE.Mesh(geo,mat(col,{roughness:0.35,metalness:0.25,side:THREE.DoubleSide}));o.position.set(x,R,0);st.add(o)};mg(xf,-0.3,2.0);mg(xr,1.2,2.3);
+  {const mgm=mat(col,{roughness:0.35,metalness:0.25,side:THREE.DoubleSide});mudguard40(st,xf,R,R+0.022,0.5,3.72,0.054,0.022,mgm,{bead:0.0032,stays:[3.3],sz:0.042,flap:1});mudguard40(st,xr,R,R+0.022,0.42,3.55,0.058,0.022,mgm,{bead:0.0032,stays:[2.75],sz:0.05,flap:1})}
   // chainring, cranks, pedals, chain and chain guard
   {const cr=new THREE.Mesh(new THREE.TorusGeometry(0.095,0.006,4,24),chr);cr.position.set(BB[0],BB[1],0.05);st.add(cr);C2(st,0.03,0.03,0.12,VM.alu(),BB[0],BB[1],0,Math.PI/2);
     for(const s of [-1,1]){const a=s>0?0.9:0.9+Math.PI;const px=BB[0]+Math.cos(a)*0.17,py=BB[1]+Math.sin(a)*0.17;T2(st,[[BB[0],BB[1],s*0.06],[px,py,s*0.07]],0.009,VM.alu(),2);B2(st,0.09,0.02,0.1,0.006,blk,px,py,s*0.12)}
@@ -250,7 +250,7 @@ function makeBicycle(col,seed){const g=new THREE.Group(),st=new THREE.Group();g.
   // rear rack, reflector, kickstand, dynamo and headlamp
   T2(st,[[-0.2,0.84,-0.06],[xr-0.05,0.74,-0.06],[xr-0.12,0.73,-0.06]],0.007,chr,6);T2(st,[[-0.2,0.84,0.06],[xr-0.05,0.74,0.06],[xr-0.12,0.73,0.06]],0.007,chr,6);for(let i=0;i<4;i++)T2(st,[[-0.3-i*0.1,0.785-i*0.012,-0.07],[-0.3-i*0.1,0.785-i*0.012,0.07]],0.005,chr,2);
   for(const z of [-0.06,0.06])T2(st,[[xr-0.1,0.73,z],[xr+0.01,R+0.02,z*0.9]],0.006,chr,2);B2(st,0.012,0.05,0.08,0.01,M_TAIL,xr-0.13,0.7,0);
-  T2(st,[[-0.08,0.3,-0.06],[-0.25,0.03,-0.14]],0.009,VM.alu(),2);C2(st,0.018,0.016,0.06,VM.alu(),0.5,0.5,0.09,0,0,0.3);lamp2(st,0.045,0.52,0.82,0,chr);
+  T2(st,[[-0.08,0.3,-0.06],[-0.25,0.03,-0.14]],0.009,VM.alu(),2);C2(st,0.018,0.016,0.06,VM.alu(),0.5,0.58,0.075,0,0,0.3);lamp2(st,0.045,0.52,0.82,0,chr);
   const wf=makeWheel2(R,0.032,'spoke',36),wr=makeWheel2(R,0.034,'spoke',36);wf.position.set(xf,R,0);wr.position.set(xr,R,0);g.add(wf,wr);g.userData.wheels=[wf,wr];
   const m=mergeStatic(st);g.remove(st);g.add(m);return g}
 // mopeds: Puch Maxi (step-through), Puch Dakota and Yamaha FS1 (tank and twin shocks), Honda MT5 (trail style)
@@ -268,9 +268,9 @@ function makeMoped(col,model,seed){const g=new THREE.Group(),st=new THREE.Group(
   for(const s of [-1,1]){T2(st,[[0,0.3,s*0.06],[s>0?0.12:-0.12,s>0?0.2:0.4,s*0.1]],0.008,alu,2);B2(st,0.08,0.018,0.09,0.006,blk,s>0?0.12:-0.12,s>0?0.2:0.4,s*0.14)}
   // rear shocks or swing arm, fork, mudguards, lights
   for(const s of [-1,1]){T2(st,[[0,0.32,s*0.07],[xr,R,s*0.07]],0.014,blk,3);if(sty!=='maxi')T2(st,[[-0.38,0.72,s*0.09],[xr+0.06,R+0.05,s*0.08]],0.016,chr,3);T2(st,[[0.38,0.9,s*0.06],[xf+0.02,R,s*0.06]],0.016,sty==='trail'?blk:chr,3)}
-  const mg=(x,a0,a1,hi)=>{const geo=new THREE.CylinderGeometry(R+0.05,R+0.05,0.1,20,1,true,a0,a1);geo.rotateX(Math.PI/2);geo.rotateZ(Math.PI/2);const o=new THREE.Mesh(geo,mat(sty==='trail'?0xf2f0ea:col,{roughness:0.35,side:THREE.DoubleSide}));o.position.set(x,R+(hi||0),0);st.add(o)};
-  if(sty==='trail'){mg(xf,0.75,1.5,0.09);mg(xr,1.4,1.7,0.1);B2(st,0.012,0.2,0.24,0.03,mat(0xf2f0ea),0.5,0.9,0)}else{mg(xf,0.25,1.9);mg(xr,1.3,2.1)}
-  lamp2(st,0.07,0.48,0.96,0,sty==='maxi'?fm:chr);B2(st,0.04,0.05,0.09,0.01,M_TAIL,-0.7,0.72,0);plate2(st,-0.72,0.62,seed,0.17);
+  const mgm=mat(sty==='trail'?0xf2f0ea:col,{roughness:0.35,side:THREE.DoubleSide});const mg=(x,a0,a1,hi,gap)=>mudguard40(st,x,R+(hi||0),R+(gap||0.03),a0,a0+a1,0.082,0.026,mgm,{bead:0.004});
+  if(sty==='trail'){mg(xf,0.7,1.5,0.09,0.05);mg(xr,1.4,1.7,0.1,0.05);B2(st,0.012,0.2,0.24,0.03,mat(0xf2f0ea),0.5,0.9,0)}else{mg(xf,0.45,2.9);mg(xr,0.9,2.7)}
+  lamp2(st,0.07,0.48,0.96,0,sty==='maxi'?fm:chr);B2(st,0.04,0.05,0.09,0.01,M_TAIL,-0.7,0.72,0);plate2(st,-0.72,0.62,seed,0.17);if(sty!=='trail')T2(st,[[-0.655,0.535,0],[-0.69,0.7,0]],0.008,blk,2);
   // bars and mirrors
   T2(st,[[0.3,1.02,-0.3],[0.38,1.0,-0.15],[0.4,0.98,0],[0.38,1.0,0.15],[0.3,1.02,0.3]],0.011,chr,16);for(const z of [-1,1]){C2(st,0.017,0.017,0.11,blk,0.29,1.02,z*0.33,Math.PI/2);T2(st,[[0.33,1.02,z*0.22],[0.32,1.25,z*0.28]],0.005,chr,2);E2(st,0.012,0.05,0.04,blk,0.32,1.27,z*0.28,10)}
   const wf=makeWheel2(R,sty==='trail'?0.05:0.045,sty==='trail'?'knobby':'spoke',28),wr=makeWheel2(R,sty==='trail'?0.055:0.05,sty==='trail'?'knobby':'spoke',28);wf.position.set(xf,R,0);wr.position.set(xr,R,0);g.add(wf,wr);g.userData.wheels=[wf,wr];
@@ -296,13 +296,13 @@ function makeMotorcycle(col,model,seed){const g=new THREE.Group(),st=new THREE.G
   else{E2(st,0.3,0.14,0.18,fm,0.16,0.94,0);if(sty==='classic'){for(const s of [-1,1]){const b=E2(st,0.1,0.04,0.012,mat(0xf2f0ea,{roughness:0.3}),0.16,0.95,s*0.178,12)}}
     B2(st,0.62,0.09,0.26,0.04,seatM,-0.32,0.88,0);for(const s of [-1,1]){const p=B2(st,0.26,0.17,0.02,0.04,fm,-0.3,0.72,s*0.13);p.rotation.y=-s*0.06}
     if(sty==='sport'){const tl=B2(st,0.32,0.1,0.22,0.04,fm,-0.72,0.88,0);tl.rotation.z=0.1}else{T2(st,[[-0.55,0.95,-0.15],[-0.72,0.93,-0.1],[-0.74,0.93,0.1],[-0.55,0.95,0.15]],0.01,chr,10)}}
-  B2(st,0.04,0.06,0.12,0.01,M_TAIL,sty==='enduro'?-0.9:-0.86,sty==='enduro'?0.9:0.84,0);plate2(st,sty==='enduro'?-0.9:-0.86,sty==='enduro'?0.78:0.72,seed,0.2);
+  B2(st,0.04,0.06,0.12,0.01,M_TAIL,sty==='enduro'?-0.9:-0.86,sty==='enduro'?0.9:0.84,0);if(sty==='classic'||sty==='naked')T2(st,[[-0.835,0.64,0],[-0.86,0.81,0]],0.009,sty==='classic'?chr:blk,2);plate2(st,sty==='enduro'?-0.9:-0.86,sty==='enduro'?0.78:0.72,seed,0.2);
   // rear suspension, swing arm, chain
   for(const s of [-1,1]){T2(st,[[-0.2,0.38,s*0.1],[xr,R,s*0.1]],0.02,sty==='classic'?chr:blk,3);if(sty!=='enduro'){T2(st,[[-0.52,0.82,s*0.11],[xr+0.12,R+0.08,s*0.11]],0.022,chr,3);C2(st,0.032,0.032,0.16,sty==='classic'?chr:mat(0xc83020),-0.55,0.6,s*0.11,0,0,0.35,10)}}
   T2(st,[[0.0,0.32,0.13],[xr,R+0.05,0.13]],0.005,blk,2);T2(st,[[0.0,0.24,0.13],[xr,R-0.05,0.13]],0.005,blk,2);
   // front: fork, mudguard, headlight or fairing, instruments, bars, mirrors
   const fa=sty==='enduro'?0.42:0.45;for(const s of [-1,1]){T2(st,[[0.44,hy,s*0.09],[xf,R,s*0.09]],0.025,sty==='enduro'?alu:chr,3);T2(st,[[0.44+(xf-0.44)*0.45,hy-(hy-R)*0.45,s*0.09],[xf,R,s*0.09]],0.03,sty==='enduro'?blk:alu,3)}
-  {const geo=new THREE.CylinderGeometry(R+0.05,R+0.05,0.14,20,1,true,sty==='enduro'?0.8:0.3,sty==='enduro'?1.5:1.9);geo.rotateX(Math.PI/2);geo.rotateZ(Math.PI/2);const o=new THREE.Mesh(geo,mat(sty==='enduro'?0xf2f0ea:sty==='classic'?0xd6dade:col,{roughness:0.3,metalness:sty==='classic'?0.9:0.1,side:THREE.DoubleSide}));o.position.set(xf,R+(sty==='enduro'?0.1:0),0);st.add(o)}
+  {const fm2=mat(sty==='enduro'?0xf2f0ea:sty==='classic'?0xd6dade:col,{roughness:0.3,metalness:sty==='classic'?0.9:0.1,side:THREE.DoubleSide});if(sty==='enduro')mudguard40(st,xf,R+0.1,R+0.05,0.75,2.35,0.11,0.03,fm2,{bead:0.004});else mudguard40(st,xf,R,R+0.035,0.45,2.95,0.112,0.034,fm2,{bead:sty==='classic'?0.005:0.004});if(sty==='classic'||sty==='naked')mudguard40(st,xr,R,R+0.04,1.35,2.95,0.14,0.04,fm2,{bead:0.005})}
   if(sty==='sport'){const fg=new THREE.SphereGeometry(1,26,14,Math.PI/2,Math.PI,0.17*Math.PI,0.6*Math.PI);fg.scale(0.3,0.27,0.29);const fr=new THREE.Mesh(fg,mat(col,{roughness:0.25,metalness:0.2,side:THREE.DoubleSide}));fr.position.set(0.5,0.98,0);fr.castShadow=true;st.add(fr);const sg=new THREE.PlaneGeometry(0.34,0.2,8,3);sg.rotateY(Math.PI/2);{const q=sg.attributes.position;for(let i=0;i<q.count;i++){const z=q.getZ(i);q.setX(i,-1.3*z*z)}sg.computeVertexNormals()}const sc=new THREE.Mesh(sg,vmat('screen',()=>new THREE.MeshStandardMaterial({color:0x6a7880,roughness:0.05,metalness:0.3,transparent:true,opacity:0.45,side:THREE.DoubleSide,depthWrite:false})));sc.position.set(0.6,1.3,0);sc.rotation.z=0.5;st.add(sc);const l=vplane(0.2,0.09,M_HEAD2,0.795,0.97,0,Math.PI/2);l.rotation.z=0;st.add(l);for(const z of [-1,1]){B2(st,0.03,0.03,0.05,0.01,VM.amber(),0.7,0.93,z*0.22);T2(st,[[0.6,1.1,z*0.24],[0.56,1.16,z*0.32]],0.008,blk,2);E2(st,0.02,0.045,0.065,blk,0.55,1.17,z*0.34,10)}}
   else if(sty==='enduro'){const np=B2(st,0.02,0.26,0.24,0.04,mat(0xf2f0ea,{roughness:0.4}),0.56,1.0,0);np.rotation.z=-0.25;lamp2(st,0.06,0.58,0.98,0,blk)}
   else lamp2(st,0.09,0.58,1.0,0,chr);
