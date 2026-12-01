@@ -404,6 +404,8 @@ addEventListener('keydown',e=>{if(e.code!=='KeyV'||!S.playing||S.paused||e.repea
 
 // clothes to find: lying where they belong, glowing faintly like the cans
 const FINDS29=[{id:'robe:white',x:247,y:53,near:'hotel',sv:'En vit hotellmorgonrock hänger på ett räcke. Ingen saknar den.',en:'A white hotel dressing gown hangs on a railing. Nobody will miss it.'},
+  {id:'out:disco',x:231.6,y:61.4,sv:'En blå skjorta och ett par jeans hänger över en stol på Kabyssen. Någon dansade hem i bara strumporna.',en:'A blue dress shirt and a pair of jeans hang over a chair at Kabyssen. Someone danced home in their socks.'},
+  {id:'shoe:sneakers',x:225.6,y:60.5,sv:'Ett par vita sneakers står under ett bord på Kabyssen.',en:'A pair of white sneakers stands under a table at Kabyssen.'},
   {id:'hat:viking',x:514,y:46,sv:'En vikingahjälm ligger vid Kastellet. Kvar efter något spel för turister.',en:'A Viking helmet lies by the fortress. Left over from some show for tourists.'},
   {id:'hat:keps',x:-357.3,y:-435.8,sv:'En keps med LB på glömd på skolgården.',en:'A cap with LB on it, forgotten in the schoolyard.'},
   {id:'robe:hawaii',x:-1889.4,y:-278,sv:'En hawaiiblommig morgonrock på en solstol. Den doftar kokos.',en:'A Hawaiian flower dressing gown on a sun lounger. It smells of coconut.'},
@@ -418,7 +420,7 @@ const FINDS29=[{id:'robe:white',x:247,y:53,near:'hotel',sv:'En vit hotellmorgonr
 function findSpot(x,y){if(typeof BADH!=='undefined'&&Math.hypot(x-900,y-382)<1){x=BADH.px;y=BADH.py}for(const r of [3,5,8,12,16,22])for(let k=0;k<16;k++){const a=k/16*TAU,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(groundAt(px,py)>0.25&&!buildingAt(px,py,0.6)&&!onPier(px,py))return [px,py]}
   for(const r of [3,6,10])for(let k=0;k<16;k++){const a=k/16*TAU,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(onPier(px,py))return [px,py]}return null}
 function findMesh(id){const [t,k]=id.split(':');let m;if(t==='hat')m=makeHat(k);else if(t==='gl'){m=new THREE.Group();m.add(...glassesParts(k).children.slice());m.scale.setScalar(1.6);m.position.y=0.03}
-  else{m=new THREE.Group();const c=ROBE29[k];const col=t==='out'?({swim:'#1a5ab8',ski:'#e0207a',suit:'#2a2e38',dress:'#c41e2c',shell:'#21c0b0',denim:'#6f8fb8'})[k]:t==='shoe'?({boots:'#3a5a2a',sneakers:'#f4f2ee',leather:'#111111'})[k]:c&&c.c?c.c:k==='hawaii'?'#1a7698':k==='leopard'?'#d8a858':'#ffffff';const f=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.08,0.35),new THREE.MeshStandardMaterial({color:col,roughness:0.95}));f.position.y=0.04;m.add(f);
+  else{m=new THREE.Group();const c=ROBE29[k];const col=t==='out'?({swim:'#1a5ab8',ski:'#e0207a',suit:'#2a2e38',dress:'#c41e2c',shell:'#21c0b0',denim:'#6f8fb8',disco:'#3d6cc8'})[k]:t==='shoe'?({boots:'#3a5a2a',sneakers:'#f4f2ee',leather:'#111111'})[k]:c&&c.c?c.c:k==='hawaii'?'#1a7698':k==='leopard'?'#d8a858':'#ffffff';const f=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.08,0.35),new THREE.MeshStandardMaterial({color:col,roughness:0.95}));f.position.y=0.04;m.add(f);
     const bl=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.02,0.06),new THREE.MeshStandardMaterial({color:col,roughness:0.95}));bl.position.set(0,0.08,0.05);m.add(bl)}
   const w=new THREE.Group();w.add(m);const ring=new THREE.Mesh(new THREE.RingGeometry(0.32,0.42,32),new THREE.MeshBasicMaterial({color:0xffe070,transparent:true,opacity:0.5,depthWrite:false,blending:THREE.AdditiveBlending}));ring.rotation.x=-Math.PI/2;ring.position.y=0.02;w.add(ring);w.userData.ring=ring;return w}
 function addFinds29(){for(const F of FINDS29){const s=findSpot(F.x,F.y);if(!s)continue;const m=findMesh(F.id);const h=surfAt(s[0],s[1],30);m.position.set(s[0],h,s[1]);m.rotation.y=Math.random()*TAU;scene.add(m);F.m=m;F.poi={kind:'cloth29',F,name:'',x:s[0],y:s[1],r:1.6};POIS.push(F.poi)}}
@@ -494,14 +496,14 @@ tennisRacket=function(){const T=TENNIS;if(!T.racket||!karl)return;findBones();if
 // ---------- whole outfits and shoes: suit, swim shorts, dress, ski suit, shell suit, denim; sneakers, leather shoes, rubber boots ----------
 // garments are made from his own skinned body: the skin is copied, pushed out a little along its normals, cut to the garment's shape and painted,
 // so they bend with every joint exactly like he does. Model space is in centimetres: y up, z forward, hands at x ±60, ankles at y 21.
-const OUT29={suit:{sv:'kostym',en:'suit'},swim:{sv:'badbyxor',en:'swim shorts'},dress:{sv:'sommarklänning',en:'summer dress'},ski:{sv:'skidoverall',en:'ski suit'},shell:{sv:'mjukisdress i glansnylon',en:'shell suit'},denim:{sv:'jeansjacka och jeans',en:'denim jacket and jeans'}};
+const OUT29={suit:{sv:'kostym',en:'suit'},swim:{sv:'badbyxor',en:'swim shorts'},dress:{sv:'sommarklänning',en:'summer dress'},ski:{sv:'skidoverall',en:'ski suit'},shell:{sv:'mjukisdress i glansnylon',en:'shell suit'},denim:{sv:'jeansjacka och jeans',en:'denim jacket and jeans'},disco:{sv:'blå skjorta, uppknäppt, och jeans',en:'blue dress shirt, open at the chest, and jeans'}};
 const SHOE29={slippers:{sv:'tofflorna',en:'the slippers'},sneakers:{sv:'vita sneakers med tennisstrumpor',en:'white sneakers with tennis socks'},leather:{sv:'svarta lackskor',en:'black leather shoes'},boots:{sv:'gröna gummistövlar',en:'green rubber boots'}};
 S.look.outfit='robe';S.look.shoes='slippers';
 const GAR={src:null,cache:{},mats:{}};
 function garSrc(){if(GAR.src)return GAR.src;const s={};karl.traverse(o=>{if(!o.isSkinnedMesh)return;const n=o.material.name;if(n==='Std_Skin_Body')s.body=o;else if(n==='Std_Skin_Arm')s.arm=o;else if(n==='Std_Skin_Leg')s.leg=o;else if(n==='Slippers_Socks')s.feet=o;else if(n==='Std_Skin_Head')s.head=o});
   if(s.body){s.pelvis=s.body.skeleton.bones.findIndex(b=>/Pelvis/.test(b.name))}GAR.src=s;return s}
 // the cloth is painted per pixel from the body's rest position (in cm), so collars, ties, dots and stripes stay sharp
-const GAR_KIND={suit:1,swim:2,dress:3,ski:4,shell:5,denim:6,sneakers:11,leather:12,boots:13};
+const GAR_KIND={suit:1,swim:2,dress:3,ski:4,shell:5,denim:6,disco:7,sneakers:11,leather:12,boots:13};
 const GAR_GLSL=`
 float gaa(float d){float w=max(fwidth(d),1e-3);return smoothstep(-w,w,d);}
 vec3 gl2(vec3 c){return pow(c,vec3(2.2));}
@@ -526,6 +528,8 @@ vec3 garCol(float k,vec3 r,float part){float x=r.x,y=r.y,z=r.z,ax=abs(x);float f
    if(part>1.5||(part<0.5&&y<98.)){vec3 c=gl2(vec3(0.2,0.33,0.52))*tw;return mix(c,st,gaa(0.25-abs(ax-12.))*step(1.5,part));}
    vec3 c=gl2(vec3(0.42,0.54,0.7))*tw;if(part<0.5){c=mix(c,gl2(vec3(0.95,0.94,0.91)),front*gaa(5.5-ax)*step(100.,y));c=mix(c,st,gaa(0.22-abs(y-136.))+front*gaa(0.22-abs(ax-9.))*step(122.,y)*step(y,136.));c*=1.-0.15*gaa(0.6-abs(y-96.));}
    else c=mix(c,c*0.8,gaa(ax-53.));return c;}
+ if(k<7.5){float tw=0.9+0.1*gaa(fract((x+y)*1.6)-0.5);if(part>1.5||(part<0.5&&y<98.)){vec3 c=gl2(vec3(0.2,0.33,0.52))*tw;return mix(c,gl2(vec3(0.85,0.62,0.25)),gaa(0.25-abs(ax-12.))*step(1.5,part));}
+   vec3 c=gl2(vec3(0.24,0.42,0.78))*(0.95+0.05*gaa(fract(y*2.2)-0.5));if(part<0.5){c=mix(c,c*0.82,front*gaa(1.1-abs(ax-1.6))*step(y,124.));float b=front*gaa(0.55-length(vec2(ax-0.4,mod(y-100.,6.5)-3.25)))*step(y,123.)*step(96.,y);c=mix(c,gl2(vec3(0.92,0.92,0.95)),b);}else c=mix(c,c*0.82,gaa(ax-54.));return c;}
  if(k<11.5){vec3 w=gl2(vec3(0.96,0.95,0.93));if(y>20.5)return mix(w,mix(gl2(vec3(0.1,0.29,0.69)),gl2(vec3(0.82,0.13,0.19)),step(26.,y)),gaa(0.8-abs(y-25.))+gaa(0.8-abs(y-27.2)));
    vec3 c=mix(gl2(vec3(0.85,0.83,0.8)),w,gaa(y-15.2));return mix(c,gl2(vec3(0.1,0.29,0.69)),gaa(1.3-abs(mod(z*0.9+y,5.)-2.5))*gaa(ax-9.5)*step(16.,y)*step(y,19.5));}
  if(k<12.5){return y>20.5?gl2(vec3(0.1,0.1,0.13)):y<14.8?gl2(vec3(0.16,0.1,0.06)):vec3(0.004);}
@@ -600,6 +604,7 @@ function buildOutfit(k){const s=garSrc();if(!s.body||!s.arm||!s.leg)return null;
     add(garPart(s.leg,LEGS(21),LOOSE(2.2,0.05),2,k,{rough:0.55}));add(garPart(s.body,(x,y,z)=>96-y,2.2,2,k,{rough:0.55}))}
   else if(k==='shell'){add(garPart(s.body,(x,y,z)=>Math.min(y-90,152.5-y),2.0,0,k,{rough:0.3}));add(garPart(s.arm,SLEEVE(56),1.8,1,k,{rough:0.3}));add(garPart(s.leg,LEGS(21),LOOSE(1.8,0.03),2,k,{rough:0.3}));add(garPart(s.body,(x,y,z)=>94-y,1.8,2,k,{rough:0.3}))}
   else if(k==='denim'){add(garPart(s.body,(x,y,z)=>Math.min(y-94,152.5-y),2.0,0,k,{rough:0.9}));add(garPart(s.arm,SLEEVE(56),1.6,1,k,{rough:0.9}));add(garPart(s.leg,LEGS(21.5),LOOSE(1.2,0.035),2,k,{rough:0.9}));add(garPart(s.body,(x,y,z)=>100-y,1.2,2,k,{rough:0.9}))}
+  else if(k==='disco'){add(garPart(s.body,(x,y,z)=>Math.min(y-90,151.5-y,z<0?99:Math.abs(x)-(y-124)*0.3),1.6,0,k,{rough:0.7}));add(garPart(s.arm,SLEEVE(55.5),1.4,1,k,{rough:0.7}));add(garPart(s.leg,LEGS(21.5),LOOSE(1.2,0.035),2,k,{rough:0.9}));add(garPart(s.body,(x,y,z)=>100-y,1.2,2,k,{rough:0.9}))}
   if(s.head&&/suit|ski|shell|denim/.test(k))add(garPart(s.head,(x,y,z)=>(z<-6?158.5:156.5)-y,(x,y,z)=>1.0+Math.max(0,y-150)*0.12,5,k,{smooth:4,slide:1}));
   for(const m of g.children)m.userData.outfit=k;return g}
 function buildShoes(k){const s=garSrc();if(!s.feet||k==='slippers')return null;const f=s.feet;
@@ -615,7 +620,7 @@ function applyOutfit(){const s=garSrc();if(!s.body)return;const k=S.look.outfit|
 function putOn(t,k){if(t==='out'){S.look.outfit=k}else if(t==='shoe'){S.look.shoes=k}applyLook()}
 for(const k in OUT29)ROBE_NAME['out:'+k]=[OUT29[k].sv,OUT29[k].en];
 const OUT_L={suit:['Kostymen sitter som gjuten. Du ser ut som en bankdirektör 1989.','The suit fits like a glove. You look like a bank director in 1989.'],swim:['Badbyxor. Nu är det bara att hoppa i.','Swim shorts. Now just jump in.'],dress:['Röd med vita prickar. Det fläktar skönt om benen.','Red with white polka dots. It is nice and breezy round the legs.'],
-  ski:['Skidoverall i juni. Du svettas redan.','A ski suit in June. You are already sweating.'],shell:['Det prasslar när du går. Turkos, lila och rosa. Precis som det ska vara.','It rustles when you walk. Turquoise, purple and pink. Just as it should be.'],denim:['Jeans på jeans. En kanadensisk smoking.','Denim on denim. A Canadian tuxedo.']};
+  ski:['Skidoverall i juni. Du svettas redan.','A ski suit in June. You are already sweating.'],shell:['Det prasslar när du går. Turkos, lila och rosa. Precis som det ska vara.','It rustles when you walk. Turquoise, purple and pink. Just as it should be.'],denim:['Jeans på jeans. En kanadensisk smoking.','Denim on denim. A Canadian tuxedo.'],disco:['Skjortan öppen ner till bröstet. Du luktar redan rakvatten.','Shirt open down to the chest. You already smell of aftershave.']};
 
 // ---------- cheat 6769: a quad bike on land, a jet ski on the water ----------
 function cheatSpawn2(){const onWater=P.mode==='boat'||P.mode==='swim'||groundAt(P.x,P.y)<0;const rx=mulberry32((Math.random()*1e9)|0);let v=null;
@@ -933,7 +938,7 @@ function updateKnocked(dt){for(const o of VP33.moving){const c=o.cv;const sp=Mat
   const k={up:keys.up,down:keys.down,left:keys.left,right:keys.right,shift:keys.shift};keys.up=keys.down=keys.left=keys.right=keys.shift=false;try{_s(dt)}finally{Object.assign(keys,k)}
   if(S.flung<=0){S.flung=0;S.flungV=null;P.spd=0}}}
 {const _mt=moveTry;moveTry=function(d,r,m){if(S.flung>0&&m==='foot'&&S.flungV!=null){P.spd=S.flungV;d=P.spd*VP33.dt;const x0=P.x,y0=P.y;const res=_mt(d,r,m);if(Math.hypot(P.x-x0,P.y-y0)<Math.abs(d)*0.3){S.flungV=0;if(!S.flungWall){S.flungWall=1;shake=Math.max(shake,0.6);crash()}}return res}return _mt(d,r,m)}}
-{const _k=updateKarl;updateKarl=function(dt){_k(dt);if(!karl)return;if(S.flung>0&&P.mode==='foot'){S.flungRot=(S.flungRot||0)+(S.flungAir?-7*dt:-Math.min(S.flungV||0,6)*dt*1.6);
+{const _k=updateKarl;updateKarl=function(dt){_k(dt);if(!karl)return;if(false&&S.flung>0&&P.mode==='foot'){S.flungRot=(S.flungRot||0)+(S.flungAir?-7*dt:-Math.min(S.flungV||0,6)*dt*1.6);
     const lying=S.flung<0.9&&!S.flungAir;karl.rotation.order='YZX';karl.rotation.y=-P.a;if(lying){const tg=S.flungRot-(((S.flungRot+Math.PI/2)%TAU)+TAU)%TAU;const tg2=tg-S.flungRot<-Math.PI?tg+TAU:tg;S.flungRot+=(tg2-S.flungRot)*Math.min(1,dt*10)}karl.rotation.z=S.flungRot;karl.position.y+=lying?0.12:0.5}
   else if(S.flungRot){S.flungRot=0;karl.rotation.z=0}}}
 
@@ -1093,7 +1098,7 @@ function airTrick(dt,k){// a key held since before take-off does nothing: let go
 function trickName(){const sp=Math.round(Math.abs(TRK.spin)/Math.PI)*180,fl=Math.round(TRK.flip/TAU);const p=[];if(fl>0)p.push(tr(fl>1?fl+' x backflip':'Backflip',fl>1?fl+'x backflip':'Backflip'));if(fl<0)p.push(tr(-fl>1?(-fl)+' x frontflip':'Frontflip',-fl>1?(-fl)+'x front flip':'Front flip'));if(sp>=180)p.push(String(sp));return p.join(' + ')}
 function landTrick(){TRK.inAir=false;if(!TRK.on){TRK.spin=TRK.flip=TRK.ws=TRK.wf=0;return}const v=P.veh;const wrap=x=>{x=((x%TAU)+TAU)%TAU;return x>Math.PI?x-TAU:x};
   const ef=Math.abs(wrap(TRK.flip)),es0=wrap(TRK.spin),skate=P.mode==='skate';const back=skate&&Math.abs(Math.abs(es0)-Math.PI)<0.7;const es=back?Math.abs(Math.abs(es0)-Math.PI):Math.abs(es0);const name=trickName();
-  TRK.on=false;TRK.inAir=false;const two=P.mode==='bike'||P.mode==='skate';const ok=ef<(two?0.9:1.15)&&es<(two?0.75:1.15);TRK.spin=TRK.flip=TRK.ws=TRK.wf=0;
+  TRK.on=false;TRK.inAir=false;const two=P.mode==='bike'||P.mode==='skate';const slow=two&&Math.abs(P.spd)<6.5;const ok=slow||ef<(two?0.9:1.15)&&es<(two?0.75:1.15);if(slow&&!(ef<0.9&&es<0.75)){P.spd*=0.4;shake=Math.max(shake,0.25)}TRK.spin=TRK.flip=TRK.ws=TRK.wf=0;
   if(ok){if(back){P.a+=Math.PI;P.spd=-P.spd}if(name){S.tricks=(S.tricks||0)+1;toast(name+'!',tr(['Ren landning.','Ingen såg det. Ingen alls.','Mamma hade blundat.','Det där borde ha filmats.'][S.tricks%4],['Clean landing.','Nobody saw it. Nobody at all.','Mum would have looked away.','Somebody should have filmed that.'][S.tricks%4]),'#ffd84a');blip(880,0.08)}}
   else{const V=[Math.cos(P.a)*P.spd,Math.sin(P.a)*P.spd];if(v){v.dmg=(v.dmg||0)+30;metalCrunch(6)}toast(tr('Vurpa','Bail'),tr('Fel ände ner.','Wrong end down.'),'#ff8040');throwRider(v,Math.max(4,Math.abs(P.spd)),V)}}
 {const _s=step;step=function(dt){const was=VP29.air&&landVeh(P.mode)&&P.mode!=='car';_s(dt);if(was&&!VP29.air&&P.veh)landTrick();if(!VP29.air&&TRK.on&&!P.veh){TRK.on=false;TRK.spin=TRK.flip=0}if(!VP29.air)TRK.inAir=false}}
@@ -1559,3 +1564,109 @@ function quayFill38(){const old=QSEG.filter(s=>s.top===1.45&&s.w===1.5&&s.o===-0
 {const _mq=makeQuay;makeQuay=function(){const g=_mq();try{const f=quayFill38();if(f)g.add(f)}catch(e){console.error('quay38',e)}return g}}
 // what he wears and holds is placed again after every late change to his body (tumbling, climbing, rowing, air tricks), so it stays on him
 {const _k=updateKarl;updateKarl=function(dt){_k(dt);if(!karl||typeof itemAttach!=='function')return;if(S.flung>0||CLB.t>=0||TRK.on||ekaRowing()||S.flungRot){karl.updateMatrixWorld(true);try{itemAttach()}catch(e){}}}}
+
+// ===== v39: one continuous harbour wall along the OpenStreetMap coastline (straight runs, mitred corners, no holes) =====
+const QUAY39_OSM=[[281.6,-8],[284.4,1.8],[288.7,16.4],[291.2,24.6],[293.6,32.8],[293.6,39.8],[293.5,49.4],[293.5,58.2],[293.5,61.8],[291.3,74.9],[290.4,79.9],[288.6,81.9],[287.9,86.9],[287,93],[286,99.5],[285.6,102.1],[276.8,107.9],[207.8,95.2],[156.8,85.7],[140.8,136.5],[121.2,143],[90.3,144.2],[84.4,143.8],[26.1,128.2],[13.4,126.3],[5.2,126.3],[-0.7,128.2],[-4.6,131.1],[-24,164],[-28.6,170.8],[-35.3,181.9]];
+function quay39Line(){const O=QUAY39_OSM,n=O.length;const segs=[];
+  for(let i=0;i+1<n;i++){const [ax,ay]=O[i],[bx,by]=O[i+1];const L=Math.hypot(bx-ax,by-ay);let nx=-(by-ay)/L,ny=(bx-ax)/L;const mx=(ax+bx)/2,my=(ay+by)/2;if(groundAt(mx+nx*6,my+ny*6)<groundAt(mx-nx*6,my-ny*6)){nx=-nx;ny=-ny}// n points to land
+    // where the terrain's own shoreline is along this run: the wall face goes just outside it
+    const ds=[];const K=Math.max(2,Math.ceil(L/2));for(let k=0;k<=K;k++){const t=k/K,x=ax+(bx-ax)*t,y=ay+(by-ay)*t;let off=null;for(let d=-6;d<=8;d+=0.25){if(groundAt(x-nx*d,y-ny*d)<-0.25){off=d;break}}if(off!==null)ds.push(off)}
+    ds.sort((a,b)=>a-b);let off=ds.length?ds[Math.floor(ds.length*0.75)]:0;off=clamp(off+0.4,-4,6);segs.push({ax:ax-nx*off,ay:ay-ny*off,bx:bx-nx*off,by:by-ny*off,nx,ny})}
+  // mitred corners: intersect neighbouring runs
+  const F=[[segs[0].ax,segs[0].ay]];for(let i=0;i+1<segs.length;i++){const s=segs[i],t=segs[i+1];const d1=[s.bx-s.ax,s.by-s.ay],d2=[t.bx-t.ax,t.by-t.ay];const den=d1[0]*d2[1]-d1[1]*d2[0];let p;
+    if(Math.abs(den)<1e-3*Math.hypot(...d1)*Math.hypot(...d2)||Math.abs(den)/(Math.hypot(...d1)*Math.hypot(...d2))<0.17)p=[(s.bx+t.ax)/2,(s.by+t.ay)/2];else{const u=((t.ax-s.ax)*d2[1]-(t.ay-s.ay)*d2[0])/den;p=[s.ax+d1[0]*u,s.ay+d1[1]*u];if(Math.hypot(p[0]-s.bx,p[1]-s.by)>8)p=[(s.bx+t.ax)/2,(s.by+t.ay)/2]}F.push(p)}
+  const l=segs[segs.length-1];F.push([l.bx,l.by]);
+  // vertex normals toward land
+  const N=F.map((p,i)=>{const a=segs[Math.max(0,i-1)],b=segs[Math.min(segs.length-1,i)];let x=a.nx+b.nx,y=a.ny+b.ny;const L=Math.hypot(x,y)||1;return [x/L,y/L]});return {F,N,segs}}
+function makeQuay39(){const BOT=-2.2;const grp=new THREE.Group();const {F,N}=quay39Line();const n=F.length;
+  const iC=QUAY39_OSM.findIndex(p=>p[0]===121.2);// west of this corner the deck eases down to the ground
+  const run=[0];for(let i=1;i<n;i++)run.push(run[i-1]+Math.hypot(F[i][0]-F[i-1][0],F[i][1]-F[i-1][1]));
+  let T=F.map((p,i)=>{if(i<=iC)return 1.45;const g=Math.max(groundAt(p[0]+N[i][0]*4.5,p[1]+N[i][1]*4.5),groundAt(p[0]+N[i][0]*2.5,p[1]+N[i][1]*2.5))+0.04;return lerp(1.45,clamp(g,0.75,1.45),sstep(0,18,run[i]-run[iC]))});
+  for(let it=0;it<3;it++)T=T.map((t,i)=>i<=iC?t:(T[Math.max(0,i-1)]+t*2+T[Math.min(n-1,i+1)])/4);
+  // the deck runs inland until it meets ground at its own height
+  let W=F.map((p,i)=>{let w=3.2;for(let d=3.2;d<=12;d+=0.4){w=d;if(groundAt(p[0]+N[i][0]*d,p[1]+N[i][1]*d)>=T[i]-0.06)break}return w+0.4});
+  for(let it=0;it<2;it++)W=W.map((w,i)=>Math.max(w,(W[Math.max(0,i-1)]+W[Math.min(n-1,i+1)])/2*0.9));
+  const I=F.map((p,i)=>{const k=1/Math.max(0.55,1);return [p[0]+N[i][0]*W[i]*k,p[1]+N[i][1]*W[i]*k]});
+  // a mitre: the face corner pushed along the bisector so the wall keeps its thickness
+  const pos=[],uv=[];const quad=(p0,p1,p2,p3,u0,u1,v0,v1)=>{pos.push(...p0,...p1,...p2,...p0,...p2,...p3);uv.push(u0,v0,u1,v0,u1,v1,u0,v0,u1,v1,u0,v1)};
+  const bol=[],rails=[];for(let i=0;i+1<n;i++){const a=F[i],b=F[i+1],c=I[i],d=I[i+1],ta=T[i],tb=T[i+1];const u0=run[i]/2,u1=run[i+1]/2;
+    quad([a[0],BOT,a[1]],[b[0],BOT,b[1]],[b[0],tb,b[1]],[a[0],ta,a[1]],u0,u1,0,1.8);
+    pos.push(a[0],ta,a[1],b[0],tb,b[1],d[0],tb,d[1],a[0],ta,a[1],d[0],tb,d[1],c[0],ta,c[1]);for(const q of [a,b,d,a,d,c])uv.push(q[0]/2.2,q[1]/2.2);
+    const ga=Math.min(ta-0.02,groundAt(c[0],c[1])-0.35),gb=Math.min(tb-0.02,groundAt(d[0],d[1])-0.35);quad([d[0],gb,d[1]],[c[0],ga,c[1]],[c[0],ta,c[1]],[d[0],tb,d[1]],u1,u0,0,0.5);
+    const L=run[i+1]-run[i];const sx=N[i][0]+N[i+1][0],sy=N[i][1]+N[i+1][1],sl=Math.hypot(sx,sy)||1;quayAddSeg(a[0],a[1],b[0],b[1],sx/sl,sy/sl,Math.max(ta,tb),-0.05,Math.max(W[i],W[i+1])+0.2);
+    for(let s=Math.ceil(run[i]/14)*14;s<run[i+1];s+=14){const t=(s-run[i])/L;if(s<6||s>run[n-1]-6)continue;bol.push([a[0]+(b[0]-a[0])*t+N[i][0]*0.5,a[1]+(b[1]-a[1])*t+N[i][1]*0.5,ta+(tb-ta)*t])}
+    const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(mx<162&&mx>118&&my>60)rails.push([a[0]+N[i][0]*0.35,a[1]+N[i][1]*0.35,ta,b[0]+N[i+1][0]*0.35,b[1]+N[i+1][1]*0.35,tb])}
+  for(const k of [0,n-1]){const a=F[k],c=I[k],t=T[k];quad([a[0],BOT,a[1]],[c[0],BOT,c[1]],[c[0],t,c[1]],[a[0],t,a[1]],0,1.5,0,1.8)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+  const m=new THREE.MeshStandardMaterial({map:graniteTex(),color:0xe0dcd4,roughness:0.93,side:THREE.DoubleSide});const mesh=new THREE.Mesh(g,m);mesh.receiveShadow=true;mesh.castShadow=true;grp.add(mesh);
+  const iron=new THREE.MeshStandardMaterial({color:0x1e1f21,roughness:0.6,metalness:0.4});for(const [x,y,t] of bol){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.2,0.55,10),iron);c.position.set(x,t+0.27,y);grp.add(c);const h=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,6),iron);h.position.set(x,t+0.55,y);grp.add(h)}
+  for(const [ax,ay,ta,bx,by,tb] of rails){const L=Math.hypot(bx-ax,by-ay);if(L<0.2)continue;const r=new THREE.Mesh(new THREE.BoxGeometry(L,0.05,0.05),iron);r.position.set((ax+bx)/2,(ta+tb)/2+1.0,(ay+by)/2);r.rotation.y=-Math.atan2(by-ay,bx-ax);grp.add(r);
+    const k=Math.max(1,Math.round(L/2));for(let j=0;j<=k;j++){const t=j/k;const p=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,1.0,6),iron);p.position.set(ax+(bx-ax)*t,ta+(tb-ta)*t+0.5,ay+(by-ay)*t);grp.add(p)}}
+  quayIndex();window.QUAY39=F;return grp}
+makeQuay=function(){QSEG.length=0;return makeQuay39()};
+
+// ---- E always gets you out of a vehicle, even next to a petrol pump or a bus stop; Enter still uses what is nearby ----
+const EXIT39={e:false};
+addEventListener('keydown',e=>{EXIT39.e=e.code==='KeyE'},true);
+{const _fn=findNear;findNear=function(){const b=_fn();if(EXIT39.e&&P.veh&&!S.ride&&b&&b.kind!=='exit'){const keep=b;
+    // ask again without the nearby things: the exit entry is the fallback when nothing else is near
+    const P0=POIS.slice();POIS.length=0;let r;try{r=_fn()}finally{POIS.push(...P0)}if(r&&r.kind==='exit')return r;return keep}return b}}
+
+// ===== v39: Kabyssen, the bar under the red awnings of Waxholms Hotell: dance music, drinks and dancing =====
+const KAB={u:-12.8,v:10.6,x:0,y:0,on:false};
+function kabLevel(){if(!KAB.on)return 0;const d=Math.hypot(P.x-KAB.x,P.y-KAB.y);return d>110?0:0.95*(1-sstep(14,110,d))}
+function addKabyssen(){if(!HOTEL.g||KAB.on)return;KAB.on=true;[KAB.x,KAB.y]=hotelW(KAB.u,KAB.v);const g=HOTEL.g;let f0=1.2;g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===30.6&&o.geometry.parameters.height===0.3)f0=o.position.y+0.12});KAB.f0=f0;
+  // the name on the wall under the awnings, white on navy, lit at night
+  const sg=textPlane('KABYSSEN',6.4,0.9,'bold % Georgia,serif','#f4f0e4','#14284a');sg.position.set(-12.8,f0+3.55,7.56);g.add(sg);KAB.sign=sg.material;
+  // a little bar counter at the west end and a dance floor between the tables
+  const wood=mat(0x5a3a22,{roughness:0.6}),top=mat(0x2a2a2c,{roughness:0.3,metalness:0.3});const bar=new THREE.Group();bar.add(bx(3.2,1.05,0.6,wood,0,0.52,0));bar.add(bx(3.4,0.06,0.75,top,0,1.08,0));
+  for(let k=0;k<6;k++){const b=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.28,8),mat([0x2a6a2a,0x7a3a10,0xd8d8d0][k%3],{roughness:0.15}));b.position.set(-1.2+k*0.45,1.25,0.1);bar.add(b)}bar.position.set(-26.4,f0,8.5);bar.rotation.y=Math.PI/2;g.add(bar);
+  const df=new THREE.Mesh(new THREE.PlaneGeometry(4.2,3.2),new THREE.MeshStandardMaterial({color:0x222226,roughness:0.25,metalness:0.2}));df.rotation.x=-Math.PI/2;df.position.set(-12.8,f0+0.035,10.4);g.add(df);
+  // coloured party bulbs along the awnings' front edge
+  const cols=[0xff3030,0x30ff60,0x3080ff,0xffd020,0xff40e0];KAB.bulbs=[];for(let k=0;k<26;k++){const m=new THREE.MeshBasicMaterial({color:cols[k%5]});const b=new THREE.Mesh(new THREE.SphereGeometry(0.06,8,6),m);b.position.set(-27.8+k*1.18,f0+2.15+Math.sin(k*0.9)*0.06,11.35);g.add(b);KAB.bulbs.push(m)}
+  const L=new THREE.PointLight(0xff40c0,0,14,1.6);L.position.set(-12.8,f0+2.4,10.4);g.add(L);KAB.light=L;
+  POIS.push({kind:'kabyssen',name:'Kabyssen',x:KAB.x,y:KAB.y,r:5})}
+{const _ah=addHotel;addHotel=function(){const r=_ah.apply(this,arguments);try{addKabyssen()}catch(e){console.error('kab',e)}return r}}
+{const _pl=poiLabel;poiLabel=function(p){if(p.kind==='kabyssen')return tr('Kabyssen: köp en drink eller dansa','Kabyssen: buy a drink or dance');return _pl(p)}}
+{const _ip=interactPOI;interactPOI=function(p){if(p.kind!=='kabyssen')return _ip(p);
+  const dr=(k,pr,sv,en)=>({t:tr(`${sv} (${pr} kr)`,`${en} (${pr} kr)`),dis:S.money<pr,f:()=>{pay(pr);closeMenu();give(k);toast('Kabyssen',tr('Du tappar upp själv och lägger pengarna i glasburken. Basen dunkar i bröstet.','You pour it yourself and drop the money in the glass jar. The bass thumps in your chest.'),'#ff60e0')}});
+  openMenu({page:'LAZY-TEXT 272 · KABYSSEN',title:'KABYSSEN',lines:[{t:tr('Under de röda markiserna blinkar färgade lampor och dansmusiken pumpar ut över hamnen. Dansgolvet är tomt, men baren är öppen: "Blanda själv. Pengarna i burken."','Coloured bulbs blink under the red awnings and the dance music pumps out over the harbour. The dance floor is empty, but the bar is open: "Mix it yourself. Money in the jar."'),sub:1}],opts:[
+    dr('beer',45,'En stor stark','A large strong beer'),dr('cock_gt',59,'Gin och tonic','Gin and tonic'),dr('cock_blue',62,'Blue Lagoon','Blue Lagoon'),dr('cock_sunrise',65,'Tequila Sunrise','Tequila Sunrise'),
+    {t:tr('Dansa','Dance'),f:()=>{closeMenu();startDance()}}]})}}
+// the radio gives way to Kabyssen's dance music near the terrace
+{const _rh=radioHere;radioHere=function(){const k=kabLevel();if(k>0.03){const b=typeof partyLevel==='function'?partyLevel():0;if(k>=b)return {l:k,w:'Kabyssen',party:true}}return _rh()}}
+{const _u=updateLife;updateLife=function(dt){_u(dt);if(!KAB.on)return;const d=Math.hypot(P.x-KAB.x,P.y-KAB.y);if(d>300)return;const t=CLOCK.t,n=TOD.night||0;
+  KAB.bulbs.forEach((m,i)=>{const on=Math.sin(t*4+i*1.7)>-0.2;m.color.setHex(on?[0xff3030,0x30ff60,0x3080ff,0xffd020,0xff40e0][(i+Math.floor(t*2))%5]:0x222222)});
+  KAB.light.intensity=(0.6+n*5)*(0.6+0.4*Math.sin(t*6.3));KAB.light.color.setHSL((t*0.15)%1,0.9,0.55);if(KAB.sign){KAB.sign.emissive=KAB.sign.emissive||new THREE.Color();KAB.sign.emissive.setHex(0xffffff);KAB.sign.emissiveMap=KAB.sign.map;KAB.sign.emissiveIntensity=n*0.5}}}
+// ---- E anywhere on the tennis courts starts a game on the nearest court ----
+{const _fn=findNear;findNear=function(){const b=_fn();if(P.mode!=='foot'||P.veh||(b&&b.kind!=='poi'&&b.kind!=='berry'))return b;if(typeof TCF==='undefined'||typeof TENNIS==='undefined'||TENNIS.on)return b;
+  const dx=P.x-TCF.x,dy=P.y-TCF.y,ca=Math.cos(TCF.a),sa=Math.sin(TCF.a);const s=dx*ca+dy*sa,v=-dx*sa+dy*ca;if(Math.abs(s)>TCF.L/2+1||Math.abs(v)>TCF.W/2+1)return b;
+  if(b&&b.kind==='poi'&&b.p.kind==='tennis')return b;let best=null,bd=1e9;for(const p of POIS)if(p.kind==='tennis'){const d=Math.hypot(p.x-P.x,p.y-P.y);if(d<bd){bd=d;best=p}}
+  if(!best||(b&&b.kind==='poi'&&Math.hypot(b.p.x-P.x,b.p.y-P.y)<2))return b;return {kind:'poi',p:best,label:poiLabel(best)}}}
+
+// ===== v39: a more natural fall: the body pitches over rather than spinning like a log, arms and legs flail in the air,
+// he slides and rolls a little on the ground, lies still, then pushes himself up onto his knees and stands =====
+const FALL39={on:false,rot:0,roll:0,t:0,v0:0,tumble:false};
+{const _k=updateKarl;updateKarl=function(dt){_k(dt);if(!karl)return;const F=FALL39;
+  if(!(S.flung>0&&P.mode==='foot'&&!P.veh)){if(F.on){F.on=false;karl.rotation.set(0,-P.a,0);karl.rotation.order='XYZ'}return}
+  if(!F.on){F.on=true;F.rot=0;F.roll=0;F.t=0;F.v0=Math.abs(S.flungV??P.spd??0);F.tumble=F.v0>13;F.dur=S.flung}
+  F.t+=dt;const air=!!S.flungAir,v=Math.abs(S.flungV||0),u=karl.userData,A=u.arms,L=u.legs;const up=0.5;
+  // pitch: towards face down; a fast fall gets one full roll head over heels first
+  const target=F.tumble?-Math.PI/2-TAU:-Math.PI/2;
+  if(air){const rate=F.tumble?6.5:2.6+F.v0*0.08;F.rot=Math.max(target,F.rot-rate*dt)}
+  else if(S.flung>0.45){const k=Math.min(1,dt*7);const near=F.rot<=-Math.PI/2-Math.PI?target:-Math.PI/2;F.rot+=(near-F.rot)*k;if(near===-Math.PI/2)F.tumble=false}
+  const lift=S.flung<0.45?sstep(0.45,0.0,S.flung):0;// getting up
+  const rot=lerp(F.rot,0,lift);
+  // a sideways roll while sliding, dying away
+  F.roll=air?F.roll*Math.exp(-2*dt):F.roll+(v*0.9*dt)*(S.flung>0.9?1:0);const rl=(S.flung>0.9&&!air?Math.sin(F.roll)*0.45*Math.min(1,v/5):0)*(1-lift);
+  karl.rotation.order='YZX';karl.rotation.set(rl,-P.a,rot);
+  const flat=Math.min(1,Math.abs(Math.sin(rot)));karl.position.y=P.h+(air?up*(0.4+0.6*flat):0.13*flat);
+  const t=F.t,ph=i=>i?Math.PI:0;
+  for(let i=0;i<2;i++){const sg=i?-1:1;
+    if(air){A[i].sh.rotation.set(sg*0.75,0,1.9+0.6*Math.sin(t*9+ph(i)));A[i].el.rotation.z=0.5+0.4*Math.sin(t*8+ph(i)+1);
+      L[i].hip.rotation.z=0.35+0.45*Math.sin(t*7+ph(i));L[i].knee.rotation.z=-0.5-0.5*Math.max(0,Math.sin(t*7+ph(i)+0.8));L[i].hip.rotation.x=sg*0.22;u.head.rotation.z=-0.35}
+    else if(lift>0){const kk=Math.sin(lift*Math.PI);A[i].sh.rotation.set(sg*0.25,0,lerp(1.1,0.1,lift));A[i].el.rotation.z=lerp(0.9,0.15,lift);
+      L[i].hip.rotation.z=1.35*kk*(i?0.6:1);L[i].knee.rotation.z=-2.0*kk*(i?0.6:1);L[i].hip.rotation.x=0;u.head.rotation.z=0.2*(1-lift)}
+    else if(S.flung>0.9){A[i].sh.rotation.set(sg*0.9,0,2.5);A[i].el.rotation.z=0.3;L[i].hip.rotation.z=0.08;L[i].knee.rotation.z=-0.15;L[i].hip.rotation.x=sg*0.15;u.head.rotation.z=-0.25}
+    else{A[i].sh.rotation.set(sg*0.5,0,i?2.2:1.0);A[i].el.rotation.z=i?0.4:1.3;L[i].hip.rotation.z=i?0.05:0.55;L[i].knee.rotation.z=i?-0.1:-1.0;L[i].hip.rotation.x=sg*0.12;u.head.rotation.z=0.15}}
+  u.torso.rotation.z=air?-0.15+0.1*Math.sin(t*5):0;applyArchie(karl);karl.updateMatrixWorld(true);try{itemAttach()}catch(e){}}}
