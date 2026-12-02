@@ -30,7 +30,7 @@ const CARP=[[1,-0.52,0.992,0.532,0.416,-0.183,-0.247],[0.941,0.346,0.983,-0.517,
   // sitting: thighs along the seat, shins down to the pedals; both hands on the rim at ten to two (poses solved against the rig)
   for(let i=0;i<2;i++){L[i].hip.rotation.z=1.65;L[i].knee.rotation.z=-0.6;L[i].hip.rotation.x=(i?1:-1)*0.06;const p=CARP[i];A[i].sh.rotation.set(p[1],p[6],p[0]);A[i].el.rotation.z=p[2];A[i].wr.rotation.set(p[3],p[4],p[5])}karl.userData.torso.rotation.z=0;karl.userData.head.rotation.z=0.05;
   applyArchie(karl);
-  const sw=v.mesh.userData.swheel;const ox=sw?sw[0]-0.5:st[0]+0.12,oy=sw?sw[1]-1.335:st[1]-0.95;v.mesh.updateMatrixWorld(true);_seatV.set(ox,oy,st[2]).applyMatrix4(v.mesh.matrixWorld);karl.position.copy(_seatV);karl.quaternion.copy(v.mesh.quaternion)}}
+  const sw=v.mesh.userData.swheel;const ox=sw?sw[0]-0.45:st[0]+0.12,oy=sw?sw[1]-1.335:st[1]-0.95;v.mesh.updateMatrixWorld(true);_seatV.set(ox,oy,st[2]).applyMatrix4(v.mesh.matrixWorld);karl.position.copy(_seatV);karl.quaternion.copy(v.mesh.quaternion)}}
 
 // ---------- his voice comes from him: placed at his head, a little quieter, with the air and a faint echo of the place around it ----------
 const VOX3={verb:null};
@@ -1489,9 +1489,9 @@ function updateGrassCars(){const L=[];for(const v of vNear(P.x,P.y,45)){if(!(v.t
 
 // ===== v37: low roofs (the Volvo 740): LazyBoy slides down in the seat until his head clears the headliner =====
 const _hw37=new THREE.Vector3();
-{const _k=updateKarl;updateKarl=function(dt){_k(dt);const v=P.veh;if(P.mode!=='car'||!v||v.big||!v.mesh||!karl||!karl.visible)return;const B=vehBox(v);if(!B)return;
+{const _k=updateKarl;updateKarl=function(dt){_k(dt);if(karl)karl.userData.sl37=0;const v=P.veh;if(P.mode!=='car'||!v||v.big||!v.mesh||!karl||!karl.visible)return;const B=vehBox(v);if(!B)return;
   karl.updateMatrixWorld(true);headWorld(_hw37);if(!v._roofY||v._roofT<=0){v._roofT=0.5;_vrc.set(_vro.set(_hw37.x,_hw37.y+3,_hw37.z),_vrd.set(0,-1,0));_vrc.far=4;v.mesh.updateMatrixWorld(true);const h=_vrc.intersectObject(v.mesh,true).find(q=>{for(let o=q.object;o;o=o.parent)if(o.visible===false)return false;return !(q.object.material&&q.object.material.transparent)});
-    v._roofY=h?h.point.y-v.mesh.position.y:null}v._roofT-=dt||0.016;if(v._roofY==null)return;const roof=v.mesh.position.y+v._roofY-0.09,top=_hw37.y+0.22;if(top>roof){karl.position.y-=Math.min(0.22,top-roof);karl.updateMatrixWorld(true)}}}
+    v._roofY=h?h.point.y-v.mesh.position.y:null}v._roofT-=dt||0.016;if(v._roofY==null)return;const roof=v.mesh.position.y+v._roofY-0.09,top=_hw37.y+0.22;if(top>roof){const sl=Math.min(0.22,top-roof);karl.position.y-=sl;karl.userData.sl37=sl;karl.updateMatrixWorld(true)}}}
 
 // ===== v37: estates and hatchbacks get a glazed tailgate (it was painted body colour), number plates sit proud of the bumper strip =====
 try{carShape=(0,eval)('('+carShape.toString().replace('else if(k>=10)m=gh>0.5&&roofGlass(xm)?1:0;','else if(k>=10)m=gh>0.5&&roofGlass(xm)?1:0;if((est||hat)&&xm<P.rr-0.005&&xm>P.rg-0.03&&k>=9&&k<=11)m=1;')+')')}catch(e){console.error('carShape37',e)}
@@ -4094,36 +4094,55 @@ function mergeByMat43(src,dst){src.updateMatrixWorld(true);const by=new Map();sr
   src.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose()})}
 
 // ---------- first-person view: a fourth camera (C), and the view inside the bunkers ----------
-const FPV43={k:0,pitch:0,hid:false,last:null,fov:68,near:0.12};
+const FPV43={k:0,pitch:0,vyaw:0,m3:false,hid:false,last:null,fov:68,near:0.12};
 function inBunker43(){try{return typeof bunkCam42==='function'&&!!bunkCam42()}catch(e){return false}}
-function fpvWanted43(){if(!S.playing||S.ride||P.veh||!(P.mode==='foot'||P.mode==='swim'))return false;
+function fpvWanted43(){if(!S.playing)return false;
   if((typeof GUN41!=='undefined'&&GUN41.on)||(typeof CANNON!=='undefined'&&CANNON.on)||(typeof DANCE!=='undefined'&&DANCE.on))return false;
+  // v45: in a vehicle (or on a ride) first person is there when you pick it with C, seen from his own eyes in the seat
+  if(fpvInVeh45())return (CAM.mode===3||!!FPV43.m3)&&!!(karl&&karl.userData&&karl.userData.archie);
   return CAM.mode===3||inBunker43()}
-const _fq1=new THREE.Quaternion(),_fq2=new THREE.Quaternion(),_fm1=new THREE.Matrix4(),_fv1=new THREE.Vector3(),_fv2=new THREE.Vector3(),_fup=new THREE.Vector3(0,1,0);
+function fpvInVeh45(){return !!(S.ride||P.veh)||!(P.mode==='foot'||P.mode==='swim')}
+const _fq1=new THREE.Quaternion(),_fq2=new THREE.Quaternion(),_fm1=new THREE.Matrix4(),_fv1=new THREE.Vector3(),_fv2=new THREE.Vector3(),_fup=new THREE.Vector3(0,1,0),_fup2=new THREE.Vector3();
+// v45: his eyes in the seat. The point between the eyes is found once in the head bone's own frame; the view turns with him and the vehicle,
+// pitching fully but leaning only half as much as the vehicle rolls, and a drag looks round the cabin
+const FPE45={loc:null,q:new THREE.Quaternion(),f:new THREE.Vector3(),u:new THREE.Vector3(),heads:null};
+function fpvEyeLoc45(){const R=karl&&karl.userData.archie;if(!R||!R.head||!R.head.b)return null;if(FPE45.loc&&FPE45.b===R.head.b)return FPE45.loc;const hb=R.head.b;let eye=null;
+  karl.traverse(o=>{if(eye||!o.isSkinnedMesh||!/Eye/.test(o.material.name||''))return;const sk=o.skeleton,i=sk.bones.indexOf(hb);if(i<0)return;const g=o.geometry;g.computeBoundingBox();const c=new THREE.Vector3();g.boundingBox.getCenter(c);
+    // both eyes: the pair is symmetric about the middle, so the centre line is x=0 in the model's bind space
+    c.x=0;eye=c.applyMatrix4(o.bindMatrix).applyMatrix4(sk.boneInverses[i])});
+  FPE45.b=hb;FPE45.loc=eye||new THREE.Vector3(0,0.09,0.08);return FPE45.loc}
+function fpvVehEye45(E,T,U,yaw,pitch){const R=karl.userData.archie,hb=R.head.b;karl.updateMatrixWorld(true);const loc=fpvEyeLoc45();E.copy(loc).applyMatrix4(hb.matrixWorld);
+  karl.getWorldQuaternion(FPE45.q);const f=FPE45.f.set(Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch),Math.sin(yaw)*Math.cos(pitch)).applyQuaternion(FPE45.q);
+  U.set(0,1,0).applyQuaternion(FPE45.q).add(_fup).normalize();E.addScaledVector(f,0.02);T.copy(E).add(f)}
+function fpvHead45(show){if(!karl)return;if(show&&FPE45.shown!==false)return;if(!show&&FPE45.shown!==false)FPE45.heads=null;if(!FPE45.heads){const L=[],R=karl.userData.archie;karl.traverse(o=>{if(!o.isMesh)return;let h=/Head|Eye|Bald|Old_Long|Lash|Teeth|Tongue|Brow|Hair/.test((o.material&&o.material.name)||'');
+    if(!h&&R&&R.head&&!o.isSkinnedMesh)for(let p=o.parent;p&&p!==karl;p=p.parent)if(p===R.head.b){h=true;break}if(h)L.push(o)});FPE45.heads=L}
+  // hats and glasses are put back on by their own code every frame, so while hidden this runs every frame too
+  FPE45.shown=show;for(const o of FPE45.heads){if(show){if(o.userData.fp45!=null){o.visible=o.userData.fp45;o.userData.fp45=null}}else{if(o.userData.fp45==null)o.userData.fp45=o.visible;o.visible=false}}}
 {const _uc=updateCamera;updateCamera=function(dt){_uc(dt);const d=dt||0.016;const want=fpvWanted43();
   FPV43.k=clamp(FPV43.k+(want?1:-1)*d*3.2,0,1);
-  if(FPV43.k<=0){if(FPV43.hid){FPV43.hid=false;if(karl)karl.visible=true}if(camera.near!==0.3){camera.near=0.3;camera.updateProjectionMatrix()}}
+  if(FPV43.k<=0){if(FPV43.hid){if(FPV43.hid==='body'&&karl)karl.visible=true;fpvHead45(true);FPV43.hid=false}if(camera.near!==0.3){camera.near=0.3;camera.updateProjectionMatrix()}}
   else{const k=FPV43.k*FPV43.k*(3-2*FPV43.k);const sw=P.mode==='swim';const mv=Math.abs(P.spd);
     // the head bobs a little when walking; looking up and down eases back to level when you walk on
     const bob=(!sw&&mv>0.3)?Math.sin((P.ph||0)*2)*0.022*Math.min(1,mv/3):0;if(!CAM.drag&&mv>0.6)FPV43.pitch*=Math.exp(-d*0.7);
     const armed=typeof aimArmed==='function'&&aimArmed();const pitch=armed?AIM.v:FPV43.pitch;const a=P.a;
-    const ex=P.x+Math.cos(a)*0.14,ey=P.h+(sw?0.32:1.64)+bob,ez=P.y+Math.sin(a)*0.14;const fx=Math.cos(a)*Math.cos(pitch),fy=Math.sin(pitch),fz=Math.sin(a)*Math.cos(pitch);
-    _fm1.lookAt(_fv1.set(ex,ey,ez),_fv2.set(ex+fx,ey+fy,ez+fz),_fup);_fq2.setFromRotationMatrix(_fm1);_fq1.copy(camera.quaternion);
+    const inV=fpvInVeh45();if(inV){if(!CAM.drag&&Math.abs(P.spd)>1)FPV43.vyaw*=Math.exp(-d*1.2);fpvVehEye45(_fv1,_fv2,_fup2,FPV43.vyaw,pitch);_fm1.lookAt(_fv1,_fv2,_fup2)}
+    else{const ex=P.x+Math.cos(a)*0.14,ey=P.h+(sw?0.32:1.64)+bob,ez=P.y+Math.sin(a)*0.14;const fx=Math.cos(a)*Math.cos(pitch),fy=Math.sin(pitch),fz=Math.sin(a)*Math.cos(pitch);
+    _fm1.lookAt(_fv1.set(ex,ey,ez),_fv2.set(ex+fx,ey+fy,ez+fz),_fup)}_fq2.setFromRotationMatrix(_fm1);_fq1.copy(camera.quaternion);
     camera.position.lerp(_fv1,k);camera.quaternion.copy(_fq1).slerp(_fq2,k);if(shake>0&&k>0.5){camera.position.x+=(Math.random()-0.5)*shake*0.2;camera.position.y+=(Math.random()-0.5)*shake*0.2}
-    const fov=camera.fov*(1-k)+FPV43.fov*k,near=k>0.5?FPV43.near:0.3;if(Math.abs(camera.fov-fov)>0.01||camera.near!==near){camera.fov=fov;camera.near=near;camera.updateProjectionMatrix()}
+    const fov=camera.fov*(1-k)+(inV?72:FPV43.fov)*k,near=k>0.5?(inV?0.07:FPV43.near):0.3;if(Math.abs(camera.fov-fov)>0.01||camera.near!==near){camera.fov=fov;camera.near=near;camera.updateProjectionMatrix()}
     // his own head would fill the view
-    if(karl){if(k>0.55){karl.visible=false;FPV43.hid=true}else if(FPV43.hid){karl.visible=true;FPV43.hid=false}}}
+    if(karl){if(k>0.55){if(inV){if(FPV43.hid==='body')karl.visible=true;fpvHead45(false);FPV43.hid='head'}else{fpvHead45(true);karl.visible=false;FPV43.hid='body'}}else if(FPV43.hid){if(FPV43.hid==='body')karl.visible=true;fpvHead45(true);FPV43.hid=false}}}
   try{updateAim43()}catch(e){console.error('aim43',e)}}}
 // mouse: in first person a drag turns you and looks up and down
 canvas.addEventListener('pointerdown',e=>{FPV43.last={x:e.clientX,y:e.clientY}});
 canvas.addEventListener('pointermove',e=>{if(!CAM.drag||FPV43.k<0.5||SPRM43.on)return;if(typeof aimArmed==='function'&&aimArmed())return;const L=FPV43.last||{x:e.clientX,y:e.clientY};const dx=e.clientX-L.x,dy=e.clientY-L.y;FPV43.last={x:e.clientX,y:e.clientY};
-  CAM.yawOff=CAM.drag.yo;CAM.pitch=CAM.drag.p;P.a+=dx*0.0034;FPV43.pitch=clamp(FPV43.pitch-dy*0.003,-1.3,1.3)});
-function cycleCam43(){CAM.mode=(CAM.mode+1)%4;CAM.yawOff=0;if(CAM.mode===3)FPV43.pitch=0;
+  CAM.yawOff=CAM.drag.yo;CAM.pitch=CAM.drag.p;if(fpvInVeh45())FPV43.vyaw=clamp(FPV43.vyaw+dx*0.0034,-2.4,2.4);else P.a+=dx*0.0034;FPV43.pitch=clamp(FPV43.pitch-dy*0.003,-1.3,1.3)});
+function cycleCam43(){CAM.mode=(CAM.mode+1)%4;CAM.yawOff=0;if(CAM.mode===3){FPV43.pitch=0;FPV43.vyaw=0}
   toast([tr('Kamera: bakom','Camera: behind'),tr('Kamera: snett bakifrån','Camera: three-quarter'),tr('Kamera: från sidan','Camera: from the side'),tr('Kamera: med hans ögon (dra med musen för att titta)','Camera: through his eyes (drag the mouse to look)')][CAM.mode],'')}
 addEventListener('keydown',e=>{if(e.code!=='KeyC'||!S.playing||menuOpen)return;const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)cycleCam43()},true);
 try{const tc=$('#t-c');if(tc)tc.addEventListener('pointerdown',e=>{e.preventDefault();e.stopImmediatePropagation();cycleCam43()},true)}catch(e){}
 // in vehicles the fourth camera is the usual one from behind
-{const _uc=updateCamera;updateCamera=function(dt){if(CAM.mode===3&&!fpvWanted43()){CAM.mode=0;try{return _uc(dt)}finally{CAM.mode=3}}return _uc(dt)}}
+{const _uc=updateCamera;updateCamera=function(dt){if(CAM.mode===3&&(fpvInVeh45()||!fpvWanted43())){CAM.mode=0;FPV43.m3=true;try{return _uc(dt)}finally{CAM.mode=3;FPV43.m3=false}}return _uc(dt)}}
 
 // ---------- spray painting with the mouse: hold the left button and the paint goes where the pointer is ----------
 const SPRM43={on:false,x:0,y:0,told:false,farT:0};
@@ -4340,11 +4359,13 @@ function exUpdate43(dt){const v=P.veh,m=P.mode;
 
 // ---------- his hands stay on the rim as the wheel turns ----------
 // arm poses (shoulder z,x,y, elbow, wrist x,y,z) solved against the rig for wheel angles from −1.6 to +1.6 rad
-const HANDS43={"phi":[-1.6,-1.4,-1.2,-1,-0.8,-0.6,-0.4,-0.2,0,0.2,0.4,0.6,0.8,1,1.2,1.4,1.6],"L":[[1.289,-0.387,-1.124,-0.008,-0.126,-0.341,-0.116],[1.313,-0.347,-1.054,-0.007,-0.102,-0.271,-0.115],[1.345,-0.312,-0.984,-0.005,-0.069,-0.201,-0.112],[1.385,-0.287,-0.912,-0.003,-0.018,-0.131,-0.108],[1.429,-0.278,-0.836,0.013,0.069,-0.061,-0.108],[1.454,-0.312,-0.746,0.12,0.221,0.019,-0.146],[1.426,-0.396,-0.628,0.38,0.393,0.136,-0.226],[1.406,-0.455,-0.495,0.568,0.531,0.258,-0.257],[1.388,-0.493,-0.344,0.702,0.617,0.373,-0.256],[1.422,-0.519,-0.234,0.715,0.771,0.444,-0.257],[1.451,-0.534,-0.08,0.7,0.902,0.508,-0.244],[1.497,-0.55,0.073,0.63,1.019,0.548,-0.231],[1.568,-0.58,0.203,0.496,1.116,0.565,-0.217],[1.667,-0.638,0.297,0.283,1.17,0.56,-0.196],[1.759,-0.716,0.382,0.066,1.125,0.563,-0.18],[1.783,-0.774,0.523,-0.022,0.991,0.623,-0.183],[1.761,-0.807,0.706,-0.034,0.83,0.727,-0.182]],"R":[[1.745,0.778,-0.891,-0.014,-0.778,-0.516,-0.37],[1.741,0.724,-0.715,0.058,-0.943,-0.421,-0.422],[1.666,0.626,-0.605,0.275,-1.036,-0.399,-0.463],[1.572,0.537,-0.528,0.509,-1.017,-0.397,-0.483],[1.498,0.478,-0.434,0.664,-0.952,-0.373,-0.481],[1.439,0.439,-0.323,0.755,-0.863,-0.327,-0.468],[1.393,0.413,-0.205,0.793,-0.758,-0.263,-0.446],[1.36,0.39,-0.089,0.782,-0.64,-0.18,-0.411],[1.328,0.361,-0.008,0.74,-0.514,-0.093,-0.348],[1.339,0.344,0.119,0.608,-0.414,0.021,-0.317],[1.366,0.314,0.229,0.414,-0.282,0.144,-0.229],[1.42,0.271,0.337,0.14,-0.132,0.266,-0.093],[1.415,0.254,0.428,0.02,-0.008,0.361,-0.029],[1.377,0.267,0.507,0.001,0.062,0.442,-0.022],[1.34,0.294,0.583,0,0.102,0.522,-0.025],[1.31,0.33,0.656,-0.001,0.13,0.6,-0.027],[1.287,0.371,0.729,-0.003,0.15,0.677,-0.027]]};
-function handPose43(i,phi){const T=HANDS43,ph=T.phi;if(!ph.length)return null;const tab=i?T.R:T.L;const f=clamp((phi-ph[0])/(ph[ph.length-1]-ph[0]),0,1)*(ph.length-1);const a=Math.floor(Math.min(f,ph.length-1.001)),b=a+1,t=f-a;
+const HANDS43=[0,0.11,0.22].map((d,k)=>Object.assign({d},[{"L":[[0.958,-0.621,-1.123,0.588,0.458,-0.446,0.206],[0.949,-0.591,-1.017,0.671,0.464,-0.319,0.155],[0.953,-0.549,-0.916,0.723,0.465,-0.2,0.109],[0.97,-0.498,-0.818,0.748,0.462,-0.09,0.068],[1.002,-0.444,-0.723,0.746,0.455,0.01,0.033],[1.047,-0.39,-0.629,0.717,0.442,0.101,0.006],[1.105,-0.339,-0.538,0.662,0.424,0.184,-0.016],[1.177,-0.295,-0.454,0.584,0.397,0.258,-0.042],[1.256,-0.27,-0.395,0.51,0.367,0.328,-0.119],[1.356,-0.236,-0.306,0.329,0.325,0.378,-0.038],[1.474,-0.22,-0.233,0.111,0.272,0.425,0.021],[1.559,-0.238,-0.165,-0.026,0.199,0.482,0.033],[1.598,-0.279,-0.089,-0.063,0.141,0.556,0.005],[1.616,-0.33,-0.009,-0.069,0.101,0.636,-0.026],[1.621,-0.384,0.072,-0.07,0.073,0.718,-0.049],[1.616,-0.439,0.155,-0.069,0.054,0.803,-0.067],[1.599,-0.492,0.238,-0.066,0.039,0.892,-0.08]],"R":[[1.593,0.495,-0.568,-0.059,0.045,-0.637,-0.05],[1.609,0.442,-0.502,-0.062,0.029,-0.535,-0.035],[1.615,0.388,-0.435,-0.065,0.008,-0.439,-0.017],[1.609,0.333,-0.366,-0.065,-0.021,-0.348,0.008],[1.59,0.281,-0.296,-0.06,-0.064,-0.264,0.039],[1.55,0.233,-0.228,-0.025,-0.129,-0.188,0.066],[1.462,0.194,-0.162,0.109,-0.214,-0.131,0.052],[1.336,0.177,-0.087,0.323,-0.286,-0.085,-0.015],[1.22,0.189,0.007,0.503,-0.339,-0.035,-0.107],[1.135,0.205,0.067,0.563,-0.407,0.032,-0.024],[1.051,0.243,0.151,0.632,-0.467,0.099,0.007],[0.982,0.294,0.241,0.678,-0.517,0.172,0.033],[0.929,0.353,0.331,0.697,-0.56,0.253,0.067],[0.893,0.414,0.423,0.689,-0.596,0.341,0.11],[0.875,0.473,0.519,0.654,-0.625,0.439,0.16],[0.876,0.525,0.621,0.588,-0.647,0.547,0.215],[0.898,0.563,0.734,0.489,-0.66,0.667,0.273]],"phi":[-1.6,-1.4,-1.2,-1,-0.8,-0.6,-0.4,-0.2,0,0.2,0.4,0.6,0.8,1,1.2,1.4,1.6]},{"L":[[1.1,-0.795,-1.062,1.043,0.662,-0.307,0.002],[1.091,-0.736,-0.968,1.078,0.659,-0.18,-0.055],[1.099,-0.667,-0.881,1.086,0.65,-0.069,-0.111],[1.121,-0.593,-0.799,1.066,0.636,0.027,-0.162],[1.158,-0.517,-0.72,1.018,0.615,0.111,-0.205],[1.209,-0.442,-0.642,0.943,0.586,0.183,-0.237],[1.272,-0.372,-0.567,0.84,0.55,0.245,-0.256],[1.349,-0.308,-0.496,0.708,0.504,0.298,-0.263],[1.433,-0.263,-0.436,0.57,0.444,0.347,-0.281],[1.542,-0.219,-0.376,0.351,0.388,0.382,-0.225],[1.667,-0.193,-0.315,0.087,0.301,0.419,-0.14],[1.744,-0.21,-0.245,-0.051,0.2,0.481,-0.096],[1.776,-0.254,-0.166,-0.082,0.131,0.556,-0.096],[1.792,-0.305,-0.086,-0.088,0.088,0.634,-0.107],[1.798,-0.36,-0.008,-0.089,0.058,0.712,-0.116],[1.794,-0.416,0.069,-0.088,0.036,0.794,-0.123],[1.78,-0.47,0.145,-0.086,0.018,0.88,-0.13]],"R":[[1.775,0.475,-0.406,-0.081,0.073,-0.684,-0.095],[1.789,0.421,-0.356,-0.083,0.058,-0.576,-0.086],[1.792,0.367,-0.305,-0.085,0.039,-0.473,-0.077],[1.787,0.312,-0.251,-0.085,0.014,-0.376,-0.067],[1.77,0.259,-0.191,-0.08,-0.024,-0.285,-0.056],[1.735,0.211,-0.128,-0.047,-0.086,-0.203,-0.06],[1.647,0.172,-0.068,0.103,-0.184,-0.138,-0.118],[1.509,0.161,-0.007,0.367,-0.281,-0.097,-0.222],[1.387,0.178,0.058,0.578,-0.357,-0.058,-0.294],[1.287,0.212,0.123,0.711,-0.44,-0.009,-0.287],[1.193,0.269,0.2,0.836,-0.519,0.042,-0.289],[1.113,0.338,0.279,0.93,-0.59,0.099,-0.275],[1.048,0.416,0.353,0.996,-0.654,0.164,-0.243],[0.998,0.498,0.425,1.035,-0.712,0.236,-0.196],[0.966,0.58,0.497,1.045,-0.761,0.318,-0.136],[0.953,0.659,0.574,1.028,-0.802,0.411,-0.069],[0.96,0.729,0.661,0.983,-0.834,0.517,0.002]],"phi":[-1.6,-1.4,-1.2,-1,-0.8,-0.6,-0.4,-0.2,0,0.2,0.4,0.6,0.8,1,1.2,1.4,1.6]},{"L":[[1.296,-0.837,-1,1.224,0.906,-0.207,-0.068],[1.293,-0.763,-0.924,1.235,0.89,-0.091,-0.149],[1.308,-0.68,-0.858,1.212,0.866,0.006,-0.225],[1.338,-0.592,-0.801,1.155,0.832,0.086,-0.291],[1.382,-0.504,-0.746,1.066,0.79,0.152,-0.343],[1.437,-0.416,-0.691,0.944,0.74,0.205,-0.375],[1.506,-0.331,-0.634,0.785,0.681,0.246,-0.384],[1.591,-0.252,-0.574,0.584,0.603,0.277,-0.367],[1.675,-0.195,-0.507,0.397,0.483,0.319,-0.346],[1.813,-0.139,-0.465,0.071,0.38,0.341,-0.246],[1.886,-0.143,-0.383,-0.066,0.243,0.411,-0.177],[1.918,-0.18,-0.295,-0.093,0.155,0.487,-0.159],[1.938,-0.228,-0.208,-0.099,0.101,0.558,-0.157],[1.951,-0.281,-0.126,-0.101,0.065,0.627,-0.157],[1.956,-0.336,-0.05,-0.101,0.039,0.7,-0.159],[1.953,-0.391,0.02,-0.101,0.018,0.779,-0.16],[1.943,-0.444,0.083,-0.099,0.001,0.867,-0.164]],"R":[[1.94,0.449,-0.257,-0.096,0.077,-0.741,-0.132],[1.95,0.397,-0.224,-0.098,0.063,-0.627,-0.126],[1.953,0.343,-0.188,-0.099,0.048,-0.519,-0.122],[1.948,0.289,-0.148,-0.099,0.029,-0.417,-0.12],[1.936,0.237,-0.101,-0.099,0.003,-0.321,-0.12],[1.915,0.189,-0.043,-0.094,-0.039,-0.23,-0.125],[1.879,0.148,0.021,-0.064,-0.112,-0.141,-0.153],[1.791,0.124,0.086,0.092,-0.236,-0.064,-0.251],[1.633,0.137,0.128,0.418,-0.35,-0.034,-0.377],[1.527,0.177,0.201,0.608,-0.474,0.01,-0.43],[1.424,0.245,0.271,0.8,-0.582,0.044,-0.472],[1.338,0.328,0.337,0.949,-0.68,0.085,-0.481],[1.267,0.418,0.397,1.062,-0.771,0.134,-0.46],[1.21,0.511,0.45,1.142,-0.853,0.194,-0.414],[1.167,0.604,0.5,1.188,-0.927,0.267,-0.348],[1.142,0.692,0.552,1.2,-0.991,0.353,-0.267],[1.138,0.773,0.615,1.179,-1.044,0.453,-0.176]],"phi":[-1.6,-1.4,-1.2,-1,-0.8,-0.6,-0.4,-0.2,0,0.2,0.4,0.6,0.8,1,1.2,1.4,1.6]}][k]));
+// v45: solved again against today's rig, for three depths he may have slid down in the seat under a low roof (0, 11 and 22 cm), blended by the actual slide
+function handPose45(T,i,phi){const ph=T.phi;const tab=i?T.R:T.L;const f=clamp((phi-ph[0])/(ph[ph.length-1]-ph[0]),0,1)*(ph.length-1);const a=Math.floor(Math.min(f,ph.length-1.001)),b=a+1,t=f-a;
   return tab[a].map((x,k)=>x+(tab[b][k]-x)*t)}
+function handPose43(i,phi){const H=HANDS43,sl=(karl&&karl.userData.sl37)||0,f=clamp(sl/0.11,0,1.999),a=Math.floor(f),t=f-a;const p0=handPose45(H[a],i,phi),p1=handPose45(H[a+1],i,phi);return p0.map((x,k)=>x+(p1[k]-x)*t)}
 {const _k=updateKarl;updateKarl=function(dt){_k(dt);const v=P.veh;if(P.mode!=='car'||!v||v.big||!v.mesh||!karl||!karl.userData.archie)return;const u=v.mesh.userData;
-  const phi=clamp((P.steer||0)*3.4,-1.6,1.6);if(u.swm)u.swm.rotation.z=phi;if(!u.seat||!HANDS43.phi.length)return;const A=karl.userData.arms;
+  const phi=clamp((P.steer||0)*3.4,-1.6,1.6);if(u.swm)u.swm.rotation.z=phi;if(!u.seat)return;const A=karl.userData.arms;
   for(let i=0;i<2;i++){const p=handPose43(i,i?clamp(phi,-1.4,0.7):clamp(phi,-0.7,1.4));if(!p)continue;A[i].sh.rotation.set(p[1],p[2],p[0]);A[i].el.rotation.z=p[3];A[i].wr.rotation.set(p[4],p[5],p[6])}const g0=karl.userData.grip;karl.userData.grip=[0.92,0.92];try{applyArchie(karl)}finally{karl.userData.grip=g0}}}
 
 // ================= v44 (Jonas): a round walking tunnel under Oskar-Fredriksborgsvägen, where the path from the north meets the one going south =================
@@ -4522,6 +4543,8 @@ function skinTuck44(a){if(a.userData.tk44)return;a.userData.tk44=1;const robe=ro
   let cv=S.map(x=>x>0);for(let it=0;it<3;it++)cv=cv.map((c,i)=>c||nb[i].some(j=>cv[j]));for(let it=0;it<3;it++)cv=cv.map((c,i)=>c&&nb[i].every(j=>cv[j]));
   cv.forEach((c,i)=>{if(!c||S[i])return;S[i]=G[own[i][0].material.name.slice(9)];const p=P[i],cx=Math.floor(p.x/C),cy=Math.floor(p.y/C),cz=Math.floor(p.z/C);let bd=1e9;
     for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){const c=grid.get((cx+dx)+','+(cy+dy)+','+(cz+dz));if(!c)continue;for(let j=0;j<c.length;j+=5){const d=(c[j]-p.x)**2+(c[j+1]-p.y)**2+(c[j+2]-p.z)**2;if(d<bd){bd=d;near[i]=[c[j+3],c[j+4]]}}}});
+  // hands and fingers never tuck or take the cloth's weights: a finger weighted like the sleeve stays straight when the hand closes round a wheel
+  {const hx=/_(Hand|Index|Mid|Ring|Pinky|Thumb)/;own.forEach(([m,i],k)=>{if(!S[k])return;const B=m.skeleton.bones,si=m.geometry.attributes.skinIndex,sw=m.geometry.attributes.skinWeight,ix=[si.getX(i),si.getY(i),si.getZ(i),si.getW(i)],w=[sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i)];let h=0;for(let c=0;c<4;c++){const b=B[ix[c]];if(b&&hx.test(b.name))h+=w[c]}if(h>=0.25)S[k]=0})}
   let s=S;for(let it=0;it<3;it++){s=s.map((x,i)=>{if(!x)return 0;let t=0;for(const j of nb[i])t+=s[j];return Math.min(x,t/nb[i].length)})}
   const inv=new Map();for(const m of skin){const b=new THREE.Matrix4().copy(m.bindMatrix).invert();inv.set(m,new THREE.Matrix3().setFromMatrix4(b));const g=m.geometry;if(!g.userData.tk44){const pa=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,p0=new Float32Array(pa.count*3),i0=new Uint16Array(pa.count*4),w0=new Float32Array(pa.count*4);
     for(let i=0;i<pa.count;i++){p0[i*3]=pa.getX(i);p0[i*3+1]=pa.getY(i);p0[i*3+2]=pa.getZ(i);i0[i*4]=si.getX(i);i0[i*4+1]=si.getY(i);i0[i*4+2]=si.getZ(i);i0[i*4+3]=si.getW(i);w0[i*4]=sw.getX(i);w0[i*4+1]=sw.getY(i);w0[i*4+2]=sw.getZ(i);w0[i*4+3]=sw.getW(i)}
@@ -4687,7 +4710,7 @@ function makeBoxster44(col){const g=new THREE.Group(),st=new THREE.Group();g.add
   {const cw=new THREE.Mesh(vgeo('bx44cowl',()=>new THREE.CylinderGeometry(0.13,0.13,0.17,20,1,true,0,Math.PI)),leather);cw.material.side=THREE.DoubleSide;cw.rotation.set(0,0,Math.PI/2);cw.position.set(0.33,0.87,-0.36);st.add(cw);
     const gp=vplane(0.24,0.12,vmat('bx44GaugeM',()=>new THREE.MeshStandardMaterial({color:0xffffff,map:bxGaugeTex44(),emissive:0xffffff,emissiveMap:bxGaugeTex44(),emissiveIntensity:0.15,roughness:0.4})),0.37,0.87,-0.36,-Math.PI/2);gp.rotation.x=0;st.add(gp)}
   st.add(rbox(0.56,0.16,0.2,0.04,leather,0.0,0.42,0));st.add(rbox(0.14,0.3,0.22,0.03,blk,0.24,0.6,0));{const gl=vcyl(0.008,0.008,0.14,chr,6);gl.position.set(-0.02,0.56,0);gl.rotation.z=0.25;st.add(gl);E2(st,0.025,0.03,0.025,blk,-0.035,0.63,0,10)}
-  {const swg=new THREE.Group();swg.position.set(0.12,0.84,-0.36);swg.rotation.set(0,Math.PI/2,0.45,'ZYX');const spin=new THREE.Group();swg.add(spin);g.add(swg);g.userData.swm=spin;
+  {const swg=new THREE.Group();swg.position.set(0.12,0.84,-0.36);swg.rotation.set(0,Math.PI/2,-0.45,'ZYX');const spin=new THREE.Group();swg.add(spin);g.add(swg);g.userData.swm=spin;
     spin.add(new THREE.Mesh(vgeo('bx44rim',()=>new THREE.TorusGeometry(0.19,0.017,8,36)),leather));const hub=vcyl(0.065,0.07,0.06,blk,18);hub.rotation.x=Math.PI/2;spin.add(hub);
     for(const a of [0,Math.PI,-Math.PI/2]){const sp=rbox(0.13,0.036,0.016,0.007,blk);sp.position.set(Math.cos(a)*0.11,Math.sin(a)*0.11,0);sp.rotation.z=a;spin.add(sp)}
     const col2=vcyl(0.03,0.04,0.24,blk,10);col2.rotation.x=Math.PI/2;col2.position.z=0.14;swg.add(col2)}
@@ -4700,3 +4723,183 @@ function decalBox44(bnd){let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(let j=0;j<48;j++)
 makeBoxsterMesh=makeBoxster44;
 // the lamps glow with the shared head and tail light switches
 {const _ul=updateLife;updateLife=function(dt){_ul.apply(this,arguments);const M=BX44.mats;if(M){M.headM.emissiveIntensity=M_HEAD.emissiveIntensity*0.9;M.tailM.emissiveIntensity=M_TAIL.emissiveIntensity*1.3}}}
+// ================= v45 (Jonas): detailed car interiors for first person: a moulded dashboard with working dials, the centre stack
+// with radio and heater, console, gear lever and handbrake, pedals, door cards, mirror, visors, seats with bolsters; a real helicopter panel =================
+// ---- dials: a face drawn once on canvas, needles as thin pieces that turn about each dial's centre ----
+// angles are clockwise from twelve o'clock, in radians
+function dial45(x,o){const {cx,cy,r}=o,a0=o.a0!=null?o.a0:-2.36,a1=o.a1!=null?o.a1:2.36,ink=o.ink||'#f2f0e8';x.save();
+  if(o.face){x.fillStyle=o.face;x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill()}if(o.bezel){x.strokeStyle=o.bezel;x.lineWidth=Math.max(2,r*0.07);x.beginPath();x.arc(cx,cy,r,0,TAU);x.stroke()}
+  const P=(a,rr)=>[cx+Math.sin(a)*rr,cy-Math.cos(a)*rr];
+  if(o.red!=null){x.strokeStyle='#d42a1a';x.lineWidth=r*0.09;x.beginPath();const s=a0+(a1-a0)*o.red;x.arc(cx,cy,r*0.86,s-Math.PI/2,a1-Math.PI/2);x.stroke()}
+  const n=o.ticks||10,m=o.minor||1;x.strokeStyle=ink;x.fillStyle=ink;
+  for(let i=0;i<=n*m;i++){const a=a0+(a1-a0)*i/(n*m),maj=i%m===0;x.lineWidth=maj?Math.max(1.5,r*0.04):Math.max(1,r*0.02);const [ax,ay]=P(a,r*0.92),[bx,by]=P(a,r*(maj?0.76:0.84));x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke();
+    if(maj&&o.num){const t=o.num(i/m);if(t!==''){const [tx,ty]=P(a,r*0.6);x.font=`bold ${Math.round(r*(o.ns||0.2))}px Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,tx,ty)}}}
+  if(o.label){x.font=`${Math.round(r*0.13)}px Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(o.label,cx,cy+r*(o.ly||0.34))}
+  if(o.sub){x.font=`${Math.round(r*0.11)}px Arial,sans-serif`;x.fillText(o.sub,cx,cy+r*((o.ly||0.34)+0.15))}x.restore()}
+// a needle lying on a face plane: pivot at (px,py) in the plane, pointing at twelve o'clock when its angle is 0
+function needle45(parent,px,py,len,w,m,hub){const g=new THREE.Group();g.position.set(px,py,0.004);const n=new THREE.Mesh(new THREE.PlaneGeometry(w,len*1.18),m);n.position.y=len*0.41;g.add(n);
+  if(hub){const c=new THREE.Mesh(new THREE.CircleGeometry(hub,14),VM.blackP());c.position.z=0.002;g.add(c)}parent.add(g);return g}
+function ndlMat45(c){return vmat('ndl45'+c,()=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:0.25,roughness:0.4}))}
+// lit faces: the dials glow after dark while you drive
+const IN45={faces:[]};
+function faceMat45(key,tex){return vmat('face45'+key,()=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,map:tex,roughness:0.35,metalness:0,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0});IN45.faces.push(m);return m})}
+// ---- the instrument cluster of an eighties car: speedometer, rev counter, clock in the middle, fuel and temperature inside the big dials ----
+function clusterTex45(old){return vtex('clus45'+(old?'o':'m'),1024,320,(x,w,h)=>{x.scale(2,2);w/=2;h/=2;x.fillStyle=old?'#2a2622':'#0b0c0e';x.fillRect(0,0,w,h);
+  const face=old?'#e6dcc2':'#111214',ink=old?'#1c1a16':'#eeeae0',bz=old?'#c8ccd0':'#2a2c30';
+  dial45(x,{cx:112,cy:82,r:70,face,ink,bezel:bz,ticks:10,minor:2,num:i=>String(i*20),label:'km/h',ly:0.3,ns:0.17});
+  dial45(x,{cx:400,cy:82,r:70,face,ink,bezel:bz,ticks:7,minor:2,num:i=>String(i),red:6/7,label:'×1000 r/min',ly:0.3,ns:0.2});
+  // fuel inside the speedometer, temperature inside the rev counter
+  dial45(x,{cx:112,cy:128,r:22,ink,ticks:4,minor:1,a0:-1.0,a1:1.0,num:i=>i===0?'0':i===4?'1':''});dial45(x,{cx:400,cy:128,r:22,ink,ticks:4,minor:1,a0:-1.0,a1:1.0,num:i=>i===0?'C':i===4?'H':''});
+  dial45(x,{cx:256,cy:66,r:42,face,ink,bezel:bz,ticks:12,minor:1,a0:0,a1:TAU*11/12,num:i=>String(i||12),ns:0.24});
+  // a row of warning lamps under the clock, dark until something is wrong
+  const L=[['#3a2a10','◄'],['#103a14','≡D'],['#3a1010','(!)'],['#3a2a10','oil'],['#3a1010','▭'],['#103a14','►']];L.forEach(([c,t],i)=>{const lx=196+i*24,ly=128;x.fillStyle=c;x.fillRect(lx-10,ly-8,20,16);x.fillStyle='#8a8070';x.font='9px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,lx,ly)});
+  x.strokeStyle=old?'#8a7c60':'#26282c';x.lineWidth=3;x.strokeRect(2,2,w-4,h-4)})}
+// the centre stack: two vents, the heater, the radio cassette (tuned to Svea FM) and a row of switches
+function stackTex45(old){return vtex('stack45'+(old?'o':'m'),256,384,(x,w,h)=>{x.fillStyle=old?'#2b2824':'#141518';x.fillRect(0,0,w,h);
+  for(const vx of [10,132]){x.fillStyle='#08090a';x.fillRect(vx,10,114,86);x.fillStyle='#2c2e32';for(let i=0;i<6;i++)x.fillRect(vx+4,16+i*13,106,6);x.fillStyle='#3c3e42';x.fillRect(vx+54,12,6,82)}
+  x.fillStyle='#1d1f22';x.fillRect(8,106,240,86);const arc=(cx,c0,c1,lab)=>{const g=x.createLinearGradient(cx-26,0,cx+26,0);g.addColorStop(0,c0);g.addColorStop(1,c1);x.strokeStyle=g;x.lineWidth=5;x.beginPath();x.arc(cx,150,30,Math.PI*0.8,Math.PI*2.2);x.stroke();
+    x.fillStyle='#b8b4a8';x.font='12px Arial,sans-serif';x.textAlign='center';x.fillText(lab,cx,186)};arc(50,'#3a7ad8','#d83a2a','TEMP');arc(128,'#8a8a8a','#e8e8e8','FAN');arc(206,'#8a8a8a','#e8e8e8','AIR');
+  x.fillStyle='#0a0a0b';x.fillRect(8,202,240,92);x.fillStyle='#1a2a16';x.fillRect(66,212,124,30);x.fillStyle='#7cff6a';x.font='bold 22px monospace';x.textAlign='center';x.textBaseline='middle';x.fillText('FM 92.4',128,228);
+  x.fillStyle='#202224';x.fillRect(40,252,176,14);x.fillStyle='#050505';x.fillRect(46,256,164,6);for(let i=0;i<6;i++){x.fillStyle='#3a3c40';x.fillRect(46+i*28,272,22,14);x.fillStyle='#d8d4c8';x.font='10px Arial,sans-serif';x.fillText(String(i+1),57+i*28,279)}
+  x.fillStyle='#1d1f22';x.fillRect(8,304,240,72);const sw=[['#c8201a','△'],['#e8a020','◫'],['#3a8a3a','≋'],['#606266','✱']];sw.forEach(([c,t],i)=>{const sx=22+i*58;x.fillStyle='#2e3034';x.fillRect(sx,316,44,26);x.fillStyle=c;x.font='bold 16px Arial,sans-serif';x.fillText(t,sx+22,330)});
+  x.fillStyle='#26282c';x.fillRect(60,350,136,20);x.fillStyle='#4a4c50';x.fillRect(110,356,36,6)})}
+function ventTex45(){return vtex('vent45',64,48,(x,w,h)=>{x.fillStyle='#08090a';x.fillRect(0,0,w,h);x.fillStyle='#2e3034';for(let i=0;i<5;i++)x.fillRect(3,4+i*9,w-6,4);x.strokeStyle='#3e4044';x.lineWidth=3;x.strokeRect(1,1,w-2,h-2)})}
+function grilleTex45(){return vtex('spk45',64,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#101112';x.beginPath();x.arc(32,32,31,0,TAU);x.fill();x.fillStyle='#2a2c30';for(let i=4;i<60;i+=5)for(let j=4;j<60;j+=5)if(Math.hypot(i-32,j-32)<27){x.fillRect(i,j,2,2)}})}
+// seat cloth: velour with stitched pleats, shaded by the colour of each car's trim
+function clothTex45(){return vtex('cloth45',128,128,(x,w,h)=>{x.fillStyle='#c8c8c8';x.fillRect(0,0,w,h);for(let i=0;i<4000;i++){const v=180+Math.random()*50|0;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(Math.random()*w,Math.random()*h,1,1)}
+  x.fillStyle='#8a8a8a';for(let i=0;i<w;i+=32){x.fillRect(i,0,3,h)}x.fillStyle='#e2e2e2';for(let i=4;i<w;i+=32){x.fillRect(i,0,1,h)}},{rep:true})}
+function clothMat45(col){return vmat('cloth45:'+col,()=>{const t=clothTex45();const m=new THREE.MeshStandardMaterial({color:col,roughness:0.95,map:t});return m})}
+function plastic45(c,r){return vmat('pl45:'+c+':'+(r||0.7),()=>new THREE.MeshStandardMaterial({color:c,roughness:r||0.7,metalness:0}))}
+// a solid made by sweeping a side profile (x,y) across the car (z), centred
+function sweep45(pts,wid,m,bev){const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++){const p=pts[i];if(p.length===4)s.quadraticCurveTo(p[0],p[1],p[2],p[3]);else s.lineTo(p[0],p[1])}s.closePath();
+  const b=bev==null?0.012:bev;const g=new THREE.ExtrudeGeometry(s,{depth:wid-2*b,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:8});g.translate(0,0,-(wid-2*b)/2);g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.castShadow=true;o.receiveShadow=true;return o}
+// a face (texture) set on a plane looking back at the driver, tilted up by t
+function facePlane45(w,h,m,x,y,z,t){const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.position.set(x,y,z);p.rotation.set(-(t||0),-Math.PI/2,0,'YXZ');return p}
+// ---- seats: cushion and back with bolsters, a headrest on two posts, runners underneath ----
+function seat45(st,x,z,fab,o){o=o||{};const w=o.w||0.48,trim=plastic45(0x1a1b1d,0.6),chr=VM.chrome();
+  st.add(rbox(0.5,0.1,w-0.08,0.04,fab,x,0.505,z));for(const s of [-1,1]){const b=rbox(0.48,0.11,0.075,0.035,fab,x,0.54,z+s*(w/2-0.04));b.rotation.x=s*0.18;st.add(b)}
+  st.add(rbox(0.46,0.05,w-0.06,0.02,trim,x,0.43,z));for(const s of [-1,1])st.add(rbox(0.56,0.025,0.03,0.008,VM.alu(),x+0.02,0.39,z+s*(w/2-0.09)));
+  const R=0.18,bk=new THREE.Group();bk.position.set(x-0.17,0.55,z);bk.rotation.z=R;st.add(bk);
+  bk.add(rbox(0.11,0.56,w-0.1,0.045,fab,-0.02,0.29,0));for(const s of [-1,1]){const b=rbox(0.13,0.5,0.08,0.035,fab,0.015,0.27,s*(w/2-0.045));b.rotation.y=-s*0.35;bk.add(b)}
+  bk.add(rbox(0.04,0.56,w-0.04,0.015,trim,-0.085,0.29,0));
+  if(o.head!==false){bk.add(rbox(0.09,0.17,0.25,0.04,fab,-0.05,0.68,0));for(const s of [-1,1]){const p=vcyl(0.0065,0.0065,0.1,chr,8);p.position.set(-0.05,0.56,s*0.075);bk.add(p)}}
+  // the recline wheel on the outside of the seat
+  {const k=vcyl(0.035,0.035,0.02,trim,14);k.rotation.x=Math.PI/2;k.position.set(x-0.2,0.52,z+Math.sign(z||1)*(w/2+0.012));st.add(k)}}
+// ---- the steering wheel: padded hub with the horn, three spokes, a thick leather rim (or a thin ivory one with a chrome horn ring in an old car) ----
+function wheel45(spin,old){const rimM=old?vmat('ivory45',()=>new THREE.MeshStandardMaterial({color:0xe6dcc0,roughness:0.35})):vmat('wleather45',()=>new THREE.MeshStandardMaterial({color:0x151517,roughness:0.55}));const blk=plastic45(0x141517,0.5);
+  spin.add(new THREE.Mesh(new THREE.TorusGeometry(0.19,old?0.011:0.018,10,44),rimM));
+  if(old){spin.add(new THREE.Mesh(new THREE.TorusGeometry(0.11,0.004,6,32),VM.chrome()));for(const a of [Math.PI*0.08,Math.PI*0.92]){const sp=rbox(0.17,0.016,0.008,0.004,rimM);sp.position.set(Math.cos(a)*0.1,Math.sin(a)*0.1-0.01,-0.01);sp.rotation.z=a;spin.add(sp)}
+    const hb=vcyl(0.035,0.04,0.035,rimM,16);hb.rotation.x=Math.PI/2;spin.add(hb);const bd=new THREE.Mesh(new THREE.CircleGeometry(0.022,16),VM.chrome());bd.position.z=-0.02;bd.rotation.y=Math.PI;spin.add(bd);return}
+  const pad=rbox(0.17,0.12,0.05,0.035,blk,0,-0.01,-0.012);spin.add(pad);for(const a of [0,Math.PI,-Math.PI/2]){const sp=rbox(0.13,0.045,0.016,0.008,blk);sp.position.set(Math.cos(a)*0.12,Math.sin(a)*0.12-0.01,0.004);sp.rotation.z=a;spin.add(sp)}
+  const em=new THREE.Mesh(new THREE.CircleGeometry(0.015,16),vmat('emb45',()=>new THREE.MeshStandardMaterial({color:0x7a7d82,roughness:0.35,metalness:0.7})));em.position.set(0,-0.005,-0.039);em.rotation.y=Math.PI;spin.add(em)}
+// ---- the whole interior of a road car (the shapes from carShape: P.ws windscreen base, P.belt window line, P.rf/P.rr roof ends, sh.bp B-pillar) ----
+function carInterior45(g,model,v,col){const sh=carShape(model),P=sh.P,S=sh.S,st=g.children.find(o=>o.isGroup&&!o.userData.swm)||g;const old=S.bump==='chrome';
+  // take out the first-generation boxes: dash, shelf, seats, column and the old wheel
+  const dashM=VMAT.get('dash'),fabs=new Set();for(const [k,m] of VMAT)if(k.startsWith('fab:'))fabs.add(m);
+  for(const c of st.children.slice())if(c.isMesh&&(c.material===dashM||fabs.has(c.material)))st.remove(c);
+  const oldSpin=g.userData.swm;if(oldSpin&&oldSpin.parent&&oldSpin.parent.parent)oldSpin.parent.parent.remove(oldSpin.parent);
+  const ws=P.ws,bl=P.belt,W=sh.halfW(ws-0.3)*2-0.1,seed=Math.floor((v?v.x*7.31+v.y*3.17:0)*1000)>>>0,rr=mulberry32(seed^0x45);
+  const tcols=old?[0x6a2a22,0x3a3a3c,0x2a3a5a]:[0x2a2c30,0x4a3e2e,0x26304a,0x4a3028,0x3a3a3c];const tcol=tcols[Math.floor(rr()*tcols.length)];
+  const fab=clothMat45(tcol),dk=plastic45(old?0x3a342e:0x2c2e32,0.75),dk2=plastic45(old?0x463e36:0x383a3f,0.6),chr=VM.chrome();
+  // the dashboard: a moulded top under the windscreen, a rounded edge, the face sloping forward down to the knees
+  const prof=[[ws-0.02,bl-0.014],[ws-0.28,bl+0.04],[ws-0.37,bl+0.062,ws-0.385,bl+0.0],[ws-0.35,bl-0.12],[ws-0.3,bl-0.3],[ws-0.12,bl-0.34],[ws-0.04,bl-0.2]];
+  const dash=sweep45(prof,W,old?vmat('dpaint45:'+col,()=>new THREE.MeshStandardMaterial({color:col,roughness:0.32,metalness:0.15})):dk);g.add(dash);if(old){const strip=rbox(0.012,0.025,W-0.04,0.006,chr,ws-0.372,bl-0.035,0);g.add(strip)}
+  // the binnacle over the dials, the cluster itself, its needles
+  // (the pod stands up above the dash so the dials sit in the gap between the top of the rim and the hub, as seen from the driver's eyes)
+  const cz=-0.37,bin=sweep45([[ws-0.16,bl+0.035],[ws-0.385,bl+0.0],[ws-0.412,bl+0.012],[ws-0.405,bl+0.03],[ws-0.385,bl+0.03],[ws-0.355,bl+0.165],[ws-0.415,bl+0.17],[ws-0.395,bl+0.19,ws-0.33,bl+0.188],[ws-0.17,bl+0.09]],0.45,dk,0.01);bin.position.z=cz;g.add(bin);
+  for(const s of [-1,1])g.add(rbox(0.07,0.18,0.014,0.006,dk,ws-0.388,bl+0.092,cz+s*0.222));
+  const cl=new THREE.Group();cl.position.set(ws-0.386,bl+0.101,cz);cl.rotation.set(-0.22,-Math.PI/2,0,'YXZ');g.add(cl);const CW=0.42,CH=0.13;
+  cl.add(new THREE.Mesh(new THREE.PlaneGeometry(CW,CH),faceMat45('c'+(old?'o':'m'),clusterTex45(old))));
+  const px=u=>(u/512-0.5)*CW,py=u=>(0.5-u/160)*CH,sc=CW/512,nm=ndlMat45(old?0x1a1a1a:0xff6a1a),nw=ndlMat45(old?0x1a1a1a:0xf2f0e8);
+  const N={spd:needle45(cl,px(112),py(82),62*sc,0.0035,nm,0.009),rpm:needle45(cl,px(400),py(82),62*sc,0.0035,nm,0.009),fuel:needle45(cl,px(112),py(128),19*sc,0.0022,nm,0.004),temp:needle45(cl,px(400),py(128),19*sc,0.0022,nm,0.004),
+    hr:needle45(cl,px(256),py(66),24*sc,0.004,nw,0.006),min:needle45(cl,px(256),py(66),36*sc,0.0028,nw,0)};
+  {const gl=new THREE.Mesh(new THREE.PlaneGeometry(CW,CH),vmat('clGlass45',()=>new THREE.MeshStandardMaterial({color:0x101214,roughness:0.05,metalness:0.4,transparent:true,opacity:0.12,depthWrite:false})));gl.position.z=0.012;cl.add(gl)}
+  g.userData.ndl45=N;
+  // the centre stack: vents, heater, radio, switches; knobs that stand out of the face
+  const stk=new THREE.Group();stk.position.set(ws-0.362,bl-0.16,0);stk.rotation.set(0.276,-Math.PI/2,0,'YXZ');g.add(stk);
+  stk.add(rbox(0.25,0.36,0.06,0.02,dk2,0,0,-0.032));stk.add(new THREE.Mesh(new THREE.PlaneGeometry(0.22,0.33),faceMat45('s'+(old?'o':'m'),stackTex45(old))));
+  for(const kx of [-0.067,0,0.067]){const k=vcyl(0.016,0.017,0.02,plastic45(0x2a2c30,0.5),18);k.rotation.x=Math.PI/2;k.position.set(kx,0.002,0.012);stk.add(k);const m=rbox(0.003,0.012,0.004,0.001,vmat('knobM45',()=>new THREE.MeshStandardMaterial({color:0xe8e4d8,roughness:0.5})),kx,0.008,0.023);stk.add(m)}
+  for(const kx of [-0.094,0.094]){const k=vcyl(0.01,0.011,0.016,chr,14);k.rotation.x=Math.PI/2;k.position.set(kx,-0.047,0.01);stk.add(k)}
+  // round vents at both ends of the dash, a glovebox on the passenger side
+  const ventM=vmat('vent45',()=>new THREE.MeshStandardMaterial({map:ventTex45(),roughness:0.7}));for(const s of [-1,1]){const vz=s*(W/2-0.09);g.add(facePlane45(0.11,0.08,ventM,ws-0.372,bl-0.03,vz,0.1))}
+  g.add(rbox(0.012,0.17,0.4,0.01,dk2,ws-0.345,bl-0.13,0.37));g.add(rbox(0.014,0.012,0.06,0.004,chr,ws-0.355,bl-0.06,0.37));
+  // column: a shroud with the indicator and wiper stalks, the key in the lock
+  {const cg=new THREE.Group();cg.position.set(ws-0.5,bl+0.02,cz);cg.rotation.set(0,Math.PI/2,-0.45,'ZYX');g.add(cg);const sh2=rbox(0.11,0.09,0.2,0.03,dk,0,-0.01,0.15);cg.add(sh2);
+    const col=vcyl(0.024,0.03,0.2,dk,10);col.rotation.x=Math.PI/2;col.position.z=0.3;cg.add(col);
+    for(const s of [-1,1]){const st2=vcyl(0.006,0.008,0.17,dk,6);st2.rotation.z=Math.PI/2;st2.position.set(s*0.12,0.0,0.09);st2.rotation.y=-s*0.25;cg.add(st2);const tip=rbox(0.03,0.014,0.014,0.006,dk2,s*0.205,0.0,0.07);cg.add(tip)}
+    const key=rbox(0.006,0.025,0.035,0.002,chr,0.075,-0.035,0.14);cg.add(key);const ring=new THREE.Mesh(new THREE.TorusGeometry(0.012,0.0025,6,14),chr);ring.position.set(0.075,-0.07,0.13);cg.add(ring);
+    const swg=new THREE.Group();swg.position.set(ws-0.5,bl+0.02,cz);swg.rotation.set(0,Math.PI/2,-0.45,'ZYX');const spin=new THREE.Group();swg.add(spin);g.add(swg);g.userData.swm=spin;wheel45(spin,old)}
+  // pedals under the dash, mats in the footwells
+  for(const [pz,wd] of [[-0.49,0.06],[-0.38,0.07],[-0.27,0.04]]){const arm=rbox(0.02,0.18,0.02,0.006,dk,ws-0.31,0.5,pz);arm.rotation.z=0.5;g.add(arm);const pd=rbox(0.02,0.07,wd,0.008,rubberPad45(),ws-0.37,0.43,pz);pd.rotation.z=0.45;g.add(pd)}
+  for(const s of [-1,1])g.add(rbox(0.5,0.008,0.44,0.004,plastic45(0x121213,0.95),ws-0.6,0.366,s*0.38));
+  // console between the seats: gear lever in its leather boot, the handbrake, a coin tray
+  const seatX=ws-1.12;{const x0=ws-0.32,x1=seatX-0.12,cx=(x0+x1)/2;g.add(rbox(x0-x1,0.14,0.2,0.03,dk,cx,0.44,0));g.add(rbox(0.28,0.09,0.18,0.02,dk,ws-0.36,0.55,0));
+    const gx=ws-0.72,boot=new THREE.Mesh(new THREE.ConeGeometry(0.05,0.08,12,1,true),plastic45(0x101011,0.85));boot.position.set(gx,0.55,0);g.add(boot);
+    const stick=vcyl(0.007,0.008,0.2,chr,8);stick.position.set(gx-0.02,0.65,0);stick.rotation.z=0.2;g.add(stick);E2(g,0.024,0.026,0.024,plastic45(0x0e0e0f,0.4),gx-0.04,0.75,0,14);
+    const hb=new THREE.Group();hb.position.set(seatX+0.15,0.52,0);hb.rotation.z=-0.28;g.add(hb);hb.add(rbox(0.3,0.032,0.042,0.014,dk,-0.15,0,0));hb.add(rbox(0.1,0.04,0.05,0.018,plastic45(0x0e0e0f,0.5),-0.26,0.004,0));
+    g.add(rbox(0.12,0.01,0.12,0.004,dk2,ws-0.92,0.515,0))}
+  // seats: two fronts and a bench at the back
+  for(const z of [-0.37,0.37])seat45(st,seatX,z,fab);const rx=Math.max(P.rr+0.3,sh.bp-0.95);
+  {st.add(rbox(0.48,0.13,P.W-0.32,0.05,fab,rx,0.5,0));const bk=rbox(0.13,0.52,P.W-0.32,0.05,fab,rx-0.27,0.8,0);bk.rotation.z=0.2;st.add(bk);for(const z of [-0.38,0.38]){const hr=rbox(0.08,0.14,0.24,0.035,fab,rx-0.36,1.1,z);hr.rotation.z=0.2;st.add(hr)}}
+  if(P.tail==='sedan'){st.add(rbox(0.36,0.025,P.W-0.28,0.01,dk,P.rr-0.1,bl+0.02,0));for(const z of [-0.45,0.45]){const sp=new THREE.Mesh(new THREE.CircleGeometry(0.07,18),vmat('spkM45',()=>new THREE.MeshStandardMaterial({map:grilleTex45(),transparent:true,roughness:0.8})));sp.rotation.x=-Math.PI/2;sp.position.set(P.rr-0.1,bl+0.034,z);st.add(sp)}}
+  // door cards: armrest with a pull, the chrome opener, the window crank, a speaker, a map pocket, the lock knob on the sill
+  const spk=vmat('spkM45',()=>new THREE.MeshStandardMaterial({map:grilleTex45(),transparent:true,roughness:0.8}));
+  const doors=[[sh.bp+0.03,ws-0.02,true]];if(S.doors>=4)doors.push([sh.doorLines[3]+0.02,sh.bp-0.03,false]);
+  for(const s of [-1,1])for(const [xa,xb,front] of doors){const xm=(xa+xb)/2,zi=x=>s*(sh.halfW(x)-0.045),ry=s>0?Math.PI:0;
+    const ar=rbox(Math.min(0.36,xb-xa-0.2),0.05,0.075,0.022,dk2,xm-0.02,bl-0.24,zi(xm)-s*0.03);g.add(ar);g.add(rbox(0.1,0.022,0.02,0.008,dk,xm+0.08,bl-0.2,zi(xm)-s*0.065));
+    const op=rbox(0.1,0.02,0.014,0.006,chr,xb-0.17,bl-0.08,zi(xb-0.17)-s*0.004);g.add(op);
+    {const cr=new THREE.Group();cr.position.set(xa+0.2,bl-0.18,zi(xa+0.2)-s*0.006);cr.rotation.y=ry;g.add(cr);const d=vcyl(0.02,0.02,0.012,chr,14);d.rotation.x=Math.PI/2;cr.add(d);const a=rbox(0.012,0.08,0.01,0.004,chr,0,-0.035,0.008);a.rotation.z=0.3;cr.add(a);const kb=vcyl(0.009,0.009,0.03,dk,10);kb.rotation.x=Math.PI/2;kb.position.set(0.012,-0.07,0.022);cr.add(kb)}
+    if(front){const sp=new THREE.Mesh(new THREE.CircleGeometry(0.065,18),spk);sp.position.set(xb-0.2,0.5,zi(xb-0.2)-s*0.004);sp.rotation.y=s>0?Math.PI:0;g.add(sp)}
+    g.add(rbox(xb-xa-0.16,0.1,0.03,0.01,dk,xm,0.43,zi(xm)-s*0.02));
+    const lk=vcyl(0.006,0.007,0.045,front?chr:dk,8);lk.position.set(xa+0.07,bl+0.012,zi(xa+0.07)-s*0.015);g.add(lk)}
+  // the rear-view mirror, sun visors with a vanity mirror on the passenger side, the dome light, seat-belt anchors on the B-pillars
+  {const mx=P.rf-0.07,my=P.roof-0.015;g.add(vcyl(0.008,0.01,0.07,dk,8).translateX(mx).translateY(my-0.03).translateZ(0.02));const mb=rbox(0.03,0.065,0.24,0.022,dk,mx-0.005,my-0.095,0.02);mb.rotation.y=-0.12;g.add(mb);
+    const mg=facePlane45(0.225,0.052,VM.mirror(),mx-0.022,my-0.095,0.02+0.0,0.05);mg.rotation.y=-Math.PI/2-0.12;g.add(mg);
+    for(const s of [-1,1]){const vs=rbox(0.17,0.014,0.36,0.012,vmat('visor45',()=>new THREE.MeshStandardMaterial({color:0xb8b2a4,roughness:0.9})),P.rf-0.12,P.roof-0.03,s*0.38);g.add(vs);g.add(rbox(0.02,0.01,0.03,0.005,dk,P.rf-0.11,P.roof-0.04,s*0.15))}
+    g.add(rbox(0.13,0.016,0.075,0.008,plastic45(0xe8e4d8,0.4),sh.bp-0.05,P.roof-0.008,0));
+    for(const s of [-1,1]){const bz=s*(sh.halfW(sh.bp)-0.11);g.add(rbox(0.04,0.06,0.03,0.01,dk,sh.bp,bl+0.33,bz));const belt=rbox(0.045,bl+0.3-0.55,0.004,0.002,plastic45(0x202124,0.8),sh.bp+0.01,(bl+0.3+0.55)/2,bz-s*0.008);g.add(belt)}}
+  // the interior lamp and the dials light up when it is dark; the radio's display keeps its own glow
+  return g}
+function rubberPad45(){return vmat('pad45',()=>new THREE.MeshStandardMaterial({color:0x2a2a2c,roughness:0.9}))}
+{const _mc=makeCarMesh;makeCarMesh=function(model,col,v){const g=_mc(model,col,v);try{carInterior45(g,model,v,col)}catch(e){console.error('interior45',e)}return g}}
+// ---- the dials follow the car you are driving: speed, revs through four gears, fuel, a warm engine, the time of day ----
+const DR45={rpm:900,temp:0.15};
+function dials45(dt){const v=P.veh;if(!v||!v.mesh)return;const N=v.mesh.userData.ndl45;if(!N)return;const kmh=Math.abs(P.spd||0)*3.6;
+  const gears=[0,22,42,68,100,999];let gi=1;while(gi<5&&kmh>gears[gi])gi++;const lo=gears[gi-1],hi=Math.min(gears[gi],160),f=clamp((kmh-lo)/Math.max(1,hi-lo),0,1);
+  const tgt=kmh<2?(keys.up?2400:850+Math.sin(CLOCK.t*7)*25):1500+f*3600+(keys.up?300:0);DR45.rpm+=(tgt-DR45.rpm)*Math.min(1,dt*6);DR45.temp=Math.min(0.5,DR45.temp+dt*0.004);
+  const A=(n,fr,a0,a1)=>{if(n)n.rotation.z=-(a0+(a1-a0)*clamp(fr,0,1))};A(N.spd,kmh/200,-2.36,2.36);A(N.rpm,DR45.rpm/7000,-2.36,2.36);A(N.fuel,v.max>0?v.fuel/v.max:0.6,-1,1);A(N.temp,DR45.temp,-1,1);
+  const mins=((S.time||0)%1440+1440)%1440;if(N.hr)N.hr.rotation.z=-(mins/720*TAU);if(N.min)N.min.rotation.z=-((mins%60)/60*TAU)}
+{const _u=updateLife;updateLife=function(dt){_u(dt);try{dials45(dt||0.016);const inV=P.mode==='car'||P.mode==='heli',e=!inV?0:((TOD.night||0)>0.3?0.75:0.3);for(const m of IN45.faces)if(m.emissiveIntensity!==e)m.emissiveIntensity=e}catch(e){if(!DR45.err){DR45.err=1;console.error('dials45',e)}}}}
+// ---- the helicopter: a proper panel under a glare shield, six flight instruments and the engine gauges, live needles and a tilting horizon ----
+function heliPanelTex45(){return vtex('hpan45',512,256,(x,w,h)=>{x.fillStyle='#1a1c1e';x.fillRect(0,0,w,h);const face='#0c0d0e',ink='#eeeae0',bz='#2e3034';
+  dial45(x,{cx:70,cy:70,r:56,face,ink,bezel:bz,ticks:8,minor:2,a0:-2.6,a1:2.6,num:i=>String(i*20),label:'KNOTS',ns:0.18});
+  x.fillStyle='#0c0d0e';x.beginPath();x.arc(196,70,56,0,TAU);x.fill();x.strokeStyle=bz;x.lineWidth=4;x.stroke();
+  dial45(x,{cx:322,cy:70,r:56,face,ink,bezel:bz,ticks:10,minor:5,a0:0,a1:TAU*0.98,num:i=>String(i),label:'ALT ×100 ft',ns:0.2});
+  dial45(x,{cx:70,cy:190,r:50,face,ink,bezel:bz,ticks:4,minor:2,a0:-2.4,a1:2.4,num:i=>['2','1','0','1','2'][i],label:'VS ×1000',ns:0.2});
+  dial45(x,{cx:196,cy:190,r:50,face,ink,bezel:bz,ticks:12,minor:3,a0:0,a1:TAU*11/12,num:i=>['N','3','6','E','12','15','S','21','24','W','30','33'][i],ns:0.18});
+  dial45(x,{cx:322,cy:190,r:50,face,ink,bezel:bz,ticks:6,minor:2,red:5/6,num:i=>String(i*20),label:'ROTOR %',ns:0.18});
+  for(let i=0;i<4;i++){const cx=440,cy=36+i*62;dial45(x,{cx,cy,r:28,face,ink,bezel:bz,ticks:4,minor:1,a0:-1.2,a1:1.2,red:0.85,label:['OIL P','OIL T','FUEL','AMPS'][i],ly:0.45,num:()=>''})}})}
+function horizonTex45(){return vtex('hzn45',128,128,(x,w,h)=>{x.fillStyle='#3a7ad0';x.fillRect(0,0,w,h/2);x.fillStyle='#7a4a22';x.fillRect(0,h/2,w,h/2);x.strokeStyle='#f2f0e8';x.lineWidth=2;x.beginPath();x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke();
+  for(const d of [-30,-20,-10,10,20,30]){const y=h/2-d*1.6,l=d%20?14:24;x.beginPath();x.moveTo(w/2-l,y);x.lineTo(w/2+l,y);x.stroke()}})}
+function heliPanel45(g){const st=g.children.find(o=>o.isGroup)||g;if(!st)return;
+  // the old box with round lamps comes out; the panel is a sloped board under a glare shield, the console runs down between the seats
+  const old=st.children.filter(o=>o.isMesh&&((o.geometry.type==='CircleGeometry'&&o.position.x>1.1&&o.position.x<1.25)||(Math.abs(o.position.x-1.32)<0.01&&Math.abs(o.position.y-1.2)<0.01)));for(const o of old)st.remove(o);
+  const dk=plastic45(0x1a1c1e,0.7),pan=new THREE.Group();pan.position.set(1.3,1.22,0);pan.rotation.set(-0.35,-Math.PI/2,0,'YXZ');st.add(pan);const PW=0.62,PH=0.31;
+  pan.add(rbox(PW+0.04,PH+0.04,0.05,0.015,dk,0,0,-0.03));pan.add(new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),faceMat45('heli',heliPanelTex45())));
+  st.add(sweep45([[1.18,1.38],[1.5,1.36],[1.52,1.42,1.18,1.43]],0.8,dk,0.01));
+  const px=u=>(u/512-0.5)*PW,py=u=>(0.5-u/256)*PH,sc=PW/512,nm=ndlMat45(0xf2f0e8);
+  const hz=new THREE.Mesh(new THREE.CircleGeometry(48*sc,24),vmat('hzn45',()=>new THREE.MeshStandardMaterial({map:horizonTex45(),roughness:0.4,emissive:0xffffff,emissiveMap:horizonTex45(),emissiveIntensity:0.15})));hz.position.set(px(196),py(70),0.003);pan.add(hz);
+  {const wg=rbox(48*sc*1.2,0.004,0.002,0.001,ndlMat45(0xffb020),px(196),py(70),0.008);pan.add(wg)}
+  g.userData.hp45={pan,hz,ias:needle45(pan,px(70),py(70),50*sc,0.004,nm,0.008),alt:needle45(pan,px(322),py(70),50*sc,0.004,nm,0.008),alt2:needle45(pan,px(322),py(70),30*sc,0.007,nm,0),
+    vs:needle45(pan,px(70),py(190),44*sc,0.004,nm,0.007),hdg:needle45(pan,px(196),py(190),40*sc,0.005,ndlMat45(0xffb020),0.007),rot:needle45(pan,px(322),py(190),44*sc,0.004,nm,0.007),
+    eng:[0,1,2,3].map(i=>needle45(pan,px(440),py(36+i*62),24*sc,0.003,nm,0.004))};
+  // a centre console with radios and switches, and a compass on the glare shield
+  st.add(rbox(0.36,0.32,0.22,0.03,dk,1.05,0.95,0));{const cp=facePlane45(0.2,0.24,faceMat45('heliC',stackTex45(false)),0.868,0.98,0,1.0);cp.rotation.set(-1.0,-Math.PI/2,0,'YXZ');st.add(cp)}
+  E2(st,0.04,0.035,0.04,vmat('cmp45',()=>new THREE.MeshStandardMaterial({color:0x101214,roughness:0.1,metalness:0.3})),1.34,1.47,0,12)}
+{const _mh=makeHeliMesh;makeHeliMesh=function(v){const g=_mh(v);try{heliPanel45(g)}catch(e){console.error('heli45',e)}return g}}
+function heliDials45(){const v=P.veh;if(P.mode!=='heli'||!v||!v.mesh)return;const H=v.mesh.userData.hp45;if(!H)return;const H0=typeof HELI!=='undefined'?HELI:{};
+  const kt=Math.hypot(H0.vx||0,H0.vy||0,P.spd||0)*1.944,ft=Math.max(0,P.h||0)*3.281;
+  H.ias.rotation.z=-(-2.6+5.2*clamp(kt/160,0,1));H.alt.rotation.z=-((ft%1000)/1000*TAU);H.alt2.rotation.z=-((ft%10000)/10000*TAU);H.vs.rotation.z=-(clamp((P.vy||0)*196.9/2000,-1,1)*2.4);
+  H.hdg.rotation.z=-(((Math.PI/2+P.a)%TAU+TAU)%TAU);H.rot.rotation.z=-(-2.36+4.72*0.92);H.eng.forEach((n,i)=>n.rotation.z=-(-1.2+2.4*[0.62,0.55,v.max>0?v.fuel/v.max:0.7,0.5][i]));
+  H.hz.rotation.z=-(H0.roll||0);H.hz.position.y=(0.5-70/256)*0.31-clamp(H0.pitch||0,-0.5,0.5)*0.05}
+{const _u=updateLife;updateLife=function(dt){_u(dt);try{heliDials45()}catch(e){if(!DR45.herr){DR45.herr=1;console.error('heli dials45',e)}}}}
