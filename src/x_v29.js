@@ -3266,17 +3266,26 @@ function nearestOnPoly41(P,x,y){let best=null,bd=1e9;const n=P.length/2;for(let 
 function bLoc41(B,x,y){const dx=x-B.x,dy=y-B.y;return [dx*B.U[0]+dy*B.U[1],dx*B.V[0]+dy*B.V[1]]}
 function bW41(B,u,v){return [B.x+u*B.U[0]+v*B.V[0],B.y+u*B.U[1]+v*B.V[1]]}
 function rockRaw41(R,x,y){const g=groundAt(x,y);const ds=R.allHard?1e9:edgeDist41(R.P,R.H,x,y,false);const k=sstep(0,R.soft,ds);const p=R.plat(x,y)+R.rough*(nt(x*0.33+R.seed,y*0.33)-0.5)+R.rough*0.5*(nt(x*1.1,y*1.1+R.seed)-0.5);return g-0.15+(Math.max(p,g)-g+0.15)*k}
-function rockTop41(R,x,y){let h=rockRaw41(R,x,y);for(const B of R.bunk){const d=Math.hypot(x-B.cx,y-B.cy);if(d<B.pad)h+=(B.T-h)*sstep(B.pad,B.pad-3,d)}return h}
+function rockTop41(R,x,y){let h=rockRaw41(R,x,y);for(const B of R.bunk){if(Math.abs(x-B.cx)>13||Math.abs(y-B.cy)>13)continue;const d=bunkFootD42(B,x,y);if(d<3.2)h+=(B.T-h)*(1-sstep(0.5,3.2,d))}if(R.pits)for(const Q of R.pits)h=pitH42(Q,x,y,h);return h}
+// v42: distance from a bunker's concrete (the room block and the stair trench), in metres; 0 inside it
+function bunkFootD42(B,x,y){const [u,v]=bLoc41(B,x,y);const r=(u0,u1,v0,v1)=>Math.hypot(Math.max(u0-u,0,u-u1),Math.max(v0-v,0,v-v1));return Math.min(r(-0.35,6.85,-2.55,2.55),r(-5.3,-0.35,-0.84,0.84))}
+// the cut in the rock round a bunker (a hand's width outside its concrete), and the concrete lip that covers the cut's ragged edge
+function bunkHoleL42(u,v,m){return (u>-0.45-m&&u<6.95+m&&Math.abs(v)<2.65+m)||(u>-5.4-m&&u<-0.35&&Math.abs(v)<0.94+m)}
+// round gun pits: a flat grassy floor a little below the rock, a raised rim
+function pitH42(Q,x,y,h){if(Q.hc==null)return h;const d=Math.hypot(x-Q.x,y-Q.y);if(d>Q.r+2.2)return h;const inner=1-sstep(Q.r-0.5,Q.r+0.3,d);return h*(1-inner)+(Q.hc-0.32)*inner+0.42*Math.exp(-(((d-Q.r-0.35)/0.6)**2))}
 function makeRock41(o){const R=Object.assign({bunk:[],rough:0.5,soft:12,seed:o.seed||1},o);R.allHard=R.H.every(Boolean);R.bb=polyBB41(R.P);ROCKS41.push(R);return R}
-function rockMatV41(){return vmat('rockV41',()=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.9,vertexColors:true,side:THREE.DoubleSide});new THREE.TextureLoader().load('nature/rock.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;m.map=t;m.needsUpdate=true},undefined,()=>{});return m})}
+function rockMatV41(){return vmat('rockV41',()=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.9,vertexColors:true,side:THREE.DoubleSide});
+  // v42: the 4 m photo tile repeated in plain sight as diagonal stripes; a second sample, larger and turned, breaks it up
+  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n vec2 uvB42=mat2(0.8,-0.6,0.6,0.8)*vMapUv*0.37+vec2(0.31,0.17);vec4 tA42=texture2D(map,vMapUv),tB42=texture2D(map,uvB42);float w42=smoothstep(0.25,0.75,texture2D(map,vMapUv*0.11+0.5).g);diffuseColor*=mix(tA42,tB42,0.35+0.3*w42);\n#endif')};m.customProgramCacheKey=()=>'rockV42';new THREE.TextureLoader().load('nature/rock.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;m.map=t;m.needsUpdate=true},undefined,()=>{});return m})}
 function buildRock41(R){const st=0.8,bb=R.bb,ox=bb.x0-st,oy=bb.y0-st,nx=Math.ceil((bb.x1-bb.x0)/st)+3,ny=Math.ceil((bb.y1-bb.y0)/st)+3;const id=new Int32Array(nx*ny).fill(-1),ins=new Uint8Array(nx*ny);const pos=[],uv=[],col=[],ix=[];
   const shade=(x,y,h,wall,f)=>{let c=0.62+0.22*nt(x*0.08+R.seed,y*0.08)+0.12*(nt(x*0.9,y*0.9)-0.5);if(!wall){const l=nt(x*0.3+7,y*0.3+R.seed);if(l>0.6)return [c*0.82,c*0.9,c*0.72]}else{const s=sstep(0.58,0.72,nt(x*0.7+y*0.7+R.seed,h*0.06));c*=1-0.38*s;if(f<0.12)return [c*0.7,c*0.78,c*0.6]}return [c,c*0.99,c*0.96]};
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=ox+i*st,y=oy+j*st;const inside=pipF(R.P,x,y);let px=x,py=y;
     if(!inside){if(polyDistF(R.P,x,y)>st*1.5)continue;const q=nearestOnPoly41(R.P,x,y);px=q[0];py=q[1]}else if(polyDistF(R.P,x,y)>st){px+=(nt(x*0.9,y*0.9+5)-0.5)*0.35;py+=(nt(x*0.9+9,y*0.9)-0.5)*0.35}
     const k=j*nx+i;ins[k]=inside?1:0;id[k]=pos.length/3;const h=rockTop41(R,px,py);pos.push(px,h,py);uv.push(px/4,py/4);col.push(...shade(px,py,h,false,1))}
-  const inHole=(x,y)=>R.bunk.some(B=>{const l=bLoc41(B,x,y);return l[0]>B.hole[0]&&l[0]<B.hole[1]&&l[1]>B.hole[2]&&l[1]<B.hole[3]});
+  const inHole=(x,y)=>R.bunk.some(B=>{const l=bLoc41(B,x,y);return bunkHoleL42(l[0],l[1],0)})||(R.trench&&trenchHole42(R.trench,x,y));
   for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=id[j*nx+i],b=id[j*nx+i+1],c=id[(j+1)*nx+i],d=id[(j+1)*nx+i+1];if(a<0||b<0||c<0||d<0)continue;
     if(!(ins[j*nx+i]||ins[j*nx+i+1]||ins[(j+1)*nx+i]||ins[(j+1)*nx+i+1]))continue;if(inHole(ox+(i+0.5)*st,oy+(j+0.5)*st))continue;ix.push(a,c,b,b,c,d)}
+  const nTop42=ix.length;
   // the walls: ribbons along each run of hard edges, the foot pushed out and the face broken into blocky facets
   const n=R.P.length/2;const runs=[];if(R.allHard){const r=[];for(let i=0;i<=n;i++)r.push(i%n);runs.push(r)}else{let s0=R.H.findIndex(h=>!h);for(let c=1;c<=n;c++){const i=(s0+c)%n;if(R.H[i]){const r=[i,(i+1)%n];let c2=c+1;while(c2<=n&&R.H[(s0+c2)%n]){r.push((s0+c2+1)%n);c2++}runs.push(r);c=c2}}}
   for(const run of runs){const pts=[];for(let q=0;q<run.length-1;q++){const ax=R.P[2*run[q]],ay=R.P[2*run[q]+1],bx2=R.P[2*run[q+1]],by=R.P[2*run[q+1]+1];const L=Math.hypot(bx2-ax,by-ay),m=Math.max(1,Math.ceil(L/0.6));for(let k=0;k<m;k++)pts.push([ax+(bx2-ax)*k/m,ay+(by-ay)*k/m])}
@@ -3288,16 +3297,18 @@ function buildRock41(R){const st=0.8,bb=R.bb,ox=bb.x0-st,oy=bb.y0-st,nx=Math.cei
         pos.push(p[0]+nx2*out,h,p[1]+ny2*out);uv.push(s/4,h/4);col.push(...shade(p[0]+s,p[1],h,true,f))}}
     for(let i=0;i<pts.length-1;i++)for(let k=0;k<NR;k++){const a=base+i*(NR+1)+k,b=a+1,c=a+NR+1,d=c+1;ix.push(a,b,c,b,d,c)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals();
-  const m=new THREE.Mesh(g,rockMatV41());m.castShadow=true;m.receiveShadow=true;R.mesh=m;return m}
+  // v42: the top takes shadows but does not cast them (casting onto itself striped it); the walls cast
+  const gT=new THREE.BufferGeometry(),gW=new THREE.BufferGeometry();for(const k of ['position','uv','color','normal']){gT.setAttribute(k,g.getAttribute(k));gW.setAttribute(k,g.getAttribute(k))}gT.setIndex(ix.slice(0,nTop42));gW.setIndex(ix.slice(nTop42));
+  const m=new THREE.Mesh(gT,rockMatV41());m.castShadow=false;m.receiveShadow=true;const w=new THREE.Mesh(gW,rockMatV41());w.castShadow=true;w.receiveShadow=true;m.add(w);R.mesh=m;return m}
 // physics: the rock is solid; bunkers have their own floors
 {const _sa=surfAt;surfAt=function(x,y,curH){const h=_sa(x,y,curH);for(const R of ROCKS41){const b=R.bb;if(x<b.x0||x>b.x1||y<b.y0||y>b.y1)continue;
-    for(const B of R.bunk){const s=bunkSurf41(B,x,y,curH);if(s!=null)return s}if(pipF(R.P,x,y))return Math.max(h,rockTop41(R,x,y))}
+    for(const B of R.bunk){const s=bunkSurf41(B,x,y,curH);if(s!=null)return s}if(R.trench&&R.trench.ok){const t=trenchSurf42(R.trench,x,y);if(t!=null)return t}if(pipF(R.P,x,y))return Math.max(h,rockTop41(R,x,y))}
   for(const B of BUNKS41)if(!B.R){const s=bunkSurf41(B,x,y,curH);if(s!=null)return Math.max(s,B.free?h:s)}return h}}
 {const _ss=solidSkipRoots;solidSkipRoots=function(){const s=_ss();for(const R of ROCKS41)if(R.mesh)s.add(R.mesh);for(const B of BUNKS41)if(B.g)s.add(B.g);return s}}
 // trees: on the rock they stand on its top, thinned out; none in the bunker yards or on the walls
 {const _pt=placeTrees;placeTrees=function(ci,cj){const out=_pt(ci,cj);if(!ROCKS41.length&&!BUNKS41.length)return out;const x0=ci*TS,y0=cj*TS;
-  return out.filter(t=>{for(const B of BUNKS41)if(Math.hypot(t.x-B.cx,t.y-B.cy)<B.pad+2)return false;for(const R of ROCKS41){const b=R.bb;if(t.x<b.x0-3||t.x>b.x1+3||t.y<b.y0-3||t.y>b.y1+3)continue;
-      const d=polyDistF(R.P,t.x,t.y),inside=pipF(R.P,t.x,t.y);if(!inside){if(d<2.5&&t.sp!==6)return false;continue}if(t.sp===6)return false;if(edgeDist41(R.P,R.H,t.x,t.y,true)<3)return false;if(hash2(Math.floor(t.x*3),Math.floor(t.y*3),41)<0.4)return false;t.h=rockTop41(R,t.x,t.y)-0.1}return true})}}
+  return out.filter(t=>{for(const B of BUNKS41)if(Math.abs(t.x-B.cx)<14&&Math.abs(t.y-B.cy)<14&&(B.R?bunkFootD42(B,t.x,t.y)<2.2:Math.hypot(t.x-B.cx,t.y-B.cy)<B.pad+2))return false;for(const R of ROCKS41){const b=R.bb;if(t.x<b.x0-3||t.x>b.x1+3||t.y<b.y0-3||t.y>b.y1+3)continue;
+      const d=polyDistF(R.P,t.x,t.y),inside=pipF(R.P,t.x,t.y);if(!inside){if(d<(t.sp===6?4.5:2.5))return false;continue}if(t.sp===6)return false;if(edgeDist41(R.P,R.H,t.x,t.y,true)<3)return false;if(hash2(Math.floor(t.x*3),Math.floor(t.y*3),41)<(R===SKJ41?0.8:0.4))return false;t.h=rockTop41(R,t.x,t.y)-0.1}return true})}}
 // ---- bunkers: a concrete block standing 0.8 m out of the rock with firing slits, the room 2.2 m down, a stair trench to its steel door ----
 const BUNKS41=[];
 function concMat41(){return vmat('conc41',()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#8e8b84';x.fillRect(0,0,256,256);const r=mulberry32(77);
@@ -3315,7 +3326,7 @@ function tagTex41(seed,w,h){const c=document.createElement('canvas');c.width=w||
   if(r()<0.5){x.strokeStyle=cols[Math.floor(r()*cols.length)];x.lineWidth=6;x.beginPath();const hx=c.width*0.8,hy=c.height*0.3;x.moveTo(hx,hy+30);x.bezierCurveTo(hx-40,hy,hx-25,hy-30,hx,hy-8);x.bezierCurveTo(hx+25,hy-30,hx+40,hy,hx,hy+30);x.stroke()}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;return t}
 function tagPlane41(g,seed,w,h,x,y,z,ry){const m=new THREE.MeshStandardMaterial({map:tagTex41(seed),transparent:true,alphaTest:0.05,roughness:0.85,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.position.set(x,y,z);p.rotation.y=ry;g.add(p);return p}
-function makeBunk41(o){const U=[Math.cos(o.a),Math.sin(o.a)],V=[-U[1],U[0]];const B=Object.assign({U,V,room:[0,6.5,-2.2,2.2],hole:[-5.9,7.3,-3.0,3.0],pad:9,depth:2.2,cans:true},o);
+function makeBunk41(o){const U=[Math.cos(o.a),Math.sin(o.a)],V=[-U[1],U[0]];const B=Object.assign({U,V,room:[0,6.5,-2.2,2.2],hole:[-6.0,7.6,-3.3,3.3],pad:7,depth:2.2,cans:true},o);
   const c=bW41(B,0.7,0);B.cx=c[0];B.cy=c[1];if(B.R)B.R.bunk.push(B);B.T=o.T||0;B.F=B.T-B.depth;B.init=()=>{B.T=B.R?rockRaw41(B.R,B.cx,B.cy):o.T;B.F=B.T-B.depth};BUNKS41.push(B);return B}
 // heights inside a bunker's yard; null outside it
 function bunkSurf41(B,x,y,curH){const [u,v]=bLoc41(B,x,y);if(u<B.hole[0]-0.6||u>B.hole[1]+0.6||v<B.hole[2]-0.6||v>B.hole[3]+0.6)return null;const T=B.T,F=B.F;
@@ -3324,7 +3335,8 @@ function bunkSurf41(B,x,y,curH){const [u,v]=bLoc41(B,x,y);if(u<B.hole[0]-0.6||u>
   if(u>=0&&u<=6.5&&Math.abs(v)<=2.2){if(curH!=null&&curH<T+0.2)return u>5.4&&Math.abs(v)<1.8?F+0.9:F;return T+0.8}  // the room, or its roof
   if(u>-0.35&&u<6.85&&Math.abs(v)<2.55)return T+0.8;                                           // walls
   if(u>-5.3&&u<-0.35&&Math.abs(v)<0.85)return T+0.35;                                          // stair parapets
-  return T+0.03}
+  if(bunkHoleL42(u,v,0.7))return T+0.1;                                                         // the concrete lip
+  return null}
 function buildBunk41(B){const g=new THREE.Group();g.position.set(B.x,0,B.y);g.rotation.y=-Math.atan2(B.U[1],B.U[0]);const T=B.T,F=B.F,top=T+0.8,H=top-F;const cm=concMat41();
   cbox41(g,7.2,0.3,5.1,3.25,F-0.15,0);
   // back wall with the door, front wall with the slit, the two sides, the roof slab
@@ -3336,8 +3348,8 @@ function buildBunk41(B){const g=new THREE.Group();g.position.set(B.x,0,B.y);g.ro
   // the stair trench: steps, parapets, a landing
   for(let k=0;k<11;k++){const u0=-1.2-k*0.3636;cbox41(g,0.3636+0.02,0.2*(k+1)+0.1,1.24,u0-0.1818,F-0.1+(0.2*(k+1)+0.1)/2,0)}cbox41(g,0.85,0.1,1.24,-0.775,F-0.05,0);
   for(const s of [-1,1])cbox41(g,4.95,T+0.35-(F-0.1),0.22,-2.825,(T+0.35+F-0.1)/2,s*0.73);
-  // the apron round it all, flush with the rock
-  for(const [u0,u1,v0,v1] of [[-6.5,7.9,2.55,3.6],[-6.5,7.9,-3.6,-2.55],[-6.5,-0.35,0.84,2.55],[-6.5,-0.35,-2.55,-0.84],[-6.5,-5.25,-0.84,0.84],[6.85,7.9,-2.55,2.55]])cbox41(g,u1-u0,0.08,v1-v0,(u0+u1)/2,T,(v0+v1)/2);
+  // a narrow weathered concrete lip where the rock was cut for it (v42: was a wide flat apron)
+  for(const [u0,u1,v0,v1] of [[-1.05,7.55,2.55,3.35],[-1.05,7.55,-3.35,-2.55],[6.85,7.55,-2.55,2.55],[-1.05,-0.35,0.84,2.55],[-1.05,-0.35,-2.55,-0.84],[-6.1,-1.05,0.84,1.64],[-6.1,-1.05,-1.64,-0.84],[-6.1,-5.3,-0.84,0.84]])cbox41(g,u1-u0,0.3,v1-v0,(u0+u1)/2,T-0.05,(v0+v1)/2);
   // the steel door, left ajar, rusty
   const rust=vmat('rust41',()=>new THREE.MeshStandardMaterial({color:0x6a3a22,roughness:0.8,metalness:0.4}));const dp=new THREE.Group();dp.position.set(0.02,F,-0.5);dp.rotation.y=-1.2;g.add(dp);const door=bx(0.06,2.0,1.0,rust,0,1.0,0.5);dp.add(door);
   // a caged bulb, graffiti on the walls inside and out, rubble, an old mattress, a bench
@@ -3355,17 +3367,23 @@ function guardrail41(pts){const g=new THREE.Group();const st=vmat('grail41',()=>
   for(let i=0;i<pts.length-1;i++){const [ax,ay]=pts[i],[bx2,by]=pts[i+1];const L=Math.hypot(bx2-ax,by-ay),a=Math.atan2(by-ay,bx2-ax);const n=Math.ceil(L/2);for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n;const x0=ax+(bx2-ax)*t0,y0=ay+(by-ay)*t0,x1=ax+(bx2-ax)*t1,y1=ay+(by-ay)*t1;
       const h0=groundAt(x0,y0),h1=groundAt(x1,y1);const p=bx(0.1,0.85,0.06,st,x0,h0+0.32,y0);p.rotation.y=-a;g.add(p);const L2=Math.hypot(x1-x0,y1-y0,h1-h0);const rl=new THREE.Mesh(new THREE.BoxGeometry(L2+0.05,0.31,0.05),st);rl.position.set((x0+x1)/2,(h0+h1)/2+0.6,(y0+y1)/2);rl.rotation.order='YZX';rl.rotation.y=-a;rl.rotation.z=Math.atan2(h1-h0,Math.hypot(x1-x0,y1-y0));rl.castShadow=true;g.add(rl)}}
   scene.add(g);return g}
-// the definitions: Skejtarberget (east of the road), the rib between road and water (west)
-const SKJ41=makeRock41({name:'Skejtarberget',seed:3,soft:13,rough:0.6,
+// v42 (Jonas): the top is not flat. A rounded, undulating granite whaleback whose shoulders roll off towards the cliffs,
+// five round gun pits with grassy floors and raised rims, a long curved trench with graffiti on its walls, juniper bushes.
+const SKJ41=makeRock41({name:'Skejtarberget',seed:3,soft:13,rough:0.55,
   P:[712.6,-348.4,711.6,-359.4,698.4,-399.5,698.6,-404,699.6,-409.3,701.2,-413,712,-419.05,724,-425.8,738,-427,758,-418,771,-396,770,-366,752,-347,728,-342],
-  H:[1,1,1,1,1,1,1,0,0,0,0,0,0,0],plat:(x,y)=>3.6+10.6*sstep(-348,-373,y)+0.9*(nt(x*0.045+3,y*0.045+9)-0.5)*2+0.8*(1-sstep(0,30,Math.hypot(x-736,y-392)))});
+  H:[1,1,1,1,1,1,1,0,0,0,0,0,0,0],plat:(x,y)=>{const r2=((x-733)/32)**2+((y+389)/36)**2;const und=1.5*(nt(x*0.075+3,y*0.075+9)-0.5)*2+0.7*(nt(x*0.17+11,y*0.17+2)-0.5)*2;
+    const ed=edgeDist41(SKJ41.P,SKJ41.H,x,y,true),sh=(1-sstep(0,9,ed))**2;const top=12.8+3.2*Math.max(0,1-r2)+und-2.6*sh;return 3.6+(top-3.6)*sstep(-346,-371,y)}});
+SKJ41.pits=[{x:719,y:-374,r:3.5},{x:728,y:-381,r:3.3},{x:715,y:-389,r:3.4},{x:735,y:-391,r:3.6},{x:731,y:-410,r:3.3}];
+SKJ41.trench={ctl:[[766,-368],[762,-380],[756,-392],[747,-401],[739,-404]],hw:0.7,D:1.65};
+// the lower rock on the other side of the pass: on the outside of the bend, between the road and the water (v42: was north of the bend)
 const RIB41=makeRock41({name:'Indianpasset',seed:8,soft:9,rough:0.45,
-  P:[702.8,-357.6,689.8,-396.6,683.5,-393,680.5,-380,684,-366,694,-353],H:[1,0,1,1,0,0],plat:(x,y)=>3.6+5.4*sstep(-353,-366,y)*(1-sstep(-386,-397,y))+0.6*(nt(x*0.07,y*0.07+4)-0.5)*2});
+  P:[688.6,-390,689.4,-398,689.4,-405,690.4,-411,692.8,-417,695.6,-421.2,703.2,-425.8,704.6,-430,697,-434.5,688,-432,682,-426,677.6,-418,676.6,-408,677.2,-397,681,-389.5],
+  H:[0,0,0,0,0,0,0,0,1,1,1,1,1,1,0],plat:(x,y)=>{const e=edgeDist41(RIB41.P,RIB41.H,x,y,true);return 0.9+3.2*sstep(0,14,e)+0.7*(nt(x*0.07+2,y*0.07+11)-0.5)*2+0.4*(nt(x*0.2,y*0.2+5)-0.5)*2}});
 const SKB41=[makeBunk41({R:SKJ41,x:723,y:-398,a:Math.atan2(-0.75,-0.66),seed:1}),makeBunk41({R:SKJ41,x:747,y:-381,a:Math.PI,seed:2})];
 {const _b=buildPOIMeshes;buildPOIMeshes=function(){const r=_b.apply(this,arguments);try{for(const R of ROCKS41){if(!R.mesh)scene.add(buildRock41(R))}for(const B of BUNKS41)if(!B.g)buildBunk41(B);
     guardrail41([[690.9,-397],[690.9,-404],[691.8,-410.5],[694.2,-416.2],[696.6,-419.9],[704,-424.4],[718,-432.3]]);
     // a red patch someone painted over a tag on the west wall, and fresh tags on both walls of the cut
-    const g=new THREE.Group();scene.add(g);for(const [x,y,h,ry,sd,w] of [[700.3,-385,5.6,-1.25,301,4],[698.9,-393,5.2,-1.25,302,3.2],[693.2,-375,5.2,1.9,303,3.4]])tagPlane41(g,sd,w,w*0.5,x,h,y,ry)}catch(e){console.error('rock41',e)}return r}}
+    const g=new THREE.Group();scene.add(g);for(const [x,y,h,ry,sd,w] of [[700.3,-385,5.6,-1.25,301,4],[698.9,-393,5.2,-1.25,302,3.2]])tagPlane41(g,sd,w,w*0.5,x,h,y,ry)}catch(e){console.error('rock41',e)}return r}}
 {const _p=populate;populate=function(){const r=_p.apply(this,arguments);try{const rx=mulberry32(4242);for(const [B,u,v,a] of [[SKB41[0],-7.5,2.0,0.4],[SKB41[0],9.0,-3.5,2.0],[SKB41[1],-8.0,-2.5,1.1],[SKB41[0],2.4,-1.2,1.57]]){const p=bW41(B,u,v);const v2=makeVeh('skate',p[0],p[1],Math.atan2(B.U[1],B.U[0])+a,rx);VEH.push(v2);vAdd(v2)}}catch(e){console.error('skj skates',e)}return r}}
 // ---- spray cans: hold F to spray; while spraying ↑↓ aim higher or lower and ←→ turn. Paint lands on walls, rock, roads, cars ----
 ITEMS.spray={sv:'sprayburk',en:'spray can'};GRIP.spray={g:0.09,r:0.033};ARMP.spray=ARMP.beer;
@@ -3647,20 +3665,39 @@ function buildChurch41(){const C=CH41,M=chMats41(),g=new THREE.Group();const o=c
   {const u0=-21.0,u1=-16.4,v0=-9.8,v1=11.8,nu=Math.ceil(u1-u0),nv=Math.ceil(v1-v0);const geo=new THREE.PlaneGeometry(u1-u0,v1-v0,nu,nv);geo.rotateX(-Math.PI/2);const p=geo.attributes.position,uv=geo.attributes.uv;
     for(let i=0;i<p.count;i++){const u=p.getX(i)+(u0+u1)/2,v=p.getZ(i)+(v0+v1)/2;p.setXYZ(i,u,chG41(u,v)+0.05,v);uv.setXY(i,u/2,v/2)}geo.computeVertexNormals();const gm=new THREE.Mesh(geo,M.gravel);gm.receiveShadow=true;g.add(gm)}
   buildChFence41(g,M);buildBellTower41(M)}
-// iron fence along the west side of the forecourt, stone gate pillars with copper caps, gate leaves standing open
+// stone gate pillars with copper caps
 function chPillar41(g,M,u,v,h){const gl=chG41(u,v);g.add(texBox(0.78,0.34,0.78,M.gran,u,gl+0.1,v,2.4,2.4));g.add(texBox(0.6,h,0.6,M.gran,u,gl+0.27+h/2,v,2.4,2.4));const top=gl+0.27+h;
   g.add(bx(0.74,0.12,0.74,M.cu,u,top+0.06,v));const cap=new THREE.Mesh(new THREE.ConeGeometry(0.5,0.55,4),M.cu);cap.rotation.y=Math.PI/4;cap.position.set(u,top+0.12+0.275,v);cap.castShadow=true;g.add(cap);
   const b=new THREE.Mesh(new THREE.SphereGeometry(0.08,10,8),M.cu);b.position.set(u,top+0.72,v);g.add(b)}
-function buildChFence41(g,M){const uf=-20.9,vc=0.95,gap=1.75;const runs=[[-9.6,vc-gap],[vc+gap,11.6]];const bars=[];
-  for(const [a,b] of runs){const n=Math.floor((b-a)/0.13);const ga=chG41(uf,a),gb=chG41(uf,b);
-    for(const yy of [0.14,1.12])g.add(rod41([uf,ga+yy,a],[uf,gb+yy,b],0.022,M.iron,5));for(let k=1;k<n;k++){const v=a+k*(b-a)/n;bars.push([uf,ga+(gb-ga)*k/n,v])}
-    for(let v=a+2.4;v<b-1;v+=2.4){const gl=chG41(uf,v);g.add(bx(0.06,1.35,0.06,M.iron,uf,gl+0.62,v))}}
-  const im=new THREE.InstancedMesh(new THREE.BoxGeometry(0.022,1.22,0.022),M.iron,bars.length),sp=new THREE.InstancedMesh(new THREE.ConeGeometry(0.03,0.12,4),M.iron,bars.length);const m4=new THREE.Matrix4();
-  bars.forEach((p,i)=>{m4.makeTranslation(p[0],p[1]+0.63,p[2]);im.setMatrixAt(i,m4);m4.makeTranslation(p[0],p[1]+1.29,p[2]);sp.setMatrixAt(i,m4)});im.castShadow=true;g.add(im,sp);
-  for(const v of [-9.6,vc-gap,vc+gap,11.6])chPillar41(g,M,uf,v,v===vc-gap||v===vc+gap?2.0:1.35);
-  for(const s of [-1,1]){const leaf=new THREE.Group();const L=gap-0.36,gl=chG41(uf,vc+s*(gap-0.3));leaf.position.set(uf,gl,vc+s*(gap-0.3));leaf.rotation.y=s*1.15;
-    for(const yy of [0.15,0.6,1.3])leaf.add(bx(0.03,0.04,L,M.iron,0,yy,-s*L/2));leaf.add(bx(0.04,1.5,0.04,M.iron,0,0.75,0));leaf.add(bx(0.04,1.5,0.04,M.iron,0,0.75,-s*L));
-    for(let z=0.12;z<L;z+=0.12){leaf.add(bx(0.02,1.3,0.02,M.iron,0,0.75,-s*z))}const ring=new THREE.Mesh(new THREE.TorusGeometry(0.22,0.015,5,16),M.iron);ring.position.set(0,0.95,-s*L/2);ring.rotation.y=Math.PI/2;leaf.add(ring);g.add(leaf)}}
+// v42 (Jonas): the churchyard fence follows the sidewalk, the asphalt path along the south-west side, inside its edge;
+// the gate stands where the gravel path to the church door leaves the sidewalk. A low granite plinth, iron railings on top.
+const CHF42={C:[[9.8,16],[5,17],[-5.7,15.9],[-22,11.4],[-37.5,5.6]],off:1.65,junc:[-29.4,8.63],gap:2.6,L:null};
+function chFenceLine42(){const F=CHF42;if(F.L)return F;const C=F.C,n=C.length,N=[];
+  for(let i=0;i+1<n;i++){const dx=C[i+1][0]-C[i][0],dy=C[i+1][1]-C[i][1],l=Math.hypot(dx,dy);let nx=-dy/l,ny=dx/l;const mx=(C[i][0]+C[i+1][0])/2,my=(C[i][1]+C[i+1][1])/2;if(nx*(0-mx)+ny*(0-my)<0){nx=-nx;ny=-ny}N.push([nx,ny])}
+  const L=C.map((p,i)=>{const a=N[Math.max(0,i-1)],b=N[Math.min(N.length-1,i)];let x=a[0]+b[0],y=a[1]+b[1];const l=Math.hypot(x,y)||1;x/=l;y/=l;const k=F.off/Math.max(0.5,x*a[0]+y*a[1]);return [p[0]+x*k,p[1]+y*k]});
+  const S=[0];for(let i=1;i<n;i++)S.push(S[i-1]+Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]));
+  // where the gravel path meets it
+  let best=1e9,sg=0;for(let i=0;i+1<n;i++){const r=segDist(F.junc[0],F.junc[1],L[i][0],L[i][1],L[i+1][0],L[i+1][1]);if(r[0]<best){best=r[0];const l=Math.hypot(L[i+1][0]-L[i][0],L[i+1][1]-L[i][1]);sg=S[i]+clamp(((F.junc[0]-L[i][0])*(L[i+1][0]-L[i][0])+(F.junc[1]-L[i][1])*(L[i+1][1]-L[i][1]))/(l*l),0,1)*l}}
+  F.L=L;F.N=N;F.S=S;F.sg=sg;F.tot=S[n-1];F.runs=[[0,sg-F.gap/2],[sg+F.gap/2,S[n-1]]];return F}
+function chFenceAt42(s){const F=chFenceLine42(),L=F.L,S=F.S;let i=0;while(i<S.length-2&&S[i+1]<s)i++;const l=S[i+1]-S[i],t=clamp((s-S[i])/l,0,1);const du=(L[i+1][0]-L[i][0])/l,dv=(L[i+1][1]-L[i][1])/l;return {u:L[i][0]+(L[i+1][0]-L[i][0])*t,v:L[i][1]+(L[i+1][1]-L[i][1])*t,du,dv,nu:F.N[i][0],nv:F.N[i][1]}}
+function buildChFence41(g,M){const F=chFenceLine42();const bars=[],posts=[];const PH=0.42;
+  const piece=(a,b)=>{const A=chFenceAt42(a),B=chFenceAt42(b);const ga=chG41(A.u,A.v),gb=chG41(B.u,B.v);const L=Math.hypot(B.u-A.u,B.v-A.v);if(L<0.05)return;const top=Math.max(ga,gb)+PH,bot=Math.min(ga,gb)-0.2;
+    const p=texBox(L+0.02,top-bot,0.38,M.gran,(A.u+B.u)/2,(top+bot)/2,(A.v+B.v)/2,2.4,2.4);p.rotation.y=-Math.atan2(B.v-A.v,B.u-A.u);g.add(p);
+    const cap=bx(L+0.04,0.07,0.46,M.gran,(A.u+B.u)/2,top+0.035,(A.v+B.v)/2);cap.rotation.y=p.rotation.y;g.add(cap);
+    for(const yy of [0.16,0.98])g.add(rod41([A.u,top+yy,A.v],[B.u,top+yy,B.v],0.02,M.iron,5));
+    const n=Math.max(1,Math.round(L/0.13));for(let k=0;k<n;k++){const t=(k+0.5)/n;bars.push([A.u+(B.u-A.u)*t,top,A.v+(B.v-A.v)*t])}};
+  for(const [a,b] of F.runs){const cuts=[a];for(const s of F.S)if(s>a+0.3&&s<b-0.3)cuts.push(s);cuts.push(b);
+    for(let c=0;c+1<cuts.length;c++){const s0=cuts[c],s1=cuts[c+1],m=Math.max(1,Math.ceil((s1-s0)/2.4));for(let k=0;k<m;k++){piece(s0+(s1-s0)*k/m,s0+(s1-s0)*(k+1)/m);if(k)posts.push(s0+(s1-s0)*k/m)}}}
+  const im=new THREE.InstancedMesh(new THREE.BoxGeometry(0.022,1.04,0.022),M.iron,bars.length),sp=new THREE.InstancedMesh(new THREE.ConeGeometry(0.03,0.12,4),M.iron,bars.length);const m4=new THREE.Matrix4();
+  bars.forEach((p,i)=>{m4.makeTranslation(p[0],p[1]+0.07+0.52,p[2]);im.setMatrixAt(i,m4);m4.makeTranslation(p[0],p[1]+1.17,p[2]);sp.setMatrixAt(i,m4)});im.castShadow=true;g.add(im,sp);
+  for(const s of posts){const P2=chFenceAt42(s),gl=chG41(P2.u,P2.v);g.add(bx(0.06,1.2,0.06,M.iron,P2.u,gl+PH+0.6,P2.v))}
+  // granite pillars with copper caps at the ends, the corners and either side of the gate
+  for(const s of [0,F.tot,F.sg-F.gap/2-0.32,F.sg+F.gap/2+0.32,...F.S.slice(1,-1)]){const P2=chFenceAt42(s);chPillar41(g,M,P2.u,P2.v,Math.abs(s-F.sg)<F.gap?1.9:1.3)}
+  // the gate leaves stand open, swung in towards the church
+  const G=chFenceAt42(F.sg);for(const side of [-1,1]){const hs=F.sg+side*(F.gap/2-0.02),H=chFenceAt42(hs),L=F.gap/2-0.06,gl=chG41(H.u,H.v);const leaf=new THREE.Group();leaf.position.set(H.u,gl+0.02,H.v);
+    const du=-side*G.du,dv=-side*G.dv;let ang=-Math.atan2(dv,du);const op=1.2;const tip=a=>[Math.cos(a),-Math.sin(a)];ang+=(tip(ang+op)[0]*G.nu+tip(ang+op)[1]*G.nv>0)?op:-op;leaf.rotation.y=ang;
+    for(const yy of [0.15,0.6,1.3])leaf.add(bx(L,0.04,0.03,M.iron,L/2,yy,0));leaf.add(bx(0.04,1.5,0.04,M.iron,0,0.75,0));leaf.add(bx(0.04,1.5,0.04,M.iron,L,0.75,0));
+    for(let z=0.12;z<L;z+=0.12)leaf.add(bx(0.02,1.3,0.02,M.iron,z,0.75,0));const ring=new THREE.Mesh(new THREE.TorusGeometry(0.22,0.015,5,16),M.iron);ring.position.set(L/2,0.95,0);leaf.add(ring);g.add(leaf)}}
 // the red wooden bell tower north of the church: tapered boarded body, louvred belfry, ogee copper cap with gold cross
 function buildBellTower41(M){const B=CH41.BT,g0=groundAt(B.x,B.y),grp=new THREE.Group();grp.position.set(B.x,g0,B.y);grp.rotation.y=CH41.rot;
   const sq=(geo)=>{geo.rotateY(Math.PI/4);const n=geo.toNonIndexed();n.computeVertexNormals();return n};const suv=(geo,su,sv)=>{const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*su,uv.getY(i)*sv);return geo};
@@ -3688,18 +3725,18 @@ function chSignTex41(){const W=560,H=400,c=cvs41(W,H),g=c.getContext('2d'),r=mul
   g.fillStyle='#d8b14a';g.fillRect(W/2-3,38,6,34);g.fillRect(W/2-13,47,26,6);
   g.fillStyle='#ecebe4';g.textAlign='center';g.textBaseline='middle';g.font='600 26px Georgia, "Times New Roman", serif';g.fillText(tr('VAXHOLMS KYRKA','VAXHOLM CHURCH'),W/2,96);
   g.fillStyle='rgba(207,200,180,0.7)';g.fillRect(150,120,W-300,2);g.fillStyle='#f4f2ea';g.font='bold 64px Georgia, "Times New Roman", serif';
-  const L=tr(['ÄNDEN','ÄR NÄRA'],['THE END','IS NIGH']);g.fillText(L[0],W/2,182);g.fillText(L[1],W/2,252);
+  const L=tr(['SLUTET','ÄR NÄRA'],['THE END','IS NIGH']);g.fillText(L[0],W/2,182);g.fillText(L[1],W/2,252);
   g.fillStyle='rgba(207,200,180,0.7)';g.fillRect(150,296,W-300,2);g.fillStyle='#d8d4c6';g.font='22px Georgia, "Times New Roman", serif';g.fillText(tr('Högmässa söndag kl 11 · Alla välkomna','High Mass Sunday at 11 · All welcome'),W/2,330);
   grain41(g,W,H,8,r);const t=ctex41(c);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t}
-function chSign41(g,M){const u=-21.45,v=0.95+3.5,gl=chG41(u,v);const s=new THREE.Group();s.position.set(u,gl,v);s.rotation.y=-Math.PI/2;
+function chSign41(g,M){const F=chFenceLine42(),A=chFenceAt42(F.sg-F.gap/2-1.9);const u=A.u+A.nu*0.75,v=A.v+A.nv*0.75,gl=chG41(u,v);const s=new THREE.Group();s.position.set(u,gl,v);s.rotation.y=Math.atan2(-A.nu,-A.nv);
   const wood=vmat('chSignWood41',()=>new THREE.MeshStandardMaterial({color:0x22201c,roughness:0.8}));
   for(const x of [-0.66,0.66])s.add(bx(0.09,2.15,0.09,wood,x,1.07,-0.02));s.add(bx(1.46,1.06,0.06,wood,0,1.45,0));
-  const f=new THREE.Mesh(new THREE.PlaneGeometry(1.4,1.0),new THREE.MeshStandardMaterial({map:chSignTex41(),roughness:0.7}));f.position.set(0,1.45,0.035);s.add(f);
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(1.4,1.0),new THREE.MeshStandardMaterial({map:chSignTex41(),roughness:0.7}));f.position.set(0,1.45,0.035);s.add(f);CH41.signFace=f;
   const rf=bx(1.66,0.04,0.36,M.cu,0,2.05,0.02);rf.rotation.x=0.32;s.add(rf);s.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.add(s);
-  const p=chW41(u-0.9,v);CH41.sign={kind:'chsign41',name:'',x:p[0],y:p[1],r:2.2};POIS.push(CH41.sign)}
+  const p=chW41(u-A.nu*1.5,v-A.nv*1.5);CH41.sign={kind:'chsign41',name:'',x:p[0],y:p[1],r:2.4};POIS.push(CH41.sign)}
 {const _bc=buildChurch41;buildChurch41=function(){_bc();try{chSign41(CH41.g,CH41.M)}catch(e){console.error('church sign41',e)}}}
 {const _pl=poiLabel;poiLabel=function(p){if(p.kind==='chsign41')return tr('Läs anslagstavlan','Read the notice board');return _pl(p)}}
-{const _ip=interactPOI;interactPOI=function(p){if(p.kind!=='chsign41')return _ip(p);toast(tr('Anslagstavlan vid kyrkan','The church notice board'),tr('Med stora vita bokstäver: ÄNDEN ÄR NÄRA. Under, med mindre text: Högmässa söndag kl 11. Alla välkomna.','In big white letters: THE END IS NIGH. Underneath, in smaller letters: High Mass Sunday at 11. All welcome.'),'#d8b14a');return true}}
+{const _ip=interactPOI;interactPOI=function(p){if(p.kind!=='chsign41')return _ip(p);toast(tr('Anslagstavlan vid kyrkan','The church notice board'),tr('Med stora vita bokstäver: SLUTET ÄR NÄRA. Under, med mindre text: Högmässa söndag kl 11. Alla välkomna.','In big white letters: THE END IS NIGH. Underneath, in smaller letters: High Mass Sunday at 11. All welcome.'),'#d8b14a');return true}}
 // stand on the concrete gun platform rather than the hill under it
 {const _s=surfAt;surfAt=function(x,y,curH){const h=_s(x,y,curH);const G=GUN41;if(G.base!=null&&Math.abs(x-G.x)<3.5&&Math.abs(y-G.y)<3.5&&Math.hypot(x-G.x,y-G.y)<3.3)return Math.max(h,G.base);return h}}
 // ---------- v41: road ditches (Jonas): grassy V-ditches beside country roads outside the built-up areas, cut into the terrain with a mask, wet bottoms with reeds ----------
@@ -3831,3 +3868,205 @@ function updateMoon41(dt){ISL41.t=(ISL41.t||0)-dt;if(ISL41.t>0)return;ISL41.t=0.
 {const _x=extraPOIMenu;extraPOIMenu=function(p){if(p.kind!=='moon41')return _x(p);const b=p.b;if(b.got)return true;b.got=true;scene.remove(b.m);const i=POIS.indexOf(p);if(i>=0)POIS.splice(i,1);give('moonshine');blip(520,0.1);
   const n=ISL41.bottles.filter(q=>q.got).length;toast(tr('Hembränt brännvin','Moonshine'),tr(`En flaska hembränt, gömd så att man nästan inte hittar den. Etiketten är skriven med kulspetspenna. Det är flaska ${n} av ${ISL41.bottles.length} ute på öarna.`,`A bottle of home-distilled spirit, hidden so you almost miss it. The label is written in ballpoint pen. That is bottle ${n} of ${ISL41.bottles.length} out on the islands.`),'#d8b14a');return true}}
 {const _l=poiLabel;poiLabel=function(p){if(p.kind==='moon41')return tr('Ta flaskan med hembränt','Take the bottle of moonshine');return _l(p)}}
+
+// ================= v42: the game no longer slows down the longer you play =================
+// Each parked bus that streamed in built a squirrel driver with fur and threw it away again, leaving about thirty new fur
+// materials behind every time; fur materials are now shared by coat, and parked buses get no squirrel at all.
+const FURM42=new Map();let noSq42=0;
+{const _fs=furShellMat41;furShellMat41=function(base,len,dens,comb){const k=base.uuid+'|'+len.toFixed(4)+'|'+dens.toFixed(2)+'|'+comb.join(',');let m=FURM42.get(k);if(!m){m=_fs(base,len,dens,comb);FURM42.set(k,m)}return m}}
+{const _a=addSquirrel41;addSquirrel41=function(veh){if(noSq42){const g=new THREE.Group();veh.add(g);return g}return _a.apply(this,arguments)}}
+{const _pb=makeParkedBus;makeParkedBus=function(){noSq42++;try{return _pb.apply(this,arguments)}finally{noSq42--}}}
+// the map's fog: only the part that was just uncovered is redrawn (it used to rewrite all 1.1 million cells every 0.3 s)
+let fogR42=null,fogAll42=true;
+{const _rv=reveal;reveal=function(x,y,r){_rv(x,y,r);if(!DISC)return;const ci=(x-REG.x0)/10,cj=(y-REG.y0)/10,R=r/10;const i0=Math.max(0,Math.floor(ci-R)),i1=Math.min(DW-1,Math.ceil(ci+R)),j0=Math.max(0,Math.floor(cj-R)),j1=Math.min(DH-1,Math.ceil(cj+R));
+  if(i1<i0||j1<j0)return;if(!fogR42)fogR42=[i0,j0,i1,j1];else{fogR42[0]=Math.min(fogR42[0],i0);fogR42[1]=Math.min(fogR42[1],j0);fogR42[2]=Math.max(fogR42[2],i1);fogR42[3]=Math.max(fogR42[3],j1)}}}
+fogSync=function(){if(!fogCv){fogCv=document.createElement('canvas');fogCv.width=DW;fogCv.height=DH;fogCtx=fogCv.getContext('2d');fogImg=fogCtx.createImageData(DW,DH);fogAll42=true}
+  if(!fogDirty&&!fogAll42)return;const d=fogImg.data;
+  if(fogAll42||!fogR42){for(let i=0;i<DW*DH;i++){d[4*i]=8;d[4*i+1]=10;d[4*i+2]=14;d[4*i+3]=255-DISC[i]}fogCtx.putImageData(fogImg,0,0)}
+  else{const [i0,j0,i1,j1]=fogR42;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*DW+i;d[4*k]=8;d[4*k+1]=10;d[4*k+2]=14;d[4*k+3]=255-DISC[k]}fogCtx.putImageData(fogImg,0,0,i0,j0,i1-i0+1,j1-j0+1)}
+  fogAll42=false;fogR42=null;fogDirty=false};
+// spraying uploads only the paint dots that changed, not all 24000 every frame
+{const _sd=sprayDot41;sprayDot41=function(p,n,r){const i=SPR41.n%SPR41.cap;_sd(p,n,r);const im=SPR41.im;if(im&&im.instanceMatrix.addUpdateRange){im.instanceMatrix.clearUpdateRanges();im.instanceMatrix.addUpdateRange(i*16,16);if(im.instanceColor){im.instanceColor.clearUpdateRanges();im.instanceColor.addUpdateRange(i*3,3)}}}}
+
+// ================= v42: the church notice board follows the language setting =================
+{const _sl=setLang;setLang=function(l){_sl(l);try{const f=CH41.signFace;if(f){const old=f.material.map;f.material.map=chSignTex41();f.material.needsUpdate=true;if(old)old.dispose()}}catch(e){}}}
+// the churchyard fence is solid
+{const _b=blockedAt;blockedAt=function(x,y,r,mode){const w=_b(x,y,r,mode);if(w||mode==='boat'||mode==='heli'||!CHF42.L)return w;if(x<-225||x>-150||y<-90||y>-40)return null;const [u,v]=chL41(x,y);const F=CHF42,L=F.L;
+  for(let i=0;i+1<L.length;i++){const q=segDist(u,v,L[i][0],L[i][1],L[i+1][0],L[i+1][1]);if(q[0]>0.3+r*0.5)continue;const s=F.S[i]+q[1]*(F.S[i+1]-F.S[i]);if(Math.abs(s-F.sg)<F.gap/2)continue;
+    const [wx,wy]=chW41(u,v);if(P.h<groundAt(wx,wy)+1.45)return 'bld'}return null}}
+{const _pt=placeTrees;placeTrees=function(ci,cj){const out=_pt(ci,cj);if(ci*TS>-150||ci*TS+TS<-240||cj*TS>-40||cj*TS+TS<-110)return out;const F=chFenceLine42(),L=F.L;
+  return out.filter(t=>{const [u,v]=chL41(t.x,t.y);for(let i=0;i+1<L.length;i++)if(segDist(u,v,L[i][0],L[i][1],L[i+1][0],L[i+1][1])[0]<1.6+(t.sp===6?t.sc:0))return false;return true})}}
+
+// ================= v42: a fixed camera inside the bunkers (Jonas: too hard to see anything in there) =================
+// In the room the camera sits high in the corner across from you, looking at you; on the stair it looks down from the top.
+const BCAM42={on:false,p:new THREE.Vector3(),l:new THREE.Vector3(),kp:new THREE.Vector3(),kl:new THREE.Vector3()};
+function bunkCam42(){if(P.veh||S.ride||P.mode!=='foot')return null;for(const B of BUNKS41){if(Math.abs(P.x-B.cx)>12||Math.abs(P.y-B.cy)>12)continue;const [u,v]=bLoc41(B,P.x,P.y);const F=B.F,T=B.above?B.top:B.T;
+    if(u>-0.4&&u<6.9&&Math.abs(v)<2.6&&P.h<T-0.3){const cu=u<3.2?6.05:0.45,cv=v>0?-1.8:1.8;const c=bW41(B,cu,cv);return [c[0],F+2.45,c[1]]}
+    if(!B.above&&u>-5.4&&u<-0.3&&Math.abs(v)<0.9&&P.h<T-0.5){const c=bW41(B,-7.4,0);return [c[0],T+2.8,c[1]]}}return null}
+{const _uc=updateCamera;updateCamera=function(dt){const r=bunkCam42();if(!r){if(BCAM42.on){BCAM42.on=false}return _uc(dt)}
+  BCAM42.kp.copy(camPos);BCAM42.kl.copy(camLook);_uc(dt);camPos.copy(BCAM42.kp);camLook.copy(BCAM42.kl);
+  BCAM42.p.set(r[0],r[1],r[2]);BCAM42.l.set(P.x,P.h+1.0,P.y);if(!BCAM42.on){camPos.copy(BCAM42.p);camLook.copy(BCAM42.l);BCAM42.on=true}else{camPos.lerp(BCAM42.p,Math.min(1,dt*5));camLook.lerp(BCAM42.l,Math.min(1,dt*8))}
+  camera.position.copy(camPos);camera.lookAt(camLook)}}
+
+// ================= v42: Skejtarberget's trench and gun pits =================
+function trenchInit42(T){const c=T.ctl,pts=[];const cr=(p0,p1,p2,p3,t)=>{const t2=t*t,t3=t2*t;return 0.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t2+(-p0+3*p1-3*p2+p3)*t3)};
+  for(let i=0;i+1<c.length;i++){const p0=c[Math.max(0,i-1)],p1=c[i],p2=c[i+1],p3=c[Math.min(c.length-1,i+2)];const n=Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1]));for(let k=0;k<n;k++){const t=k/n;pts.push([cr(p0[0],p1[0],p2[0],p3[0],t),cr(p0[1],p1[1],p2[1],p3[1],t)])}}
+  pts.push(c[c.length-1].slice());const S=[0];for(let i=1;i<pts.length;i++)S.push(S[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  T.N=pts.map((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return [-dy/l,dx/l]});
+  T.pts=pts;T.S=S;T.L=S[S.length-1];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of pts){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}T.bb=[x0-2.5,x1+2.5,y0-2.5,y1+2.5]}
+// nearest point on the trench's centre line: distance, distance along, fractional index, side (+1 or -1 along the normal)
+function trenchNear42(T,x,y){if(!T.pts||x<T.bb[0]||x>T.bb[1]||y<T.bb[2]||y>T.bb[3])return null;const P2=T.pts;let bd=1e9,bs=0,bi=0,side=1;
+  for(let i=0;i+1<P2.length;i++){const ax=P2[i][0],ay=P2[i][1],dx=P2[i+1][0]-ax,dy=P2[i+1][1]-ay,l2=dx*dx+dy*dy||1;const t=clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1);const qx=ax+dx*t,qy=ay+dy*t,d=Math.hypot(x-qx,y-qy);
+    if(d<bd){bd=d;bs=T.S[i]+t*(T.S[i+1]-T.S[i]);bi=i+t;side=((x-qx)*-dy+(y-qy)*dx)>=0?1:-1}}return {d:bd,s:bs,i:bi,side}}
+function trenchVal42(a,i){const k=Math.min(a.length-2,Math.floor(i)),f=i-k;return a[k]+(a[k+1]-a[k])*f}
+function trenchHole42(T,x,y){const r=trenchNear42(T,x,y);return !!r&&r.d<T.hw+0.32&&r.s>0.35&&r.s<T.L-0.35}
+function trenchSurf42(T,x,y){const r=trenchNear42(T,x,y);if(!r||r.d>1.7||r.s<=0.02||r.s>=T.L-0.02)return null;if(r.d<T.hw)return trenchVal42(T.F,r.i);const hi=trenchVal42(r.side>0?T.HiA:T.HiB,r.i);if(r.d<T.hw+0.25)return hi;
+  const ho=trenchVal42(r.side>0?T.HoA:T.HoB,r.i);return hi+(ho-hi)*(r.d-T.hw-0.25)/(1.7-T.hw-0.25)}
+function trenchHeights42(R){const T=R.trench,P2=T.pts,n=P2.length;let tc=P2.map(p=>rockTop41(R,p[0],p[1]));for(let it=0;it<3;it++)tc=tc.map((t,i)=>(tc[Math.max(0,i-1)]+2*t+tc[Math.min(n-1,i+1)])/4);
+  const side=(s,d)=>P2.map((p,i)=>rockTop41(R,p[0]+T.N[i][0]*s*d,p[1]+T.N[i][1]*s*d));const a1=side(1,1.05),b1=side(-1,1.05),a2=side(1,1.7),b2=side(-1,1.7);
+  T.F=tc.map((t,i)=>t-T.D*sstep(0,4.5,T.S[i])*sstep(0,4.5,T.L-T.S[i]));T.HiA=tc.map((t,i)=>Math.max(t,a1[i])+0.1);T.HiB=tc.map((t,i)=>Math.max(t,b1[i])+0.1);T.HoA=a2.map(h=>h+0.05);T.HoB=b2.map(h=>h+0.05);T.ok=true}
+function buildTrench42(R){const T=R.trench;if(!T||!T.ok)return null;const P2=T.pts,n=P2.length,hw=T.hw;const pos=[],uv=[],fpos=[],fuv=[];
+  const quad=(A,B,C,D,ua,ub,va,vb,o,u)=>{o.push(...A,...B,...C,...A,...C,...D);u.push(ua,va,ub,va,ub,vb,ua,va,ub,vb,ua,vb)};
+  const at=(i,s,d,h)=>[P2[i][0]+T.N[i][0]*s*d,h,P2[i][1]+T.N[i][1]*s*d];
+  for(let i=0;i+1<n;i++){const j=i+1,ua=T.S[i]/2.5,ub=T.S[j]/2.5;
+    quad(at(i,-1,hw,T.F[i]),at(j,-1,hw,T.F[j]),at(j,1,hw,T.F[j]),at(i,1,hw,T.F[i]),ua,ub,0,hw*2/2.5,fpos,fuv);
+    for(const s of [1,-1]){const Hi=s>0?T.HiA:T.HiB,Ho=s>0?T.HoA:T.HoB;
+      // inner face, wall top, the sloping lip that laps over the rock
+      const A=at(i,s,hw,T.F[i]),B2=at(j,s,hw,T.F[j]),C=at(j,s,hw,Hi[j]),D=at(i,s,hw,Hi[i]);if(s>0)quad(B2,A,D,C,ub,ua,0,(Hi[i]-T.F[i])/2.5,pos,uv);else quad(A,B2,C,D,ua,ub,0,(Hi[i]-T.F[i])/2.5,pos,uv);
+      const E=at(i,s,hw+0.25,Hi[i]),G=at(j,s,hw+0.25,Hi[j]);if(s>0)quad(D,C,G,E,ua,ub,0,0.1,pos,uv);else quad(C,D,E,G,ub,ua,0,0.1,pos,uv);
+      const H=at(i,s,1.7,Ho[i]),I=at(j,s,1.7,Ho[j]);if(s>0)quad(E,G,I,H,ua,ub,0.1,0.4,pos,uv);else quad(G,E,H,I,ub,ua,0.1,0.4,pos,uv)}}
+  const grp=new THREE.Group();const mk=(p,u,m)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.castShadow=true;o.receiveShadow=true;grp.add(o);return o};
+  mk(pos,uv,vmat('trenchConc42',()=>{const m=concMat41().clone();m.side=THREE.DoubleSide;return m}));
+  mk(fpos,fuv,vmat('trenchFloor42',()=>new THREE.MeshStandardMaterial({map:typeof gravelTex41==='function'?gravelTex41():null,color:0x8a8478,roughness:1,side:THREE.DoubleSide})));
+  // graffiti all along the walls, both sides
+  let k=0;for(let s=3.5;s<T.L-3.5;s+=3.1){const i=s/T.L*(n-1);const ii=Math.round(i);const depth=trenchVal42(T.HiA,i)-trenchVal42(T.F,i);if(depth<1.15)continue;const sd=k%2?1:-1;k++;
+    const p=[P2[ii][0]+T.N[ii][0]*sd*(hw-0.03),P2[ii][1]+T.N[ii][1]*sd*(hw-0.03)];tagPlane41(grp,700+k*7,2.7,Math.min(1.15,depth-0.2),p[0],trenchVal42(T.F,i)+Math.min(1.15,depth-0.2)/2+0.12,p[1],Math.atan2(-sd*T.N[ii][0],-sd*T.N[ii][1]))}
+  return grp}
+// the grassy floors of the gun pits
+function pitGrassMat42(){return vmat('pitGrass42',()=>{const t=GROUND40.grass.t.clone();t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return new THREE.MeshStandardMaterial({map:t,color:0xc8c49a,roughness:0.95,side:THREE.DoubleSide})})}
+function buildPits42(R){const grp=new THREE.Group();for(const Q of R.pits||[]){if(Q.hc==null)continue;const pos=[],uv=[],idx=[];const NR=6,NS=30,rr=Q.r-0.15;pos.push(Q.x,rockTop41(R,Q.x,Q.y)+0.04,Q.y);uv.push(Q.x/2.6,Q.y/2.6);
+    for(let k=1;k<=NR;k++)for(let s=0;s<NS;s++){const a=s/NS*TAU,rad=rr*k/NR*(1+0.04*Math.sin(a*3+Q.x));const x=Q.x+Math.cos(a)*rad,y=Q.y+Math.sin(a)*rad;pos.push(x,rockTop41(R,x,y)+0.04,y);uv.push(x/2.6,y/2.6)}
+    for(let s=0;s<NS;s++)idx.push(0,1+(s+1)%NS,1+s);for(let k=1;k<NR;k++)for(let s=0;s<NS;s++){const a=1+(k-1)*NS+s,b=1+(k-1)*NS+(s+1)%NS,c=a+NS,d=b+NS;idx.push(a,b,c,b,d,c)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,pitGrassMat42());m.receiveShadow=true;grp.add(m);
+    // the rim: a ring of old weathered concrete round the pit
+    const rp=[],ru=[],ri=[],RD=[Q.r-0.3,Q.r+0.05,Q.r+0.35,Q.r+0.7,Q.r+1.05],RH=[0.03,0.12,0.16,0.11,0.02],NS2=40;for(let s=0;s<=NS2;s++){const a=s/NS2*TAU;for(let k=0;k<RD.length;k++){const x=Q.x+Math.cos(a)*RD[k],y=Q.y+Math.sin(a)*RD[k];rp.push(x,rockTop41(R,x,y)+RH[k],y);ru.push(s/NS2*Q.r*2.5,k*0.2)}}
+    for(let s=0;s<NS2;s++)for(let k=0;k<RD.length-1;k++){const a=s*RD.length+k,b=a+RD.length;ri.push(a,a+1,b,a+1,b+1,b)}const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(rp,3));rg.setAttribute('uv',new THREE.Float32BufferAttribute(ru,2));rg.setIndex(ri);rg.computeVertexNormals();
+    const rm=new THREE.Mesh(rg,vmat('pitRim42',()=>{const m=concMat41().clone();m.color=new THREE.Color(0xd6d2c8);m.side=THREE.DoubleSide;return m}));rm.receiveShadow=true;grp.add(rm)}return grp}
+{const _dw=decodeWorld;decodeWorld=function(d,pr){const r=_dw.apply(this,arguments);try{for(const R of ROCKS41){if(R.pits)for(const Q of R.pits)Q.hc=rockRaw41(R,Q.x,Q.y);if(R.trench){trenchInit42(R.trench);trenchHeights42(R)}}}catch(e){console.error('skj42 init',e)}return r}}
+{const _b=buildPOIMeshes;buildPOIMeshes=function(){const r=_b.apply(this,arguments);try{for(const R of ROCKS41){if(!R.mesh)continue;if(R.trench){const t=buildTrench42(R);if(t)R.mesh.add(t)}if(R.pits)R.mesh.add(buildPits42(R))}}catch(e){console.error('skj42 build',e)}return r}}
+// junipers and other low bushes scattered over the bare rock, a few in the pits
+{const _pt=placeTrees;placeTrees=function(ci,cj){const out=_pt(ci,cj);const x0=ci*TS,y0=cj*TS,R=SKJ41,b=R.bb;if(b.x1<x0||b.x0>x0+TS||b.y1<y0||b.y0>y0+TS)return out;
+  for(let gx=Math.max(b.x0,x0);gx<Math.min(b.x1,x0+TS);gx+=3.4)for(let gy=Math.max(b.y0,y0);gy<Math.min(b.y1,y0+TS);gy+=3.4){const i=Math.round(gx*3),j=Math.round(gy*3);const x=gx+hash2(i,j,421)*3.0,y=gy+hash2(i,j,422)*3.0;
+    if(x<x0||x>=x0+TS||y<y0||y>=y0+TS||!pipF(R.P,x,y))continue;if(edgeDist41(R.P,R.H,x,y,true)<2.5)continue;if(y>-366&&hash2(i,j,426)<0.7)continue;
+    let inPit=false,bad=false;for(const Q of R.pits){const d=Math.hypot(x-Q.x,y-Q.y);if(d<Q.r-0.6)inPit=true;else if(d<Q.r+1.3)bad=true}if(bad)continue;
+    for(const B of R.bunk)if(bunkFootD42(B,x,y)<2.4)bad=true;if(bad)continue;if(R.trench){const t=trenchNear42(R.trench,x,y);if(t&&t.d<2.3)continue}
+    if(hash2(i,j,423)>(inPit?0.1:0.2))continue;const sc=(inPit?0.8:0.9)+1.3*hash2(i,j,424);out.push({x,y,h:rockTop41(R,x,y)-0.05,sp:5,sc,rot:hash2(i,j,425)*TAU,r:sc*0.2+0.6,tint:0.8+0.25*hash2(j,i,427)})}
+  return out}}
+
+// ================= v42: Skarpöborg's waterfront (Jonas: should look like his picture) =================
+// From the end of Skarpöborgsbacken a granite sea wall with a gravel path on top runs north-east along the shore towards the
+// boat jetties. At the road's end a concrete platform stands out into the water, with a little six-sided pavilion on the paved
+// square behind it. The slope above the path is woods and mossy granite, not lawn.
+const SKQ42={T:1.45,BOT:-2.0,box:[1160,1310,-1350,-1230],start:[1196,-1263],end:[1287,-1327],road:[1187,-1256],F:null,segs:[],grid:null};
+function skqLine42(){const Q=SKQ42,b=Q.box;const ch=quayChain(quayTrace(b[0],b[1],b[2],b[3],1,-0.3));if(ch.length<10)return false;
+  const near=(p)=>{let k=0,bd=1e9;ch.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;k=i}});return k};
+  // the platform: on the shore at the road's end, facing out over the water
+  const r=near(Q.road);const sp=ch[r],sa=ch[Math.max(0,r-3)],sb=ch[Math.min(ch.length-1,r+3)];let tx=sb[0]-sa[0],ty=sb[1]-sa[1];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;let nx=-ty,ny=tx;
+  if(groundAt(sp[0]+nx*5,sp[1]+ny*5)<groundAt(sp[0]-nx*5,sp[1]-ny*5)){nx=-nx;ny=-ny}if(tx*(Q.end[0]-sp[0])+ty*(Q.end[1]-sp[1])<0){tx=-tx;ty=-ty}
+  Q.pf={o:[sp[0],sp[1]],t:[tx,ty],n:[nx,ny],a0:-8,a1:7,b0:-6.8,b1:0.8,pb1:9.5};
+  {const f=Q.pf;Q.start=[f.o[0]+f.t[0]*(f.a1-1.2),f.o[1]+f.t[1]*(f.a1-1.2)]}
+  let i0=near(Q.start),i1=near(Q.end);let raw=i0<=i1?ch.slice(i0,i1+1):ch.slice(i1,i0+1).reverse();
+  // resample every 2 m and smooth out the 1 m grid's stair steps
+  const cum=[0];for(let i=1;i<raw.length;i++)cum.push(cum[i-1]+Math.hypot(raw[i][0]-raw[i-1][0],raw[i][1]-raw[i-1][1]));const L=cum[cum.length-1];const n=Math.max(2,Math.round(L/2));let pts=[];
+  for(let k=0;k<=n;k++){const s=k/n*L;let i=0;while(i<cum.length-2&&cum[i+1]<s)i++;const t=(s-cum[i])/((cum[i+1]-cum[i])||1);pts.push([raw[i][0]+(raw[i+1][0]-raw[i][0])*t,raw[i][1]+(raw[i+1][1]-raw[i][1])*t])}
+  for(let it=0;it<6;it++)pts=pts.map((p,i)=>i===0||i===pts.length-1?p:[(pts[i-1][0]+2*p[0]+pts[i+1][0])/4,(pts[i-1][1]+2*p[1]+pts[i+1][1])/4]);
+  const N=pts.map((p,i)=>{const a=pts[Math.max(0,i-1)],c=pts[Math.min(pts.length-1,i+1)];let nx=-(c[1]-a[1]),ny=c[0]-a[0];const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;if(groundAt(p[0]+nx*5,p[1]+ny*5)<groundAt(p[0]-nx*5,p[1]-ny*5)){nx=-nx;ny=-ny}return [nx,ny]});
+  // the face stands half a metre out from the waterline
+  Q.F=pts.map((p,i)=>[p[0]-N[i][0]*0.5,p[1]-N[i][1]*0.5]);Q.N=N;
+return true}
+function skqW42(a,b){const f=SKQ42.pf;return [f.o[0]+f.t[0]*a+f.n[0]*b,f.o[1]+f.t[1]*a+f.n[1]*b]}
+function skqL42(x,y){const f=SKQ42.pf,dx=x-f.o[0],dy=y-f.o[1];return [dx*f.t[0]+dy*f.t[1],dx*f.n[0]+dy*f.n[1]]}
+// signed distance inland from the face line, and whether the point is alongside it
+function skqD42(x,y){const F=SKQ42.F,N=SKQ42.N;let bd=1e9,sd=0,inside=false;for(let i=0;i+1<F.length;i++){const ax=F[i][0],ay=F[i][1],dx=F[i+1][0]-ax,dy=F[i+1][1]-ay,l2=dx*dx+dy*dy||1;const t=((x-ax)*dx+(y-ay)*dy)/l2;const tc=clamp(t,0,1);const qx=ax+dx*tc,qy=ay+dy*tc,d=Math.hypot(x-qx,y-qy);
+    if(d<bd){bd=d;const nx=N[i][0]+(N[i+1][0]-N[i][0])*tc,ny=N[i][1]+(N[i+1][1]-N[i][1])*tc;sd=(x-qx)*nx+(y-qy)*ny;inside=(t>-0.05||i>0)&&(t<1.05||i<F.length-2)}}return {d:sd,on:inside}}
+function skqTerrain42(){const Q=SKQ42,T=Q.T,b=Q.box;const i0=Math.max(0,Math.floor((b[0]-20-REG.x0)/CS)),i1=Math.min(CW-1,Math.ceil((b[1]+20-REG.x0)/CS)),j0=Math.max(0,Math.floor((b[2]-20-REG.y0)/CS)),j1=Math.min(CHH-1,Math.ceil((b[3]+20-REG.y0)/CS));
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*CW+i,x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;
+    // the square behind the platform is level with it
+    const [a,bb]=skqL42(x,y);if(a>Q.pf.a0-2&&a<Q.pf.a1+2&&bb>-0.5&&bb<Q.pf.pb1+5){HG[k]=Math.max(HG[k],T-0.1);if(bb<Q.pf.pb1+0.5)HG[k]=Math.min(HG[k],T-0.08);continue}
+    const r=skqD42(x,y);if(!r.on)continue;
+    // a terrace for the path, then the slope climbs from it
+    if(r.d>=3.6&&r.d<16){const tg=T-0.05+(r.d-3.6)*0.22*sstep(3.6,9,r.d),w=1-sstep(10,16,r.d);if(tg>HG[k])HG[k]+=(tg-HG[k])*w}
+    // woods and mossy granite on the slope above the path, not lawn
+    if(r.d>=2&&r.d<80&&COV[k]!==C_WATER&&COV[k]!==C_PAVED&&!buildingAt(x,y,9)&&rdistAt(x,y)>4){const c=COV[k];if(c===C_NAT||c===C_GRASS||c===C_SCRUB||c===C_FARM||c===C_RES||c===C_WET)COV[k]=nt(x*0.6+31,y*0.6+7)>0.68?C_ROCK:C_FOREST}}}
+{const _dw=decodeWorld;decodeWorld=function(d,pr){const r=_dw.apply(this,arguments);try{if(skqLine42())skqTerrain42()}catch(e){console.error('skq42 init',e)}return r}}
+// dressed granite blocks, laid in courses, weathered darker towards the waterline
+function skqWallTex42(){const W=256,H=128,c=cvs41(W,H),x=c.getContext('2d'),r=mulberry32(4207);x.fillStyle='#5e5e5a';x.fillRect(0,0,W,H);
+  for(let row=0;row<4;row++){let px=-(row%2)*22;while(px<W){const w=34+r()*30,g=128+r()*42|0;x.fillStyle=`rgb(${g},${g-2},${g-6})`;x.fillRect(px+2,row*32+2,w-4,28);for(let k=0;k<40;k++){const q=g+(r()-0.5)*46|0;x.fillStyle=`rgba(${q},${q},${q+2},0.8)`;x.fillRect(px+2+r()*(w-6),row*32+2+r()*26,2,2)}px+=w}}
+  const t=ctex41(c);return t}
+function skqPathTex42(){return vmat('skqPath42',()=>new THREE.MeshStandardMaterial({map:typeof gravelTex41==='function'?gravelTex41():null,color:0xd2cec4,roughness:0.97}))}
+function skqBuild42(){const Q=SKQ42;if(!Q.F)return null;const T=Q.T,BOT=Q.BOT,F=Q.F,N=Q.N,n=F.length;const grp=new THREE.Group();Q.segs.length=0;
+  const run=[0];for(let i=1;i<n;i++)run.push(run[i-1]+Math.hypot(F[i][0]-F[i-1][0],F[i][1]-F[i-1][1]));
+  // how far in the deck runs before it meets ground at its own height (at least a 3.4 m path)
+  let W=F.map((p,i)=>{let w=3.4;for(let d=3.4;d<=9;d+=0.3){w=d;if(groundAt(p[0]+N[i][0]*d,p[1]+N[i][1]*d)>=T-0.04)break}return w+0.3});for(let it=0;it<2;it++)W=W.map((w,i)=>Math.max(w,(W[Math.max(0,i-1)]+W[Math.min(n-1,i+1)])/2*0.92));
+  const I=F.map((p,i)=>[p[0]+N[i][0]*W[i],p[1]+N[i][1]*W[i]]),C=F.map((p,i)=>[p[0]+N[i][0]*0.55,p[1]+N[i][1]*0.55]),PW=F.map((p,i)=>[p[0]+N[i][0]*3.4,p[1]+N[i][1]*3.4]);
+  const face=[],fuv=[],cop=[],cuv=[],path=[],puv=[],grass=[],guv=[];const quad=(o,u,A,B,C2,D,ua,ub,va,vb)=>{o.push(...A,...B,...C2,...A,...C2,...D);u.push(ua,va,ub,va,ub,vb,ua,va,ub,vb,ua,vb)};
+  const top=(o,u,A,B,C2,D)=>{if((B[2]-A[2])*(C2[0]-A[0])-(B[0]-A[0])*(C2[2]-A[2])<0){const t=B;B=D;D=t}o.push(...A,...B,...C2,...A,...C2,...D);for(const q of [A,B,C2,A,C2,D])u.push(q[0]/2.2,q[2]/2.2)};
+  for(let i=0;i+1<n;i++){const a=F[i],b=F[i+1],u0=run[i]/2,u1=run[i+1]/2;
+    quad(face,fuv,[a[0],BOT,a[1]],[b[0],BOT,b[1]],[b[0],T+0.1,b[1]],[a[0],T+0.1,a[1]],u0,u1,0,(T+0.1-BOT)/1.6);
+    top(cop,cuv,[a[0],T+0.1,a[1]],[b[0],T+0.1,b[1]],[C[i+1][0],T+0.1,C[i+1][1]],[C[i][0],T+0.1,C[i][1]]);
+    quad(cop,cuv,[C[i+1][0],T,C[i+1][1]],[C[i][0],T,C[i][1]],[C[i][0],T+0.1,C[i][1]],[C[i+1][0],T+0.1,C[i+1][1]],u1,u0,0,0.06);
+    top(path,puv,[C[i][0],T,C[i][1]],[C[i+1][0],T,C[i+1][1]],[PW[i+1][0],T,PW[i+1][1]],[PW[i][0],T,PW[i][1]]);
+    top(grass,guv,[PW[i][0],T,PW[i][1]],[PW[i+1][0],T,PW[i+1][1]],[I[i+1][0],T,I[i+1][1]],[I[i][0],T,I[i][1]]);
+    const ga=Math.min(T-0.02,groundAt(I[i][0],I[i][1])-0.3),gb=Math.min(T-0.02,groundAt(I[i+1][0],I[i+1][1])-0.3);quad(grass,guv,[I[i+1][0],gb,I[i+1][1]],[I[i][0],ga,I[i][1]],[I[i][0],T,I[i][1]],[I[i+1][0],T,I[i+1][1]],u1,u0,0,0.3);
+    Q.segs.push({poly:[a[0],a[1],b[0],b[1],I[i+1][0],I[i+1][1],I[i][0],I[i][1]],ax:a[0],ay:a[1],bx:b[0],by:b[1],top:T})}
+  // the far end of the wall
+  {const k=n-1,a=F[k],c=I[k];quad(face,fuv,[c[0],BOT,c[1]],[a[0],BOT,a[1]],[a[0],T+0.1,a[1]],[c[0],T+0.1,c[1]],0,W[k]/2,0,(T+0.1-BOT)/1.6)}
+  const mk=(p,u,m,cast)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.receiveShadow=true;o.castShadow=!!cast;grp.add(o);return o};
+  const gran=vmat('skqGran42',()=>new THREE.MeshStandardMaterial({map:skqWallTex42(),roughness:0.93,side:THREE.DoubleSide}));
+  mk(face,fuv,gran,true);mk(cop,cuv,vmat('skqCope42',()=>new THREE.MeshStandardMaterial({color:0xc4c2bc,roughness:0.85,side:THREE.DoubleSide})),true);mk(path,puv,skqPathTex42());mk(grass,guv,vmat('skqVerge42',()=>{const m=pitGrassMat42().clone();m.side=THREE.DoubleSide;return m}));
+  // the platform: a concrete slab on the water with tyres hung along its edge, and the paved square behind it
+  {const f=Q.pf,pts=[[f.a0,f.b0],[f.a1,f.b0],[f.a1,f.b1],[f.a0,f.b1]].map(p=>skqW42(p[0],p[1]));const conc=vmat('skqConc42',()=>{const m=concMat41().clone();m.color=new THREE.Color(0xe4e0d8);m.side=THREE.DoubleSide;return m});
+    const sl=[],su=[];top(sl,su,[pts[0][0],T,pts[0][1]],[pts[1][0],T,pts[1][1]],[pts[2][0],T,pts[2][1]],[pts[3][0],T,pts[3][1]]);
+    for(let e=0;e<3;e++){const A=pts[e],B=pts[e+1];const L=Math.hypot(B[0]-A[0],B[1]-A[1]);quad(sl,su,[A[0],BOT,A[1]],[B[0],BOT,B[1]],[B[0],T,B[1]],[A[0],T,A[1]],0,L/2.5,0,(T-BOT)/2.5)}
+    // a step down at the seaward edge, the way the old ones were built
+    const s0=skqW42(f.a0+0.3,f.b0-0.01),s1=skqW42(f.a1-0.3,f.b0-0.01),s2=skqW42(f.a1-0.3,f.b0-0.9),s3=skqW42(f.a0+0.3,f.b0-0.9);top(sl,su,[s3[0],T-0.55,s3[1]],[s2[0],T-0.55,s2[1]],[s1[0],T-0.55,s1[1]],[s0[0],T-0.55,s0[1]]);
+    quad(sl,su,[s3[0],BOT,s3[1]],[s2[0],BOT,s2[1]],[s2[0],T-0.55,s2[1]],[s3[0],T-0.55,s3[1]],0,6,0,1);for(const [A,B] of [[s0,s3],[s1,s2]])quad(sl,su,[A[0],BOT,A[1]],[B[0],BOT,B[1]],[B[0],T-0.55,B[1]],[A[0],T-0.55,A[1]],0,0.4,0,1);
+    mk(sl,su,conc,true);Q.segs.push({poly:[...pts[0],...pts[1],...pts[2],...pts[3]],ax:pts[0][0],ay:pts[0][1],bx:pts[1][0],by:pts[1][1],top:T});Q.segs.push({poly:[...s0,...s1,...s2,...s3],ax:s3[0],ay:s3[1],bx:s2[0],by:s2[1],top:T-0.55});
+    const rub=vmat('tyre42',()=>new THREE.MeshStandardMaterial({color:0x141414,roughness:0.9}));for(let a=f.a0+1.2;a<f.a1-0.8;a+=2.2){const p=skqW42(a,f.b0-0.95);const ty=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.13,8,14),rub);ty.position.set(p[0],T-0.95,p[1]);ty.rotation.y=-Math.atan2(f.t[1],f.t[0]);ty.castShadow=true;grp.add(ty)}
+    // the paved square, level with the platform, easing into the road
+    const sq=[],sqv=[];const NA=8,NB=6;const pv=(a,b)=>{const p=skqW42(a,b);const bb=b-f.b1;const g=groundAt(p[0],p[1]);return [p[0],Math.max(g+0.11,T-0.01),p[1]]};
+    for(let ia=0;ia<NA;ia++)for(let ib=0;ib<NB;ib++){const a0=f.a0+(f.a1-f.a0)*ia/NA,a1=f.a0+(f.a1-f.a0)*(ia+1)/NA,b0=f.b1-0.05+(f.pb1-f.b1)*ib/NB,b1=f.b1-0.05+(f.pb1-f.b1)*(ib+1)/NB;top(sq,sqv,pv(a0,b0),pv(a1,b0),pv(a1,b1),pv(a0,b1))}
+    mk(sq,sqv,vmat('skqSquare42',()=>new THREE.MeshStandardMaterial({map:typeof gravelTex41==='function'?gravelTex41():null,color:0xbab6ae,roughness:0.9})));
+    const qa=skqW42(f.a0,f.b1-0.05),qb=skqW42(f.a1,f.b1-0.05),qc=skqW42(f.a1,f.pb1),qd=skqW42(f.a0,f.pb1);Q.segs.push({poly:[...qa,...qb,...qc,...qd],ax:qa[0],ay:qa[1],bx:qb[0],by:qb[1],top:T-0.01});
+    grp.add(skqPavilion42(skqW42(f.a1-3.2,f.b1+5.6)));
+    // two benches on the path looking out over the water, a lifebuoy on a post at the platform
+    for(const fr of [0.3,0.62]){const i=Math.round(fr*(n-1));const p=[F[i][0]+N[i][0]*2.7,F[i][1]+N[i][1]*2.7];grp.add(skqBench42(p[0],T,p[1],Math.atan2(-N[i][0],-N[i][1])))}
+    {const p=skqW42(f.a1-0.6,f.b0+0.5);const wood=vmat('skqPost42',()=>new THREE.MeshStandardMaterial({color:0xece8de,roughness:0.6}));grp.add(bx(0.12,1.6,0.12,wood,p[0],T+0.8,p[1]));
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(0.33,0.08,8,18),vmat('skqBuoy42',()=>new THREE.MeshStandardMaterial({color:0xe85020,roughness:0.6})));ring.position.set(p[0]-f.n[0]*0.13,T+1.15,p[1]-f.n[1]*0.13);ring.rotation.y=-Math.atan2(f.t[1],f.t[0]);grp.add(ring)}}
+  // a physics index
+  Q.grid=new Map();Q.segs.forEach((s,i)=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let k=0;k<s.poly.length;k+=2){x0=Math.min(x0,s.poly[k]);x1=Math.max(x1,s.poly[k]);y0=Math.min(y0,s.poly[k+1]);y1=Math.max(y1,s.poly[k+1])}
+    for(let gx=Math.floor((x0-2)/8);gx<=Math.floor((x1+2)/8);gx++)for(let gy=Math.floor((y0-2)/8);gy<=Math.floor((y1+2)/8);gy++){const key=gx+','+gy;if(!Q.grid.has(key))Q.grid.set(key,[]);Q.grid.get(key).push(i)}});
+  scene.add(grp);Q.g=grp;return grp}
+// the pavilion: six sides, white posts, glazed upper walls, a steep blue-grey tin roof with a finial
+function skqPavilion42(p){const g=new THREE.Group(),T=SKQ42.T;g.position.set(p[0],T,p[1]);const R=2.35;SKQ42.pav={x:p[0],y:p[1],r:R};
+  const white=vmat('pavWhite42',()=>new THREE.MeshStandardMaterial({color:0xf2f0ea,roughness:0.6})),roof=vmat('pavRoof42',()=>new THREE.MeshStandardMaterial({color:0x7d97a4,roughness:0.45,metalness:0.35,side:THREE.DoubleSide})),
+    glass=vmat('pavGlass42',()=>new THREE.MeshStandardMaterial({color:0x3a4a52,roughness:0.08,metalness:0.3})),board=vmat('pavBoard42',()=>new THREE.MeshStandardMaterial({color:0xe8e4da,roughness:0.75}));
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(R+0.25,R+0.35,0.3,6),vmat('skqConc42b',()=>concMat41()));base.position.y=0.05;g.add(base);
+  for(let k=0;k<6;k++){const a0=k/6*TAU,a1=(k+1)/6*TAU;const x0=Math.cos(a0)*R,z0=Math.sin(a0)*R,x1=Math.cos(a1)*R,z1=Math.sin(a1)*R;const L=Math.hypot(x1-x0,z1-z0),mx=(x0+x1)/2,mz=(z0+z1)/2,ry=-Math.atan2(z1-z0,x1-x0);
+    g.add(bx(0.14,2.5,0.14,white,x0,1.45,z0));const wall=bx(L,1.0,0.1,board,mx,0.7,mz);wall.rotation.y=ry;g.add(wall);
+    if(k!==2){const gl=bx(L-0.16,1.1,0.04,glass,mx*0.99,1.8,mz*0.99);gl.rotation.y=ry;g.add(gl)}else{const d=bx(1.0,2.0,0.06,vmat('pavDoor42',()=>new THREE.MeshStandardMaterial({color:0x5a6e78,roughness:0.6})),mx*1.01,1.2,mz*1.01);d.rotation.y=ry;g.add(d)}
+    const rail=bx(L,0.12,0.16,white,mx,2.65,mz);rail.rotation.y=ry;g.add(rail)}
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(R+0.55,1.9,6,1,true),roof);cone.position.y=2.7+0.95;g.add(cone);const ceil=new THREE.Mesh(new THREE.CircleGeometry(R+0.5,6),white);ceil.rotation.x=Math.PI/2;ceil.position.y=2.71;g.add(ceil);
+  const fin=new THREE.Mesh(new THREE.SphereGeometry(0.12,10,8),roof);fin.position.y=4.72;g.add(fin);const sp=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.03,0.6,6),roof);sp.position.y=4.95;g.add(sp);
+  g.rotation.y=-Math.atan2(SKQ42.pf.t[1],SKQ42.pf.t[0])+Math.PI/6;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return g}
+function skqBench42(x,h,y,ry){const g=new THREE.Group();g.position.set(x,h,y);g.rotation.y=ry;const wood=vmat('benchWood42',()=>new THREE.MeshStandardMaterial({color:0x6e4a2e,roughness:0.8})),iron=vmat('benchIron42',()=>new THREE.MeshStandardMaterial({color:0x22262a,roughness:0.5,metalness:0.5}));
+  for(const s of [-0.75,0.75]){g.add(bx(0.06,0.45,0.5,iron,s,0.22,0));g.add(bx(0.06,0.5,0.06,iron,s,0.65,-0.24))}for(let k=0;k<3;k++)g.add(bx(1.8,0.04,0.12,wood,0,0.46,-0.18+k*0.15));for(let k=0;k<2;k++){const b=bx(1.8,0.1,0.03,wood,0,0.7+k*0.16,-0.27);g.add(b)}
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+function skqTop42(x,y,slack){const Q=SKQ42;if(!Q.grid||x<Q.box[0]-15||x>Q.box[1]+15||y<Q.box[2]-15||y>Q.box[3]+15)return null;const L=Q.grid.get(Math.floor(x/8)+','+Math.floor(y/8));if(!L)return null;let best=null;
+  for(const i of L){const s=Q.segs[i];let top=null;if(pipF(s.poly,x,y))top=s.top;else if(slack){const r=segDist(x,y,s.ax,s.ay,s.bx,s.by);if(r[0]<slack)top=s.top}if(top!==null&&(best===null||top>best))best=top}return best}
+{const _q=quayTopAt;quayTopAt=function(x,y,slack){const r=_q(x,y,slack);if(r!==null)return r;return skqTop42(x,y,slack)}}
+{const _b=buildPOIMeshes;buildPOIMeshes=function(){const r=_b.apply(this,arguments);try{skqBuild42()}catch(e){console.error('skq42 build',e)}return r}}
+{const _b=blockedAt;blockedAt=function(x,y,r,mode){const w=_b(x,y,r,mode);if(w||mode==='boat'||mode==='heli')return w;const p=SKQ42.pav;if(!p||Math.abs(x-p.x)>4||Math.abs(y-p.y)>4)return null;if(Math.hypot(x-p.x,y-p.y)<p.r+0.2+r*0.5&&P.h<SKQ42.T+3)return 'bld';return null}}
+// no trees on the path, the square or the pavilion
+{const _pt=placeTrees;placeTrees=function(ci,cj){const out=_pt(ci,cj);const Q=SKQ42,b=Q.box;if(!Q.F||ci*TS>b[1]+20||ci*TS+TS<b[0]-20||cj*TS>b[3]+20||cj*TS+TS<b[2]-20)return out;
+  return out.filter(t=>{const rr=t.sp===6?t.sc+0.5:1.4;if(skqTop42(t.x,t.y,rr)!==null)return false;const r=skqD42(t.x,t.y);if(r.on&&r.d<7.5)return false;const [a,bb]=skqL42(t.x,t.y);if(a>Q.pf.a0-2&&a<Q.pf.a1+2&&bb>Q.pf.b0-1&&bb<Q.pf.pb1+2)return false;return true})}}
