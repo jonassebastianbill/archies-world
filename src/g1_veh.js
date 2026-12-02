@@ -278,7 +278,7 @@ function makeMoped(col,model,seed){const g=new THREE.Group(),st=new THREE.Group(
 // motorcycles: classic four (CB750), sports with fairings (XJ600, GPZ500), naked twin (GS500), enduro single (Husqvarna 510)
 function makeMotorcycle(col,model,seed){const g=new THREE.Group(),st=new THREE.Group();g.add(st);const fm=mat(col,{roughness:0.25,metalness:0.2});fm.userData.envK=1.2;const blk=VM.blackP(),chr=VM.chrome(),alu=VM.alu();
   const eng=vmat('engAlu',()=>new THREE.MeshStandardMaterial({color:0x9a9ea2,roughness:0.45,metalness:0.7})),engB=vmat('engBlk',()=>new THREE.MeshStandardMaterial({color:0x26272a,roughness:0.5,metalness:0.5}));
-  const sty=/CB750/.test(model)?'classic':/XJ600|GPZ/.test(model)?'sport':/Husqvarna/.test(model)?'enduro':'naked';const R=sty==='enduro'?0.34:0.31,xf=sty==='enduro'?0.76:0.72,xr=sty==='enduro'?-0.72:-0.7;
+  const sty=/CB750/.test(model)?'classic':/XJ600|GPZ/.test(model)?'sport':/Husqvarna|Enduro/.test(model)?'enduro':'naked';const R=sty==='enduro'?0.34:0.31,xf=sty==='enduro'?0.76:0.72,xr=sty==='enduro'?-0.72:-0.7;
   const seatM=mat(0x161618,{roughness:0.65});const hy=sty==='enduro'?1.12:1.05;
   // frame: backbone and cradle
   T2(st,[[0.46,hy-0.05,0],[0.2,0.86,0],[-0.3,0.8,0],[-0.62,0.78,0]],0.022,blk,12);for(const s of [-1,1])T2(st,[[0.46,hy-0.1,0],[0.36,0.5,s*0.08],[0.2,0.24,s*0.1],[-0.25,0.26,s*0.1],[-0.3,0.55,s*0.1],[-0.3,0.8,s*0.06]],0.018,blk,16);
