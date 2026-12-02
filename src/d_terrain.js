@@ -70,11 +70,15 @@ function buildChunk(ci,cj){const x0=ci*TS,y0=cj*TS;const res={ci,cj,grp:new THRE
     const m=new THREE.Mesh(geo,mat);m.receiveShadow=true;m.castShadow=true;res.grp.add(m);res.disp.push(geo,tex,mat);res.mat=mat}
   addTreeMeshes(res);
   scene.add(res.grp);return res}
-function paintChunk(x0,y0,trees){const c=document.createElement('canvas');c.width=c.height=TPX;const g=c.getContext('2d');const img=g.createImageData(TPX,TPX),D=img.data;const sc=TPX/TS,inv=TS/TPX;
-  for(let py=0;py<TPX;py++){const y=y0+(py+0.5)*inv;for(let px=0;px<TPX;px++){const x=x0+(px+0.5)*inv;
+// v43: the painting is split in rows and a finish, so a chunk can be painted a few rows per frame (CPX is the texture size)
+let CPX=TPX;
+function paintChunk(x0,y0,trees){const N=CPX;const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');const img=g.createImageData(N,N);paintRows(img.data,N,x0,y0,0,N);return paintDeco(c,g,img,x0,y0,trees)}
+function paintRows(D,N,x0,y0,r0,r1){const inv=TS/N;
+  for(let py=r0;py<r1;py++){const y=y0+(py+0.5)*inv;for(let px=0;px<N;px++){const x=x0+(px+0.5)*inv;
     const jx=x+(nt(x*0.33,y*0.33)-0.5)*7,jy=y+(nt(x*0.33+50,y*0.33+50)-0.5)*7;const cl=covAt(jx,jy);const h=groundAt(x,y);
     let slope=0;if((px&3)===0||true){const hx=groundAt(x+1.5,y)-groundAt(x-1.5,y),hy=groundAt(x,y+1.5)-groundAt(x,y-1.5);slope=Math.hypot(hx,hy)/3}
-    const col=groundColor(x,y,cl,h,slope);const k=4*(py*TPX+px);D[k]=col[0];D[k+1]=col[1];D[k+2]=col[2];D[k+3]=255}}
+    const col=groundColor(x,y,cl,h,slope);const k=4*(py*N+px);D[k]=col[0];D[k+1]=col[1];D[k+2]=col[2];D[k+3]=255}}}
+function paintDeco(c,g,img,x0,y0,trees){const sc=c.width/TS;
   g.putImageData(img,0,0);
   // soft shade under trees
   for(const t of trees){if(t.sp>=5)continue;const X=(t.x-x0)*sc,Y=(t.y-y0)*sc,r=t.r*sc;const gr=g.createRadialGradient(X,Y,0,X,Y,r);gr.addColorStop(0,'rgba(20,24,12,0.42)');gr.addColorStop(1,'rgba(20,24,12,0)');g.fillStyle=gr;g.fillRect(X-r,Y-r,2*r,2*r)}
