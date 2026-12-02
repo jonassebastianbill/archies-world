@@ -4346,3 +4346,357 @@ function handPose43(i,phi){const T=HANDS43,ph=T.phi;if(!ph.length)return null;co
 {const _k=updateKarl;updateKarl=function(dt){_k(dt);const v=P.veh;if(P.mode!=='car'||!v||v.big||!v.mesh||!karl||!karl.userData.archie)return;const u=v.mesh.userData;
   const phi=clamp((P.steer||0)*3.4,-1.6,1.6);if(u.swm)u.swm.rotation.z=phi;if(!u.seat||!HANDS43.phi.length)return;const A=karl.userData.arms;
   for(let i=0;i<2;i++){const p=handPose43(i,i?clamp(phi,-1.4,0.7):clamp(phi,-0.7,1.4));if(!p)continue;A[i].sh.rotation.set(p[1],p[2],p[0]);A[i].el.rotation.z=p[3];A[i].wr.rotation.set(p[4],p[5],p[6])}const g0=karl.userData.grip;karl.userData.grip=[0.92,0.92];try{applyArchie(karl)}finally{karl.userData.grip=g0}}}
+
+// ================= v44 (Jonas): a round walking tunnel under Oskar-Fredriksborgsvägen, where the path from the north meets the one going south =================
+// The road climbs onto an embankment over a corrugated steel tube (2.8 m across); both ends are cut along the slope of the bank.
+// Frame: origin where the path crosses the road, u along the path (north end to south end), v across it.
+const TUN43={N:[3586.6,999.2],S:[3588.1,1019.4],r:1.4,t:0.08,fill:0.4,u0:-13.5,u1:13.5,F0:20.0,F1:19.4,H:2.6,W0:6.5,Wt:12.3,L:90,C:null,d:null,n:null,rd:null,grp:null};
+function tunInit43(){const T=TUN43;if(T.C)return T;const dx=T.S[0]-T.N[0],dy=T.S[1]-T.N[1],l=Math.hypot(dx,dy);T.d=[dx/l,dy/l];T.n=[-dy/l,dx/l];
+  // the road it passes under, and the crossing point
+  let best=null;for(const rd of ROADS){if(rd.tunnel||!rd.drive)continue;const p=rd.pts;for(let k=0;k+3<p.length;k+=2){const ax=p[k],ay=p[k+1],bx=p[k+2],by=p[k+3];
+      const ex=bx-ax,ey=by-ay,den=ex*T.d[1]-ey*T.d[0];if(Math.abs(den)<1e-6)continue;const t=((T.N[0]-ax)*T.d[1]-(T.N[1]-ay)*T.d[0])/den;if(t<0||t>1)continue;
+      const x=ax+ex*t,y=ay+ey*t,u=(x-T.N[0])*T.d[0]+(y-T.N[1])*T.d[1];if(u<0||u>l)continue;if(!best||rd.rank<best.rd.rank)best={rd,x,y,a:Math.atan2(ey,ex)}}}
+  if(!best){T.C=[(T.N[0]+T.S[0])/2,(T.N[1]+T.S[1])/2];T.ra=Math.atan2(T.d[0],-T.d[1])}else{T.C=[best.x,best.y];T.rd=best.rd;T.ra=best.a}return T}
+function tunL43(x,y){const T=TUN43,dx=x-T.C[0],dy=y-T.C[1];return [dx*T.d[0]+dy*T.d[1],dx*T.n[0]+dy*T.n[1]]}
+function tunW43(u,v){const T=TUN43;return [T.C[0]+u*T.d[0]+v*T.n[0],T.C[1]+u*T.d[1]+v*T.n[1]]}
+function tunF43(u){const T=TUN43;const f=clamp((u-T.u0)/(T.u1-T.u0),0,1);return T.F0+(T.F1-T.F0)*f}
+// the floor you walk on: the tube's floor line, eased up over the last metres to meet the ground at each mouth
+function tunFW43(u){const T=TUN43;return tunF43(u)+(T.dN||0)*sstep(T.u0+2.5,T.u0,u)+(T.dS||0)*sstep(T.u1-2.5,T.u1,u)}
+function tunYc43(u){const T=TUN43;return tunF43(u)-T.fill+T.r}
+function tunTop43(u){const T=TUN43;return tunYc43(u)+T.r+T.t}
+// the embankment along the road (s along the road, d across it) and the dip of the path in front of each end
+function tunShape43(){const T=tunInit43();if(T.shaped)return;T.shaped=true;const ca=Math.cos(T.ra),sa=Math.sin(T.ra);
+  // the floor meets the natural ground at both mouths (no steeper than 7 %), so the path walks straight in
+  const gN=groundAt(...tunW43(T.u0-0.5,0)),gS=groundAt(...tunW43(T.u1+0.5,0)),span=T.u1-T.u0;T.F0=gN-0.06;T.F1=gS-0.06;
+  if(Math.abs(T.F0-T.F1)>span*0.07){const m=(T.F0+T.F1)/2,h=span*0.035*Math.sign(T.F0-T.F1);T.F0=m+h;T.F1=m-h}
+  // the road climbs onto a bank over the tube with half a metre of cover; the bank's sides end just short of the mouths
+  const g0=groundAt(T.C[0],T.C[1]);T.H=Math.max(0.8,tunTop43(0)+0.5-g0);T.Wt=Math.min(-T.u0,T.u1)-0.5;
+  const R=T.L+30,i0=Math.floor((T.C[0]-R-REG.x0)/CS),i1=Math.floor((T.C[0]+R-REG.x0)/CS),j0=Math.floor((T.C[1]-R-REG.y0)/CS),j1=Math.floor((T.C[1]+R-REG.y0)/CS);
+  const todo=[];for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*CW+i;if(COV[k]===C_WATER)continue;const x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;
+    // distance along the road and from its centre line (the real polyline, so bends are followed); the bank rises from the road's own height there
+    const dx=x-T.C[0],dy=y-T.C[1],s=dx*ca+dy*sa;if(Math.abs(s)>T.L)continue;let d=Math.abs(-dx*sa+dy*ca),base=g0;if(T.rd){const nr=nearRoad(x,y,30,rd=>rd===T.rd);if(nr){d=Math.max(0,nr.dc);base=groundAt(nr.x,nr.y)}}
+    // the top widens over the tube, so it stays buried for most of its length and only the last few metres are cut along the slope
+    const c=Math.cos(Math.PI/2*Math.abs(s)/T.L)**2,h=T.H*c,w0=T.W0+2.6*Math.exp(-((s/9)**2)),wt=Math.max(w0+2.5,T.W0+(T.Wt-T.W0)*Math.min(1,0.35+0.65*c)),lat=1-sstep(w0,wt,d);if(lat<=0)continue;const tgt=base+h;if(tgt>HG[k])todo.push([k,HG[k]+(tgt-HG[k])*lat])}
+  for(const [k,h] of todo)HG[k]=Math.max(HG[k],h)}
+{const _dw=decodeWorld;decodeWorld=function(d,pr){const r=_dw.apply(this,arguments);try{tunShape43()}catch(e){console.error('tun43',e)}return r}}
+{const _z=ditchZoneOff41;ditchZoneOff41=function(x,y){if(_z(x,y))return true;const T=TUN43;return !!T.C&&Math.hypot(x-T.C[0],y-T.C[1])<T.L*0.6}}
+{const _pt=placeTrees;placeTrees=function(ci,cj){const out=_pt(ci,cj);const T=TUN43;if(!T.C)return out;const x0=ci*TS,y0=cj*TS;if(T.C[0]<x0-60||T.C[0]>x0+TS+60||T.C[1]<y0-60||T.C[1]>y0+TS+60)return out;
+  return out.filter(t=>{const [u,v]=tunL43(t.x,t.y);if(Math.abs(v)<4.5&&u>T.u0-12&&u<T.u1+12)return false;if(!T.rd||Math.hypot(t.x-T.C[0],t.y-T.C[1])>T.L)return true;const nr=nearRoad(t.x,t.y,20,rd=>rd===T.rd);return !(nr&&nr.dc<T.W0+3)})}}
+// ---- the hole in the ground where the tube comes out of the bank (only where the bank is lower than the tube's top) ----
+function tunHoleW43(u){const T=TUN43;if(u<T.u0-0.05||u>T.u1+0.05)return 0;const yc=tunYc43(u),ro=T.r+T.t;let w=0;
+  for(const v of [-ro*0.9,0,ro*0.9]){const g=terrMeshH41(...tunW43(u,v));if(g<=tunF43(u)-0.6||g>=yc+ro)continue;const dh=g-yc;w=Math.max(w,dh<=0?ro:Math.sqrt(Math.max(0,ro*ro-dh*dh)))}return Math.max(0,w-0.04)}
+function tunMask43(x0,y0){const T=TUN43,N=512,sc=N/TS,cv=cvs41(N,N),g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,N,N);g.fillStyle='#fff';
+  const L=[],R=[];for(let u=T.u0;u<=T.u1+1e-6;u+=0.25){const w=tunHoleW43(u);L.push(tunW43(u,-w));R.push(tunW43(u,w))}
+  g.beginPath();[...L,...R.reverse()].forEach(([x,y],i)=>{const X=(x-x0)*sc,Y=(y-y0)*sc;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath();g.fill();
+  const mk=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;return t};
+  const cv2=cvs41(N,N),g2=cv2.getContext('2d');g2.fillStyle='#fff';g2.fillRect(0,0,N,N);g2.globalCompositeOperation='difference';g2.drawImage(cv,0,0);return [mk(cv),mk(cv2)]}
+{const _bc=buildChunk;buildChunk=function(ci,cj){const res=_bc(ci,cj);try{const T=TUN43;if(res.mat&&T.C){const x0=ci*TS,y0=cj*TS;if(T.C[0]>x0-20&&T.C[0]<x0+TS+20&&T.C[1]>y0-20&&T.C[1]<y0+TS+20){
+    const [t,ta]=tunMask43(x0,y0);res.disp.push(t,ta);const mat=res.mat,ob=mat.onBeforeCompile;
+    mat.onBeforeCompile=function(sh,r){if(ob)ob.call(this,sh,r);sh.uniforms.tT43={value:t};sh.fragmentShader='uniform sampler2D tT43;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n  if(texture2D(tT43,vMapUv).r>0.5)discard;')};
+    const ok=mat.customProgramCacheKey;mat.customProgramCacheKey=()=>(ok?ok.call(mat):'')+'+t43';mat.needsUpdate=true;
+    const tm=res.grp.children.find(o=>o.isMesh&&o.material===mat);if(tm){const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,alphaMap:ta,alphaTest:0.5});tm.customDepthMaterial=dm;res.disp.push(dm)}}}}catch(e){console.error('tun43 mask',e)}return res}}
+// ---- the tube and its floor ----
+function buildTun43(){const T=tunInit43();if(T.grp||!T.shaped)return;const g=new THREE.Group();g.position.set(T.C[0],0,T.C[1]);g.rotation.y=-Math.atan2(T.d[1],T.d[0]);
+  const steel=new THREE.MeshStandardMaterial({color:0x8d9297,roughness:0.42,metalness:0.55,side:THREE.DoubleSide});ENV_MATS.push(steel);
+  // corrugations every 15 cm, 2.5 cm deep
+  const NU=Math.round((T.u1-T.u0)/0.0375),NA=36,pos=[],idx=[];for(let i=0;i<=NU;i++){const u=T.u0+(T.u1-T.u0)*i/NU,rr=T.r+T.t*0.5+0.0125*Math.sin(u/0.15*TAU),yc=tunYc43(u);
+    for(let j=0;j<=NA;j++){const a=j/NA*TAU;pos.push(u,yc+Math.sin(a)*rr,Math.cos(a)*rr)}}
+  // only the part buried in the bank is kept, so both ends are cut along the slope of the bank like a culvert's bevelled ends
+  // each line along the tube is followed out from the middle to where it leaves the ground; the rest of that line is folded onto that point, so the cut edge follows the slope smoothly
+  const ex=new Float32Array(pos.length/3);for(let i=0;i<ex.length;i++){const [x,y]=tunW43(pos[i*3],pos[i*3+2]);ex[i]=pos[i*3+1]-terrMeshH41(x,y)-0.03}
+  const im=Math.round(NU/2),W=NA+1;for(let j=0;j<=NA;j++)for(const st of [1,-1]){let i=im;while(i+st>=0&&i+st<=NU&&ex[(i+st)*W+j]<=0)i+=st;if(i+st<0||i+st>NU||ex[i*W+j]>0)continue;
+    const a=i*W+j,b=(i+st)*W+j,t=ex[a]/(ex[a]-ex[b]),px=pos[a*3]+(pos[b*3]-pos[a*3])*t,py=pos[a*3+1]+(pos[b*3+1]-pos[a*3+1])*t,pz=pos[a*3+2]+(pos[b*3+2]-pos[a*3+2])*t;
+    for(let k=i+st;k>=0&&k<=NU;k+=st){const c=k*W+j;pos[c*3]=px;pos[c*3+1]=py;pos[c*3+2]=pz}}
+  for(let i=0;i<NU;i++)for(let j=0;j<NA;j++){const a=i*(NA+1)+j,b=a+NA+1;idx.push(a,b,a+1,b,b+1,a+1)}
+  const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));tg.setIndex(idx);tg.computeVertexNormals();const tube=new THREE.Mesh(tg,steel);tube.castShadow=true;tube.receiveShadow=true;g.add(tube);
+  // the floor: a strip of asphalt wide enough to tuck under the curve of the wall
+  const fl=new THREE.MeshStandardMaterial({color:0x7a766d,roughness:0.95,metalness:0});ENV_MATS.push(fl);const fp=[],fi=[];const hw=Math.sqrt(T.r*T.r-(T.r-T.fill)**2)+0.06;
+  T.dN=Math.max(0,Math.min(0.5,terrMeshH41(...tunW43(T.u0+0.2,0))-T.F0));T.dS=Math.max(0,Math.min(0.5,terrMeshH41(...tunW43(T.u1-0.2,0))-T.F1));
+  for(let i=0;i<=48;i++){const u=T.u0-0.3+(T.u1-T.u0+0.6)*i/48,f=tunFW43(clamp(u,T.u0,T.u1))+0.01;fp.push(u,f,-hw,u,f,hw);if(i<48){const a=i*2;fi.push(a,a+1,a+2,a+1,a+3,a+2)}}
+  const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fp,3));fg.setIndex(fi);fg.computeVertexNormals();const fm=new THREE.Mesh(fg,fl);fm.receiveShadow=true;g.add(fm);
+  // a caged lamp in the roof at the middle, glowing after dark
+  const lm=new THREE.MeshStandardMaterial({color:0xfff2d0,emissive:0xffe2a0,emissiveIntensity:0,roughness:0.5});T.lamp=lm;
+  const lamp=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.08,0.18),lm);lamp.position.set(0,tunYc43(0)+T.r-0.06,0);g.add(lamp);
+  scene.add(g);T.grp=g}
+{const _bp=buildPOIMeshes;buildPOIMeshes=function(){_bp.apply(this,arguments);try{buildTun43()}catch(e){console.error('tun43 build',e)}}}
+{const _at=applyTime;applyTime=function(){_at.apply(this,arguments);const T=TUN43;if(T.lamp)T.lamp.emissiveIntensity=0.3+1.6*(TOD.night||0)}}
+// ---- walking through it ----
+function inTubeAt43(x,y,h){const T=TUN43;if(!T.grp)return null;const [u,v]=tunL43(x,y);if(u<T.u0-0.1||u>T.u1+0.1||Math.abs(v)>T.r+0.5)return null;if(h!=null&&h>tunYc43(clamp(u,T.u0,T.u1))+0.3)return null;return [u,v]}
+{const _sa=surfAt;surfAt=function(x,y,curH){const q=curH!=null?inTubeAt43(x,y,curH):null;if(q&&Math.abs(q[1])<TUN43.r)return tunFW43(clamp(q[0],TUN43.u0,TUN43.u1));return _sa(x,y,curH)}}
+{const _b=blockedAt;blockedAt=function(x,y,r,mode){const w=_b(x,y,r,mode);if(w||mode==='boat'||mode==='heli')return w;const T=TUN43;if(!T.grp)return null;const [u,v]=tunL43(x,y);if(u<T.u0-0.05||u>T.u1+0.05)return null;
+  const top=tunTop43(clamp(u,T.u0,T.u1));if(P.h>top-0.25)return null;const av=Math.abs(v),rr=r||0.3,wi=Math.sqrt(T.r*T.r-(T.r-T.fill)**2);
+  // inside: keep off the curved walls; outside: the tube's flank is a wall too
+  if(P.h<tunYc43(clamp(u,T.u0,T.u1))+0.3&&av<T.r){return av+rr>wi-0.05?'bld':null}return null}}
+// first person while inside it, as in the bunkers
+{const _ib=inBunker43;inBunker43=function(){return _ib()||(!!TUN43.grp&&!!inTubeAt43(P.x,P.y,P.h)&&Math.abs(tunL43(P.x,P.y)[1])<TUN43.r)}}
+
+// ================= v44 (Jonas): the robe hangs and swings instead of clinging to his legs like trousers; softer shoulders and armpits =================
+// The robe's skirt was skinned to the thigh, knee and calf bones, so it split round each leg and kicked back with his calves.
+// Four skirt bones now hang from the pelvis: one on each hip joint for the sides, and a front and a back panel pivoting between the hips.
+// The front panel is pushed by whichever knee is forward and the back panel by whichever leg is back, the sides follow their own leg,
+// so no leg comes through the cloth; they trail when he runs, settle through a spring and flare when he jumps or falls.
+const RB44={on:false,R:null,sk:null,a:[[0,0],[0,0],[0,0],[0,0]],v:[[0,0],[0,0],[0,0],[0,0]],out:[1,1],k:null};
+function skinGet44(si,sw,i){return {ix:[si.getX(i),si.getY(i),si.getZ(i),si.getW(i)],w:[sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i)]}}
+function skinSet44(si,sw,i,ix,w){const t=w.reduce((x,y)=>x+y,0)||1;si.setXYZW(i,ix[0],ix[1],ix[2],ix[3]);sw.setXYZW(i,w[0]/t,w[1]/t,w[2]/t,w[3]/t)}
+function robeMeshes44(a){const m=[];a.traverse(o=>{if(o.isSkinnedMesh&&/belt/i.test(o.material.name||''))m.push(o)});return m}
+function robeRig44(a){const R=a.userData.archie;if(!R||!R.thigh[0]||!R.thigh[1]||a.userData.rb44)return;a.userData.rb44=true;
+  const meshes=robeMeshes44(a);if(!meshes.length)return;a.updateMatrixWorld(true);
+  const pel=R.thigh[0].b.parent,mid=R.thigh[0].b.position.clone().add(R.thigh[1].b.position).multiplyScalar(0.5);
+  const sk=[0,1,2,3].map(i=>{const b=new THREE.Bone();b.name='Skirt44_'+i;b.position.copy(i<2?R.thigh[i].b.position:mid);pel.add(b);return b});a.updateMatrixWorld(true);
+  const legRx=/_[LR]_(Thigh|ThighTwist0\d|Calf|CalfTwist0\d|KneeShareBone|Foot)$/;const done=new Map();
+  for(const m of meshes){const S0=m.skeleton;const ip=S0.bones.indexOf(pel);if(ip<0)continue;let S1=done.get(S0);
+    if(!S1){const inv=sk.map(b=>new THREE.Matrix4().makeTranslation(-b.position.x,-b.position.y,-b.position.z).multiply(S0.boneInverses[ip]));
+      // hip joints and a foot in the skin's bind space: which way is across, which way is forward
+      const bp=b=>{const k=S0.bones.indexOf(b);return k<0?null:new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(S0.boneInverses[k]).invert())};
+      const hx=R.thigh.map(r=>bp(r.b));const ft=S0.bones.find(b=>/_L_Foot/.test(b.name)),toe=S0.bones.find(b=>/_L_ToeBase(_|$)/.test(b.name)&&!/Share/.test(b.name));
+      const lat=Math.abs(hx[0].x-hx[1].x)>=Math.abs(hx[0].z-hx[1].z)?'x':'z',dep=lat==='x'?'z':'x';let fs=1;if(ft&&toe){const a1=bp(ft),a2=bp(toe);if(a1&&a2)fs=Math.sign(a2[dep]-a1[dep])||1}
+      S1={sk:new THREE.Skeleton(S0.bones.concat(sk),S0.boneInverses.concat(inv)),n0:S0.bones.length,hx,lat,dep,fs};done.set(S0,S1)}
+    const {n0,hx,lat,dep,fs}=S1,c0=(hx[0][lat]+hx[1][lat])/2,hw=Math.max(1e-3,Math.abs(hx[0][lat]-hx[1][lat])),sg0=Math.sign(hx[0][lat]-c0)||1,d0=(hx[0][dep]+hx[1][dep])/2,dd=hw*0.6;
+    const pa=m.geometry.attributes.position,si=m.geometry.attributes.skinIndex,sw=m.geometry.attributes.skinWeight,B=S0.bones.map(b=>b.name.replace(/_\d+$/,''));let nv=0;
+    for(let i=0;i<pa.count;i++){const s=skinGet44(si,sw,i);let leg=0;const keep=[];
+      for(let j=0;j<4;j++){if(s.w[j]<=0)continue;if(legRx.test(B[s.ix[j]]||''))leg+=s.w[j];else keep.push([s.ix[j],s.w[j]])}
+      if(leg<0.005)continue;nv++;
+      // where round the hips the vertex sits: front, back, or over one leg's side
+      const p=new THREE.Vector3(pa.getX(i),pa.getY(i),pa.getZ(i)),ls=(p[lat]-c0)*sg0/hw,ds=(p[dep]-d0)*fs/dd,ph=Math.atan2(ls,ds),c=Math.cos(ph),sn=Math.sin(ph);
+      const wF=Math.max(0,c)**2,wB=Math.max(0,-c)**2,w0=Math.max(0,sn)**2,w1=Math.max(0,-sn)**2;
+      for(const [b,w] of [[n0,w0],[n0+1,w1],[n0+2,wF],[n0+3,wB]])if(w>0.002)keep.push([b,leg*w]);
+      keep.sort((x,y)=>y[1]-x[1]);const k4=keep.slice(0,4);while(k4.length<4)k4.push([0,0]);
+      skinSet44(si,sw,i,k4.map(e=>e[0]),k4.map(e=>e[1]))}
+    si.needsUpdate=true;sw.needsUpdate=true;m.bind(S1.sk,m.bindMatrix);m.userData.rb44=nv}
+  // which way a positive turn about each thigh's side axis swings the skirt: outward, for the flare when he jumps
+  RB44.out=[0,1].map(i=>{const r=R.thigh[i];const d=new THREE.Vector3(0,-1,0).applyQuaternion(r.pqi);d.applyQuaternion(new THREE.Quaternion().setFromAxisAngle(r.ax,0.2)).applyQuaternion(r.pq);
+    const hp=new THREE.Vector3();r.b.getWorldPosition(hp);a.worldToLocal(hp);return Math.sign(d.z)===Math.sign(hp.z||1)?1:-1});
+  RB44.on=true;RB44.R=R;RB44.sk=sk;RB44.k=a}
+// ---- shoulders and armpits: the collarbones take part of every arm swing, and the robe's weights round the shoulder are softened ----
+function shoulderRig44(a){const R=a.userData.archie;if(!R||R.cl44)return;a.updateMatrixWorld(true);const qRI=new THREE.Quaternion();a.getWorldQuaternion(qRI);qRI.invert();
+  R.cl44=R.ua.map(r=>{const c=r&&r.b&&r.b.parent;if(!c||!/Clavicle/i.test(c.name))return null;const pq=new THREE.Quaternion();c.parent.getWorldQuaternion(pq);pq.premultiply(qRI);const pqi=pq.clone().invert();
+    const ay=new THREE.Vector3(0,1,0).applyQuaternion(pqi);
+    // which way round the vertical axis brings the shoulder forward (+x in his own frame)
+    const tip=new THREE.Vector3(),base=new THREE.Vector3();r.b.getWorldPosition(tip);c.getWorldPosition(base);a.worldToLocal(tip);a.worldToLocal(base);const d=tip.sub(base);
+    const d2=d.clone().applyAxisAngle(new THREE.Vector3(0,1,0),0.2);return {b:c,ay,sg:d2.x>d.x?1:-1}});
+  // soften the robe round the armpits: part of the upper-arm twist weight goes to the collarbone and the chest, so the cloth stretches over a wider band
+  for(const m of robeMeshes44(a)){const S=m.skeleton,B=S.bones.map(b=>b.name.replace(/_\d+$/,''));const idx=n=>B.indexOf('CC_Base_'+n);const sp=idx('Spine02');if(sp<0)continue;
+    const si=m.geometry.attributes.skinIndex,sw=m.geometry.attributes.skinWeight;
+    for(let i=0;i<si.count;i++){const s=skinGet44(si,sw,i);const js=s.ix.indexOf(sp);if(js<0||s.w[js]<0.02)continue;let ch=false;
+      for(const sd of ['L','R']){const ut=idx(sd+'_UpperarmTwist01'),cl=idx(sd+'_Clavicle');if(ut<0||cl<0)continue;const j=s.ix.indexOf(ut);if(j<0||s.w[j]<0.05||s.w[j]>0.85)continue;
+        const mv=s.w[j]*0.35;s.w[j]-=mv;let jc=s.ix.indexOf(cl);if(jc<0){let jm=0;for(let q=1;q<4;q++)if(s.w[q]<s.w[jm])jm=q;if(jm!==j&&jm!==js&&s.w[jm]<mv*0.5){s.ix[jm]=cl;s.w[jm]=0;jc=jm}}
+        if(jc>=0){s.w[jc]+=mv*0.6;s.w[js]+=mv*0.4}else s.w[js]+=mv;ch=true}
+      if(ch)skinSet44(si,sw,i,s.ix,s.w)}
+    si.needsUpdate=true;sw.needsUpdate=true}}
+{const _ma=makeArchie;makeArchie=function(gl){const a=_ma.apply(this,arguments);try{robeRig44(a)}catch(e){console.error('robe44',e)}try{shoulderRig44(a)}catch(e){console.error('shoulder44',e)}return a}}
+const _q44a=new THREE.Quaternion(),_q44b=new THREE.Quaternion();
+// collarbones: a share of the arm's forward and back swing, laid over whatever the pose (or the dance shrug) set
+{const _aa=applyArchie;applyArchie=function(k){_aa(k);const R=k.userData&&k.userData.archie;if(!R||!R.cl44)return;
+  for(let i=0;i<2;i++){const c=R.cl44[i];if(!c)continue;const sw=clamp(k.userData.arms[i].sh.rotation.z,-1.6,2.6);_q44a.setFromAxisAngle(c.ay,c.sg*sw*0.13);c.b.quaternion.premultiply(_q44a)}}}
+function robeStep44(dt){const k=karl;if(!RB44.on||!k||k!==RB44.k)return;const u=k.userData,R=RB44.R;dt=Math.min(0.05,Math.max(0.001,dt||0.016));
+  const foot=(P.mode==='foot'||P.mode==='skate')&&!P.veh,spd=foot?Math.abs(P.spd||0):0,air=foot&&P.air,vy=air?(P.vy||0):0;
+  const hz=[0,1].map(i=>u.legs[i].hip.rotation.z),hx=[0,1].map(i=>u.legs[i].hip.rotation.x),mx=Math.max(hz[0],hz[1]),mn=Math.min(hz[0],hz[1]);
+  const drag=clamp((spd-1.5)*0.03,0,0.22),fl=clamp(-vy*0.04+(air?0.05:0),0,0.3);
+  // targets and the limits the legs push them to (no lag where a leg presses on the cloth)
+  const T=[],LIM=[];for(let i=0;i<2;i++){T.push([hz[i]>0?hz[i]*0.9:hz[i]*0.72,hx[i]*0.85+RB44.out[i]*fl]);LIM.push([hz[i]>0?hz[i]*0.88:hz[i]*0.68,0])}
+  T.push([mx>0?mx*1.0:mx*0.4,0]);LIM.push([mx>0?mx*0.97:-9,0]);T.push([mn<0?mn*0.8:mn*0.85,0]);LIM.push([mn<0?mn*0.78:9,0]);
+  for(let b=0;b<4;b++){const t=T[b];t[0]-=drag;if(b===2)t[0]+=fl*0.8;if(b===3)t[0]-=fl*0.8;
+    for(let c=0;c<2;c++){const w=18,z=0.75,a0=RB44.a[b][c],v0=RB44.v[b][c];const v=v0+(w*w*(t[c]-a0)-2*z*w*v0)*dt;RB44.v[b][c]=v;RB44.a[b][c]=a0+v*dt}
+    const l=LIM[b][0];if(b===3){if(l<0&&RB44.a[b][0]>l){RB44.a[b][0]=l;RB44.v[b][0]=Math.min(RB44.v[b][0],0)}}else if(l>0&&l!==9&&RB44.a[b][0]<l){RB44.a[b][0]=l;RB44.v[b][0]=Math.max(RB44.v[b][0],0)}else if(b<2&&l<0&&RB44.a[b][0]>l){RB44.a[b][0]=l;RB44.v[b][0]=Math.min(RB44.v[b][0],0)}
+    const r=R.thigh[b<2?b:0];_q44a.setFromAxisAngle(r.az,RB44.a[b][0]);_q44b.setFromAxisAngle(r.ax,RB44.a[b][1]);RB44.sk[b].quaternion.copy(_q44a).multiply(_q44b)}}
+{const _uk=updateKarl;updateKarl=function(dt){_uk.apply(this,arguments);try{robeStep44(dt)}catch(e){if(!RB44.err){RB44.err=1;console.error('robe44 step',e)}}}}
+// ---- the body under the gown: skin the gown covers is drawn a little further in while the gown is worn, so a thigh or a shoulder
+// never pushes through the cloth in a stride, a jump or a raised arm. Bare skin (neck, hands, shins) stays where it is, with a soft edge in between ----
+function skinTuck44(a){if(a.userData.tk44)return;a.userData.tk44=1;const robe=robeMeshes44(a);if(!robe.length)return;const skin=[];
+  a.traverse(o=>{if(o.isSkinnedMesh&&/^Std_Skin_(Body|Arm|Leg)$/.test(o.material.name||''))skin.push(o)});if(!skin.length)return;
+  const C=6,key=(x,y,z)=>Math.floor(x/C)+','+Math.floor(y/C)+','+Math.floor(z/C),grid=new Map(),v=new THREE.Vector3();
+  robe.forEach((m,mi)=>{const pa=m.geometry.attributes.position;for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(m.bindMatrix);const k=key(v.x,v.y,v.z);let c=grid.get(k);if(!c)grid.set(k,c=[]);c.push(v.x,v.y,v.z,mi,i)}});
+  // how deep each part tucks in (cm): thighs most, they swing furthest under the cloth
+  const G={Body:2.8,Arm:2.4,Leg:3.0},P=[],S=[],N=[],own=[],near=[];
+  for(const m of skin){const g=m.geometry;if(g.userData.tk44)continue;const pa=g.attributes.position,na=g.attributes.normal;if(!na)continue;const nm=new THREE.Matrix3().getNormalMatrix(m.bindMatrix),gd=G[m.material.name.slice(9)];
+    for(let i=0;i<pa.count;i++){const p=new THREE.Vector3().fromBufferAttribute(pa,i).applyMatrix4(m.bindMatrix),n=new THREE.Vector3().fromBufferAttribute(na,i).applyMatrix3(nm).normalize();
+      let cov=false,bd=99,bq=null;const cx=Math.floor(p.x/C),cy=Math.floor(p.y/C),cz=Math.floor(p.z/C);
+      for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){const c=grid.get((cx+dx)+','+(cy+dy)+','+(cz+dz));if(!c)continue;
+        for(let j=0;j<c.length;j+=5){const qx=c[j]-p.x,qy=c[j+1]-p.y,qz=c[j+2]-p.z,d=qx*n.x+qy*n.y+qz*n.z;if(d<-0.8||d>6)continue;const lx=qx-d*n.x,ly=qy-d*n.y,lz=qz-d*n.z,l2=lx*lx+ly*ly+lz*lz;if(l2<(1.4+0.25*Math.max(0,d))**2){cov=true;const sc=Math.abs(d)+Math.sqrt(l2);if(sc<bd){bd=sc;bq=[c[j+3],c[j+4]]}}}}
+      P.push(p);N.push(n);S.push(cov?gd:0);own.push([m,i]);near.push(bq)}}
+  if(!P.length)return;
+  // soften the edge where cloth ends: a tucked point is never deeper than the average of its neighbours
+  const R=2.6,sg=new Map();P.forEach((p,i)=>{const k=key(p.x,p.y,p.z);let c=sg.get(k);if(!c)sg.set(k,c=[]);c.push(i)});
+  const nb=P.map(p=>{const o=[],cx=Math.floor(p.x/C),cy=Math.floor(p.y/C),cz=Math.floor(p.z/C);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){const c=sg.get((cx+dx)+','+(cy+dy)+','+(cz+dz));if(c)for(const j of c)if(P[j].distanceToSquared(p)<R*R)o.push(j)}return o});
+  // close small uncovered islands (the armpit crease, the inside of a thigh): grow the covered area three rings, then shrink it back
+  let cv=S.map(x=>x>0);for(let it=0;it<3;it++)cv=cv.map((c,i)=>c||nb[i].some(j=>cv[j]));for(let it=0;it<3;it++)cv=cv.map((c,i)=>c&&nb[i].every(j=>cv[j]));
+  cv.forEach((c,i)=>{if(!c||S[i])return;S[i]=G[own[i][0].material.name.slice(9)];const p=P[i],cx=Math.floor(p.x/C),cy=Math.floor(p.y/C),cz=Math.floor(p.z/C);let bd=1e9;
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){const c=grid.get((cx+dx)+','+(cy+dy)+','+(cz+dz));if(!c)continue;for(let j=0;j<c.length;j+=5){const d=(c[j]-p.x)**2+(c[j+1]-p.y)**2+(c[j+2]-p.z)**2;if(d<bd){bd=d;near[i]=[c[j+3],c[j+4]]}}}});
+  let s=S;for(let it=0;it<3;it++){s=s.map((x,i)=>{if(!x)return 0;let t=0;for(const j of nb[i])t+=s[j];return Math.min(x,t/nb[i].length)})}
+  const inv=new Map();for(const m of skin){const b=new THREE.Matrix4().copy(m.bindMatrix).invert();inv.set(m,new THREE.Matrix3().setFromMatrix4(b));const g=m.geometry;if(!g.userData.tk44){const pa=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,p0=new Float32Array(pa.count*3),i0=new Uint16Array(pa.count*4),w0=new Float32Array(pa.count*4);
+    for(let i=0;i<pa.count;i++){p0[i*3]=pa.getX(i);p0[i*3+1]=pa.getY(i);p0[i*3+2]=pa.getZ(i);i0[i*4]=si.getX(i);i0[i*4+1]=si.getY(i);i0[i*4+2]=si.getZ(i);i0[i*4+3]=si.getW(i);w0[i*4]=sw.getX(i);w0[i*4+1]=sw.getY(i);w0[i*4+2]=sw.getZ(i);w0[i*4+3]=sw.getW(i)}
+    g.userData.tk44={p0,p1:p0.slice(),i0,i1:i0.slice(),w0,w1:w0.slice(),on:false}}}
+  // the chest, back and arms under the gown bend exactly as the cloth above them does, so a swung arm cannot pinch the skin out through the armpit
+  let nw=0;own.forEach(([m,i],k)=>{const q=near[k];if(!q||m.material.name==='Std_Skin_Leg'||S[k]<0.05||s[k]<S[k]*0.85)return;const rm=robe[q[0]],rs=rm.geometry.attributes.skinIndex,rw=rm.geometry.attributes.skinWeight,B=m.skeleton.bones,RB=rm.skeleton.bones;
+    const ix=[rs.getX(q[1]),rs.getY(q[1]),rs.getZ(q[1]),rs.getW(q[1])].map(j=>B.indexOf(RB[j])),w=[rw.getX(q[1]),rw.getY(q[1]),rw.getZ(q[1]),rw.getW(q[1])];
+    if(ix.some((j,c)=>j<0&&w[c]>0.001))return;const t=m.geometry.userData.tk44;let sum=0;for(let c=0;c<4;c++){t.i1[i*4+c]=Math.max(0,ix[c]);t.w1[i*4+c]=ix[c]<0?0:w[c];sum+=t.w1[i*4+c]}if(sum>0)for(let c=0;c<4;c++)t.w1[i*4+c]/=sum;nw++});TK44.w=nw;
+  let nt=0;own.forEach(([m,i],k)=>{if(s[k]<0.05)return;nt++;const d=N[k].clone().multiplyScalar(-s[k]).applyMatrix3(inv.get(m)),A=m.geometry.userData.tk44.p1;A[i*3]+=d.x;A[i*3+1]+=d.y;A[i*3+2]+=d.z});
+  a.userData.tk44m=skin;TK44.n=nt;tuck44(a,true)}
+const TK44={n:0};
+function tuck44(a,on){for(const m of a.userData.tk44m||[]){const t=m.geometry.userData.tk44;if(!t||t.on===on)continue;t.on=on;const g=m.geometry,pa=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,A=on?t.p1:t.p0,I=on?t.i1:t.i0,W=on?t.w1:t.w0;
+    for(let i=0;i<pa.count;i++){pa.setXYZ(i,A[i*3],A[i*3+1],A[i*3+2]);si.setXYZW(i,I[i*4],I[i*4+1],I[i*4+2],I[i*4+3]);sw.setXYZW(i,W[i*4],W[i*4+1],W[i*4+2],W[i*4+3])}pa.needsUpdate=true;si.needsUpdate=true;sw.needsUpdate=true}}
+{const _ma=makeArchie;makeArchie=function(gl){const a=_ma.apply(this,arguments);try{skinTuck44(a)}catch(e){console.error('tuck44',e)}return a}}
+// outfits are cut from the body as it really is, so the skin goes back out before any outfit is made, and in again only under the gown
+{const _ao=applyOutfit;applyOutfit=function(){if(!karl||!karl.userData.tk44m)return _ao.apply(this,arguments);tuck44(karl,false);const r=_ao.apply(this,arguments);const h=karl.userData.hair;tuck44(karl,!!(h&&h.robe&&h.robe.length&&h.robe[0].visible));return r}}
+
+// ================= v44 (Jonas): a more realistic Porsche Boxster =================
+// One smooth shell for a 986 roadster: plan, profile and sections from monotone splines (no ripples between the key points),
+// fender crowns standing above a lower bonnet, a tucked-in sill and round wheel openings cut out of the shell.
+// Lights, intakes, the door and lid gaps and the handles are laid onto the shell by projection, so they follow its curves.
+function pch44(K){const n=K.length,X=K.map(k=>k[0]),Y=K.map(k=>k[1]),d=[],m=new Array(n);for(let i=0;i<n-1;i++)d.push((Y[i+1]-Y[i])/(X[i+1]-X[i]));
+  m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++){if(d[i-1]*d[i]<=0)m[i]=0;else{const h0=X[i]-X[i-1],h1=X[i+1]-X[i],w1=2*h1+h0,w2=h1+2*h0;m[i]=(w1+w2)/(w1/d[i-1]+w2/d[i])}}
+  return x=>{if(x<=X[0])return Y[0];if(x>=X[n-1])return Y[n-1];let i=0;while(x>X[i+1])i++;const h=X[i+1]-X[i],t=(x-X[i])/h,t2=t*t,t3=t2*t;return (2*t3-3*t2+1)*Y[i]+(t3-2*t2+t)*h*m[i]+(-2*t3+3*t2)*Y[i+1]+(t3-t2)*h*m[i+1]}}
+const BX44=(()=>{const hl=2.16,R=0.33,xF=1.2,xR=-1.215,Ra=0.372,cpF=0.6,cpR=-0.84;
+  // half width at the widest point, crown (fender tops and beltline), centre line, height of the widest point, sill, and how far the crown sits in from the side
+  const Wb=pch44([[-2.16,0.84],[-1.9,0.874],[-1.35,0.892],[-0.85,0.879],[-0.3,0.863],[0.5,0.861],[0.95,0.868],[1.25,0.874],[1.6,0.866],[2.16,0.85]]);
+  const Yf=pch44([[-2.16,0.58],[-2.12,0.74],[-2.04,0.86],[-1.9,0.925],[-1.6,0.95],[-1.3,0.948],[-1.0,0.925],[-0.7,0.902],[-0.2,0.886],[0.3,0.876],[0.6,0.862],[0.9,0.838],[1.2,0.818],[1.45,0.797],[1.7,0.757],[1.9,0.694],[2.02,0.625],[2.1,0.555],[2.16,0.48]]);
+  const Yc=pch44([[-2.16,0.58],[-2.12,0.74],[-2.04,0.87],[-1.95,0.935],[-1.7,0.94],[-1.3,0.927],[-1.0,0.912],[-0.84,0.902],[0.0,0.87],[0.6,0.856],[0.9,0.812],[1.2,0.772],[1.5,0.727],[1.75,0.672],[1.95,0.602],[2.08,0.522],[2.16,0.462]]);
+  const Ym=pch44([[-2.16,0.45],[-1.9,0.55],[-1.2,0.56],[-0.4,0.52],[0.6,0.5],[1.6,0.48],[2.16,0.38]]);
+  const B0=pch44([[-2.16,0.34],[-2.1,0.28],[-1.98,0.235],[-1.75,0.215],[-1.4,0.2],[-0.8,0.18],[0.7,0.175],[1.6,0.178],[1.95,0.182],[2.1,0.2],[2.16,0.25]]);
+  const Tm=pch44([[-2.16,0.22],[-1.8,0.2],[-1.3,0.19],[-0.8,0.16],[-0.3,0.13],[0.5,0.13],[1.0,0.17],[1.5,0.19],[1.9,0.2],[2.16,0.22]]);
+  // the plan closes in rounded, nearly square corners at the nose and the tail
+  const clo=x=>{if(x>1.56){const t=Math.min(1,(x-1.56)/(hl-1.56));return Math.pow(Math.max(0,1-Math.pow(t,2.5)),0.4)}if(x<-1.74){const t=Math.min(1,(-1.74-x)/(hl-1.74));return Math.pow(Math.max(0,1-Math.pow(t,3.2)),1/3.2)}return 1};
+  const arch=x=>{let b=0;for(const xa of [xF,xR]){const d=x-xa;if(Math.abs(d)<Ra)b=Math.max(b,R+Math.sqrt(Ra*Ra-d*d))}return b};
+  const NT=12,NS=12,NL=8;
+  // one half section, from the centre line over the crown and down the side to the sill (z, y)
+  function sec(x){const c=clo(x),W=Wb(x)*c,zf=Math.max(0,Wb(x)-Tm(x))*c,yf=Yf(x),yc=Yc(x),b=B0(x),ym=Math.max(b+0.03,Math.min(Ym(x),yf-0.1));const P=[];
+    for(let i=0;i<=NT;i++){const t=i/NT;P.push([zf*t,yc+(yf-yc)*t*t*(3-2*t)])}
+    for(let i=1;i<=NS;i++){const a=i/NS*Math.PI/2;P.push([zf+(W-zf)*Math.sin(a),ym+(yf-ym)*Math.cos(a)])}
+    const tk=0.07*c;for(let i=1;i<=NL;i++){const a=i/NL*Math.PI/2;P.push([W-tk*(1-Math.cos(a)),ym-(ym-b)*Math.sin(a)])}
+    // wheel openings: everything below the arch edge is pulled up onto it
+    const ab=arch(x);if(ab>0){for(let k=1;k<P.length;k++)if(P[k][1]<ab){const p=P[k-1],q=P[k],t=(p[1]-ab)/(p[1]-q[1]),e=[p[0]+(q[0]-p[0])*t,ab];for(let i=k;i<P.length;i++)P[i]=e;break}}
+    return P}
+  // height of the top surface at (x, z)
+  function topY(x,z){const P=sec(x);const az=Math.abs(z);for(let i=1;i<P.length;i++){const p=P[i-1],q=P[i];if(az<=q[0]&&q[0]>p[0]){const t=(az-p[0])/(q[0]-p[0]);return p[1]+(q[1]-p[1])*t}}return P[NT][1]}
+  const xs=[];{const N=150;for(let i=0;i<=N;i++){const t=i/N;xs.push(-hl*(0.55*Math.cos(Math.PI*t)+0.45*(1-2*t)))}xs.push(cpF,cpR);for(const xa of [xF,xR])for(let k=-12;k<=12;k++)xs.push(xa+Ra*k/12.0001);
+    xs.sort((a,b)=>a-b);for(let i=xs.length-1;i>0;i--)if(xs[i]-xs[i-1]<0.004&&xs[i]!==cpF&&xs[i]!==cpR)xs.splice(i,1)}
+  return {hl,R,xF,xR,Ra,cpF,cpR,Wb,Yf,Yc,Tm,B0,clo,arch,sec,topY,xs,NT}})();
+// ---- laying details onto the shell ----
+const _rc44=new THREE.Raycaster();
+function hit44(T,o,d){_rc44.set(o,d);_rc44.far=8;const h=_rc44.intersectObjects(T,false)[0];if(!h||!h.face)return null;const n=h.face.normal.clone();if(n.dot(d)>0)n.negate();return {p:h.point.clone(),n}}
+function frame44(c,d,hint){d=new THREE.Vector3(...d).normalize();const h=new THREE.Vector3(...hint);const e2=h.sub(d.clone().multiplyScalar(h.dot(d))).normalize();const e1=new THREE.Vector3().crossVectors(e2,d).normalize();return {c:new THREE.Vector3(...c),d,e1,e2}}
+const F44={side:sg=>({c:new THREE.Vector3(0,0,0),e1:new THREE.Vector3(1,0,0),e2:new THREE.Vector3(0,1,0),d:new THREE.Vector3(0,0,-sg)}),top:()=>({c:new THREE.Vector3(0,0,0),e1:new THREE.Vector3(1,0,0),e2:new THREE.Vector3(0,0,1),d:new THREE.Vector3(0,-1,0)}),
+  front:()=>({c:new THREE.Vector3(0,0,0),e1:new THREE.Vector3(0,0,1),e2:new THREE.Vector3(0,1,0),d:new THREE.Vector3(-1,0,0)}),rear:()=>({c:new THREE.Vector3(0,0,0),e1:new THREE.Vector3(0,0,1),e2:new THREE.Vector3(0,1,0),d:new THREE.Vector3(1,0,0)})};
+function fpt44(F,u,v,back){return F.c.clone().addScaledVector(F.e1,u).addScaledVector(F.e2,v).addScaledVector(F.d,-(back||4))}
+// a patch inside a closed outline bnd(θ) -> [u, v], ringed out from its middle
+function decal44(T,F,bnd,off,nr,ns,ctr){nr=nr||6;ns=ns||40;const B=[];let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(let j=0;j<ns;j++){const q=bnd(j/ns*TAU);B.push(q);u0=Math.min(u0,q[0]);u1=Math.max(u1,q[0]);v0=Math.min(v0,q[1]);v1=Math.max(v1,q[1])}
+  const c0=ctr||[(u0+u1)/2,(v0+v1)/2];const pos=[],uv=[],idx=[];
+  for(let k=0;k<=nr;k++){const f=Math.pow(k/nr,0.85);for(let j=0;j<ns;j++){const u=c0[0]+(B[j][0]-c0[0])*f,v=c0[1]+(B[j][1]-c0[1])*f;const o=fpt44(F,u,v);const h=hit44(T,o,F.d);const p=h?h.p.addScaledVector(h.n,off):o.addScaledVector(F.d,4);
+    pos.push(p.x,p.y,p.z);uv.push((u-u0)/(u1-u0),(v-v0)/(v1-v0))}}
+  for(let k=0;k<nr;k++)for(let j=0;j<ns;j++){const a=k*ns+j,b=k*ns+(j+1)%ns,c=a+ns,d=b+ns;idx.push(a,c,b,b,c,d)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);const od=[-F.d.x,-F.d.y,-F.d.z];orientGeo(g,()=>od);g.computeVertexNormals();
+  g.userData.box=[u0,u1,v0,v1];return g}
+// a thin strip along a polyline: panel gaps and trim lines
+function crv44(P,n){const c=new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(p[0],p[1],0)),false,'centripetal');return c.getPoints(n||P.length*8).map(v=>[v.x,v.y])}
+function ribbon44(T,F,pts,w,off){const H=[];for(const [u,v] of pts){const h=hit44(T,fpt44(F,u,v),F.d);if(h)H.push(h)}const pos=[],idx=[];
+  for(let i=0;i<H.length;i++){const a=H[Math.max(0,i-1)].p,b=H[Math.min(H.length-1,i+1)].p;const t=b.clone().sub(a).normalize();const s=t.cross(H[i].n).normalize().multiplyScalar(w/2);const p=H[i].p.clone().addScaledVector(H[i].n,off);
+    pos.push(p.x+s.x,p.y+s.y,p.z+s.z,p.x-s.x,p.y-s.y,p.z-s.z);if(i)idx.push((i-1)*2,(i-1)*2+1,i*2,(i-1)*2+1,i*2+1,i*2)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);const od=[-F.d.x,-F.d.y,-F.d.z];orientGeo(g,()=>od);g.computeVertexNormals();return g}
+const sre44=(cu,cv,a,b,p)=>t=>{const c=Math.cos(t),s=Math.sin(t);return [cu+a*Math.sign(c)*Math.pow(Math.abs(c),2/p),cv+b*Math.sign(s)*Math.pow(Math.abs(s),2/p)]};
+// teardrop: blunt end at -L along the axis, the point at +L; returns [across, along]
+const tear44=(L,W,ex)=>t=>[W*Math.sin(t)*Math.pow((1+Math.cos(t))/2,ex||0.75),-L*Math.cos(t)];
+// ---- textures for the lamps and grilles, drawn in the decal's own (u, v) box ----
+function tearPath44(x,w,h,box,bnd){x.beginPath();for(let j=0;j<=64;j++){const q=bnd(j/64*TAU);const X=(q[0]-box[0])/(box[1]-box[0])*w,Y=(1-(q[1]-box[2])/(box[3]-box[2]))*h;j?x.lineTo(X,Y):x.moveTo(X,Y)}x.closePath()}
+function bxHeadTex44(box,bnd,glow){return vtex('bx44head'+(glow?'E':''),128,240,(x,w,h)=>{const P=(u,v)=>[(u-box[0])/(box[1]-box[0])*w,(1-(v-box[2])/(box[3]-box[2]))*h],S=w/(box[1]-box[0]);
+  x.fillStyle=glow?'#000':'#2a2d31';x.fillRect(0,0,w,h);x.save();tearPath44(x,w,h,box,bnd);x.clip();if(!glow){const gg=x.createLinearGradient(0,0,0,h);gg.addColorStop(0,'#8a9096');gg.addColorStop(1,'#5a6066');x.fillStyle=gg;x.fillRect(0,0,w,h)}
+  const bowl=(u,v,r,lit)=>{const [X,Y]=P(u,v);const R=r*S;if(glow){const g=x.createRadialGradient(X,Y,1,X,Y,R);g.addColorStop(0,'#fff');g.addColorStop(0.7,lit?'#fff':'#888');g.addColorStop(1,'#000');x.fillStyle=g;x.beginPath();x.arc(X,Y,R,0,TAU);x.fill();return}
+    const g=x.createRadialGradient(X-R*0.2,Y-R*0.25,1,X,Y,R);g.addColorStop(0,'#ffffff');g.addColorStop(0.25,'#dfe4e8');g.addColorStop(0.7,'#8f979f');g.addColorStop(1,'#4b5157');x.fillStyle=g;x.beginPath();x.arc(X,Y,R,0,TAU);x.fill();
+    x.strokeStyle='#1c1e21';x.lineWidth=3;x.stroke();x.fillStyle='#f6f8fa';x.beginPath();x.arc(X,Y,R*0.28,0,TAU);x.fill()};
+  bowl(0,-0.1,0.085,1);bowl(0.01,0.05,0.05,1);
+  if(!glow){// amber indicator along the blunt end, and the glass catching the light
+    x.fillStyle='#d9861c';x.beginPath();const [ax,ay]=P(0,-0.232);x.ellipse(ax,ay,0.085*S,0.028*S,0,0,TAU);x.fill();
+    x.strokeStyle='rgba(255,255,255,0.18)';x.lineWidth=1;for(let i=0;i<w;i+=6){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}}
+  x.restore();if(!glow){x.strokeStyle='#2a2c30';x.lineWidth=2;tearPath44(x,w,h,box,bnd);x.stroke()}})}
+function bxTailTex44(glow){return vtex('bx44tail'+(glow?'E':''),256,64,(x,w,h)=>{x.fillStyle=glow?'#000':'#2a0806';x.fillRect(0,0,w,h);
+  const seg=[[0,0.36,glow?'#ff2a1a':'#b0140e'],[0.36,0.62,glow?'#000':'#d47a1a'],[0.62,0.76,glow?'#000':'#d8d8d8'],[0.76,1,glow?'#ff2a1a':'#b0140e']];for(const [a,b,c] of seg){x.fillStyle=c;x.fillRect(a*w+2,4,(b-a)*w-4,h-8)}
+  if(!glow){x.strokeStyle='rgba(255,255,255,0.22)';x.lineWidth=1;for(let i=4;i<w;i+=5){x.beginPath();x.moveTo(i,4);x.lineTo(i,h-4);x.stroke()}x.strokeStyle='rgba(0,0,0,0.5)';for(let j=8;j<h;j+=8){x.beginPath();x.moveTo(0,j);x.lineTo(w,j);x.stroke()}}})}
+function bxGrilleTex44(){return vtex('bx44grille',128,64,(x,w,h)=>{x.fillStyle='#08090a';x.fillRect(0,0,w,h);x.strokeStyle='#26282b';x.lineWidth=1.5;for(let j=-h;j<w;j+=7){x.beginPath();x.moveTo(j,0);x.lineTo(j+h,h);x.stroke();x.beginPath();x.moveTo(j+h,0);x.lineTo(j,h);x.stroke()}
+  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(0,0,0,0.75)');g.addColorStop(0.35,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)})}
+function bxGaugeTex44(){return vtex('bx44gauge',256,128,(x,w,h)=>{x.fillStyle='#0c0d0e';x.fillRect(0,0,w,h);const dial=(cx,cy,r,max)=>{x.fillStyle='#16181a';x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill();x.strokeStyle='#9aa0a6';x.lineWidth=2;x.stroke();
+    x.strokeStyle='#e8e8e8';x.lineWidth=1.5;for(let i=0;i<=max;i++){const a=Math.PI*0.75+i/max*Math.PI*1.5;x.beginPath();x.moveTo(cx+Math.cos(a)*r*0.78,cy+Math.sin(a)*r*0.78);x.lineTo(cx+Math.cos(a)*r*0.92,cy+Math.sin(a)*r*0.92);x.stroke()}
+    x.strokeStyle='#ff6a1a';x.lineWidth=2.5;const a=Math.PI*0.85;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*r*0.75,cy+Math.sin(a)*r*0.75);x.stroke()};
+  dial(62,72,46,8);dial(194,72,46,8);dial(128,64,58,10)})}
+// ---- the car ----
+function makeBoxster44(col){const g=new THREE.Group(),st=new THREE.Group();g.add(st);const B=BX44,hl=B.hl,R=B.R;
+  const paint=vmat('bx44Paint:'+col,()=>{const m=new THREE.MeshPhysicalMaterial({color:col,roughness:0.26,metalness:0.06,clearcoat:1,clearcoatRoughness:0.06});m.userData.envK=1.15;return m});
+  const blk=VM.blackP(),und=VM.under(),chr=VM.chrome(),alu=VM.alu(),glass=VM.glass();
+  const leather=vmat('bxLeather',()=>new THREE.MeshStandardMaterial({color:0x222224,roughness:0.6}));const carpet=vmat('bx44Carpet',()=>new THREE.MeshStandardMaterial({color:0x151516,roughness:1}));
+  const gap=vmat('bx44Gap',()=>new THREE.MeshStandardMaterial({color:0x070708,roughness:0.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  const G=vgeo('bx44shell',()=>{const rows=B.xs.map(x=>({x,P:B.sec(x)}));const o={};
+    for(const sg of [1,-1])o['side'+sg]=loftGeo(rows.map(r=>({x:r.x,pts:r.P.slice(B.NT).map(p=>[sg*p[0],p[1]])})),{out:()=>[0,0,sg]});
+    const topRow=r=>{const L=r.P.slice(0,B.NT+1);return L.slice(1).reverse().map(p=>[-p[0],p[1]]).concat(L.map(p=>[p[0],p[1]]))};
+    o.topF=loftGeo(rows.filter(r=>r.x>=B.cpF-1e-6).map(r=>({x:r.x,pts:topRow(r)})),{out:()=>[0,1,0]});o.topR=loftGeo(rows.filter(r=>r.x<=B.cpR+1e-6).map(r=>({x:r.x,pts:topRow(r)})),{out:()=>[0,1,0]});
+    // the cockpit's rolled rim and the trimmed door panels below it
+    const cr=rows.filter(r=>r.x>=B.cpR-1e-6&&r.x<=B.cpF+1e-6);
+    for(const sg of [1,-1]){o['rim'+sg]=loftGeo(cr.map(r=>{const [z,y]=r.P[B.NT];return {x:r.x,pts:[[sg*z,y],[sg*(z-0.03),y-0.004],[sg*(z-0.052),y-0.024],[sg*(z-0.06),y-0.07]]}}),{out:()=>[0,0.5,-sg]});
+      o['pan'+sg]=loftGeo(cr.map(r=>{const [z,y]=r.P[B.NT];return {x:r.x,pts:[[sg*(z-0.06),y-0.07],[sg*(z-0.07),y-0.2],[sg*(z-0.09),0.36]]}}),{out:()=>[0,0,-sg]})}
+    // underneath, and over the wheels: a dark tray between the two sills
+    o.under=loftGeo(rows.map(r=>{const p=r.P[r.P.length-1];return {x:r.x,pts:[[-p[0],p[1]-0.002],[p[0],p[1]-0.002]]}}),{out:()=>[0,-1,0]});
+    // bulkheads closing the cockpit at both ends
+    for(const [x,dir,k] of [[B.cpF,-1,'bhF'],[B.cpR,1,'bhR']]){const r=rows.find(q=>Math.abs(q.x-x)<1e-6)||{x,P:B.sec(x)};const pts=topRow(r);const z=r.P[B.NT][0];pts.push([z-0.09,0.33],[-(z-0.09),0.33]);o[k]=polyGeo(pts,x,[dir,0,0])}
+    return o});
+  for(const [k,m] of [['side1',paint],['side-1',paint],['topF',paint],['topR',paint],['rim1',paint],['rim-1',paint],['pan1',leather],['pan-1',leather],['under',und],['bhF',blk],['bhR',leather]])st.add(new THREE.Mesh(G[k],m));
+  const T=[new THREE.Mesh(G.side1),new THREE.Mesh(G['side-1']),new THREE.Mesh(G.topF),new THREE.Mesh(G.topR)];for(const m of T)m.material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
+  // the wheel openings: rolled lips, and dark inner walls so nothing shows through
+  for(const xa of [B.xF,B.xR])for(const sg of [1,-1]){const L=vgeo('bx44lip'+xa+sg,()=>{const pts=[];for(let i=1;i<40;i++){const a=i/40*Math.PI,x=xa+B.Ra*Math.cos(a),y=B.R+B.Ra*Math.sin(a);const P=B.sec(x),e=P[P.length-1];pts.push(new THREE.Vector3(x,y-0.004,sg*(e[0]-0.004)))}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,0.012,6,false)});st.add(new THREE.Mesh(L,paint));
+    const wl=new THREE.Mesh(vgeo('bx44well',()=>new THREE.CircleGeometry(B.Ra+0.02,24,0,Math.PI)),und);wl.position.set(xa,B.R,sg*0.43);wl.material.side=THREE.DoubleSide;st.add(wl);
+    const lin=new THREE.Mesh(vgeo('bx44liner',()=>new THREE.CylinderGeometry(B.Ra+0.005,B.Ra+0.005,0.44,24,1,true,-Math.PI/2,Math.PI)),und);lin.rotation.x=-Math.PI/2;lin.position.set(xa,B.R,sg*0.65);st.add(lin)}
+  // floor
+  st.add(rbox(B.cpF-B.cpR,0.03,1.3,0.01,carpet,(B.cpF+B.cpR)/2,0.33,0));
+  // ---- lamps ----
+  const headM=vmat('bx44HeadM',()=>{const bnd=tear44(0.25,0.2);const box=decalBox44(bnd);const m=new THREE.MeshStandardMaterial({color:0xffffff,map:bxHeadTex44(box,bnd),emissive:0xfff2d0,emissiveMap:bxHeadTex44(box,bnd,true),emissiveIntensity:0,roughness:0.06,metalness:0.1});m.userData.envK=1.6;return m});
+  const tailM=vmat('bx44TailM',()=>new THREE.MeshStandardMaterial({color:0xffffff,map:bxTailTex44(),emissive:0xff2a10,emissiveMap:bxTailTex44(true),emissiveIntensity:0,roughness:0.12,metalness:0.1}));
+  const grilleM=vmat('bx44Grille',()=>new THREE.MeshStandardMaterial({color:0xffffff,map:bxGrilleTex44(),roughness:0.8}));
+  BX44.mats={headM,tailM};
+  for(const sg of [1,-1]){
+    st.add(new THREE.Mesh(vgeo('bx44head'+sg,()=>decal44(T,frame44([1.85,0.7,sg*0.64],[-0.8,-0.5,-0.33*sg],[-1,0.34,-0.1*sg]),tear44(0.25,0.2),0.004,7,56)),headM));
+    st.add(new THREE.Mesh(vgeo('bx44tail'+sg,()=>decal44(T,frame44([-2.06,0.8,sg*0.67],[1,-0.1,-0.8*sg],[0,1,0]),sre44(0,0,0.3,0.066,5),0.004,5,56)),tailM));
+    // side marker on the front fender, outer intake in the bumper
+    st.add(new THREE.Mesh(vgeo('bx44mark'+sg,()=>decal44(T,F44.side(sg),sre44(1.7,0.56,0.035,0.013,3),0.003,2,20)),VM.amber()));
+    st.add(new THREE.Mesh(vgeo('bx44oint'+sg,()=>decal44(T,F44.front(),t=>{const q=sre44(sg*0.585,0.3,0.165,0.082,4)(t);q[1]+=(q[0]-sg*0.585)*sg*0.12;return q},0.003,4,40)),grilleM));
+    // the intake ahead of the rear wheel
+    st.add(new THREE.Mesh(vgeo('bx44sint'+sg,()=>decal44(T,F44.side(sg),t=>{const q=tear44(0.17,0.17,0.9)(t);return [-0.6+q[1],0.53+q[0]*0.72-q[1]*0.08]},0.003,5,40)),grilleM));
+    // door handle and the panel gaps round the door
+    st.add(new THREE.Mesh(vgeo('bx44hdl'+sg,()=>decal44(T,F44.side(sg),sre44(-0.27,0.785,0.07,0.016,4),0.003,2,24)),blk));
+    st.add(new THREE.Mesh(vgeo('bx44door'+sg,()=>ribbon44(T,F44.side(sg),crv44([[0.665,B.Yf(0.665)-0.02],[0.685,0.6],[0.68,0.32],[0.63,0.245],[0.5,0.232],[-0.3,0.232],[-0.4,0.26],[-0.43,0.4],[-0.425,0.7],[-0.41,B.Yf(-0.41)-0.02]],90),0.006,0.0025)),gap));
+    // mirror on the door
+    {const mx=0.46,mw=B.Wb(mx);const hs=new THREE.Mesh(vgeo('bx44mir',()=>{const s=new THREE.SphereGeometry(1,20,12);s.scale(0.075,0.055,0.105);return s}),paint);hs.position.set(mx-0.02,0.95,sg*(mw+0.11));st.add(hs);
+      const gl=vplane(0.1,0.07,VM.mirror(),mx-0.092,0.95,sg*(mw+0.11),-Math.PI/2);st.add(gl);st.add(rbox(0.07,0.03,0.12,0.012,blk,mx,0.9,sg*(mw+0.04)))}}
+  st.add(new THREE.Mesh(vgeo('bx44lip',()=>ribbon44(T,F44.front(),crv44([[-0.74,0.23],[-0.4,0.218],[0,0.215],[0.4,0.218],[0.74,0.23]],60),0.035,0.004)),blk));
+  st.add(new THREE.Mesh(vgeo('bx44diff',()=>ribbon44(T,F44.rear(),crv44([[-0.7,0.36],[-0.35,0.375],[0,0.38],[0.35,0.375],[0.7,0.36]],60),0.06,0.004)),blk));
+  st.add(new THREE.Mesh(vgeo('bx44cint',()=>decal44(T,F44.front(),sre44(0,0.255,0.26,0.048,4),0.003,4,40)),grilleM));
+  // lids: front boot between the headlights, engine lid and spoiler at the back
+  st.add(new THREE.Mesh(vgeo('bx44bonnet',()=>ribbon44(T,F44.top(),crv44([[0.66,-0.555],[1.2,-0.6],[1.62,-0.585],[1.9,-0.44],[2.03,-0.2],[2.055,0],[2.03,0.2],[1.9,0.44],[1.62,0.585],[1.2,0.6],[0.66,0.555]],120),0.006,0.0025)),gap));
+  st.add(new THREE.Mesh(vgeo('bx44lid',()=>ribbon44(T,F44.top(),crv44([[-0.93,-0.6],[-1.4,-0.64],[-1.85,-0.6],[-2.02,-0.4],[-2.05,0],[-2.02,0.4],[-1.85,0.6],[-1.4,0.64],[-0.93,0.6]],120),0.006,0.0025)),gap));
+  st.add(new THREE.Mesh(vgeo('bx44spl',()=>ribbon44(T,F44.top(),crv44([[-1.86,-0.47],[-1.86,0.47],[-2.0,0.47],[-2.0,-0.47],[-1.86,-0.47]],80),0.005,0.0025)),gap));
+  // plates, exhaust
+  st.add(vplane(0.52,0.11,plateMat(plateText(986)),hl+0.008,0.395,0,Math.PI/2));st.add(vplane(0.52,0.11,plateMat(plateText(986)),-hl-0.008,0.47,0,-Math.PI/2));
+  {const ex=vcyl(0.06,0.06,0.16,chr,16);ex.rotation.z=Math.PI/2;ex.scale.set(1,1,1.55);ex.position.set(-hl+0.02,0.27,0);st.add(ex);const ei=vcyl(0.046,0.046,0.02,und,14);ei.rotation.z=Math.PI/2;ei.scale.set(1,1,1.55);ei.position.set(-hl-0.065,0.27,0);st.add(ei)}
+  // ---- windscreen, roll hoops ----
+  {const zb=B.sec(B.cpF)[B.NT][0]-0.03,wsB=B.cpF+0.01;const base=[],top=[];for(let i=0;i<=12;i++){const u=-1+i/6;base.push([u*zb,B.topY(wsB,u*zb)+0.006,wsB-0.03*(1-u*u)]);top.push([u*0.635,1.215-0.03*u*u,0.03+0.075*u*u])}
+    st.add(new THREE.Mesh(vgeo('bx44ws',()=>loftGeo([{x:0,pts:base},{x:0,pts:top}],{})),glass));
+    st.add(vtube(top.map(p=>[p[2],p[1],p[0]]),0.024,blk,24));st.add(vtube(base.map(p=>[p[2],p[1]-0.004,p[0]]),0.014,blk,24));
+    for(const sg of [1,-1])st.add(vtube([[base[sg>0?12:0][2],base[sg>0?12:0][1],sg*zb],[(base[sg>0?12:0][2]+top[sg>0?12:0][2])/2,(base[sg>0?12:0][1]+top[sg>0?12:0][1])/2+0.005,sg*(zb+0.635)/2],[top[sg>0?12:0][2],top[sg>0?12:0][1],sg*0.635]],0.026,paint,8))}
+  for(const z of [-0.36,0.36]){const pts=[];for(let i=0;i<=12;i++){const a=i/12*Math.PI;pts.push([-0.88,0.9+0.27*Math.sin(a),z+0.2*Math.cos(a)])}st.add(vtube(pts,0.024,alu,24))}
+  st.add(rbox(0.02,0.2,0.48,0.01,vmat('bxMesh',()=>new THREE.MeshStandardMaterial({color:0x111214,roughness:0.6,transparent:true,opacity:0.75})),-0.87,1.02,0));
+  // ---- interior: seats with bolsters, dash with the three-dial binnacle, console, steering wheel ----
+  g.userData.seat=[-0.42,0.52,-0.36];g.userData.swheel=[0.12,0.84];
+  for(const z of [-0.36,0.36]){st.add(rbox(0.5,0.1,0.44,0.045,leather,-0.42,0.44,z));for(const s of [-1,1]){st.add(rbox(0.46,0.1,0.07,0.03,leather,-0.42,0.5,z+s*0.2))}
+    const bk=new THREE.Group();bk.position.set(-0.66,0.5,z);bk.rotation.z=0.2;bk.add(rbox(0.1,0.58,0.42,0.045,leather,0,0.3,0));for(const s of [-1,1])bk.add(rbox(0.12,0.46,0.07,0.03,leather,0.03,0.26,s*0.2));bk.add(rbox(0.09,0.16,0.26,0.04,leather,-0.02,0.7,0));st.add(bk)}
+  st.add(rbox(0.36,0.07,1.3,0.03,leather,0.43,0.835,0));st.add(rbox(0.06,0.28,1.26,0.02,blk,0.27,0.7,0));
+  {const cw=new THREE.Mesh(vgeo('bx44cowl',()=>new THREE.CylinderGeometry(0.13,0.13,0.17,20,1,true,0,Math.PI)),leather);cw.material.side=THREE.DoubleSide;cw.rotation.set(0,0,Math.PI/2);cw.position.set(0.33,0.87,-0.36);st.add(cw);
+    const gp=vplane(0.24,0.12,vmat('bx44GaugeM',()=>new THREE.MeshStandardMaterial({color:0xffffff,map:bxGaugeTex44(),emissive:0xffffff,emissiveMap:bxGaugeTex44(),emissiveIntensity:0.15,roughness:0.4})),0.37,0.87,-0.36,-Math.PI/2);gp.rotation.x=0;st.add(gp)}
+  st.add(rbox(0.56,0.16,0.2,0.04,leather,0.0,0.42,0));st.add(rbox(0.14,0.3,0.22,0.03,blk,0.24,0.6,0));{const gl=vcyl(0.008,0.008,0.14,chr,6);gl.position.set(-0.02,0.56,0);gl.rotation.z=0.25;st.add(gl);E2(st,0.025,0.03,0.025,blk,-0.035,0.63,0,10)}
+  {const swg=new THREE.Group();swg.position.set(0.12,0.84,-0.36);swg.rotation.set(0,Math.PI/2,0.45,'ZYX');const spin=new THREE.Group();swg.add(spin);g.add(swg);g.userData.swm=spin;
+    spin.add(new THREE.Mesh(vgeo('bx44rim',()=>new THREE.TorusGeometry(0.19,0.017,8,36)),leather));const hub=vcyl(0.065,0.07,0.06,blk,18);hub.rotation.x=Math.PI/2;spin.add(hub);
+    for(const a of [0,Math.PI,-Math.PI/2]){const sp=rbox(0.13,0.036,0.016,0.007,blk);sp.position.set(Math.cos(a)*0.11,Math.sin(a)*0.11,0);sp.rotation.z=a;spin.add(sp)}
+    const col2=vcyl(0.03,0.04,0.24,blk,10);col2.rotation.x=Math.PI/2;col2.position.z=0.14;swg.add(col2)}
+  // ---- wheels: five-spoke alloys, brake discs and red callipers behind them; the front pair on steering pivots ----
+  const disc=vmat('bx44Disc',()=>new THREE.MeshStandardMaterial({color:0x8a8c8e,roughness:0.5,metalness:0.8})),calM=vmat('bx44Cal',()=>new THREE.MeshStandardMaterial({color:0xb01018,roughness:0.45,metalness:0.2}));
+  g.userData.wheels=[];g.userData.steer=[];for(const [x,z] of [[B.xF,1],[B.xF,-1],[B.xR,1],[B.xR,-1]]){const tz=x>0?0.735:0.765;const w=makeCarWheel(R,'alloy5',z);const pv=new THREE.Group();pv.position.set(x,R,z*tz);pv.add(w);g.add(pv);g.userData.wheels.push(w);if(x>0)g.userData.steer.push(pv);w.traverse(o=>{if(o.isMesh)o.castShadow=true});
+    const d=vcyl(0.15,0.15,0.026,disc,24);d.rotation.x=Math.PI/2;d.position.z=-z*0.045;pv.add(d);const c=rbox(0.11,0.07,0.05,0.015,calM,-0.1,0.07,-z*0.045);c.rotation.z=0.6;pv.add(c)}
+  st.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});const m=mergeStatic(st);g.remove(st);g.add(m);g.userData.lights=[M_HEAD];return g}
+function decalBox44(bnd){let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(let j=0;j<48;j++){const q=bnd(j/48*TAU);u0=Math.min(u0,q[0]);u1=Math.max(u1,q[0]);v0=Math.min(v0,q[1]);v1=Math.max(v1,q[1])}return [u0,u1,v0,v1]}
+makeBoxsterMesh=makeBoxster44;
+// the lamps glow with the shared head and tail light switches
+{const _ul=updateLife;updateLife=function(dt){_ul.apply(this,arguments);const M=BX44.mats;if(M){M.headM.emissiveIntensity=M_HEAD.emissiveIntensity*0.9;M.tailM.emissiveIntensity=M_TAIL.emissiveIntensity*1.3}}}
