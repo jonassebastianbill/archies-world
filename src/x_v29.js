@@ -1490,6 +1490,7 @@ function updateGrassCars(){const L=[];for(const v of vNear(P.x,P.y,45)){if(!(v.t
 // ===== v37: low roofs (the Volvo 740): LazyBoy slides down in the seat until his head clears the headliner =====
 const _hw37=new THREE.Vector3();
 {const _k=updateKarl;updateKarl=function(dt){_k(dt);if(karl)karl.userData.sl37=0;const v=P.veh;if(P.mode!=='car'||!v||v.big||!v.mesh||!karl||!karl.visible)return;const B=vehBox(v);if(!B)return;
+  if(v.model==='Porsche Boxster'){karl.position.y-=0.11;karl.userData.sl37=0.11;karl.updateMatrixWorld(true);return}// v46: open car, he sits low in it by the same amount every time
   karl.updateMatrixWorld(true);headWorld(_hw37);if(!v._roofY||v._roofT<=0){v._roofT=0.5;_vrc.set(_vro.set(_hw37.x,_hw37.y+3,_hw37.z),_vrd.set(0,-1,0));_vrc.far=4;v.mesh.updateMatrixWorld(true);const h=_vrc.intersectObject(v.mesh,true).find(q=>{for(let o=q.object;o;o=o.parent)if(o.visible===false)return false;return !(q.object.material&&q.object.material.transparent)});
     v._roofY=h?h.point.y-v.mesh.position.y:null}v._roofT-=dt||0.016;if(v._roofY==null)return;const roof=v.mesh.position.y+v._roofY-0.09,top=_hw37.y+0.22;if(top>roof){const sl=Math.min(0.22,top-roof);karl.position.y-=sl;karl.userData.sl37=sl;karl.updateMatrixWorld(true)}}}
 
@@ -4270,7 +4271,7 @@ function ppStep43(){const Q=PP43.q;if(!Q.length)return;const t0=performance.now(
 const VM43={pend:0};
 updateVehMeshes=function(){const t0=performance.now(),want=[];for(const [k,a] of vGrid)for(const v of a){const d=Math.hypot(v.x-P.x,v.y-P.y);if(d<380&&!v.mesh)want.push([d,v]);else if(d>460&&v.mesh){scene.remove(v.mesh);v.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose()});v.mesh=null}}
   want.sort((a,b)=>a[0]-b[0]);let n=0;for(const [d,v] of want){if(n>0&&performance.now()-t0>4)break;v.mesh=vehMesh(v);scene.add(v.mesh);placeVeh(v);n++}VM43.pend=want.length-n};
-{const _u=updateChunks;updateChunks=function(px,py,b,f){const r=_u(px,py,b,f);if(worldReady){try{ppStep43();if(VM43.pend>0)updateVehMeshes()}catch(e){console.error('pp43',e)}}return r}}
+{let skip=0;const _u=updateChunks;updateChunks=function(px,py,b,f){const t=performance.now();const r=_u(px,py,b,f);if(worldReady){if(!f&&skip<2&&performance.now()-t>6){skip++;return r}skip=0;try{ppStep43();if(VM43.pend>0)updateVehMeshes()}catch(e){console.error('pp43',e)}}return r}}
 
 // ================= v43 driving (Jonas): grip and slides you can hold, tyre marks, exhaust, hands on a turning wheel =================
 // what is under the wheels
@@ -4703,17 +4704,7 @@ function makeBoxster44(col){const g=new THREE.Group(),st=new THREE.Group();g.add
   for(const z of [-0.36,0.36]){const pts=[];for(let i=0;i<=12;i++){const a=i/12*Math.PI;pts.push([-0.88,0.9+0.27*Math.sin(a),z+0.2*Math.cos(a)])}st.add(vtube(pts,0.024,alu,24))}
   st.add(rbox(0.02,0.2,0.48,0.01,vmat('bxMesh',()=>new THREE.MeshStandardMaterial({color:0x111214,roughness:0.6,transparent:true,opacity:0.75})),-0.87,1.02,0));
   // ---- interior: seats with bolsters, dash with the three-dial binnacle, console, steering wheel ----
-  g.userData.seat=[-0.42,0.52,-0.36];g.userData.swheel=[0.12,0.84];
-  for(const z of [-0.36,0.36]){st.add(rbox(0.5,0.1,0.44,0.045,leather,-0.42,0.44,z));for(const s of [-1,1]){st.add(rbox(0.46,0.1,0.07,0.03,leather,-0.42,0.5,z+s*0.2))}
-    const bk=new THREE.Group();bk.position.set(-0.66,0.5,z);bk.rotation.z=0.2;bk.add(rbox(0.1,0.58,0.42,0.045,leather,0,0.3,0));for(const s of [-1,1])bk.add(rbox(0.12,0.46,0.07,0.03,leather,0.03,0.26,s*0.2));bk.add(rbox(0.09,0.16,0.26,0.04,leather,-0.02,0.7,0));st.add(bk)}
-  st.add(rbox(0.36,0.07,1.3,0.03,leather,0.43,0.835,0));st.add(rbox(0.06,0.28,1.26,0.02,blk,0.27,0.7,0));
-  {const cw=new THREE.Mesh(vgeo('bx44cowl',()=>new THREE.CylinderGeometry(0.13,0.13,0.17,20,1,true,0,Math.PI)),leather);cw.material.side=THREE.DoubleSide;cw.rotation.set(0,0,Math.PI/2);cw.position.set(0.33,0.87,-0.36);st.add(cw);
-    const gp=vplane(0.24,0.12,vmat('bx44GaugeM',()=>new THREE.MeshStandardMaterial({color:0xffffff,map:bxGaugeTex44(),emissive:0xffffff,emissiveMap:bxGaugeTex44(),emissiveIntensity:0.15,roughness:0.4})),0.37,0.87,-0.36,-Math.PI/2);gp.rotation.x=0;st.add(gp)}
-  st.add(rbox(0.56,0.16,0.2,0.04,leather,0.0,0.42,0));st.add(rbox(0.14,0.3,0.22,0.03,blk,0.24,0.6,0));{const gl=vcyl(0.008,0.008,0.14,chr,6);gl.position.set(-0.02,0.56,0);gl.rotation.z=0.25;st.add(gl);E2(st,0.025,0.03,0.025,blk,-0.035,0.63,0,10)}
-  {const swg=new THREE.Group();swg.position.set(0.12,0.84,-0.36);swg.rotation.set(0,Math.PI/2,-0.45,'ZYX');const spin=new THREE.Group();swg.add(spin);g.add(swg);g.userData.swm=spin;
-    spin.add(new THREE.Mesh(vgeo('bx44rim',()=>new THREE.TorusGeometry(0.19,0.017,8,36)),leather));const hub=vcyl(0.065,0.07,0.06,blk,18);hub.rotation.x=Math.PI/2;spin.add(hub);
-    for(const a of [0,Math.PI,-Math.PI/2]){const sp=rbox(0.13,0.036,0.016,0.007,blk);sp.position.set(Math.cos(a)*0.11,Math.sin(a)*0.11,0);sp.rotation.z=a;spin.add(sp)}
-    const col2=vcyl(0.03,0.04,0.24,blk,10);col2.rotation.x=Math.PI/2;col2.position.z=0.14;swg.add(col2)}
+  g.userData.seat=[-0.42,0.52,-0.36];g.userData.swheel=[0.12,0.84];boxCabin46(g,st,leather,blk,chr,col);
   // ---- wheels: five-spoke alloys, brake discs and red callipers behind them; the front pair on steering pivots ----
   const disc=vmat('bx44Disc',()=>new THREE.MeshStandardMaterial({color:0x8a8c8e,roughness:0.5,metalness:0.8})),calM=vmat('bx44Cal',()=>new THREE.MeshStandardMaterial({color:0xb01018,roughness:0.45,metalness:0.2}));
   g.userData.wheels=[];g.userData.steer=[];for(const [x,z] of [[B.xF,1],[B.xF,-1],[B.xR,1],[B.xR,-1]]){const tz=x>0?0.735:0.765;const w=makeCarWheel(R,'alloy5',z);const pv=new THREE.Group();pv.position.set(x,R,z*tz);pv.add(w);g.add(pv);g.userData.wheels.push(w);if(x>0)g.userData.steer.push(pv);w.traverse(o=>{if(o.isMesh)o.castShadow=true});
@@ -4835,7 +4826,7 @@ function carInterior45(g,model,v,col){const sh=carShape(model),P=sh.P,S=sh.S,st=
   // console between the seats: gear lever in its leather boot, the handbrake, a coin tray
   const seatX=ws-1.12;{const x0=ws-0.32,x1=seatX-0.12,cx=(x0+x1)/2;g.add(rbox(x0-x1,0.14,0.2,0.03,dk,cx,0.44,0));g.add(rbox(0.28,0.09,0.18,0.02,dk,ws-0.36,0.55,0));
     const gx=ws-0.72,boot=new THREE.Mesh(new THREE.ConeGeometry(0.05,0.08,12,1,true),plastic45(0x101011,0.85));boot.position.set(gx,0.55,0);g.add(boot);
-    const stick=vcyl(0.007,0.008,0.2,chr,8);stick.position.set(gx-0.02,0.65,0);stick.rotation.z=0.2;g.add(stick);E2(g,0.024,0.026,0.024,plastic45(0x0e0e0f,0.4),gx-0.04,0.75,0,14);
+    const lev=new THREE.Group();lev.position.set(gx,0.56,0);g.add(lev);const stick=vcyl(0.007,0.008,0.2,chr,8);stick.position.set(-0.02,0.09,0);stick.rotation.z=0.2;lev.add(stick);E2(lev,0.024,0.026,0.024,plastic45(0x0e0e0f,0.4),-0.04,0.19,0,14);g.userData.gear46={lev,knob:new THREE.Vector3(-0.04,0.19,0)};
     const hb=new THREE.Group();hb.position.set(seatX+0.15,0.52,0);hb.rotation.z=-0.28;g.add(hb);hb.add(rbox(0.3,0.032,0.042,0.014,dk,-0.15,0,0));hb.add(rbox(0.1,0.04,0.05,0.018,plastic45(0x0e0e0f,0.5),-0.26,0.004,0));
     g.add(rbox(0.12,0.01,0.12,0.004,dk2,ws-0.92,0.515,0))}
   // seats: two fronts and a bench at the back
@@ -4866,8 +4857,8 @@ function rubberPad45(){return vmat('pad45',()=>new THREE.MeshStandardMaterial({c
 const DR45={rpm:900,temp:0.15};
 function dials45(dt){const v=P.veh;if(!v||!v.mesh)return;const N=v.mesh.userData.ndl45;if(!N)return;const kmh=Math.abs(P.spd||0)*3.6;
   const gears=[0,22,42,68,100,999];let gi=1;while(gi<5&&kmh>gears[gi])gi++;const lo=gears[gi-1],hi=Math.min(gears[gi],160),f=clamp((kmh-lo)/Math.max(1,hi-lo),0,1);
-  const tgt=kmh<2?(keys.up?2400:850+Math.sin(CLOCK.t*7)*25):1500+f*3600+(keys.up?300:0);DR45.rpm+=(tgt-DR45.rpm)*Math.min(1,dt*6);DR45.temp=Math.min(0.5,DR45.temp+dt*0.004);
-  const A=(n,fr,a0,a1)=>{if(n)n.rotation.z=-(a0+(a1-a0)*clamp(fr,0,1))};A(N.spd,kmh/200,-2.36,2.36);A(N.rpm,DR45.rpm/7000,-2.36,2.36);A(N.fuel,v.max>0?v.fuel/v.max:0.6,-1,1);A(N.temp,DR45.temp,-1,1);
+  const tgt=typeof GB46!=='undefined'&&GB46.on?GB46.rpm+(GB46.g<=1&&kmh<2?Math.sin(CLOCK.t*7)*25:0):kmh<2?(keys.up?2400:850+Math.sin(CLOCK.t*7)*25):1500+f*3600+(keys.up?300:0);DR45.rpm+=(tgt-DR45.rpm)*Math.min(1,dt*(typeof GB46!=='undefined'&&GB46.on?14:6));DR45.temp=Math.min(0.5,DR45.temp+dt*0.004);
+  const A=(n,fr,a0,a1)=>{if(n)n.rotation.z=-(a0+(a1-a0)*clamp(fr,0,1))};A(N.spd,kmh/(N.spdMax||200),-2.36,2.36);A(N.rpm,DR45.rpm/7000,-2.36,2.36);A(N.fuel,v.max>0?v.fuel/v.max:0.6,-1,1);A(N.temp,DR45.temp,-1,1);
   const mins=((S.time||0)%1440+1440)%1440;if(N.hr)N.hr.rotation.z=-(mins/720*TAU);if(N.min)N.min.rotation.z=-((mins%60)/60*TAU)}
 {const _u=updateLife;updateLife=function(dt){_u(dt);try{dials45(dt||0.016);const inV=P.mode==='car'||P.mode==='heli',e=!inV?0:((TOD.night||0)>0.3?0.75:0.3);for(const m of IN45.faces)if(m.emissiveIntensity!==e)m.emissiveIntensity=e}catch(e){if(!DR45.err){DR45.err=1;console.error('dials45',e)}}}}
 // ---- the helicopter: a proper panel under a glare shield, six flight instruments and the engine gauges, live needles and a tilting horizon ----
@@ -4903,3 +4894,289 @@ function heliDials45(){const v=P.veh;if(P.mode!=='heli'||!v||!v.mesh)return;cons
   H.hdg.rotation.z=-(((Math.PI/2+P.a)%TAU+TAU)%TAU);H.rot.rotation.z=-(-2.36+4.72*0.92);H.eng.forEach((n,i)=>n.rotation.z=-(-1.2+2.4*[0.62,0.55,v.max>0?v.fuel/v.max:0.7,0.5][i]));
   H.hz.rotation.z=-(H0.roll||0);H.hz.position.y=(0.5-70/256)*0.31-clamp(H0.pitch||0,-0.5,0.5)*0.05}
 {const _u=updateLife;updateLife=function(dt){_u(dt);try{heliDials45()}catch(e){if(!DR45.herr){DR45.herr=1;console.error('heli dials45',e)}}}}
+
+// ================= v46 (Jonas): gear changes. The gearbox shifts by itself, but every change can be heard (the revs fall away, the
+// lever clicks out of gear and clunks into the next) and seen: in a car the right hand leaves the wheel for the knob, takes the lever
+// through the H pattern and goes back to the rim. Motorcycles shift with the foot, so there it is only the sound. =================
+const GB46={on:false,mc:false,g:1,rpm:850,t:-1,dur:0.85,from:1,to:1,cool:0,thr:0,hw:0,lev:[-1,1],pk:null,pkKey:'',hl:null,base:0.04,real:null,realF:null,realG:null,eng:false,clk:0};
+// the H pattern, as [sideways, forward] per gear: reverse at the bottom right, fifth at the top right
+const GH46={'-1':[1,-1],0:[0,0],1:[-1,1],2:[-1,-1],3:[0,1],4:[0,-1],5:[1,1]};
+// the share of top speed each gear reaches at the red line
+const GR46=[0.33,0.55,0.76,0.93,1.12];
+function gbRpm46(g,kmh,top,red){if(g<=0)return kmh/(top*0.3)*red;return kmh/(top*GR46[g-1])*red}
+function gbShift46(to){GB46.from=GB46.g;GB46.to=to;GB46.t=0;GB46.clk=0;GB46.dur=GB46.mc?0.32:0.85;GB46.cool=GB46.mc?0.7:(to<GB46.from?0.75:1.2)}
+// the timeline of a car shift (0..1): reach for the knob, clutch in and move the lever, the new gear bites, the hand goes back
+const GT46={reach:0.33,bite:0.6,back:0.62};
+function gearStep46(dt){const m=P.mode,v=P.veh;const car=m==='car'&&v&&!v.big&&!v.wreck&&!(v.fuel!=null&&v.fuel<=0);const mc=m==='mc'&&v&&!v.wreck&&!(v.fuel!=null&&v.fuel<=0);
+  const on=!!(car||mc)&&S.playing&&!S.paused;if(on&&!GB46.on){GB46.g=1;GB46.t=-1;GB46.rpm=mc?1300:850;GB46.cool=0.5}GB46.on=on;GB46.mc=!!mc;if(!on){GB46.t=-1;GB46.hw=0;return}
+  dt=Math.min(Math.max(dt||0.016,0.001),0.05);const S2=(v&&v.spec)||SPEC[m]||SPEC.car,top=Math.max(25,(S2.max||38)*3.6),red=mc?10000:6000,idle=mc?1300:850;
+  const kmh=Math.abs(P.spd||0)*3.6,thr=keys.up?1:0,brk=keys.down&&P.spd>0.3;GB46.thr+=(thr-GB46.thr)*Math.min(1,dt*8);GB46.cool-=dt;
+  const rev=P.spd<-0.3||(!!keys.down&&!keys.up&&kmh<1.5);
+  if(GB46.t>=0){const t0=GB46.t;GB46.t+=dt/GB46.dur;const bite=GB46.mc?0.65:GT46.bite,out=GB46.mc?0.05:GT46.reach;
+    if(t0<out&&GB46.t>=out)gbClunk46('out');if(t0<bite&&GB46.t>=bite){GB46.g=GB46.to;gbClunk46('in')}if(GB46.t>=1)GB46.t=-1}
+  if(GB46.t<0){let want=GB46.g;
+    if(rev)want=-1;else if(GB46.g<=0)want=kmh<2&&!thr?GB46.g:1;
+    else{const r=gbRpm46(GB46.g,kmh,top,red),up=thr?red*0.86:red*0.52,dn=brk?red*0.38:red*0.25;
+      if(GB46.g<5&&r>up&&kmh>6&&!brk)want=GB46.g+1;else if(GB46.g>1&&r<dn){let g=GB46.g-1;while(g>1&&gbRpm46(g,kmh,top,red)<red*0.34&&gbRpm46(g-1,kmh,top,red)<red*0.8)g--;if(gbRpm46(g,kmh,top,red)<red*0.84)want=g}
+      if(kmh<3&&GB46.g>1&&!thr)want=1}
+    if(GB46.g===-1&&!rev&&(thr||kmh<0.5)&&!keys.down)want=1;
+    if(want!==GB46.g&&(GB46.cool<=0||(kmh<2&&(want===-1||GB46.g===-1))))gbShift46(want)}
+  // engine speed: the gear it is in, the clutch slipping as it pulls away, off the throttle between gears going up, a blip going down
+  const g=GB46.g;let tgt=g<=0&&kmh<1?idle+thr*1500:Math.max(idle+(g===1&&kmh<14?thr*1500*(1-kmh/14):0),gbRpm46(g,kmh,top,red));
+  if(GB46.t>=0&&GB46.t>(GB46.mc?0:GT46.reach)&&GB46.t<(GB46.mc?0.65:GT46.bite)){const nx=GB46.to>0?gbRpm46(GB46.to,kmh,top,red):idle;tgt=GB46.to>GB46.from?Math.max(idle,nx*0.94):Math.max(tgt,nx*1.06)}
+  tgt=Math.min(tgt,red*1.03);GB46.rpm+=(tgt-GB46.rpm)*Math.min(1,dt*(GB46.t>=0?10:5));
+  // the right hand: out to the knob, along with the lever, back to the rim
+  if(!mc){const t=GB46.t,sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};GB46.hw=t<0?0:t<GT46.reach?sm(t/GT46.reach):t<GT46.back?1:sm((1-t)/(1-GT46.back));
+    const A=GH46[GB46.g]||[0,0];if(t<0||t<GT46.reach){GB46.lev=(GH46[t<0?GB46.g:GB46.from]||A).slice()}
+    else{const a=GH46[GB46.from]||[0,0],b=GH46[GB46.to]||[0,0],s=clamp((t-GT46.reach)/(GT46.bite-GT46.reach),0,1);
+      GB46.lev=s<0.4?[a[0],a[1]*(1-sm(s/0.4))]:s<0.6?[a[0]+(b[0]-a[0])*sm((s-0.4)/0.2),0]:[b[0],b[1]*sm((s-0.6)/0.4)]}
+    const G=v.mesh&&v.mesh.userData.gear46;if(G&&G.lev){G.lev.rotation.z=-GB46.lev[1]*0.2;G.lev.rotation.x=GB46.lev[0]*0.13}}
+  gbSound46()}
+{const _u=update;update=function(dt){_u(dt);try{gearStep46(dt)}catch(e){if(!GB46.err){GB46.err=1;console.error('gear46',e)}}}}
+// ---- sound: the engine voice follows the revs of the gear it is in; the lever clicks out and clunks in ----
+function gbAudio46(){if(!AC||GB46.real||!engOsc||!engFilt||!engGain)return;const o=engOsc,f=engFilt,g=engGain;GB46.real=o;GB46.realF=f;GB46.realG=g;
+  engOsc={get type(){return o.type},set type(x){o.type=x},frequency:{setTargetAtTime:(x,t,c)=>{if(!GB46.on)o.frequency.setTargetAtTime(x,t,c)},get value(){return o.frequency.value}},real:o};
+  engFilt={frequency:{setTargetAtTime:(x,t,c)=>{if(!GB46.on)f.frequency.setTargetAtTime(x,t,c)}},real:f};
+  engGain={gain:{setTargetAtTime:(x,t,c)=>{GB46.base=x;if(!GB46.on)g.gain.setTargetAtTime(x,t,c)}},real:g}}
+{const _ia=initAudio;initAudio=function(){_ia();try{gbAudio46()}catch(e){console.error('gear46 audio',e)}}}
+function gbSound46(){if(AC&&!GB46.real)gbAudio46();if(!AC||!GB46.real||!GB46.on)return;const t=AC.currentTime,red=GB46.mc?10000:6000,r=GB46.rpm/red;
+  const cut=GB46.t>=0&&GB46.t>(GB46.mc?0:GT46.reach)&&GB46.t<(GB46.mc?0.65:GT46.bite),load=cut?0.1:0.5+0.5*GB46.thr;
+  GB46.real.frequency.setTargetAtTime(GB46.mc?40+r*170:22+r*105,t,0.035);
+  GB46.realF.frequency.setTargetAtTime((GB46.mc?480:230)+r*(GB46.mc?950:640)*(0.55+0.45*load),t,0.05);
+  GB46.realG.gain.setTargetAtTime(GB46.base*(0.6+0.4*load),t,0.05)}
+function gbClunk46(kind){if(!AC||!noiseBuf||!master||S.paused)return;const t=AC.currentTime,mc=GB46.mc,inn=kind==='in';
+  const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=inn?(mc?520:240):(mc?1400:950);f.Q.value=inn?2.2:4;
+  const g=AC.createGain(),pk=inn?(mc?0.05:0.06):0.022,d=inn?(mc?0.05:0.075):0.03;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*0.8);s.stop(t+d+0.02);
+  if(inn){const o=AC.createOscillator(),og=AC.createGain();o.type='sine';o.frequency.setValueAtTime(mc?120:85,t);o.frequency.exponentialRampToValueAtTime(mc?70:45,t+0.07);og.gain.setValueAtTime(0.0001,t);og.gain.exponentialRampToValueAtTime(mc?0.03:0.05,t+0.005);og.gain.exponentialRampToValueAtTime(0.0001,t+0.09);o.connect(og);og.connect(master);o.start(t);o.stop(t+0.1)}}
+// ---- the hand on the knob: a small solver finds the arm pose that puts the palm on top of the knob, palm down, fingers forward;
+// it starts from the last answer, so after the first reach it needs only a few steps a frame as the lever moves ----
+const _v46=new THREE.Vector3(),_w46=new THREE.Vector3(),_q46=new THREE.Quaternion(),_qk46=new THREE.Quaternion(),_m46=new THREE.Matrix4();
+function handLocal46(i){const R=karl.userData.archie,hb=R.hand[i].b,F=R.fingers&&R.fingers[i];if(!F)return null;const u=karl.userData,g0=u.grip;
+  const mids=F.list.filter(r=>r.f==='Mid'),mid1=mids.find(r=>r.j===1),mid3=mids.reduce((a,r)=>!a||r.j>a.j?r:a,null);if(!mid1||!mid3)return null;
+  const loc=b=>{b.b.updateWorldMatrix(true,false);hb.updateWorldMatrix(true,false);return hb.worldToLocal(b.b.getWorldPosition(new THREE.Vector3()))};
+  const m1=loc(mid1),palm=m1.clone().multiplyScalar(0.6),along=m1.clone().normalize();
+  const gg=(x)=>{u.grip=[x,x];applyArchie(karl);return loc(mid3)};const a=gg(0),b=gg(1);u.grip=g0;applyArchie(karl);
+  const pd=b.sub(a);pd.addScaledVector(along,-pd.dot(along)).normalize();return {palm,along,pd}}
+function handIK46(i,tgt,p0,iters){const k=karl,R=k.userData.archie,A=k.userData.arms,hb=R.hand[i].b,H=GB46.hl;
+  const put=p=>{A[i].sh.rotation.set(p[1],p[2],p[0]);A[i].el.rotation.z=p[3];A[i].wr.rotation.set(p[4],p[5],p[6])};
+  k.updateWorldMatrix(true,false);_m46.copy(k.matrixWorld).invert();k.getWorldQuaternion(_qk46).invert();
+  const dn=new THREE.Vector3(0,-1,0),fw=new THREE.Vector3(0.86,-0.32,0.2).normalize(),wd=0.045;
+  const resid=p=>{put(p);applyArchie(k);hb.updateWorldMatrix(true,false);_v46.copy(H.palm).applyMatrix4(hb.matrixWorld).applyMatrix4(_m46);hb.getWorldQuaternion(_q46).premultiply(_qk46);
+    const pd=_w46.copy(H.pd).applyQuaternion(_q46),r=[_v46.x-tgt.x,_v46.y-tgt.y,_v46.z-tgt.z,(pd.x-dn.x)*wd,(pd.y-dn.y)*wd,(pd.z-dn.z)*wd];const al=_w46.copy(H.along).applyQuaternion(_q46);r.push((al.x-fw.x)*wd,(al.y-fw.y)*wd,(al.z-fw.z)*wd);
+    for(let j=0;j<7;j++)r.push((p[j]-p0[j])*0.012);return r};
+  let p=p0.slice(),lam=1e-3,r=resid(p),e=r.reduce((a,x)=>a+x*x,0);
+  for(let it=0;it<iters&&e>2e-6;it++){const J=[];for(let j=0;j<7;j++){const q=p.slice();q[j]+=1e-3;const r2=resid(q);J.push(r2.map((x,m)=>(x-r[m])/1e-3))}
+    const M=[...Array(7)].map((_,a)=>[...Array(7)].map((_,b)=>{let s=0;for(let m=0;m<r.length;m++)s+=J[a][m]*J[b][m];return s+(a===b?lam:0)})),gv=[...Array(7)].map((_,a)=>{let s=0;for(let m=0;m<r.length;m++)s-=J[a][m]*r[m];return s});
+    const d=solve7_46(M,gv),q=p.map((x,j)=>x+clamp(d[j],-0.3,0.3)),r2=resid(q),e2=r2.reduce((a,x)=>a+x*x,0);if(e2<e){p=q;r=r2;e=e2;lam*=0.5}else lam*=4}
+  return p}
+function solve7_46(M,b){const n=7,a=M.map((r,i)=>[...r,b[i]]);for(let c=0;c<n;c++){let m=c;for(let r=c+1;r<n;r++)if(Math.abs(a[r][c])>Math.abs(a[m][c]))m=r;[a[c],a[m]]=[a[m],a[c]];const d=a[c][c]||1e-9;for(let r=0;r<n;r++){if(r===c)continue;const f=a[r][c]/d;for(let j=c;j<=n;j++)a[r][j]-=f*a[c][j]}}return a.map((r,i)=>r[n]/(r[i]||1e-9))}
+function gearHand46(){const v=P.veh;if(!GB46.on||GB46.mc||GB46.hw<=0.001||P.mode!=='car'||!v||!v.mesh||!karl||!karl.userData.archie)return;const G=v.mesh.userData.gear46;if(!G||!G.lev)return;
+  const A=karl.userData.arms,i=1,pw=[A[i].sh.rotation.z,A[i].sh.rotation.x,A[i].sh.rotation.y,A[i].el.rotation.z,A[i].wr.rotation.x,A[i].wr.rotation.y,A[i].wr.rotation.z];
+  if(!GB46.hl||GB46.hlK!==karl){GB46.hl=handLocal46(i);GB46.hlK=karl;GB46.pk=null}if(!GB46.hl)return;
+  G.lev.updateWorldMatrix(true,false);karl.updateWorldMatrix(true,false);const tgt=G.lev.localToWorld(G.knob.clone().add(new THREE.Vector3(0,0.034,0)));karl.worldToLocal(tgt);
+  const key=v.model+'|'+Math.round(((karl.userData.sl37)||0)*50);const warm=GB46.pk&&GB46.pkKey===key;const g0=karl.userData.grip;karl.userData.grip=[0.92,0.7];
+  try{const pk=handIK46(i,tgt,warm?GB46.pk:pw,warm?3:40);GB46.pk=pk;GB46.pkKey=key;const w=GB46.hw;const p=pw.map((x,j)=>x+(pk[j]-x)*w);
+    A[i].sh.rotation.set(p[1],p[2],p[0]);A[i].el.rotation.z=p[3];A[i].wr.rotation.set(p[4],p[5],p[6]);karl.userData.grip=[0.92,0.92+(0.7-0.92)*w];applyArchie(karl)}finally{karl.userData.grip=g0}}
+{const _k=updateKarl;updateKarl=function(dt){_k(dt);try{gearHand46()}catch(e){if(!GB46.herr){GB46.herr=1;console.error('gear46 hand',e)}}}}
+// ================= v46 (Jonas): the Porsche gets a proper cabin: a moulded dash with round side vents, the three overlapping rings of
+// the cluster with live needles, the centre stack with radio and heater, a console with the gear lever (it moves through the gears
+// like the others), handbrake, window switches and a bin, sports seats with high bolsters, door panels, aluminium pedals, mirror and visors =================
+function bxClusterTex46(){return vtex('bxcl46',1024,400,(x,w,h)=>{x.scale(2,2);w/=2;h/=2;x.fillStyle='#08090a';x.fillRect(0,0,w,h);const face='#0f1012',ink='#f0ece2',bz='#4a4c50';
+  dial45(x,{cx:124,cy:104,r:82,face,ink,bezel:bz,ticks:13,minor:2,num:i=>i%2?'':String(i*20),label:'km/h',ly:0.5,ns:0.19});
+  x.fillStyle=face;x.beginPath();x.arc(388,104,82,0,TAU);x.fill();x.strokeStyle=bz;x.lineWidth=5;x.stroke();
+  dial45(x,{cx:388,cy:78,r:38,ink,ticks:4,minor:2,a0:-1,a1:1,num:i=>i===0?'0':i===4?'1':i===2?'½':'',label:'⛽',ly:0.2});
+  dial45(x,{cx:388,cy:146,r:32,ink,ticks:4,minor:1,a0:-1,a1:1,num:i=>i===0?'C':i===4?'H':'',label:'°',ly:0.25});
+  dial45(x,{cx:256,cy:96,r:94,face,ink,bezel:bz,ticks:7,minor:4,num:i=>String(i),red:6/7,label:'1/min × 1000',ly:0.36,ns:0.23});
+  // the odometer under the rev counter, and a row of lamps
+  x.fillStyle='#1c1a10';x.fillRect(214,148,84,18);x.fillStyle='#e8a030';x.font='bold 13px monospace';x.textAlign='center';x.textBaseline='middle';x.fillText('087412',256,158);
+  const L=['#3a1010','#3a2a10','#103a14','#3a1010'];L.forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.arc(226+i*20,182,6,0,TAU);x.fill()})})}
+function bxVent46(st,x,y,z,m,ring){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=-Math.PI/2;st.add(g);
+  const r=new THREE.Mesh(new THREE.TorusGeometry(0.042,0.008,8,24),ring);g.add(r);const d=new THREE.Mesh(new THREE.CircleGeometry(0.042,20),m);d.position.z=-0.01;g.add(d);
+  for(const a of [-0.025,0,0.025])g.add(rbox(0.07,0.006,0.012,0.002,ring,0,a,-0.004));return g}
+function bxSeat46(st,x,z,lea,dk,alu){const s=z<0?-1:1;
+  st.add(rbox(0.44,0.08,0.42,0.02,dk,x,0.37,z));for(const q of [-1,1])st.add(rbox(0.52,0.02,0.03,0.006,alu,x,0.325,z+q*0.15));
+  st.add(rbox(0.48,0.08,0.3,0.035,lea,x,0.45,z));for(const q of [-1,1]){const b=rbox(0.46,0.11,0.08,0.035,lea,x,0.48,z+q*0.19);b.rotation.x=q*0.22;st.add(b)}
+  for(const q of [-0.07,0.07])st.add(rbox(0.44,0.004,0.006,0.002,dk,x,0.492,z+q));
+  const bk=new THREE.Group();bk.position.set(x-0.26,0.47,z);bk.rotation.z=0.2;st.add(bk);
+  bk.add(rbox(0.09,0.58,0.32,0.04,lea,0,0.3,0));for(const q of [-1,1]){const b=rbox(0.13,0.5,0.085,0.035,lea,0.035,0.27,q*0.19);b.rotation.y=-q*0.3;bk.add(b)}
+  bk.add(rbox(0.07,0.07,0.16,0.02,lea,-0.005,0.62,0));bk.add(rbox(0.1,0.18,0.26,0.05,lea,-0.01,0.71,0));for(const q of [0.18,0.34])bk.add(rbox(0.004,0.006,0.3,0.002,dk,-0.047,q,0));
+  const kn=vcyl(0.022,0.022,0.02,dk,14);kn.rotation.x=Math.PI/2;kn.position.set(x-0.22,0.44,z+s*0.235);st.add(kn)}
+function boxCabin46(g,st,lea,blk,chr,col){const dk=plastic45(0x232427,0.65),dk2=plastic45(0x2e3034,0.55),alu=vmat('bxAlu46',()=>new THREE.MeshStandardMaterial({color:0xb8bcc2,roughness:0.35,metalness:0.85}));
+  // the dash: a soft top running to the windscreen, a rounded edge, the face, the knee roll
+  st.add(sweep45([[0.6,0.852],[0.45,0.866],[0.36,0.864,0.33,0.83],[0.33,0.74],[0.35,0.58],[0.48,0.52],[0.6,0.6]],1.3,dk,0.012));
+  st.add(rbox(0.004,0.012,1.2,0.002,alu,0.329,0.79,0));
+  for(const z of [-0.58,0.58])bxVent46(st,0.326,0.79,z,plastic45(0x0b0b0c,0.8),alu);
+  // the cluster under its hood: three rings, the rev counter in the middle
+  const cz=-0.36;{const hood=sweep45([[0.5,0.86],[0.34,0.79],[0.3,0.795],[0.305,0.81],[0.325,0.81],[0.345,0.935],[0.285,0.948],[0.3,0.975,0.38,0.972],[0.5,0.89]],0.36,lea,0.01);hood.position.z=cz;st.add(hood)}
+  const cl=new THREE.Group();cl.position.set(0.319,0.875,cz);cl.rotation.set(-0.16,-Math.PI/2,0,'YXZ');g.add(cl);const CW=0.294,CH=0.115;
+  cl.add(new THREE.Mesh(new THREE.PlaneGeometry(CW,CH),faceMat45('bx',bxClusterTex46())));
+  {const gl=new THREE.Mesh(new THREE.PlaneGeometry(CW,CH),vmat('clGlass45',()=>new THREE.MeshStandardMaterial({color:0x101214,roughness:0.05,metalness:0.4,transparent:true,opacity:0.12,depthWrite:false})));gl.position.z=0.012;cl.add(gl)}
+  const px=u=>(u/512-0.5)*CW,py=u=>(0.5-u/200)*CH,sc=CW/512,nm=ndlMat45(0xff5a1a);
+  g.userData.ndl45={spd:needle45(cl,px(124),py(104),70*sc,0.003,nm,0.008),rpm:needle45(cl,px(256),py(96),82*sc,0.0034,nm,0.009),fuel:needle45(cl,px(388),py(78),31*sc,0.002,nm,0.004),temp:needle45(cl,px(388),py(146),26*sc,0.002,nm,0.004),spdMax:260};
+  // the centre stack (radio, heater) and the passenger's glovebox
+  const stk=new THREE.Group();stk.position.set(0.322,0.67,0);stk.rotation.set(0.12,-Math.PI/2,0,'YXZ');stk.scale.setScalar(0.62);g.add(stk);
+  stk.add(rbox(0.25,0.36,0.06,0.02,dk2,0,0,-0.032));stk.add(new THREE.Mesh(new THREE.PlaneGeometry(0.22,0.33),faceMat45('sm',stackTex45(false))));
+  for(const kx of [-0.067,0,0.067]){const k=vcyl(0.016,0.017,0.02,dk2,18);k.rotation.x=Math.PI/2;k.position.set(kx,0.002,0.012);stk.add(k)}
+  st.add(rbox(0.006,0.12,0.34,0.003,blk,0.329,0.69,0.36));st.add(rbox(0.012,0.016,0.06,0.005,alu,0.322,0.745,0.36));
+  // the console: riser under the stack, the tunnel between the seats, the gear lever, the handbrake, switches, a bin
+  st.add(rbox(0.16,0.12,0.22,0.03,dk,0.28,0.53,0));st.add(rbox(1.1,0.15,0.21,0.03,lea,-0.22,0.43,0));st.add(rbox(1.0,0.012,0.17,0.004,dk2,-0.22,0.512,0));
+  {const boot=new THREE.Mesh(new THREE.ConeGeometry(0.045,0.07,14,1,true),lea);boot.position.set(0.0,0.55,0);st.add(boot);st.add(rbox(0.12,0.006,0.12,0.004,alu,0,0.519,0));
+    const lev=new THREE.Group();lev.position.set(0.0,0.53,0);g.add(lev);const stick=vcyl(0.007,0.008,0.17,chr,8);stick.position.set(-0.012,0.08,0);stick.rotation.z=0.18;lev.add(stick);
+    E2(lev,0.026,0.024,0.026,plastic45(0x0e0e0f,0.35),-0.026,0.165,0,14);const ring=new THREE.Mesh(new THREE.TorusGeometry(0.024,0.003,6,18),alu);ring.rotation.x=Math.PI/2;ring.position.set(-0.026,0.15,0);lev.add(ring);
+    g.userData.gear46={lev,knob:new THREE.Vector3(-0.026,0.165,0)}}
+  for(const q of [-0.045,0.045])st.add(rbox(0.04,0.012,0.025,0.004,plastic45(0x0b0b0c,0.5),0.16,0.52,q));
+  {const hb=new THREE.Group();hb.position.set(-0.32,0.52,-0.045);hb.rotation.z=-0.22;st.add(hb);hb.add(rbox(0.26,0.03,0.04,0.013,dk,-0.13,0,0));hb.add(rbox(0.09,0.036,0.046,0.016,lea,-0.23,0.004,0));hb.add(vcyl(0.006,0.006,0.012,chr,8).translateX(-0.275).translateY(0.012))}
+  st.add(rbox(0.26,0.03,0.19,0.012,lea,-0.66,0.515,0));
+  // seats
+  for(const z of [-0.36,0.36])bxSeat46(st,-0.42,z,lea,blk,alu);
+  // the doors: armrest and pull, the chrome opener, a speaker, the pocket, an aluminium strip
+  for(const sg of [-1,1]){const z=sg*0.645;st.add(rbox(0.36,0.045,0.07,0.02,lea,-0.16,0.66,sg*0.615));st.add(rbox(0.12,0.03,0.035,0.012,dk,-0.02,0.7,sg*0.62));
+    st.add(rbox(0.07,0.016,0.014,0.006,chr,0.2,0.755,sg*0.64));st.add(rbox(0.82,0.012,0.004,0.002,alu,-0.06,0.74,sg*0.648));st.add(rbox(0.42,0.1,0.04,0.012,dk,0.02,0.43,sg*0.625));
+    const sp=new THREE.Mesh(new THREE.CircleGeometry(0.065,20),vmat('spkM45',()=>new THREE.MeshStandardMaterial({map:grilleTex45(),transparent:true,roughness:0.8})));sp.position.set(0.32,0.5,sg*0.64);sp.rotation.y=sg>0?Math.PI:0;st.add(sp)}
+  // pedals in aluminium, a footrest, mats
+  for(const [pz,wd] of [[-0.47,0.06],[-0.37,0.075],[-0.27,0.045]]){const arm=rbox(0.02,0.16,0.02,0.006,blk,0.55,0.5,pz);arm.rotation.z=0.5;st.add(arm);const pd=rbox(0.016,0.07,wd,0.006,alu,0.51,0.42,pz);pd.rotation.z=0.42;st.add(pd)}
+  {const fr=rbox(0.016,0.12,0.07,0.006,alu,0.52,0.38,-0.57);fr.rotation.z=0.5;st.add(fr)}for(const z of [-0.37,0.37])st.add(rbox(0.5,0.008,0.4,0.004,plastic45(0x121213,0.95),0.25,0.31,z));
+  // the mirror on the windscreen, visors folded against the frame
+  st.add(rbox(0.05,0.012,0.012,0.004,blk,0.055,1.19,0));{const mr=rbox(0.03,0.06,0.22,0.02,blk,0.075,1.145,0);mr.rotation.y=-0.1;st.add(mr);const gl=new THREE.Mesh(new THREE.PlaneGeometry(0.2,0.045),vmat('mirG45',()=>new THREE.MeshStandardMaterial({color:0x8a9098,roughness:0.08,metalness:0.95})));gl.position.set(0.058,1.145,0);gl.rotation.y=-Math.PI/2-0.1;st.add(gl)}
+  for(const z of [-0.3,0.3]){const vs=rbox(0.12,0.008,0.27,0.004,plastic45(0x46484c,0.8),0.078,1.19,z);vs.rotation.z=-0.54;st.add(vs)}
+  // the wheel: three spokes and a padded boss, on a column with its stalks; the key goes in left of the column
+  {const swg=new THREE.Group();swg.position.set(0.12,0.84,cz);swg.rotation.set(0,Math.PI/2,-0.45,'ZYX');const spin=new THREE.Group();swg.add(spin);g.add(swg);g.userData.swm=spin;wheel45(spin,false);
+    const sh=rbox(0.11,0.09,0.2,0.035,dk,0,-0.025,0.15);swg.add(sh);const c2=vcyl(0.03,0.04,0.22,blk,10);c2.rotation.x=Math.PI/2;c2.position.set(0,-0.03,0.32);swg.add(c2);
+    for(const q of [-1,1]){const s2=rbox(0.11,0.014,0.014,0.006,blk,q*0.1,-0.005,0.1);s2.rotation.z=q*0.12;swg.add(s2)}
+    const key=rbox(0.012,0.035,0.022,0.004,chr,0.12,-0.06,0.16);swg.add(key);const kr=new THREE.Mesh(new THREE.TorusGeometry(0.014,0.002,6,14),chr);kr.position.set(0.12,-0.09,0.16);swg.add(kr)}}
+
+// ================= v46 (Jonas): three camera views only: the usual one, close behind like the big city games, and through his eyes =================
+const CAMS46=[0,1,3];
+cycleCam43=function(){const i=CAMS46.indexOf(CAM.mode);CAM.mode=CAMS46[(i+1)%CAMS46.length];CAM.yawOff=0;if(CAM.mode===3){FPV43.pitch=0;FPV43.vyaw=0}
+  toast([tr('Kamera: standard','Camera: default'),tr('Kamera: nära bakom','Camera: close behind'),'',tr('Kamera: med hans ögon (dra med musen för att titta)','Camera: first person (drag the mouse to look)')][CAM.mode],'')};
+// the close camera: the same chase camera pulled in to a few metres and lowered, looking past his shoulder
+{const _uc=updateCamera;updateCamera=function(dt){if(CAM.mode===2)CAM.mode=0;if(CAM.mode!==1)return _uc(dt);const z0=CAM.zoom,p0=CAM.pitch,veh=!!(P.veh||S.ride);
+  CAM.mode=0;CAM.zoom=z0*(veh?0.42:0.36);CAM.pitch=Math.max(0.04,p0-(veh?0.13:0.17));try{return _uc(dt)}finally{CAM.mode=1;CAM.zoom=z0;CAM.pitch=p0}}}
+// ================= v46 (Jonas): boats get more inside them: live gauges (revs, speed, fuel, temperature, trim) in place of the painted ones,
+// a compass card that turns, switches and a key on a float, and the things a boat carries: life jackets, a coiled line, a paddle, a fire
+// extinguisher, a fuel line to the outboard, rod holders; on the sports boats a cassette stereo, a grab handle, a glovebox, footrests,
+// a cool box and a ski pylon =================
+function gaugeTex46(key,w,h,list,extra){return vtex(key,w*2,h*2,(x,W,H)=>{x.scale(2,2);x.fillStyle='#16171a';x.fillRect(0,0,w,h);const face='#060607',ink='#e6e4de',bz='#c8ccd0';
+  for(const d of list)dial45(x,Object.assign({face,ink,bezel:bz,ns:0.3,ly:0.48},d));if(extra)extra(x)})}
+const BG46={rpm:700,faces:[]};
+function bgMat46(key,tex){return vmat(key,()=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,map:tex,roughness:0.4,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0});IN45.faces.push(m);return m})}
+// dial sets: [canvas x, y, radius, what it shows, scale]
+const BGS46={
+  run:{w:128,h:192,d:[[40,60,20,'rpm'],[88,60,20,'spd']]},
+  spd:{w:320,h:96,d:[[32,48,22,'fuel'],[96,48,22,'spd'],[160,48,26,'rpm'],[224,48,22,'temp'],[288,48,22,'trim']]},
+  fl:{w:192,h:96,d:[[32,48,22,'spd'],[96,48,26,'rpm'],[160,48,22,'fuel']]}};
+function dialSpec46(k,cx,cy,r){const b={cx,cy,r};if(k==='rpm')return Object.assign(b,{ticks:6,minor:2,num:i=>String(i),red:5/6,label:'RPM ×1000'});if(k==='spd')return Object.assign(b,{ticks:5,minor:2,num:i=>String(i*10),label:'KNOTS'});
+  if(k==='fuel')return Object.assign(b,{ticks:4,minor:1,num:i=>i===0?'E':i===4?'F':'',label:'FUEL'});if(k==='temp')return Object.assign(b,{ticks:4,minor:1,num:i=>i===0?'C':i===4?'H':'',label:'TEMP'});return Object.assign(b,{ticks:4,minor:1,num:i=>i===0?'DN':i===4?'UP':'',label:'TRIM'})}
+// the painted dashboards are drawn again without needles, before any boat is built
+vmat('dashS',()=>{const S=BGS46.run;const t=gaugeTex46('bdash46',S.w,S.h,S.d.map(q=>dialSpec46(q[3],q[0],q[1],q[2])),x=>{x.fillStyle='#2a2c30';x.fillRect(14,104,100,64);x.fillStyle='#d8d6d0';x.font='7px Arial,sans-serif';x.textAlign='center';
+  ['NAV','BILGE','HORN'].forEach((s,i)=>{x.fillText(s,30+i*24,114);x.fillStyle='#101012';x.fillRect(24+i*24,120,12,18);x.fillStyle='#d8d6d0'});x.fillText('OFF · ON · START',90,160);x.fillStyle='#8a8c90';x.beginPath();x.arc(98,146,8,0,TAU);x.fill()});
+  const m=new THREE.MeshStandardMaterial({color:0xffffff,map:t,roughness:0.5,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0});IN45.faces.push(m);return m});
+vmat('gaugesF',()=>{const S=BGS46.spd;const t=gaugeTex46('bgaugesF46',S.w,S.h,S.d.map(q=>dialSpec46(q[3],q[0],q[1],q[2])));const m=new THREE.MeshStandardMaterial({color:0xffffff,map:t,roughness:0.4,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0});IN45.faces.push(m);return m});
+vmat('gaugesFl',()=>{const S=BGS46.fl;const t=gaugeTex46('bgaugesFl46',S.w,S.h,S.d.map(q=>dialSpec46(q[3],q[0],q[1],q[2])));const m=new THREE.MeshStandardMaterial({color:0xffffff,map:t,roughness:0.4,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0});IN45.faces.push(m);return m});
+// needles on a copy of the dash plane's frame
+function bgNeedles46(g,set,pw,ph,pos,rx,ry){const S=BGS46[set],fr=new THREE.Group();fr.position.copy(pos);fr.rotation.set(0,ry==null?-Math.PI/2:ry,0);fr.rotateX(rx);g.add(fr);const nm=ndlMat45(0xff6a1a),out=[];
+  for(const [cx,cy,r,k] of S.d){const n=needle45(fr,(cx/S.w-0.5)*pw,(0.5-cy/S.h)*ph,r*0.78*pw/S.w,0.0026,nm,0.005);out.push({n,k})}
+  g.userData.bg46=(g.userData.bg46||[]).concat(out);return fr}
+function compassCard46(){return vtex('ccard46',128,128,(x,w,h)=>{x.fillStyle='#f0ece0';x.beginPath();x.arc(64,64,62,0,TAU);x.fill();x.strokeStyle='#202020';x.lineWidth=2;for(let i=0;i<36;i++){const a=i/36*TAU;const r0=i%9===0?40:52;x.beginPath();x.moveTo(64+Math.sin(a)*r0,64-Math.cos(a)*r0);x.lineTo(64+Math.sin(a)*60,64-Math.cos(a)*60);x.stroke()}
+  x.font='bold 18px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';[['N',0,'#b01010'],['E',1],['S',2],['W',3]].forEach(([t,i,c])=>{x.fillStyle=c||'#202020';const a=i*Math.PI/2;x.fillText(t,64+Math.sin(a)*28,64-Math.cos(a)*28)})})}
+function boatDials46(dt){const v=P.veh;if(!v||P.mode!=='boat'||!v.mesh)return;const u=v.mesh.userData;const S2=v.spec||SPEC.boat,sr=clamp(Math.abs(P.spd||0)/(S2.max||15),0,1.2),thr=keys.up?1:0;
+  const tgt=700+thr*(1300+4200*sr)+(1-thr)*sr*2400;BG46.rpm+=(tgt-BG46.rpm)*Math.min(1,(dt||0.016)*4);const kn=Math.abs(P.spd||0)*1.944;
+  const val={rpm:BG46.rpm/6000,spd:kn/50,fuel:v.max>0?v.fuel/v.max:0.7,temp:0.45+0.1*sr,trim:0.35+0.15*sr};
+  if(u.bg46)for(const q of u.bg46){const f=clamp(val[q.k]||0,0,1);q.n.rotation.z=-(-2.36+4.72*f)}
+  if(u.card46)u.card46.rotation.y=(P.a||0)}
+{const _u=updateLife;updateLife=function(dt){_u(dt);try{boatDials46(dt);if(P.mode==='boat'){const e=(TOD.night||0)>0.3?0.75:0.25;for(const m of IN45.faces)if(m.emissiveIntensity!==e)m.emissiveIntensity=e}}catch(e){if(!BG46.err){BG46.err=1;console.error('boat dials46',e)}}}}
+// things that lie about in a boat
+function lifeJacket46(st,x,y,z,ry){const o=vmat('ljO46',()=>new THREE.MeshStandardMaterial({color:0xf06018,roughness:0.75})),b=plastic45(0x15161a,0.6);const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;st.add(g);
+  g.add(rbox(0.36,0.06,0.28,0.03,o,0,0.03,0));g.add(rbox(0.1,0.05,0.24,0.02,o,0.16,0.07,0));for(const q of [-0.06,0.06])g.add(rbox(0.012,0.064,0.26,0.004,b,q,0.031,0));g.add(rbox(0.03,0.02,0.03,0.006,b,-0.05,0.065,0.08))}
+function ropeCoil46(st,x,y,z){const m=vmat('rope46',()=>new THREE.MeshStandardMaterial({color:0xd8ccb0,roughness:0.95}));for(let i=0;i<3;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(0.1-i*0.012,0.012,6,22),m);t.rotation.x=Math.PI/2;t.position.set(x,y+0.012+i*0.022,z);st.add(t)}}
+function extinguisher46(st,x,y,z){const r=vmat('fire46',()=>new THREE.MeshStandardMaterial({color:0xc01010,roughness:0.35}));st.add(vcyl(0.035,0.035,0.24,r,12).translateX(x).translateY(y).translateZ(z));st.add(rbox(0.05,0.03,0.03,0.008,VM.blackP(),x,y+0.135,z));
+  st.add(vtube([[x,y+0.14,z],[x+0.05,y+0.1,z],[x+0.04,y-0.05,z+0.02]],0.005,VM.blackP(),6));for(const q of [-0.06,0.06])st.add(rbox(0.08,0.015,0.08,0.004,VM.alu(),x,y+q,z))}
+function paddle46(st,x0,x1,y,z){const w=vmat('padW46',()=>new THREE.MeshStandardMaterial({color:0x9a7448,roughness:0.7}));const L=Math.abs(x1-x0);const s=vcyl(0.016,0.016,L*0.72,w,8);s.rotation.z=Math.PI/2;s.position.set(x0+(x1-x0)*0.36,y,z);st.add(s);
+  st.add(rbox(L*0.3,0.08,0.012,0.01,w,x0+(x1-x0)*0.85,y,z));st.add(rbox(0.05,0.03,0.03,0.008,w,x0,y,z))}
+{const _mb=makeBoatMesh;makeBoatMesh=function(col,model){const g=_mb(col,model);try{const st=new THREE.Group();
+  bgNeedles46(g,'run',0.2,0.3,new THREE.Vector3(-0.33,0.734,0),-0.684);
+  // the switches and the key with its orange float, on the dash below the dials
+  {const fr=new THREE.Group();fr.position.set(-0.33,0.734,0);fr.rotation.set(0,-Math.PI/2,0);fr.rotateX(-0.684);st.add(fr);const px=u=>(u/128-0.5)*0.2,py=v=>(0.5-v/192)*0.3;
+    for(let i=0;i<3;i++){const s=rbox(0.006,0.014,0.016,0.002,VM.chrome(),px(30+i*24),py(126),0.01);s.rotation.x=0.4;fr.add(s)}
+    fr.add(rbox(0.008,0.016,0.012,0.002,VM.chrome(),px(98),py(146),0.012));const fl=E2(fr,0.012,0.026,0.012,vmat('float46',()=>new THREE.MeshStandardMaterial({color:0xff7a10,roughness:0.6})),px(98),py(146)-0.04,0.02,10);fl.rotation.z=0.1}
+  // the compass card turns inside its dome
+  {const cg=new THREE.Group();cg.position.set(-0.08,0.9,0);g.add(cg);const card=new THREE.Mesh(new THREE.CircleGeometry(0.048,20),vmat('ccard46',()=>new THREE.MeshStandardMaterial({map:compassCard46(),roughness:0.6})));card.rotation.x=-Math.PI/2;cg.add(card);g.userData.card46=cg}
+  // the console: grab rails, a locker door with a latch, the extinguisher on its side
+  for(const z of [-0.255,0.255]){st.add(vtube([[-0.21,0.9,z],[-0.08,0.93,z],[0.06,0.9,z]],0.009,VM.chrome(),10))}
+  st.add(rbox(0.006,0.32,0.3,0.004,plastic45(0x9a9890,0.5),-0.457,0.3,0));st.add(rbox(0.012,0.02,0.07,0.005,VM.chrome(),-0.462,0.42,0));
+  extinguisher46(st,-0.15,0.22,0.275);
+  // life jackets and a coiled line on the floor forward of the console, a paddle along the side, the fuel line to the outboard, rod holders
+  lifeJacket46(st,0.45,0.02,-0.2,0.2);lifeJacket46(st,0.5,0.08,-0.17,-0.1);ropeCoil46(st,0.9,0.02,0.2);paddle46(st,-0.2,-1.5,0.3,-0.68);
+  st.add(vtube([[-1.36,0.23,0.3],[-1.6,0.26,0.25],[-1.85,0.3,0.12],[-2.0,0.42,0.04]],0.008,VM.blackP(),12));E2(st,0.02,0.035,0.02,VM.blackP(),-1.6,0.26,0.25,8);
+  for(const z of [-0.6,0.6]){const t=vcyl(0.022,0.02,0.2,VM.chrome(),10);t.position.set(-1.9,0.45,z);t.rotation.z=0.5;st.add(t)}
+  st.traverse(o=>{if(o.isMesh)o.castShadow=true});g.add(mergeStatic(st))}catch(e){console.error('boat46',e)}return g}}
+{const _ms=makeSpeedboatMesh;makeSpeedboatMesh=function(col){const g=_ms(col);try{const st=new THREE.Group(),gel=BM.gel();
+  bgNeedles46(g,'spd',0.62,0.2,new THREE.Vector3(-0.57,0.762,0),-0.6435);
+  // rocker switches under the dials, a cassette stereo under the dash, compass on top, a grab handle and a glovebox for the passenger
+  for(const z of [-0.28,-0.2,-0.12,0.12,0.2,0.28]){const s=rbox(0.022,0.012,0.03,0.004,VM.blackP(),-0.642,0.66,z);s.rotation.z=0.93;st.add(s);const l=rbox(0.004,0.004,0.008,0.001,vmat('ledG46',()=>new THREE.MeshStandardMaterial({color:0x40ff60,emissive:0x40ff60,emissiveIntensity:0.6})),-0.648,0.668,z+0.01);l.rotation.z=0.93;st.add(l)}
+  {const hu=new THREE.Group();hu.position.set(-0.6,0.54,-0.38);hu.rotation.set(0,-Math.PI/2,0);hu.rotateX(0.62);st.add(hu);hu.add(rbox(0.18,0.05,0.06,0.006,VM.blackP(),0,0,-0.03));
+    hu.add(new THREE.Mesh(new THREE.PlaneGeometry(0.17,0.045),vmat('stereo46',()=>new THREE.MeshStandardMaterial({map:vtex('stereo46',256,64,(x,w,h)=>{x.fillStyle='#0c0c0d';x.fillRect(0,0,w,h);x.fillStyle='#1a2a16';x.fillRect(84,10,96,24);x.fillStyle='#7cff6a';x.font='bold 16px monospace';x.textAlign='center';x.textBaseline='middle';x.fillText('FM 92.4',132,22);
+      x.fillStyle='#202224';x.fillRect(84,40,96,14);x.fillStyle='#050505';x.fillRect(88,44,88,6);for(const cx of [36,220]){x.fillStyle='#2a2c30';x.beginPath();x.arc(cx,32,20,0,TAU);x.fill()}}),roughness:0.5,emissive:0x203020,emissiveIntensity:0.3}))))}
+  {const c=E2(st,0.055,0.04,0.055,BM.screen(),-0.33,0.9,0,12);st.add(vcyl(0.06,0.065,0.03,VM.blackP(),14).translateX(-0.33).translateY(0.885))}
+  st.add(vtube([[-0.47,0.88,0.42],[-0.5,0.95,0.48],[-0.5,0.95,0.62],[-0.47,0.88,0.68]],0.012,VM.chrome(),12));
+  st.add(rbox(0.006,0.22,0.34,0.004,plastic45(0xdcdad2,0.4),-0.525,0.25,0.42));st.add(rbox(0.012,0.02,0.08,0.005,VM.chrome(),-0.53,0.34,0.42));
+  // footrests, side pockets with a life jacket, a cool box, the ski pylon behind the bench
+  for(const z of [-0.56,0,0.56]){const f=rbox(0.03,0.1,0.32,0.01,VM.alu(),-0.56,0.08,z);f.rotation.z=0.5;st.add(f)}
+  for(const s of [-1,1]){st.add(rbox(0.62,0.18,0.04,0.012,BM.vinyl(0x2a2c30),-1.75,0.32,s*0.92));lifeJacket46(st,-1.75,0.36,s*0.88,0);}
+  {const cb=rbox(0.42,0.3,0.3,0.03,plastic45(0xf2f0ea,0.4),-1.78,0.15,0.0);st.add(cb);st.add(rbox(0.43,0.04,0.31,0.015,plastic45(0x2a5ab0,0.4),-1.78,0.31,0.0));st.add(rbox(0.16,0.02,0.03,0.008,VM.chrome(),-1.78,0.34,0))}
+  {st.add(vcyl(0.025,0.03,0.6,VM.chrome(),10).translateX(-2.72).translateY(0.95));const r=new THREE.Mesh(new THREE.TorusGeometry(0.05,0.012,8,18),VM.chrome());r.position.set(-2.72,1.27,0);r.rotation.x=Math.PI/2;st.add(r)}
+  ropeCoil46(st,1.3,0.75,0.25);extinguisher46(st,-0.48,0.2,-0.6);
+  st.traverse(o=>{if(o.isMesh)o.castShadow=true});g.add(mergeStatic(st))}catch(e){console.error('speedboat46',e)}return g}}
+// the bowrider: live dials on its console and a few things aboard
+{const _mf=makeFlamingo;makeFlamingo=function(){const g=_mf();try{bgNeedles46(g,'fl',0.36,0.16,new THREE.Vector3(0.12,0.69,0.47),-0.5);const st=new THREE.Group();
+  lifeJacket46(st,-1.5,0.04,0.5,0.3);ropeCoil46(st,1.6,0.04,-0.15);extinguisher46(st,0.3,0.2,0.22);g.add(mergeStatic(st))}catch(e){console.error('flamingo46',e)}return g}}
+
+// ================= v46 test run (Jonas): smoother frames =================
+// reeds: the 170 m ring was re-sampled from scratch every 25 m (25 000 shore tests in one frame).
+// The ring offsets are now sorted once and each cell's answer is kept, so a move only tests the new edge.
+{const RC46=new Map();let RO46=null;const G=1.9,R=170,RB46=2500;
+ updateReeds=function(){const CAP=5200;if(!REEDS){REEDS=new THREE.InstancedMesh(reedGeo(),M_TREE,CAP);REEDS.count=0;REEDS.castShadow=true;REEDS.receiveShadow=true;REEDS.frustumCulled=false;REEDS.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(CAP*3),3);scene.add(REEDS)}
+  if(Math.hypot(P.x-reedsAt.x,P.y-reedsAt.y)<25)return;reedsAt={x:P.x,y:P.y};
+  const n=Math.ceil(R/G);if(!RO46){const cells=[];for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const d2=i*i+j*j;if(d2<=n*n)cells.push(d2*65536+(j+n)*256+(i+n))}cells.sort((a,b)=>a-b);RO46=new Int32Array(cells.length*2);cells.forEach((c,k)=>{RO46[k*2]=(c&255)-n;RO46[k*2+1]=((c>>8)&255)-n})}
+  if(RC46.size>400000)RC46.clear();
+  const cx=Math.round(P.x/G),cy=Math.round(P.y/G);let c=0,fresh=0,more=false;const q4=new THREE.Quaternion(),s3=new THREE.Vector3(),p3=new THREE.Vector3(),m4=new THREE.Matrix4(),col=new THREE.Color(),yA=new THREE.Vector3(0,1,0);
+  for(let k=0;k<RO46.length&&c<CAP;k+=2){const gx=cx+RO46[k],gy=cy+RO46[k+1],key=(gx+40000)*80000+(gy+40000);let e=RC46.get(key);
+    if(e===undefined){if(++fresh>RB46){more=true;continue}e=0;const r1=hash2(gx,gy,31),r2=hash2(gx,gy,32),r3=hash2(gx,gy,33);const x=(gx+r1)*G,y=(gy+r2)*G;
+      ok:{const sd=shoreD(x,y);if(sd>1.0||sd<-16)break ok;const gh=groundAt(x,y);if(gh>0.3||gh<-1.6)break ok;
+        const patch=nt(x*0.016+71,y*0.016+13);if(patch<0.34)break ok;let dens=sstep(0.34,0.5,patch)*(1-sstep(-11,-16,sd));
+        if(x>120&&x<330&&y>-30&&y<140)break ok;const sh=sheltered(x,y);if(sh<2)break ok;if(sh<3)dens*=0.5;
+        const [inx,iny]=shoreN(x,y);const lc=covAt(x+inx*(Math.max(0,-sd)+5),y+iny*(Math.max(0,-sd)+5));if(lc===C_PAVED||lc===C_WATER)break ok;if(lc===C_ROCK)dens*=0.3;if(r3>dens)break ok;
+        if(onPier(x,y)||onPier(x+2.5,y)||onPier(x-2.5,y)||onPier(x,y+2.5)||onPier(x,y-2.5))break ok;
+        e=[x,Math.max(gh,-0.45),y,r1,r2,r3]}
+      RC46.set(key,e)}
+    if(!e)continue;const [x,h,y,r1,r2,r3]=e;
+    const s=0.75+r1*0.55;q4.setFromAxisAngle(yA,r2*TAU);s3.set(s*(1+r3*0.6),s*(0.85+r2*0.3),s*(1+r1*0.6));p3.set(x,h,y);m4.compose(p3,q4,s3);REEDS.setMatrixAt(c,m4);
+    const k2=0.85+r3*0.3;col.setRGB(k2,k2*(0.95+r1*0.1),k2*0.9);REEDS.setColorAt(c,col);c++}
+  REEDS.count=c;REEDS.instanceMatrix.needsUpdate=true;if(REEDS.instanceColor)REEDS.instanceColor.needsUpdate=true;
+  // after a jump (start, ferry, respawn) the ring fills in over a few frames instead of one long stall
+  if(more)reedsAt={x:1e9,y:1e9}}}
+
+// car cabins: the v45 interior added about a hundred separate meshes per car (140 draw calls for one parked car).
+// Everything in it that never moves is now merged by material; needles, the gear lever and the steering wheel stay separate.
+function dynSet46(g){const S=new Set();const scan=(val,d)=>{if(!val||d>2||typeof val!=='object')return;if(val.isObject3D){S.add(val);return}if(val.isMaterial||val.isTexture||val.isVector3||val.isColor)return;if(Array.isArray(val)){for(const x of val)scan(x,d+1);return}for(const k in val)scan(val[k],d+1)};for(const k in g.userData)scan(g.userData[k],0);return S}
+function mergeNew46(g,before,skip){g.updateMatrixWorld(true);const dyn=dynSet46(g);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert();const T=[new THREE.Group(),new THREE.Group()],list=[];
+  g.traverse(o=>{if(!o.isMesh||before.has(o)||o.isInstancedMesh||o.isSkinnedMesh||!o.visible||Array.isArray(o.material))return;for(let p=o;p&&p!==g;p=p.parent){if(dyn.has(p)||p===skip||!p.visible)return}list.push(o)});
+  if(list.length<4)return 0;
+  for(const o of list){const rel=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);o.parent.remove(o);o.matrixAutoUpdate=false;o.matrix.copy(rel);T[o.castShadow?0:1].add(o)}
+  T.forEach((t,i)=>{if(!t.children.length)return;g.add(t);const m=mergeStatic(t);g.remove(t);if(i)m.traverse(q=>{if(q.isMesh)q.castShadow=false});m.userData.cab46=1;g.add(m)});
+  return list.length}
+// parked cars far away (or passed at speed) keep the simple first cabin; the detailed one is built when you come close and slow
+const LOD46={near:30,slow:8,want(v){return !v||v===P.veh||(Math.hypot(v.x-P.x,v.y-P.y)<LOD46.near&&Math.abs(P.spd||0)<LOD46.slow)},
+  ok(v){return v&&v.mesh&&v.lod46&&!v.burnt&&v.fuse==null&&!v.sunk&&!v.ridden},
+  rebuild(v){scene.remove(v.mesh);v.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose()});v.mesh=vehMesh(v);scene.add(v.mesh);placeVeh(v)}};
+{const _ci=carInterior45;carInterior45=function(g,model,v){if(!LOD46.want(v)){if(v)v.lod46=1;return}if(v)v.lod46=0;const before=new Set();g.traverse(o=>{if(o.isMesh)before.add(o)});const r=_ci.apply(this,arguments);try{mergeNew46(g,before)}catch(e){console.error('merge46',e)}return r}}
+{const _bc=boxCabin46;boxCabin46=function(g,st){const before=new Set();g.traverse(o=>{if(o.isMesh)before.add(o)});const r=_bc.apply(this,arguments);try{mergeNew46(g,before,st)}catch(e){console.error('merge46p',e)}return r}}
+// things built the first time they are needed cost a freeze mid-game: the Porsche shell (ray-cast details, seconds on a
+// slow machine) and the painted fur of each animal and cat (40-110 ms each). Make them while the loading and start
+// screens are up, one per frame; whatever is left when play starts is still made lazily as before.
+const WARM46=[()=>makeBoxsterMesh(0x777777)];
+try{for(const k of Object.keys(SPECIES))WARM46.push(()=>makeAnimalMesh(k));for(const C of CATC41)WARM46.push(()=>{coatMat41('cat:'+C.k,C.belly,C.coat,C.back,{pat:catStripes41(C,false),b0:C.tux?0.42:0.25});coatMat41('catH:'+C.k,C.belly,C.coat,C.back,{pat:catStripes41(C,true),b0:0.2});catEyeMat41(C)})}catch(e){console.error('warm46 list',e)}
+{const _u=updateChunks;updateChunks=function(){const r=_u.apply(this,arguments);if(!S.playing&&WARM46.length){const f=WARM46.shift();try{f()}catch(e){console.error('warm46',e)}}return r}}
+{const _uv=updateVehMeshes;updateVehMeshes=function(){const t0=performance.now();_uv.apply(this,arguments);if(performance.now()-t0>4)return;try{let best=null,bd=LOD46.near;if(Math.abs(P.spd||0)<LOD46.slow)for(const v of vNear(P.x,P.y,LOD46.near)){if(v.type!=='car'||!LOD46.ok(v))continue;const d=Math.hypot(v.x-P.x,v.y-P.y);if(d<bd){bd=d;best=v}}if(best)LOD46.rebuild(best)}catch(e){console.error('lod46',e)}}}
+{const _up=update;update=function(dt){_up.apply(this,arguments);const v=P.veh;if(v&&v.type==='car'&&v.lod46&&v.mesh&&!v.burnt){try{const keep=v.ridden;v.ridden=false;LOD46.rebuild(v);v.ridden=keep}catch(e){console.error('lod46 own',e)}}}}
