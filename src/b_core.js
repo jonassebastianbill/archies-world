@@ -155,6 +155,7 @@ function lcPip(P,x,y){let c=false;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2){
 // narrow boat passages the map has as land (Jonas): centre lines traced from the aerial view, half width in metres
 // extra piers traced from aerial photos: [closed, width, points]
 // the long boat pontoon on Skarpö's south shore (x 1417): a stem straight out from the shore with a T at the end
+const EXTRA_ROADS53=[{type:'service',surface:'gravel',w:11,name:'',pts:[786,-131,778,-137.4,769.7,-145.8,762.5,-153.1,753.7,-163.1,749,-169.5]},{type:'track',surface:'dirt',w:3.2,pts:[1758.0, -1134.0, 1774.7, -1119.9, 1791.5, -1104.5, 1813.8, -1093.4, 1864.0, -1096.5, 1914.2, -1089.1, 1970.0, -1061.5, 2003.5, -1062.7, 2042.5, -1066.4, 2087.2, -1055.3, 2109.5, -1036.9, 2126.2, -1018.5, 2165.3, -997.0, 2209.9, -969.3, 2260.1, -926.3, 2310.3, -889.4, 2349.4, -867.9, 2357.7, -849.5, 2365.0, -828.0]}];
 const EXTRA_PIERS=[[false,2.6,[1417.5,-718,1416.7,-637.5]],[true,0,[1408.4,-641.5,1425.5,-641.5,1425.5,-634.9,1408.4,-634.9]]];
 const BRIDGE_OV=[{name:'Pålsundsbron',x:-1525,y:322,r:120,deck:3.0},
   // the arch bridge over Kodjupet on road 274 (Google Earth as reference): a level deck about 6 m over the water, with the cycle bridge beside it
@@ -196,6 +197,10 @@ function decodeWorld(d,progress){
     for(let k=0;k+3<pts.length;k+=2){const ax=pts[k],ay=pts[k+1],bx=pts[k+2],by=pts[k+3],m=rd.hw+1;gridAdd(rGrid,RG,Math.min(ax,bx)-m,Math.min(ay,by)-m,Math.max(ax,bx)+m,Math.max(ay,by)+m,rd.i*4096+(k>>1))}}
   // Jonas's place on Skarpö: the private gravel drive from Skarpövägen, west of the big house and down to the pontoon
   {const pts=[1185,-750,1185,-740,1185.6,-731,1189,-725.5,1196,-720.5,1205,-713,1211,-703,1218,-693,1224,-684,1230,-676,1235.5,-670.5];const rd={i:ROADS.length,type:'service',bridge:false,tunnel:false,layer:0,name:'',surface:'gravel',w:3,hw:1.5,pts,drive:true,rank:3,len:0,paved:false,priv:true};
+    let L=0;for(let k=0;k+3<pts.length;k+=2)L+=Math.hypot(pts[k+2]-pts[k],pts[k+3]-pts[k+1]);rd.len=L;ROADS.push(rd);
+    for(let k=0;k+3<pts.length;k+=2){const ax=pts[k],ay=pts[k+1],bx=pts[k+2],by=pts[k+3],m=rd.hw+1;gridAdd(rGrid,RG,Math.min(ax,bx)-m,Math.min(ay,by)-m,Math.max(ax,bx)+m,Math.max(ay,by)+m,rd.i*4096+(k>>1))}}
+  // extra roads Jonas has walked: the dirt road through the forest from x1758 y-1134 to x2365 y-828 (his sketch)
+  for(const e of EXTRA_ROADS53){const pts=e.pts.slice();const rd={i:ROADS.length,type:e.type,bridge:false,tunnel:false,layer:0,name:e.name||'',surface:e.surface,w:e.w,hw:e.w/2,pts,drive:DRIVE.has(e.type),rank:RANK[e.type]??2,len:0,paved:false};
     let L=0;for(let k=0;k+3<pts.length;k+=2)L+=Math.hypot(pts[k+2]-pts[k],pts[k+3]-pts[k+1]);rd.len=L;ROADS.push(rd);
     for(let k=0;k+3<pts.length;k+=2){const ax=pts[k],ay=pts[k+1],bx=pts[k+2],by=pts[k+3],m=rd.hw+1;gridAdd(rGrid,RG,Math.min(ax,bx)-m,Math.min(ay,by)-m,Math.max(ax,bx)+m,Math.max(ay,by)+m,rd.i*4096+(k>>1))}}
   // road distance raster (for trees and terrain detail)
