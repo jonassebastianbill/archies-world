@@ -6711,3 +6711,18 @@ function fwc55L(x,y){const C=FWC55,ca=Math.cos(C.a),sa=Math.sin(C.a),dx=x-C.x,dy
 {const _s=surfAt;surfAt=function(x,y,h){const r=_s(x,y,h);if(!FWC55.done)return r;const [u,v]=fwc55L(x,y);const C=FWC55;if(Math.abs(u)<C.D/2+0.1&&Math.abs(v)<C.W/2+0.1&&(h==null||h<C.F+1.5))return Math.max(r,C.F);return r}}
 {const _u=update;update=function(dt){_u(dt);if(!FWC55.done&&worldReady){try{addFerryShelter55()}catch(e){console.error('fwc55',e);FWC55.done=true}}}}
 {const _pt=placeTrees;placeTrees=function(ci,cj){return _pt(ci,cj).filter(t=>Math.hypot(t.x-FWC55.x,t.y-FWC55.y)>5)}}
+
+// ---- Jonas's round of 3 Dec afternoon ----
+// cans that landed at the edge of the world (where you cannot walk) are moved to a road inside the map; the count stays the same so saves still match
+{const _pp=populate;populate=function(){_pp.apply(this,arguments);try{const rx=mulberry32(5577);const R=ROADS.filter(r=>!r.bridge&&!r.tunnel&&r.rank>=1&&r.len>60);let moved=0;
+    for(const c of CANS){if(inReg(c.x,c.y,50))continue;let ok=false;for(let tries=0;tries<200&&!ok;tries++){const rd=R[Math.floor(rx()*R.length)];const p=rd.pts,n=p.length>>1;const cum=[0];for(let k=1;k<n;k++)cum.push(cum[k-1]+Math.hypot(p[2*k]-p[2*k-2],p[2*k+1]-p[2*k-1]));
+        const q=ptAlong(p,cum,rx()*cum[n-1]);const sd=rx()<0.5?1:-1;const x=q[0]-Math.sin(q[2])*(rd.hw+0.6+rx())*sd,y=q[1]+Math.cos(q[2])*(rd.hw+0.6+rx())*sd;if(!inReg(x,y,80)||buildingAt(x,y,0.3)||groundAt(x,y)<0.3)continue;
+        const k0=gk(Math.floor(c.x/64),Math.floor(c.y/64)),a0=cGrid.get(k0);if(a0){const i=a0.indexOf(c);if(i>=0)a0.splice(i,1)}c.x=x;c.y=y;const k=gk(Math.floor(x/64),Math.floor(y/64));let a=cGrid.get(k);if(!a){a=[];cGrid.set(k,a)}a.push(c);ok=true;moved++}}
+    CANS55=moved}catch(e){console.error('cans55',e)}}}
+var CANS55=0;
+// hats follow the head after the waves have rocked the boat or the swimmer
+{const _k=updateKarl;updateKarl=function(dt){_k(dt);try{if(HATW.m&&karl&&(P.mode==='boat'||P.mode==='swim'||P.veh)){karl.updateMatrixWorld(true);placeHat()}}catch(e){}}}
+// the handbrake slide dies out sooner once you let go
+{const _s=step;step=function(dt){const r=_s.apply(this,arguments);try{if(P.mode==='car'&&P.veh&&!VP33.hb&&Math.abs(VP33.slip||0)>0.2){VP33.slip*=Math.exp(-dt*(P.veh.big?2:3.2))}}catch(e){}return r}}
+// the tinkling of halyards only comes from boats with masts
+{const _t=tink50;tink50=function(){let n=0;for(const v of VEH)if((v.kind2==='sail'||v.kind2==='yacht')&&Math.abs(v.x-P.x)<45&&Math.abs(v.y-P.y)<45)n++;if(n>=1)_t()}}
