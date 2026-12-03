@@ -2270,6 +2270,7 @@ updateReeds=function(){const CAP=5200;if(!REEDS){REEDS=new THREE.InstancedMesh(r
     if(x>120&&x<330&&y>-30&&y<140)continue;const sh=sheltered(x,y);if(sh<2)continue;if(sh<3)dens*=0.5;
     const [inx,iny]=shoreN(x,y);const lc=covAt(x+inx*(Math.max(0,-sd)+5),y+iny*(Math.max(0,-sd)+5));if(lc===C_PAVED||lc===C_WATER)continue;if(lc===C_ROCK)dens*=0.3;if(r3>dens)continue;
     if(onPier(x,y)||onPier(x+2.5,y)||onPier(x-2.5,y)||onPier(x,y+2.5)||onPier(x,y-2.5))continue;
+    if(typeof reef56In==='function'&&reef56In(x,y))continue;
     const s=0.75+r1*0.55;q4.setFromAxisAngle(yA,r2*TAU);s3.set(s*(1+r3*0.6),s*(0.85+r2*0.3),s*(1+r1*0.6));p3.set(x,Math.max(gh,-0.45),y);m4.compose(p3,q4,s3);REEDS.setMatrixAt(c,m4);
     const k=0.85+r3*0.3;col.setRGB(k,k*(0.95+r1*0.1),k*0.9);REEDS.setColorAt(c,col);c++}
   REEDS.count=c;REEDS.instanceMatrix.needsUpdate=true;REEDS.instanceColor.needsUpdate=true};
@@ -5149,6 +5150,7 @@ function paddle46(st,x0,x1,y,z){const w=vmat('padW46',()=>new THREE.MeshStandard
         if(x>120&&x<330&&y>-30&&y<140)break ok;const sh=sheltered(x,y);if(sh<2)break ok;if(sh<3)dens*=0.5;
         const [inx,iny]=shoreN(x,y);const lc=covAt(x+inx*(Math.max(0,-sd)+5),y+iny*(Math.max(0,-sd)+5));if(lc===C_PAVED||lc===C_WATER)break ok;if(lc===C_ROCK)dens*=0.3;if(r3>dens)break ok;
         if(onPier(x,y)||onPier(x+2.5,y)||onPier(x-2.5,y)||onPier(x,y+2.5)||onPier(x,y-2.5))break ok;
+        if(typeof reef56In==='function'&&reef56In(x,y))break ok;
         e=[x,Math.max(gh,-0.45),y,r1,r2,r3]}
       RC46.set(key,e)}
     if(!e)continue;const [x,h,y,r1,r2,r3]=e;
@@ -6386,15 +6388,15 @@ function shoeFit55(){if(SHOE55.fit)return SHOE55.fit;const s=garSrc();const f=s.
   SHOE55.fit=out;return out}
 // a shoe in its own frame: x from heel (0) to toe (L), y up from the ground, z across; w(t) is the half width along the foot
 function shoeMesh55(kind,L,W,H){const g=new THREE.Group();const pointy=kind==='leather';
-  const hw=t=>W/2*(t<0.08?0.55+0.3*Math.sqrt(t/0.08):t<0.62?0.85+0.15*(t-0.08)/0.54:t<0.9?1-0.18*((t-0.62)/0.28)**1.2:(0.82*Math.sqrt(Math.max(0,1-(t-0.9)/0.1)))*(pointy?0.8:1));
+  const hw=t=>W/2*(t<0.14?0.867*Math.sqrt(Math.max(0.0,1-((0.14-t)/0.14)**2)):t<0.62?0.85+0.15*(t-0.08)/0.54:t<0.9?1-0.18*((t-0.62)/0.28)**1.2:(0.82*Math.sqrt(Math.max(0,1-(t-0.9)/0.1)))*(pointy?0.8:1));
   const soleH=kind==='boots'?H*0.14:kind==='sneakers'?H*0.16:H*0.06,top=kind==='leather'?H*0.78:H*0.86;
-  const prof=t=>{const toe=pointy?0.42:0.5;return t<0.32?top:t<0.7?top-(top*(1-toe))*((t-0.32)/0.38):top*toe*Math.sqrt(Math.max(0.02,1-(t-0.7)/0.3))};
+  const prof=t=>{const toe=pointy?0.42:0.5;return t<0.12?top*(0.62+0.38*Math.sqrt(t/0.12)):t<0.32?top:t<0.7?top-(top*(1-toe))*((t-0.32)/0.38):top*toe*Math.sqrt(Math.max(0.02,1-(t-0.7)/0.3))};
   const cols={sneakers:[0xf2f2ee,0xf8f8f6,0x2a5ab0],leather:[0x0c0c0e,0x1a1412,0x0c0c0e],boots:[0x2c5a2a,0x1a1a18,0x2c5a2a]}[kind];
   const upM=new THREE.MeshStandardMaterial({color:cols[0],roughness:kind==='leather'?0.18:kind==='boots'?0.42:0.7,metalness:kind==='leather'?0.15:0}),soleM=new THREE.MeshStandardMaterial({color:cols[1],roughness:0.8});
   // the sole, from the footprint
   {const sh=new THREE.Shape(),N=28;for(let i=0;i<=N;i++){const t=i/N;const p=[t*L,hw(t)*1.04];i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1])}for(let i=N;i>=0;i--){const t=i/N;sh.lineTo(t*L,-hw(t)*1.04)}
     const sg=new THREE.ExtrudeGeometry(sh,{depth:soleH,bevelEnabled:true,bevelThickness:soleH*0.15,bevelSize:W*0.02,bevelSegments:2,curveSegments:4});sg.rotateX(Math.PI/2);sg.translate(0,soleH,0);g.add(new THREE.Mesh(sg,soleM))}
-  if(kind==='leather'){const hb=new THREE.Mesh(new THREE.BoxGeometry(L*0.2,H*0.12,W*0.72),soleM);hb.position.set(L*0.1,H*0.0,0);g.add(hb)}
+  if(kind==='leather'){const hb=new THREE.Mesh(new THREE.CylinderGeometry(W*0.36,W*0.36,H*0.12,18,1,false,Math.PI*0.5,Math.PI),soleM);hb.position.set(L*0.15,H*0.0,0);hb.scale.set(1.15,1,1);g.add(hb)}
   // the upper: a dome over the footprint, open at the ankle
   {const NU=30,NV=18,pos=[],idx=[];for(let i=0;i<=NU;i++){const t=0.005+0.99*i/NU;for(let j=0;j<=NV;j++){const a=j/NV*Math.PI;const h=prof(t),w=hw(t);let y=soleH+h*Math.pow(Math.sin(a),0.6),z=w*Math.cos(a);
         // the opening for the leg
@@ -6416,8 +6418,10 @@ function shoeMesh55(kind,L,W,H){const g=new THREE.Group();const pointy=kind==='l
     const rim=new THREE.Mesh(new THREE.TorusGeometry(W*0.62,W*0.04,6,20),new THREE.MeshStandardMaterial({color:0x1e3e1c,roughness:0.5}));rim.rotation.x=Math.PI/2;rim.position.set(L*0.22,soleH+top*0.7+H*2.1,0);g.add(rim);
     for(let k=0;k<6;k++){const r=new THREE.Mesh(new THREE.BoxGeometry(L*0.03,soleH*0.4,W*0.9),soleM);r.position.set(L*(0.12+k*0.15),-soleH*0.1,0);g.add(r)}}
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return g}
+// fit of each kind against the foot: length, width, height (dress shoes are slim and low)
+const SHOEFIT55={def:[1.0,1.0,0.86],leather:[0.93,0.88,0.76],boots:[1.0,1.02,0.86],sneakers:[1.0,1.02,0.88]};
 buildShoes=function(k){if(k==='slippers')return null;const fit=shoeFit55();if(!fit)return null;const holder=new THREE.Group();holder.userData.feet55=[];
-  for(const F of fit){const e=F.ext,L=(e.f1-e.f0)*1.06,W=(e.s1-e.s0)*1.12,H=(e.u1-e.u0)*0.9;const m=shoeMesh55(k,L,W,H);
+  for(const F of fit){const e=F.ext,sz=SHOEFIT55[k]||SHOEFIT55.def,L=(e.f1-e.f0)*sz[0],W=(e.s1-e.s0)*sz[1],H=(e.u1-e.u0)*sz[2];const m=shoeMesh55(k,L,W,H);
     // place it: shoe x along fw from the heel, y along up from the sole, z across
     const B=new THREE.Matrix4().makeBasis(F.fw,F.up,F.sd);const o=F.fw.clone().multiplyScalar(e.f0-(e.f1-e.f0)*0.03).addScaledVector(F.up,e.u0-H*0.02).addScaledVector(F.sd,(e.s0+e.s1)/2);B.setPosition(o);
     const w=new THREE.Group();w.matrixAutoUpdate=false;w.matrix.copy(B);w.add(m);F.bone.add(w);holder.userData.feet55.push(w)}
@@ -6726,3 +6730,176 @@ var CANS55=0;
 {const _s=step;step=function(dt){const r=_s.apply(this,arguments);try{if(P.mode==='car'&&P.veh&&!VP33.hb&&Math.abs(VP33.slip||0)>0.2){VP33.slip*=Math.exp(-dt*(P.veh.big?2:3.2))}}catch(e){}return r}}
 // the tinkling of halyards only comes from boats with masts
 {const _t=tink50;tink50=function(){let n=0;for(const v of VEH)if((v.kind2==='sail'||v.kind2==='yacht')&&Math.abs(v.x-P.x)<45&&Math.abs(v.y-P.y)<45)n++;if(n>=1)_t()}}
+
+// ================= Version 55 (Jonas): shallow reef channel under the bridge, x-3410 y-2275 to x-3400 y-2342 =================
+const REEF56={a:[-3410,-2275],b:[-3400,-2342],ext:9,hw:6,bank:8,rocks:[],done:false,before:null};
+function reef56L(x,y){const R=REEF56,ax=R.a[0],ay=R.a[1],dx=R.b[0]-ax,dy=R.b[1]-ay,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=x-ax,py=y-ay;return [px*ux+py*uy,-px*uy+py*ux,L]}
+function reef56In(x,y){const R=REEF56;if(Math.abs(x+3405)>45||Math.abs(y+2308)>60)return false;const [u,v,L]=reef56L(x,y);return u>-R.ext&&u<L+R.ext&&Math.abs(v)<R.hw-1.2}
+function reef56Cut(){const R=REEF56;const xs=[R.a[0],R.b[0]],ys=[R.a[1],R.b[1]],m=R.ext+R.hw+R.bank+4;
+  const i0=Math.max(0,Math.floor((Math.min(...xs)-m-REG.x0)/CS)),i1=Math.min(CW-1,Math.floor((Math.max(...xs)+m-REG.x0)/CS)),j0=Math.max(0,Math.floor((Math.min(...ys)-m-REG.y0)/CS)),j1=Math.min(CHH-1,Math.floor((Math.max(...ys)+m-REG.y0)/CS));
+  let land=0,cut=0;
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*CW+i,x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;const [u,v,L]=reef56L(x,y);
+    const du=Math.max(0,-R.ext-u,u-L-R.ext);const d=Math.hypot(du,Math.max(0,Math.abs(v)-R.hw)); // 0 inside the channel
+    // wobbly edge so it doesn't look ruled
+    const wob=1.2*Math.sin(u*0.23+1.3)+0.8*Math.sin(u*0.61);const dd=Math.max(0,Math.hypot(du,Math.max(0,Math.abs(v)-R.hw-wob)));
+    if(dd<=0){if(COV[k]!==C_WATER)land++;cut++;const c=Math.abs(v)/(R.hw+wob);COV[k]=C_WATER;HG[k]=Math.min(HG[k],-0.55-0.55*(1-c*c))}
+    else if(dd<R.bank&&COV[k]!==C_WATER&&COV[k]!==C_PAVED){HG[k]=Math.min(HG[k],0.1+0.9*sstep(0,R.bank,dd));if(COV[k]!==C_ROCK)COV[k]=dd<1.6?C_ROCK:COV[k]}}
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*CW+i,w=COV[k]===C_WATER;let d=1e9;for(let b=-8;b<=8;b++)for(let a=-8;a<=8;a++){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=CW||jj>=CHH)continue;if((COV[jj*CW+ii]===C_WATER)!==w)d=Math.min(d,Math.hypot(a,b))}
+    if(d<1e9){const v=d*CS-CS/2;SHD[k]=w?-v:v}}
+  R.cut={land,cut}}
+{const _dw=decodeWorld;decodeWorld=function(d,pr){const r=_dw.apply(this,arguments);try{const R=REEF56;R.before=[];for(let t=0;t<=10;t++){const x=R.a[0]+(R.b[0]-R.a[0])*t/10,y=R.a[1]+(R.b[1]-R.a[1])*t/10;R.before.push(+groundAt(x,y).toFixed(2))}reef56Cut()}catch(e){console.error('reef56',e)}return r}}
+// reef rocks: low granite boulders, some just under the surface, some breaking it, with a ring of foam
+function addReef56(){const R=REEF56;R.done=true;const rnd=mulberry32(5656);const [,,L]=reef56L(R.b[0],R.b[1]);
+  const ux=(R.b[0]-R.a[0])/L,uy=(R.b[1]-R.a[1])/L;const geos=[],fo=[];const base=new THREE.IcosahedronGeometry(1,1);
+  const pos=base.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);const n=1+0.24*Math.sin(x*4.1+z*2.3)+0.16*Math.sin(y*5.7-x*3.1)+0.1*Math.sin(z*7.3+y*2.1);pos.setXYZ(i,x*n,y*n,z*n)}base.computeVertexNormals();
+  let tries=0;while(R.rocks.length<26&&tries++<400){const u=-4+rnd()*(L+8),v=(rnd()*2-1)*(R.hw+1.5);if(Math.abs(v)<2.4)continue; // keep a lane open for boats
+    const x=R.a[0]+ux*u-uy*v,y=R.a[1]+uy*u+ux*v;if(R.rocks.some(q=>Math.hypot(q.x-x,q.y-y)<q.r+1.6))continue;if(typeof onBridge==='function'){const b=onBridge(x,y,5);if(b&&Math.abs(v)<1)continue}
+    const r=0.6+rnd()*1.3,top=-0.35+rnd()*0.75,g=groundAt(x,y);if(top<g+0.2||Math.abs(v)-r<1.7)continue;
+    const geo=base.clone();{const gp=geo.attributes.position,rr=mulberry32((tries*7919)>>>0);for(let i=0;i<gp.count;i++){const k=0.88+rr()*0.24;gp.setXYZ(i,gp.getX(i)*k,gp.getY(i)*k,gp.getZ(i)*k)}}const sy=Math.max(0.3,(top-g+0.3)/r)*0.9;geo.scale(r*(0.8+rnd()*0.4),r*sy,r*(0.7+rnd()*0.5));geo.rotateY(rnd()*6.28);geo.translate(x,top-r*sy,y);geos.push(geo);
+    R.rocks.push({x,y,r:r*0.95,top});if(top>-0.15)fo.push([x,y,r*1.35])}
+  if(!geos.length)return;const m=mergeGeos56(geos);const tex=(typeof GROUND40!=='undefined'&&GROUND40.rock)||null;
+  const mat=new THREE.MeshStandardMaterial({color:0x6a645d,roughness:1,metalness:0,flatShading:true});const mesh=new THREE.Mesh(m,mat);mesh.castShadow=mesh.receiveShadow=true;mesh.name='reef56';scene.add(mesh);R.mesh=mesh;
+  // foam rings on the surface round the rocks that break it
+  if(false&&fo.length){const fg=[];for(const [x,y,r] of fo){const g=new THREE.RingGeometry(r*0.75,r*1.15,20,1);g.rotateX(-Math.PI/2);g.translate(x,0.04,y);fg.push(g)}
+    const fm=new THREE.MeshBasicMaterial({color:0xf2f4f2,transparent:true,opacity:0.32,depthWrite:false});const f=new THREE.Mesh(mergeGeos56(fg),fm);f.renderOrder=3;f.name='reef56foam';scene.add(f);R.foam=f}}
+function mergeGeos56(gs){let n=0,ni=0;const nis=gs.map(g=>g.index?g:g);for(const g of gs){n+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
+  const P=new Float32Array(n*3),N=new Float32Array(n*3),I=new Uint32Array(ni);let o=0,oi=0;
+  for(const g of gs){if(!g.attributes.normal)g.computeVertexNormals();P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);
+    if(g.index){for(let i=0;i<g.index.count;i++)I[oi++]=g.index.array[i]+o}else for(let i=0;i<g.attributes.position.count;i++)I[oi++]=i+o;o+=g.attributes.position.count;g.dispose()}
+  const m=new THREE.BufferGeometry();m.setAttribute('position',new THREE.BufferAttribute(P,3));m.setAttribute('normal',new THREE.BufferAttribute(N,3));m.setIndex(new THREE.BufferAttribute(I,1));m.computeBoundingSphere();return m}
+{const _u=update;update=function(dt){_u(dt);if(!REEF56.done&&worldReady){try{addReef56()}catch(e){console.error('reef56',e);REEF56.done=true}}}}
+// the rocks that reach the surface stop boats and swimmers (not someone on the bridge above)
+{const _b=blockedAt;blockedAt=function(x,y,r,mode){const w=_b(x,y,r,mode);if(w||!REEF56.rocks.length)return w;if(Math.abs(x+3405)>40||Math.abs(y+2308)>60)return w;
+  for(const q of REEF56.rocks){if(q.top<-0.3)continue;if(P.h>q.top+0.8)continue;if(Math.hypot(q.x-x,q.y-y)<q.r+(r||0.3))return 'rock'}return w}}
+// ditches: a car spans most of a 0.6 m roadside ditch, so its body only dips a little instead of dropping in and being launched out
+{const _s=surfAt;surfAt=function(x,y,curH){const h=_s(x,y,curH);try{if(!window.DITCH55OFF&&P.veh&&P.mode!=='foot'&&landVeh(P.mode)&&DITCH41.runs.length){const g=groundAt(x,y);if(h<g-0.005&&h>g-0.75&&ditchDepth41(x,y,true)<0){
+    // averaged over the width of the car (box filter) so the edges are gentle slopes, then made shallower
+    const o=P.mode==='car'?0.9:0.5;let a=0;for(const [dx,dy] of [[0,0],[o,0],[-o,0],[0,o],[0,-o]])a+=Math.min(0,ditchDepth41(x+dx,y+dy,true));a/=5;
+    const k=P.mode==='car'?(P.veh.big?0.3:0.5):0.7;return g+a*k}}}catch(e){}return h}}
+// and climbing out of one never throws the vehicle into the air
+{const nearDitch55=(x,y,R)=>{for(const [dx,dy] of [[0,0],[R,0],[-R,0],[0,R],[0,-R],[R*0.7,R*0.7],[-R*0.7,R*0.7],[R*0.7,-R*0.7],[-R*0.7,-R*0.7]])if(ditchDepth41(x+dx,y+dy,false)<0)return true;return false};
+ const _st=settle;settle=function(m,moved){_st(m,moved);try{if(window.DITCH55OFF||!P.veh||!landVeh(m)||!DITCH41.runs.length)return;
+  // a small hop starting next to a ditch is cancelled (real jumps off ramps and crests elsewhere are untouched)
+  if(VP29.air&&VP29.airT===0){const g=surfAt(P.x,P.y,P.h+0.4);if(P.h-g<0.35&&(P.vy||0)<4.5&&nearDitch55(P.x,P.y,3)){VP29.air=false;P.h=Math.max(g,P.h-0.05);P.vy=Math.min(P.vy||0,0.4)}}
+  else if(!VP29.air&&(P.vy||0)>0.6&&nearDitch55(P.x,P.y,3))P.vy=0.6}catch(e){}}}
+// ---- the rider tilts with the vehicle: pitch on slopes, roll on side slopes, and the lean of a two-wheeler (Jonas) ----
+const TILT55={on:false,q:new THREE.Quaternion(),qy:new THREE.Quaternion(),o:new THREE.Vector3(),e:new THREE.Euler()};
+{const _k=updateKarl;updateKarl=function(dt){_k(dt);if(!karl)return;const v=P.veh,T=TILT55;
+  try{const ok=v&&v.mesh&&!S.ride&&landVeh(P.mode)&&P.mode!=='skate'&&P.mode!=='car'&&!(S.flung>0)&&karl.visible;
+    if(!ok){if(T.on){T.on=false;if(!(S.flung>0)){karl.rotation.x=0;karl.rotation.z=0}}return}
+    const m=v.mesh;T.on=true;T.qy.setFromAxisAngle(_Y55,m.rotation.y);T.q.copy(m.quaternion).multiply(T.qy.invert());
+    T.o.copy(karl.position).sub(m.position).applyQuaternion(T.q);karl.position.copy(m.position).add(T.o);
+    karl.rotation.order='YZX';karl.rotation.set(m.rotation.x,karl.rotation.y,m.rotation.z);
+    if(typeof HATW!=='undefined'&&HATW.m){karl.updateMatrixWorld(true);placeHat()}}catch(e){if(!T.err){T.err=1;console.error('tilt55',e)}}}}
+const _Y55=new THREE.Vector3(0,1,0);
+// ---- motorbikes, mopeds and quads: hands on the handlebar grips (Jonas: they were held too high) ----
+// The grips are found once per vehicle by casting rays down from where the ride pose puts the hands (the highest
+// part of the bike under each hand is the bar), stored in the vehicle's own frame, and the arms are solved onto them every frame.
+// quads: he sits further back on the long seat, back bent forward over the bars, head up
+const QUAD55={back:0.12,dy:0.0,lean:-0.5,head:0.4};
+const BAR55={pk:[null,null],hl:[null,null],fail:false,v:null,lean:0,err:0};
+function barRide55(){const v=P.veh;return !!(v&&v.mesh&&!S.ride&&(P.mode==='mc'||P.mode==='moped')&&karl&&karl.userData.archie)}
+// grip centres in each builder's own frame (x forward, y up, z across), read from the handlebar code of each model
+function gripTable55(v){const m=v.model||'';let g=null;
+  if(v.kind2==='quad')g=[0.3,1.04,0.38];
+  else if(v.type==='moped')g=/^Vespa/.test(m)?[0.48,1.2,0.33]:[0.29,1.02,0.33];
+  else if(v.type==='mc'){const sty=/CB750/.test(m)?'classic':/XJ600|GPZ/.test(m)?'sport':/Husqvarna|Enduro/.test(m)?'enduro':'naked';const hy=sty==='enduro'?1.12:1.05,bw=sty==='enduro'?0.42:sty==='sport'?0.3:0.36;g=[0.35,hy+0.02,bw+0.03-0.03]}
+  if(!g)return null;return [new THREE.Vector3(g[0],g[1],-g[2]),new THREE.Vector3(g[0],g[1],g[2])]}
+function findGrips55(v){const R=karl.userData.archie,rc=new THREE.Raycaster(),out=[];v.mesh.updateWorldMatrix(true,true);const inv=new THREE.Matrix4().copy(v.mesh.matrixWorld).invert();
+  const fw=new THREE.Vector3(Math.cos(P.a),0,Math.sin(P.a)),sd=new THREE.Vector3(-fw.z,0,fw.x);
+  for(let i=0;i<2;i++){const hb=R.hand[i].b;hb.updateWorldMatrix(true,false);const hp=hb.getWorldPosition(new THREE.Vector3());let best=null;
+    for(let a=-4;a<=4;a++)for(let b=-2;b<=2;b++){const o=hp.clone().addScaledVector(fw,a*0.04).addScaledVector(sd,b*0.035);o.y+=0.25;rc.set(o,new THREE.Vector3(0,-1,0));rc.far=0.85;
+      const hit=rc.intersectObject(v.mesh,true)[0];if(!hit)continue;const dy=hp.y-hit.point.y;if(dy<-0.2||dy>0.6)continue;const sc=hit.point.y-Math.hypot(a*0.04,b*0.035)*0.6;if(!best||sc>best.sc)best={sc,p:hit.point.clone()}}
+    if(!best)return null;best.p.y-=0.022;out.push(best.p.applyMatrix4(inv))}return out}
+{const _k=updateKarl;updateKarl=function(dt){_k(dt);if(BAR55.fail||!barRide55())return;const v=P.veh;
+  try{const u0=karl.userData;if(BAR55.v!==v)BAR55.lean=0;if(v.kind2!=='quad'&&BAR55.lean){u0.torso.rotation.z+=BAR55.lean;u0.head.rotation.z-=BAR55.lean*0.8;applyArchie(karl)}
+    if(v.kind2==='quad'){const u=karl.userData;karl.position.x-=Math.cos(P.a)*QUAD55.back;karl.position.z-=Math.sin(P.a)*QUAD55.back;karl.position.y+=QUAD55.dy;u.torso.rotation.z=QUAD55.lean+BAR55.lean;u.head.rotation.z=QUAD55.head;applyArchie(karl)}
+    if(BAR55.v!==v){BAR55.v=v;BAR55.pk=[null,null];if(!v.mesh.userData.grips55)v.mesh.userData.grips55=gripTable55(v)||findGrips55(v)||'none'}const G=v.mesh.userData.grips55;if(!G||G==='none')return;
+    const A=karl.userData.arms;karl.updateWorldMatrix(true,true);v.mesh.updateWorldMatrix(true,false);
+    const R2=karl.userData.archie,T2=G.map(g=>karl.worldToLocal(g.clone().applyMatrix4(v.mesh.matrixWorld)));const h0=karl.worldToLocal(R2.hand[0].b.getWorldPosition(new THREE.Vector3()));const sw=h0.distanceToSquared(T2[1])<h0.distanceToSquared(T2[0]);
+    let err=0;for(let i=0;i<2;i++){const tgt=T2[sw?1-i:i];if(!BAR55.hl[i])BAR55.hl[i]=handLocal46(i);const H=BAR55.hl[i];if(!H){BAR55.fail=true;return}
+      const p0=BAR55.pk[i]||[A[i].sh.rotation.z,A[i].sh.rotation.x,A[i].sh.rotation.y,A[i].el.rotation.z,A[i].wr.rotation.x,A[i].wr.rotation.y,A[i].wr.rotation.z];
+      BAR55.pk[i]=handIK55(i,tgt,p0,BAR55.pk[i]?4:30,H);
+      {const hb=karl.userData.archie.hand[i].b;hb.updateWorldMatrix(true,false);const pw=H.palm.clone().applyMatrix4(hb.matrixWorld);err=Math.max(err,karl.worldToLocal(pw).distanceTo(tgt))}}
+    // bars out of reach: bend the back a little more (and straighten again when there is slack)
+    BAR55.err=err;if(err>0.05&&BAR55.lean>-0.4)BAR55.lean-=Math.min(0.04,err*0.3);else if(err<0.008&&BAR55.lean<0)BAR55.lean=Math.min(0,BAR55.lean+0.004)
+    karl.userData.grip=[0.95,0.95];applyArchie(karl);if(typeof HATW!=='undefined'&&HATW.m){karl.updateMatrixWorld(true);placeHat()}}catch(e){console.error('bar55',e);BAR55.fail=true}}}
+{const _lv=leaveVehicle;leaveVehicle=function(){BAR55.pk=[null,null];BAR55.v=null;return _lv.apply(this,arguments)}}
+// a vehicle that ends up inside a building's footprint (a fast hit can carry it one step through the wall) is pushed back out
+// through the nearest wall, so it can always drive away again
+{const _s=step;step=function(dt){const r=_s.apply(this,arguments);try{const m=P.mode;if(P.veh&&!S.ride&&(m==='car'||m==='mc'||m==='moped'||m==='bike')&&!VP29.air){
+    const rad=m==='car'?(P.veh.big?1.6:1.0):0.4;if(blockedAt(P.x,P.y,rad,m)==='bld'){const b=buildingAt(P.x,P.y,rad);if(b){let [nx,ny,qx,qy]=wallNormal(b,P.x,P.y);if(pipF(b.pts,P.x,P.y)){nx=-nx;ny=-ny}
+      const tx=qx+nx*(rad+0.08),ty=qy+ny*(rad+0.08);if(Math.hypot(tx-P.x,ty-P.y)<12&&!blockedAt(tx,ty,rad*0.8,m)){P.x=tx;P.y=ty;P.veh.x=P.x;P.veh.y=P.y;P.h=surfAt(P.x,P.y,P.h+0.5);if(P.spd*(Math.cos(P.a)*nx+Math.sin(P.a)*ny)<0)P.spd*=0.2}}}}}catch(e){}return r}}
+
+// ================= small skatepark at x-348 y-163 (Jonas) =================
+// a concrete pad with a quarter pipe, a kicker, a funbox with a rail, a ledge and a flat rail; all of it rideable (surfAt) on a skateboard, bike or on foot
+const SKP55={x:-348,y:-163,a:0,W:24,D:15,F:0,done:false,el:[]};
+function skpL55(x,y){const C=SKP55,ca=Math.cos(C.a),sa=Math.sin(C.a),dx=x-C.x,dy=y-C.y;return [dx*ca+dy*sa,-dx*sa+dy*ca]}
+function skpW55(u,v){const C=SKP55,ca=Math.cos(C.a),sa=Math.sin(C.a);return [C.x+ca*u-sa*v,C.y+sa*u+ca*v]}
+// the elements in pad coordinates (u along the pad, v across); h(u,v) is the height above the pad, or -1 outside
+const QP55={R:2.6,L:2.3,deck:1.3};
+function skpH55(u,v){const C=SKP55;let h=-1;if(Math.abs(u)>C.W/2||Math.abs(v)>C.D/2)return -1;h=0;
+  // quarter pipe along the +u end, full width but 1 m short of the sides
+  {const u0=C.W/2-QP55.deck-QP55.L;if(u>u0&&Math.abs(v)<C.D/2-1){const s=u-u0;const q=s>=QP55.L?QP55.R-Math.sqrt(QP55.R*QP55.R-QP55.L*QP55.L):QP55.R-Math.sqrt(QP55.R*QP55.R-s*s);h=Math.max(h,q)}}
+  // kicker: a wedge rising toward +u
+  {const ku=-7,kv=-3.5;if(u>ku-1.25&&u<ku+1.25&&Math.abs(v-kv)<0.9)h=Math.max(h,0.5*(u-(ku-1.25))/2.5)}
+  // funbox: flat top 0.5 m with sloped ends
+  {const fu=-1,fv=2.6,L=3.2,R=1.6,Wd=1.4;if(Math.abs(v-fv)<Wd){const d=Math.abs(u-fu);if(d<L/2)h=Math.max(h,0.5);else if(d<L/2+R)h=Math.max(h,0.5*(1-(d-L/2)/R))}}
+  // ledge
+  {const lu=-1.5,lv=-4.6;if(Math.abs(u-lu)<2.6&&Math.abs(v-lv)<0.3)h=Math.max(h,0.42)}
+  return h}
+function skpPlace55(){const C=SKP55;let best=null,bd=1e9;for(const r of roadsIn(C.x-40,C.y-40,C.x+40,C.y+40)){const p=r.pts;for(let k=0;k+3<p.length;k+=2){const d=segDist(C.x,C.y,p[k],p[k+1],p[k+2],p[k+3])[0];if(d<bd){bd=d;best=[p[k+2]-p[k],p[k+3]-p[k+1]]}}}
+  if(best)C.a=Math.atan2(best[1],best[0]);
+  // keep it clear of buildings and roads: shrink it if needed
+  for(let t=0;t<6;t++){let bad=false;for(let u=-C.W/2;u<=C.W/2;u+=2)for(let v=-C.D/2;v<=C.D/2;v+=2){const p=skpW55(u,v);if(buildingAt(p[0],p[1],0.5))bad=true}if(!bad)break;C.W*=0.9;C.D*=0.9}}
+function skpTerr55(){const C=SKP55;skpPlace55();let s=0,n=0;for(let u=-C.W/2;u<=C.W/2;u+=2)for(let v=-C.D/2;v<=C.D/2;v+=2){const p=skpW55(u,v);s+=groundAt(p[0],p[1]);n++}C.F=Math.max(0.4,s/n)+0.06;
+  const m=Math.hypot(C.W,C.D)/2+6;const i0=Math.max(0,Math.floor((C.x-m-REG.x0)/CS)),i1=Math.min(CW-1,Math.floor((C.x+m-REG.x0)/CS)),j0=Math.max(0,Math.floor((C.y-m-REG.y0)/CS)),j1=Math.min(CHH-1,Math.floor((C.y+m-REG.y0)/CS));
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*CW+i,x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;const [u,v]=skpL55(x,y);const d=Math.hypot(Math.max(0,Math.abs(u)-C.W/2),Math.max(0,Math.abs(v)-C.D/2));
+    if(d<=0){HG[k]=C.F-0.08;if(COV[k]!==C_WATER)COV[k]=C_PAVED}else if(d<5&&COV[k]!==C_WATER)HG[k]=lerp(C.F-0.08,HG[k],sstep(0,5,d))}}
+{const _dw=decodeWorld;decodeWorld=function(d,pr){const r=_dw.apply(this,arguments);try{skpTerr55()}catch(e){console.error('skp55',e)}return r}}
+{const _s=surfAt;surfAt=function(x,y,h){const r=_s(x,y,h);const C=SKP55;if(!C.done||Math.abs(x-C.x)>20||Math.abs(y-C.y)>20)return r;const [u,v]=skpL55(x,y);const e=skpH55(u,v);if(e<0)return r;const top=C.F+e;
+  if(h==null||top<=h+1.0)return Math.max(r,top);return Math.max(r,C.F)}}
+{const _pt=placeTrees;placeTrees=function(ci,cj){const out=_pt(ci,cj);const C=SKP55;return out.filter(t=>{if(Math.abs(t.x-C.x)>30||Math.abs(t.y-C.y)>30)return true;const [u,v]=skpL55(t.x,t.y);return Math.abs(u)>C.W/2+3||Math.abs(v)>C.D/2+3})}}
+function skpTex55(){const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.fillStyle='#a6a49e';x.fillRect(0,0,256,256);const r=mulberry32(5501);
+  for(let i=0;i<9000;i++){const v=135+r()*70|0;x.fillStyle=`rgba(${v},${v},${v-5},0.22)`;x.fillRect(r()*256,r()*256,1+r()*2,1+r()*2)}
+  x.strokeStyle='rgba(70,70,68,0.45)';x.lineWidth=1.2;for(const p of [0,128])x.strokeRect(p,0,128,256);x.strokeRect(0,128,256,1);
+  // a few scuffs from wheels and a faded tag
+  for(let i=0;i<40;i++){x.strokeStyle=`rgba(40,40,40,${0.05+r()*0.08})`;x.beginPath();const a=r()*256,b=r()*256;x.moveTo(a,b);x.lineTo(a+(r()-0.5)*80,b+(r()-0.5)*20);x.stroke()}
+  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+function addSkatepark55(){const C=SKP55;C.done=true;const tex=skpTex55();const conc=new THREE.MeshStandardMaterial({map:tex,roughness:0.88});const steel=new THREE.MeshStandardMaterial({color:0x9aa0a6,metalness:0.85,roughness:0.32});
+  const paint=new THREE.MeshStandardMaterial({color:0x2f5a8a,roughness:0.6,metalness:0.4});const g=new THREE.Group();g.name='skatepark55';
+  // the pad and all ramps as one heightfield surface with walls round its edges
+  const NU=Math.ceil(C.W/0.25),NV=Math.ceil(C.D/0.25),pos=[],uv=[],idx=[];for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const u=-C.W/2+C.W*i/NU,v=-C.D/2+C.D*j/NV;const e=Math.max(0,skpH55(Math.min(C.W/2-1e-3,Math.max(-C.W/2+1e-3,u)),Math.min(C.D/2-1e-3,Math.max(-C.D/2+1e-3,v))));const p=skpW55(u,v);pos.push(p[0],C.F+e,p[1]);uv.push(u/4,v/4+e/4)}
+  for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=j*(NU+1)+i,b=a+1,c=a+NU+1,d=c+1;idx.push(a,c,b,b,c,d)}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));sg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));sg.setIndex(idx);sg.computeVertexNormals();
+  const surf=new THREE.Mesh(sg,conc);surf.receiveShadow=true;surf.castShadow=true;g.add(surf);
+  // side walls of raised parts: sample the edge of the height field and drop curtains to the pad
+  {const wp=[],wi=[];const add=(u0,v0,u1,v1)=>{const h0=skpH55(u0,v0),h1=skpH55(u1,v1);if(h0<=0.02&&h1<=0.02)return;const A=skpW55(u0,v0),B=skpW55(u1,v1);const n=wp.length/3;wp.push(A[0],C.F+Math.max(0,h0),A[1],B[0],C.F+Math.max(0,h1),B[1],B[0],C.F-0.1,B[1],A[0],C.F-0.1,A[1]);wi.push(n,n+1,n+2,n,n+2,n+3,n,n+2,n+1,n,n+3,n+2)};
+    const st=0.25;for(let u=-C.W/2;u<C.W/2;u+=st)for(let v=-C.D/2;v<C.D/2;v+=st){const h=skpH55(u+st/2,v+st/2);for(const [du,dv] of [[st,0],[0,st]]){const h2=skpH55(u+st/2+du,v+st/2+dv);if(Math.abs(Math.max(0,h)-Math.max(0,h2))>0.05){const e=Math.max(h,h2)===h?[u+st/2,v+st/2]:[u+st/2+du,v+st/2+dv];
+      if(du)add(u+st,v,u+st,v+st);else add(u,v+st,u+st,v+st)}}}
+    const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));wg.setIndex(wi);wg.computeVertexNormals();const wm=new THREE.Mesh(wg,new THREE.MeshStandardMaterial({color:0x9d9b95,roughness:0.92,side:THREE.DoubleSide}));wm.castShadow=wm.receiveShadow=true;g.add(wm)}
+  // quarter pipe: steel coping on the lip, back wall and a railing on the deck
+  {const u0=C.W/2-QP55.deck-QP55.L,top=QP55.R-Math.sqrt(QP55.R*QP55.R-QP55.L*QP55.L),len=C.D-2;const a=skpW55(u0+QP55.L,0);const cp=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,len,10),steel);cp.rotation.set(Math.PI/2,0,0);cp.rotation.order='YXZ';cp.rotation.y=-C.a;cp.position.set(a[0],C.F+top+0.01,a[1]);g.add(cp);
+    const b=skpW55(C.W/2-0.05,0);const bw=new THREE.Mesh(new THREE.BoxGeometry(0.1,top+0.1,len),conc);bw.rotation.y=-C.a;bw.position.set(b[0],C.F+top/2-0.05,b[1]);bw.castShadow=true;g.add(bw);
+    for(const v of [-len/2,len/2]){const s=skpW55(C.W/2-QP55.deck/2-QP55.L/2,v);}
+    const rl=skpW55(C.W/2-0.15,0);const rail=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,len,8),paint);rail.rotation.set(Math.PI/2,0,0);rail.rotation.order='YXZ';rail.rotation.y=-C.a;rail.position.set(rl[0],C.F+top+1.0,rl[1]);g.add(rail);
+    for(let k=0;k<=6;k++){const p=skpW55(C.W/2-0.15,-len/2+len*k/6);const po=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,1.0,8),paint);po.position.set(p[0],C.F+top+0.5,p[1]);g.add(po)}}
+  // funbox rail and ledge edge
+  {const p=skpW55(-1,2.6);const r=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,3.2,10),steel);r.rotation.set(0,0,Math.PI/2);r.rotation.order='YXZ';r.rotation.y=-C.a;r.position.set(p[0],C.F+0.85,p[1]);g.add(r);
+    for(const du of [-1.4,1.4]){const q=skpW55(-1+du,2.6);const po=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.35,8),steel);po.position.set(q[0],C.F+0.67,q[1]);g.add(po)}}
+  {const p=skpW55(-1.5,-4.3);const e=new THREE.Mesh(new THREE.BoxGeometry(5.2,0.03,0.04),steel);e.rotation.y=-C.a;e.position.set(p[0],C.F+0.43,p[1]);g.add(e)}
+  // a flat rail on the pad
+  {const p=skpW55(4.5,-4.2);const r=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,4.5,10),steel);r.rotation.set(0,0,Math.PI/2);r.rotation.order='YXZ';r.rotation.y=-C.a;r.position.set(p[0],C.F+0.35,p[1]);g.add(r);
+    for(const du of [-2,0,2]){const q=skpW55(4.5+du,-4.2);const po=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.35,8),steel);po.position.set(q[0],C.F+0.17,q[1]);g.add(po)}}
+  // two benches and a bin by the side
+  {const wood=new THREE.MeshStandardMaterial({color:0x7a5a3a,roughness:0.8});for(const u of [-8,-4]){const p=skpW55(u,-C.D/2-1.2);const s=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.06,0.42),wood);s.rotation.y=-C.a;s.position.set(p[0],groundAt(p[0],p[1])+0.45,p[1]);g.add(s);
+      for(const d of [-0.75,0.75]){const q=skpW55(u+d,-C.D/2-1.2);const l=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.45,0.4),conc);l.rotation.y=-C.a;l.position.set(q[0],groundAt(q[0],q[1])+0.22,q[1]);g.add(l)}}
+    const p=skpW55(-1,-C.D/2-1.1);const bin=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.22,0.8,14),paint);bin.position.set(p[0],groundAt(p[0],p[1])+0.4,p[1]);g.add(bin)}
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);C.g=g;
+  // a skateboard lying on the pad, so the park can be used right away
+  try{if(typeof makeVeh==='function'){const p=skpW55(-9,4);const v=makeVeh('skate',p[0],p[1],C.a,Math.random);if(v){VEH.push(v);vAdd(v)}}}catch(e){console.error('skp55 board',e)}}
+{const _u=update;update=function(dt){_u(dt);if(!SKP55.done&&worldReady){try{addSkatepark55()}catch(e){console.error('skp55',e);SKP55.done=true}}}}
+// on the quarter pipe a launch turns into a 180 air: up, round and back down the ramp, instead of flying off the back of the deck
+{const _s=step;step=function(dt){const r=_s.apply(this,arguments);try{const C=SKP55;if(!C.done||!P.veh||!(P.mode==='skate'||P.mode==='bike'||P.mode==='mc'||P.mode==='moped')){C.flip=false;return r}
+  if(!VP29.air){C.flip=false;return r}if(C.flip)return r;if(Math.abs(P.x-C.x)>20||Math.abs(P.y-C.y)>20)return r;const [u,v]=skpL55(P.x,P.y);
+  if(u>C.W/2-QP55.deck-QP55.L*0.6&&Math.abs(v)<C.D/2-1&&Math.cos(P.a-C.a)*Math.sign(P.spd||1)>0.3){C.flip=true;P.a+=Math.PI;if(P.veh)P.veh.a=P.a}}catch(e){}return r}}
