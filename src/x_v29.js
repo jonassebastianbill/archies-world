@@ -5180,3 +5180,132 @@ try{for(const k of Object.keys(SPECIES))WARM46.push(()=>makeAnimalMesh(k));for(c
 {const _u=updateChunks;updateChunks=function(){const r=_u.apply(this,arguments);if(!S.playing&&WARM46.length){const f=WARM46.shift();try{f()}catch(e){console.error('warm46',e)}}return r}}
 {const _uv=updateVehMeshes;updateVehMeshes=function(){const t0=performance.now();_uv.apply(this,arguments);if(performance.now()-t0>4)return;try{let best=null,bd=LOD46.near;if(Math.abs(P.spd||0)<LOD46.slow)for(const v of vNear(P.x,P.y,LOD46.near)){if(v.type!=='car'||!LOD46.ok(v))continue;const d=Math.hypot(v.x-P.x,v.y-P.y);if(d<bd){bd=d;best=v}}if(best)LOD46.rebuild(best)}catch(e){console.error('lod46',e)}}}
 {const _up=update;update=function(dt){_up.apply(this,arguments);const v=P.veh;if(v&&v.type==='car'&&v.lod46&&v.mesh&&!v.burnt){try{const keep=v.ridden;v.ridden=false;LOD46.rebuild(v);v.ridden=keep}catch(e){console.error('lod46 own',e)}}}}
+
+// ================= v47 (Jonas): a saved game for each player, autosave, and a new game =================
+// Saves live in this browser's localStorage: a player list under 'lazyboy:players' and one save per player under
+// 'lazyboy:save:<id>'. Each save holds the counters in S (money, cans, places...), how Lasse looks and what he owns,
+// where he stands, the time of day, the discovered map, found places, picked cans, gnomes, berries and every vehicle
+// that was moved, taken, burnt or sunk.
+const SAVE47={key:'lazyboy:players',pre:'lazyboy:save:',L:null,cur:null,orig:null,land:null,prevVeh:{},t:0,landT:0,pending:null,started:false,warn:false,sel:null,confirmNew:0,confirmDel:null,adding:false};
+const SKIP47=new Set(['playing','paused','map','ride','ff','crashCd','flung','flungV','flungRot','flungWall','flungAir','sauna','heaven','msg','msgT','toast','shot','golf','warnedFuel','lastTob','drunkT','drunkLv','alc','abducted','dance']);
+function lsGet47(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet47(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function lsDel47(k){try{localStorage.removeItem(k)}catch(e){}}
+function plist47(){if(SAVE47.L)return SAVE47.L;let L=null;try{L=JSON.parse(lsGet47(SAVE47.key)||'null')}catch(e){}if(!L||!Array.isArray(L.players))L={players:[],last:null};SAVE47.L=L;return L}
+function pstore47(){lsSet47(SAVE47.key,JSON.stringify(plist47()))}
+function pget47(id){return plist47().players.find(p=>p.id===id)||null}
+function b64e47(u){let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+function b64d47(t){const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+// run-length code: value byte, then the run as a 7-bit varint
+function rle47(a){const out=[];let i=0;while(i<a.length){const v=a[i];let n=1;while(i+n<a.length&&a[i+n]===v&&n<0xffffff)n++;out.push(v);let m=n;do{const b=m&127;m>>>=7;out.push(m?b|128:b)}while(m);i+=n}return new Uint8Array(out)}
+function unrle47(u,len){const a=new Uint8Array(len);let i=0,p=0;while(i<u.length&&p<len){const v=u[i++];let n=0,sh=0,b;do{b=u[i++];n|=(b&127)<<sh;sh+=7}while(b&128&&i<u.length);a.fill(v,p,Math.min(len,p+n));p+=n}return a}
+function bits47(arr,f){const u=new Uint8Array(Math.ceil(arr.length/8));arr.forEach((c,i)=>{if(f(c))u[i>>3]|=1<<(i&7)});return b64e47(u)}
+function unbits47(s,arr,f){const u=b64d47(s);arr.forEach((c,i)=>{if(u[i>>3]&(1<<(i&7)))f(c,i)})}
+function plain47(v,d){if(v===null||typeof v==='number'||typeof v==='string'||typeof v==='boolean')return true;if(d>2)return false;
+  if(v instanceof Set)return [...v].every(x=>plain47(x,d+1));if(Array.isArray(v))return v.every(x=>plain47(x,d+1));
+  if(typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype)return Object.values(v).every(x=>plain47(x,d+1));return false}
+// every vehicle gets a stable name from its model and where it was parked when the world was built
+function vehKeys47(){if(SAVE47.orig)return;const O=SAVE47.orig=new Map();for(const v of VEH){let k=(v.model||v.type)+'@'+Math.round(v.x)+','+Math.round(v.y);while(O.has(k))k+='+';v.k47=k;O.set(k,{v,x:v.x,y:v.y,a:v.a,fuel:v.fuel,own:!!v.own,taken:!!v.taken})}}
+const VTYPES47=new Set(['car','mc','moped','bike','skate']);
+function vehRec47(v){const ride=v===P.veh,x=ride?P.x:v.x,y=ride?P.y:v.y,a=ride?P.a:v.a,h=ride?P.h:v.h;
+  return {k:v.k47,x:+x.toFixed(2),y:+y.toFixed(2),a:+a.toFixed(3),h:h!=null?+(+h).toFixed(2):null,f:v.fuel!=null?+(+v.fuel).toFixed(2):null,o:v.own?1:0,t:v.taken?1:0,b:v.burnt?1:0,s:v.sunk?1:0,w:v.wreck?1:0,hp:v.hp!=null?+(+v.hp).toFixed(1):null}}
+function where47(){const v=P.veh;
+  if(!v&&!S.ride&&(P.mode==='foot'||P.mode==='swim'))return {x:P.x,y:P.y,h:P.h,a:P.a};
+  if(v&&(VTYPES47.has(v.type)||v.kind2==='quad'||(v.type==='heli'&&typeof HELI!=='undefined'&&HELI.landed))){const x=P.x-Math.sin(P.a)*1.8,y=P.y+Math.cos(P.a)*1.8;return {x,y,h:surfAt(x,y,P.h+1),a:P.a}}
+  if(v&&v.type==='boat'&&typeof exitSpot==='function'){const sp=exitSpot();if(sp)return {x:sp[0],y:sp[1],h:surfAt(sp[0],sp[1],P.h+1),a:P.a}}
+  return SAVE47.land||null}
+function snapshot47(){vehKeys47();const s={v:47,t:Date.now(),S:{},pos:where47()};
+  for(const k of Object.keys(S)){if(SKIP47.has(k))continue;const val=S[k];if(!plain47(val,0))continue;s.S[k]=val instanceof Set?{__set:[...val]}:val}
+  if(DISC){s.disc={w:DW,h:DH,d:b64e47(rle47(DISC))}}
+  s.places=[];PLACES.forEach((p,i)=>{if(p.found)s.places.push(i)});
+  s.cans={n:CANS.length,b:bits47(CANS,c=>c.got)};
+  if(typeof EGG!=='undefined'){s.gnomes=[];EGG.gnomes.forEach((G,i)=>{if(G.got)s.gnomes.push(i)});s.eggFound=EGG.found}
+  if(typeof BER_PICKED!=='undefined'){s.berries=[...BER_PICKED];s.berEaten=BER_EATEN}
+  const vs=[],now={};for(const v of VEH){if(!v.k47)continue;const o=SAVE47.orig.get(v.k47);
+    // a helicopter in the air keeps the last place it stood
+    if(v===P.veh&&v.type==='heli'&&typeof HELI!=='undefined'&&!HELI.landed){if(SAVE47.prevVeh[v.k47]){vs.push(SAVE47.prevVeh[v.k47]);now[v.k47]=SAVE47.prevVeh[v.k47]}continue}
+    const r=vehRec47(v);const moved=Math.hypot(r.x-o.x,r.y-o.y)>0.6||Math.abs(angDiff(r.a,o.a))>0.08;
+    if(moved||r.f!==(o.fuel!=null?+(+o.fuel).toFixed(2):null)||!!r.o!==o.own||!!r.t!==o.taken||r.b||r.s||r.w||r.hp!=null){vs.push(r);now[v.k47]=r}}
+  SAVE47.prevVeh=now;s.veh=vs;return s}
+function summary47(){return {found:S.found,of:PLACES.length,money:Math.round(S.money),cans:S.recycled||0,day:S.day||0}}
+function saveNow47(why){const id=SAVE47.cur;if(!id||!S.playing||S.heaven)return false;let s;try{s=snapshot47()}catch(e){console.error('save47',e);return false}
+  const ok=lsSet47(SAVE47.pre+id,JSON.stringify(s));const p=pget47(id);if(p){p.last=Date.now();p.sum=summary47();plist47().last=id;pstore47()}
+  if(!ok&&!SAVE47.warn){SAVE47.warn=true;toast(tr('Kunde inte spara','Could not save'),tr('Webbläsaren tillåter inte att spelet sparas här (privat läge eller fullt lagringsutrymme).','This browser will not let the game save here (private mode or storage full).'),'#ff4a3a')}
+  return ok}
+function readSave47(id){try{return JSON.parse(lsGet47(SAVE47.pre+id)||'null')}catch(e){return null}}
+function applySave47(s){vehKeys47();
+  for(const [k,val] of Object.entries(s.S||{})){if(SKIP47.has(k))continue;S[k]=val&&val.__set?new Set(val.__set):val}
+  if(s.disc&&DISC&&s.disc.w===DW&&s.disc.h===DH){try{DISC.set(unrle47(b64d47(s.disc.d),DW*DH));fogDirty=true}catch(e){console.error('disc47',e)}}
+  for(const i of s.places||[])if(PLACES[i])PLACES[i].found=true;S.found=PLACES.filter(q=>q.found).length;
+  if(s.cans&&s.cans.n===CANS.length)unbits47(s.cans.b,CANS,c=>{c.got=true});
+  if(typeof EGG!=='undefined'&&s.gnomes){for(const i of s.gnomes){const G=EGG.gnomes[i];if(G){G.got=true;if(G.m)G.m.visible=false}}if(s.eggFound!=null)EGG.found=s.eggFound}
+  if(typeof BER_PICKED!=='undefined'&&s.berries){for(const b of s.berries)BER_PICKED.add(b);if(s.berEaten!=null)BER_EATEN=s.berEaten;try{updateBerries(true)}catch(e){}}
+  const by=new Map();for(const v of VEH)if(v.k47)by.set(v.k47,v);const prev={};
+  for(const r of s.veh||[]){const v=by.get(r.k);if(!v)continue;prev[r.k]=r;vRemove(v);v.x=r.x;v.y=r.y;v.a=r.a;if(r.h!=null)v.h=r.h;if(r.f!=null)v.fuel=r.f;v.own=!!r.o;v.taken=!!r.t;if(r.b)v.burnt=true;if(r.s)v.sunk=true;if(r.w)v.wreck=true;if(r.hp!=null)v.hp=r.hp;vAdd(v);
+    if(v.mesh){scene.remove(v.mesh);v.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose()});v.mesh=null}}
+  SAVE47.prevVeh=prev;
+  for(const f of ['applyLook','applyOutfit','applyHat','applyGlasses','applyWear'])try{if(typeof window[f]==='function')window[f]()}catch(e){console.error('look47 '+f,e)}
+  try{applyTime()}catch(e){}
+  const p=s.pos;if(p&&isFinite(p.x)&&isFinite(p.y)){P.veh=null;P.mode='foot';P.spd=0;P.x=p.x;P.y=p.y;P.a=p.a||0;P.h=surfAt(p.x,p.y,(p.h||0)+0.6);SAVE47.land={x:P.x,y:P.y,h:P.h,a:P.a}}
+  camInit=false;if(typeof CAM!=='undefined')CAM.lim=null}
+// ---- starting: a fresh game runs the old Play button; a saved one is loaded, the world is built round the saved spot, then play starts
+function begin47(){initAudio();if(AC&&AC.state==='suspended')AC.resume();
+  $('#start').hidden=true;$('#hud').hidden=false;if(isTouch)$('#touch').hidden=false;S.playing=true;CAM.yawOff=0;resize();setStation(0);SAVE47.started=true;
+  const p=pget47(SAVE47.cur);toast(tr('Välkommen tillbaka','Welcome back')+(p?', '+p.name:''),tr(`${S.found} av ${PLACES.length} platser upptäckta, ${fmtKr(S.money)} i fickan. Spelet sparas av sig självt.`,`${S.found} of ${PLACES.length} places found, ${fmtKr(S.money)} in your pocket. The game saves itself.`),'#ffe81a')}
+function newPlayer47(name){const L=plist47();const id='p'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);const n=(name||'').trim().slice(0,18)||tr('Spelare ','Player ')+(L.players.length+1);
+  L.players.push({id,name:n,created:Date.now(),last:null,sum:null});L.last=id;pstore47();return id}
+function play47(fresh){if(!worldReady||SAVE47.started||SAVE47.pending)return;const L=plist47();
+  if(SAVE47.adding||!L.players.length){const inp=document.getElementById('pl47name');SAVE47.sel=newPlayer47(inp?inp.value:'');SAVE47.adding=false;fresh=true}
+  if(!SAVE47.sel)SAVE47.sel=L.last&&pget47(L.last)?L.last:(L.players[0]&&L.players[0].id);
+  SAVE47.cur=SAVE47.sel;L.last=SAVE47.cur;pstore47();vehKeys47();
+  const s=fresh?null:readSave47(SAVE47.cur);
+  if(fresh){lsDel47(SAVE47.pre+SAVE47.cur);const p=pget47(SAVE47.cur);if(p){p.sum=null;p.last=Date.now();pstore47()}SAVE47.go();SAVE47.started=true;setTimeout(()=>saveNow47('start'),1500);return}
+  if(!s){SAVE47.go();SAVE47.started=true;setTimeout(()=>saveNow47('start'),1500);return}
+  const x0=P.x,y0=P.y;applySave47(s);
+  if(Math.hypot(P.x-x0,P.y-y0)>120){SAVE47.pending=true;worldReady=false;$('#go').disabled=true;render47()}else begin47()}
+// the world builder flips worldReady back on when the tiles round the saved spot are done
+{const _lm=updateLoadMsg;updateLoadMsg=function(){_lm.apply(this,arguments);if(SAVE47.pending&&!worldReady){const lm=$('#loadmsg');if(lm)lm.textContent=tr(`Hittar tillbaka dit du var … ${pendingN} kvar`,`Finding your way back … ${pendingN} left`)}
+  if(!SAVE47.go&&$('#go')&&$('#go').onclick){SAVE47.go=$('#go').onclick;$('#go').onclick=()=>play47(false)}}}
+{const _u=updateChunks;updateChunks=function(){const r=_u.apply(this,arguments);if(SAVE47.pending&&worldReady&&pendingN===0){SAVE47.pending=false;begin47()}return r}}
+// ---- autosave: every 20 s of play, when the page is hidden or closed, and from the pause menu
+{const _up=update;update=function(dt){_up.apply(this,arguments);if(!SAVE47.cur||!S.playing)return;
+  if((SAVE47.landT+=dt)>0.5){SAVE47.landT=0;if(!P.veh&&!S.ride&&P.mode==='foot'&&groundAt(P.x,P.y)>0.15)SAVE47.land={x:P.x,y:P.y,h:P.h,a:P.a}}
+  if((SAVE47.t+=dt)>20){SAVE47.t=0;saveNow47('auto')}}}
+addEventListener('pagehide',()=>saveNow47('hide'));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveNow47('hide')});
+// ---- the pause menu (P): carry on, save now, or go back to the start screen to switch player or start over
+{const _tp=togglePause;togglePause=function(){if(!S.playing||S.heaven||!SAVE47.cur)return _tp.apply(this,arguments);S.paused=!S.paused;if(AC){S.paused?AC.suspend():AC.resume()}if(S.paused)pauseMenu47();else if(menuOpen&&menuOpen.pause47)closeMenu()}}
+function pauseMenu47(){const p=pget47(SAVE47.cur);const when=p&&p.last?new Date(p.last).toLocaleTimeString(LANG==='sv'?'sv-SE':'en-GB',{hour:'2-digit',minute:'2-digit'}):'';
+  openMenu({page:'LAZY-TEXT 100',title:tr('PAUS','PAUSED'),pause47:true,lines:[p?tr(`Spelare: ${p.name}`,`Player: ${p.name}`):'',when?{t:tr(`Senast sparat ${when}. Spelet sparas av sig självt var 20:e sekund.`,`Last saved ${when}. The game saves itself every 20 seconds.`),sub:true}:''].filter(Boolean),
+    opts:[{t:tr('Fortsätt spela','Carry on playing'),f:()=>{closeMenu()}},
+      {t:tr('Spara nu','Save now'),f:()=>{const ok=saveNow47('menu');closeMenu();toast(ok?tr('Sparat','Saved'):tr('Kunde inte spara','Could not save'),ok?tr('Allt är sparat.','Everything is saved.'):'',ok?'#5cff5c':'#ff4a3a')}},
+      {t:tr('Spara och gå till startskärmen (byt spelare eller börja om)','Save and go to the start screen (switch player or start over)'),f:()=>{saveNow47('menu');SAVE47.cur=null;closeMenu();location.reload()}}]})}
+{const _cm=closeMenu;closeMenu=function(){const was=menuOpen&&menuOpen.pause47;_cm.apply(this,arguments);if(was&&S.paused)togglePause47()}}
+function togglePause47(){S.paused=false;if(AC)AC.resume()}
+// ---- the player picker on the start card
+function ago47(t){if(!t)return '';const d=new Date(t);return d.toLocaleDateString(LANG==='sv'?'sv-SE':'en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString(LANG==='sv'?'sv-SE':'en-GB',{hour:'2-digit',minute:'2-digit'})}
+function render47(){const box=document.getElementById('pl47');if(!box)return;const L=plist47();
+  if(!SAVE47.sel||!pget47(SAVE47.sel))SAVE47.sel=L.last&&pget47(L.last)?L.last:(L.players[0]?L.players[0].id:null);
+  box.innerHTML='';const head=document.createElement('div');head.className='row2';const lab=document.createElement('span');lab.style.color='var(--tt-cyan)';lab.textContent=tr('Vem spelar?','Who is playing?');head.appendChild(lab);box.appendChild(head);
+  const adding=SAVE47.adding||!L.players.length;
+  for(const p of L.players){const b=document.createElement('button');b.className='btn alt pl47'+(p.id===SAVE47.sel&&!adding?' on':'');b.textContent=p.name;b.onclick=()=>{SAVE47.sel=p.id;SAVE47.adding=false;SAVE47.confirmNew=0;SAVE47.confirmDel=null;render47()};head.appendChild(b)}
+  if(L.players.length){const add=document.createElement('button');add.className='btn alt'+(adding?' on':'');add.textContent=tr('+ Ny spelare','+ New player');add.onclick=()=>{SAVE47.adding=true;SAVE47.confirmNew=0;render47();const i=document.getElementById('pl47name');if(i)i.focus()};head.appendChild(add)}
+  const info=document.createElement('p');info.id='pl47info';info.style.cssText='color:#bbb;font-size:18px;margin:4px 12px';
+  if(adding){const row=document.createElement('div');row.className='row2';const inp=document.createElement('input');inp.id='pl47name';inp.maxLength=18;inp.placeholder=tr('Ditt namn','Your name');inp.autocomplete='off';
+    inp.style.cssText='font:inherit;font-size:24px;padding:3px 8px;background:#000;color:var(--tt-yellow);border:2px solid var(--tt-cyan);width:min(300px,60vw);user-select:text;-webkit-user-select:text';
+    inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')play47(true)};inp.onkeyup=e=>e.stopPropagation();row.appendChild(inp);box.appendChild(row);
+    info.textContent=tr('Skriv ditt namn. Varje spelare får ett eget sparat spel i den här webbläsaren.','Type your name. Each player gets their own saved game in this browser.')}
+  else{const p=pget47(SAVE47.sel),s=p&&p.sum;info.textContent=s?tr(`${p.name}: ${s.found} av ${s.of} platser, ${fmtKr(s.money)}, ${s.cans} burkar pantade · senast ${ago47(p.last)}`,`${p.name}: ${s.found} of ${s.of} places, ${fmtKr(s.money)}, ${s.cans} cans returned · last played ${ago47(p.last)}`):tr(`${p?p.name:''} har inget sparat spel än.`,`${p?p.name:''} has no saved game yet.`)}
+  box.appendChild(info);
+  const go=$('#go'),nb=document.getElementById('pl47new'),del=document.getElementById('pl47del');const p=!adding&&pget47(SAVE47.sel),has=!!(p&&readSave47Meta47(p.id));
+  if(go){go.textContent=SAVE47.pending?tr('Laddar …','Loading …'):has?tr('Fortsätt','Continue'):tr('Spela!','Play!')}
+  if(nb){nb.hidden=!has||SAVE47.pending;nb.textContent=SAVE47.confirmNew?tr(`Säker? Klicka igen så raderas ${p.name}s sparade spel`,`Sure? Click again to erase ${p.name}'s save`):tr('Nytt spel','New game')}
+  if(del){del.hidden=adding||!p||SAVE47.pending;del.textContent=SAVE47.confirmDel===SAVE47.sel?tr(`Ta bort ${p&&p.name}? Klicka igen`,`Remove ${p&&p.name}? Click again`):tr('Ta bort spelare','Remove player')}}
+function readSave47Meta47(id){return lsGet47(SAVE47.pre+id)!=null}
+{const go=document.getElementById('go');if(go&&go.parentNode){const card=go.parentNode;const box=document.createElement('div');box.id='pl47';card.parentNode.insertBefore(box,card);
+  go.removeAttribute('data-sv');go.removeAttribute('data-en');
+  const nb=document.createElement('button');nb.id='pl47new';nb.className='btn alt';nb.hidden=true;nb.onclick=()=>{if(!worldReady)return;if(SAVE47.confirmNew){SAVE47.confirmNew=0;play47(true)}else{SAVE47.confirmNew=1;SAVE47.confirmDel=null;render47()}};go.after(nb);
+  const del=document.createElement('button');del.id='pl47del';del.className='btn alt';del.style.cssText='font-size:18px;padding:2px 10px;color:#aaa';del.hidden=true;
+  del.onclick=()=>{const id=SAVE47.sel;if(!id)return;if(SAVE47.confirmDel===id){const L=plist47();L.players=L.players.filter(p=>p.id!==id);if(L.last===id)L.last=null;lsDel47(SAVE47.pre+id);pstore47();SAVE47.sel=null;SAVE47.confirmDel=null;render47()}else{SAVE47.confirmDel=id;SAVE47.confirmNew=0;render47()}};
+  nb.after(del);render47()}}
+{const _al=applyLang;applyLang=function(){_al.apply(this,arguments);try{render47()}catch(e){}}}
