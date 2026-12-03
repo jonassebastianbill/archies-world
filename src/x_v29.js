@@ -7044,3 +7044,59 @@ addEventListener('contextmenu',e=>{if(S.playing&&e.target&&e.target.tagName==='C
 addEventListener('mousedown',e=>{if(e.button!==2||!S.playing||menuOpen)return;RMB56.down=true;RMB56.x=e.clientX;RMB56.y=e.clientY;RMB56.moved=0},true);
 addEventListener('mousemove',e=>{if(!RMB56.down)return;const dx=e.movementX||0;RMB56.moved+=Math.abs(dx)+Math.abs(e.movementY||0);if(RMB56.moved>6&&typeof CAM!=='undefined'&&CAM.mode!==3){CAM.yawOff=(CAM.yawOff||0)-dx*0.006}},true);
 addEventListener('mouseup',e=>{if(e.button!==2||!RMB56.down)return;RMB56.down=false;if(RMB56.moved<=6&&S.playing&&!menuOpen){const o={code:'KeyC',key:'c',bubbles:true};dispatchEvent(new KeyboardEvent('keydown',o));dispatchEvent(new KeyboardEvent('keyup',o))}},true);
+// ================= v56 (Jonas): no season choice; faster days and a calendar that runs through the year
+// One game day lasts about 40 real minutes (was 2.4 hours). Each new day moves the calendar on 15 days,
+// so a whole year (summer, midsummer, August, autumn, winter, spring) passes in about 24 game days.
+const CAL56={step:15,rate:3.6,last:null};
+function calDay56(d){return (S.cal56||Math.floor(Date.UTC(1994,5,2)/864e5))+((d==null?S.day:d)|0)*CAL56.step}
+gameDate=function(){return new Date(calDay56()*864e5)};
+fmtMin=function(abs){const d=Math.floor(abs/1440),m=Math.floor(((abs%1440)+1440)%1440);const wd=new Date(calDay56(d)*864e5).getUTCDay();return (d>S.day?tx(WDAY[wd])+' ':'')+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+function seasonOf56(dt){const mo=dt.getUTCMonth(),d=dt.getUTCDate();
+  if(mo===11||mo<=1||(mo===2&&d<15))return 'winter';if(mo<=4)return 'spring';
+  if(mo===5)return d>=16?'midsummer':'summer';if(mo===6)return 'summer';if(mo===7)return 'august';return 'autumn'}
+season50=function(){return S.cal56?seasonOf56(gameDate()):(S.season50||'summer')};
+// autumn leaves: 0 green .. 1 full colour, from mid September to late October; bare-ish browns in November
+const U56={uAut56:{value:0}};
+function autAmt56(){if(!S.cal56)return 0;const dt=gameDate(),mo=dt.getUTCMonth(),d=dt.getUTCDate();if(mo===8)return Math.max(0,(d-10)/20)*0.6;if(mo===9)return 0.6+0.4*Math.min(1,d/20);if(mo===10)return 1;return 0}
+{const m=M_LEAF;const _ob=m.onBeforeCompile;m.onBeforeCompile=function(sh,rr){if(_ob)_ob.call(this,sh,rr);sh.uniforms.uAut56=U56.uAut56;
+  sh.fragmentShader='uniform float uAut56;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  if(uAut56>0.001){float h56=fract(sin(dot(floor(vViewPosition.xy*0.35),vec2(12.9898,78.233)))*43758.5453);vec3 a56=mix(vec3(0.85,0.42,0.08),vec3(0.95,0.72,0.12),h56);a56=mix(a56,vec3(0.62,0.12,0.06),step(0.8,h56));
+    float l56=dot(diffuseColor.rgb,vec3(0.3,0.59,0.11));diffuseColor.rgb=mix(diffuseColor.rgb,a56*(0.55+l56*1.2),uAut56*0.85);}`)};
+  const ck=m.customProgramCacheKey;m.customProgramCacheKey=function(){return (ck?ck.call(this):'')+'au56'};m.needsUpdate=true}
+// the season row on the start card is gone
+try{const r=document.getElementById('seas50');if(r){const n=r.nextElementSibling;if(n&&n.tagName==='P')n.remove();r.remove()}SEAS50.draw=null;SEAS50.pick='summer';localStorage.removeItem('lazyboy:season')}catch(e){}
+// a new game starts on 2 June; an older save keeps today's season and runs on from there
+{const _p=play47;play47=function(fresh){const had=S.cal56;_p.apply(this,arguments);if(!SAVE47.cur)return;
+  if(fresh||!had){if(fresh||!S.season50){S.cal56=Math.floor(Date.UTC(1994,5,2)/864e5)-(S.day|0)*CAL56.step}else{const b=SEASON_BASE50[S.season50]||SEASON_BASE50.summer;S.cal56=Math.floor(Date.UTC(b[0],b[1],b[2])/864e5)-(S.day|0)*CAL56.step}}
+  CAL56.last=season50();SEAS50.cur=null;applySeason50();if(S.wx50==='snow'&&season50()!=='winter')setWx50('cloudy',true)}}
+const SEAS_NAME56={winter:['Vinter','Winter'],spring:['Vår','Spring'],summer:['Sommar','Summer'],midsummer:['Midsommar','Midsummer'],august:['Augusti','August'],autumn:['Höst','Autumn']};
+{const _u=update;update=function(dt){_u.apply(this,arguments);if(!S.playing||S.paused)return;try{
+  if(!(S.ride||(typeof nearFerry==='function'&&nearFerry()))){S.time+=dt*(CAL56.rate-1)/6;normDay()}
+  const s=season50();U56.uAut56.value=autAmt56();
+  if(SEAS50.pole)SEAS50.pole.visible=s==='midsummer';if(SEAS50.lan)SEAS50.lan.visible=s==='august';
+  if(CAL56.last&&CAL56.last!==s){const n=SEAS_NAME56[s]||[s,s];const dt2=gameDate();toast(tr(n[0]+' i skärgården',n[1]+' in the archipelago'),dt2.getUTCDate()+' '+dt2.toLocaleString(tr('sv-SE','en-GB'),{month:'long',timeZone:'UTC'}),'#7ad');
+    if(s==='winter'){if(S.aur50==null)S.aur50=Math.random()<0.6;if(Math.random()<0.6)setWx50('snow',false)}else if(S.wx50==='snow')setWx50('cloudy',false)}
+  CAL56.last=s}catch(e){console.error('v56',e)}}}
+// ---- grinds (Jonas): ollie onto a rail, ledge or coping with the skateboard and slide along it
+// Rails in the skatepark as world segments [ax,ay,bx,by,top]; catch one on the way down, heading within ~50 degrees of it.
+const GR56={on:false,rails:null,s:null,t:0,dir:1,dist:0,time:0,snd:null,name:''};
+function grRails56(){if(GR56.rails)return GR56.rails;const C=SKP55;if(!C.done)return [];const R=[];const add=(u0,v0,u1,v1,h,n)=>{const a=skpW55(u0,v0),b=skpW55(u1,v1);R.push({ax:a[0],ay:a[1],bx:b[0],by:b[1],h:C.F+h,n,L:Math.hypot(b[0]-a[0],b[1]-a[1])})};
+  add(-2.6,2.6,0.6,2.6,0.875,'rail');add(2.25,-4.2,6.75,-4.2,0.375,'rail');add(-4.1,-4.3,1.1,-4.3,0.43,'ledge');
+  {const u0=C.W/2-QP55.deck-QP55.L,top=QP55.R-Math.sqrt(QP55.R*QP55.R-QP55.L*QP55.L),len=C.D-2;add(u0+QP55.L,-len/2,u0+QP55.L,len/2,top+0.03,'coping')}
+  return GR56.rails=R}
+function grSnd56(on){if(!AC)return;if(!GR56.snd){const n=AC.createBufferSource();n.buffer=noiseBuf;n.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=3;const g=AC.createGain();g.gain.value=0;n.connect(f);f.connect(g);g.connect(master);n.start();GR56.snd=g;GR56.f=f}
+  GR56.snd.gain.setTargetAtTime(on?0.05+Math.min(0.06,Math.abs(P.spd)*0.006):0,AC.currentTime,0.04);if(on)GR56.f.frequency.setTargetAtTime(2200+Math.abs(P.spd)*120,AC.currentTime,0.1)}
+function grCatch56(){if(P.mode!=='skate'||!P.veh||!VP29.air||P.vy>1.2||Math.abs(P.spd)<2)return;if(typeof FLIP!=='undefined'&&FLIP.t>=0&&FLIP.t<0.4)return;
+  for(const r of grRails56()){const dx=r.bx-r.ax,dy=r.by-r.ay;const t=((P.x-r.ax)*dx+(P.y-r.ay)*dy)/(r.L*r.L);if(t<0.02||t>0.98)continue;const px=r.ax+dx*t,py=r.ay+dy*t;if(Math.hypot(P.x-px,P.y-py)>0.45)continue;
+    if(P.h<r.h-0.3||P.h>r.h+0.55)continue;const ra=Math.atan2(dy,dx);const mv=P.spd>=0?P.a:P.a+Math.PI;const c=Math.cos(mv-ra);if(Math.abs(c)<0.64)continue;
+    Object.assign(GR56,{on:true,s:r,t,dir:c>0?1:-1,dist:0,time:0,name:r.n});P.spd=Math.abs(P.spd)*Math.abs(c)*0.95;P.a=c>0?ra:ra+Math.PI;P.x=px;P.y=py;P.h=r.h;P.vy=0;VP29.air=false;
+    if(typeof TRK!=='undefined'){TRK.on=false;TRK.inAir=false;TRK.spin=TRK.flip=0}blip(1400,0.04);return}}
+function grLeave56(pop){const r=GR56.s;GR56.on=false;grSnd56(false);VP29.air=true;VP29.airT=0;P.vy=pop?3.6:0.6;P.h+=0.02;
+  const nm={rail:['50-50 på rälsen','50-50 grind'],ledge:['Kantgrind','Ledge grind'],coping:['Coping-grind','Coping grind']}[GR56.name]||['Grind','Grind'];
+  if(GR56.dist>0.8){const pts=Math.round(100+GR56.dist*40);if(typeof A49!=='undefined'&&A49.sk)A49.sk.score+=pts;S.grinds56=(S.grinds56|0)+1;toast(tr(nm[0]+'!',nm[1]+'!'),tr(`${GR56.dist.toFixed(1)} m · ${pts} poäng`,`${GR56.dist.toFixed(1)} m · ${pts} points`),'#ffd84a')}}
+{const _s=step;step=function(dt){if(GR56.on){try{const r=GR56.s;if(P.mode!=='skate'||!P.veh||S.ride){GR56.on=false;grSnd56(false);return _s.apply(this,arguments)}
+    P.spd=Math.max(0,P.spd-(keys.down?6:0.9)*dt);const d=P.spd*dt*GR56.dir;GR56.t+=d/r.L;GR56.dist+=Math.abs(d);GR56.time+=dt;
+    P.x=r.ax+(r.bx-r.ax)*GR56.t;P.y=r.ay+(r.by-r.ay)*GR56.t;P.h=r.h;const v=P.veh;v.x=P.x;v.y=P.y;v.a=P.a;v.h=P.h;grSnd56(true);
+    if(GR56.t<=0||GR56.t>=1)grLeave56(false);else if(P.spd<1.2){P.x+=Math.cos(P.a+1.57)*0.35;P.y+=Math.sin(P.a+1.57)*0.35;grLeave56(false)}}catch(e){GR56.on=false;console.error('gr56',e)}return}
+  const r=_s.apply(this,arguments);try{if(P.mode==='skate'&&P.veh&&VP29.air)grCatch56()}catch(e){}return r}}
+addEventListener('keydown',e=>{if(e.code!=='Space'||!GR56.on)return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)grLeave56(true)},true);
