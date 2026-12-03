@@ -4095,7 +4095,7 @@ function mergeByMat43(src,dst){src.updateMatrixWorld(true);const by=new Map();sr
   src.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose()})}
 
 // ---------- first-person view: a fourth camera (C), and the view inside the bunkers ----------
-const FPV43={k:0,pitch:0,vyaw:0,m3:false,hid:false,last:null,fov:68,near:0.12};
+const FPV43={k:0,pitch:0,vyaw:0,m3:false,hid:false,last:null,fov:68,near:0.06};
 function inBunker43(){try{return typeof bunkCam42==='function'&&!!bunkCam42()}catch(e){return false}}
 function fpvWanted43(){if(!S.playing)return false;
   if((typeof GUN41!=='undefined'&&GUN41.on)||(typeof CANNON!=='undefined'&&CANNON.on)||(typeof DANCE!=='undefined'&&DANCE.on))return false;
@@ -4127,17 +4127,17 @@ function fpvHead45(show){if(!karl)return;if(show&&FPE45.shown!==false)return;if(
     const bob=(!sw&&mv>0.3)?Math.sin((P.ph||0)*2)*0.022*Math.min(1,mv/3):0;if(!CAM.drag&&mv>0.6)FPV43.pitch*=Math.exp(-d*0.7);
     const armed=typeof aimArmed==='function'&&aimArmed();const pitch=armed?AIM.v:FPV43.pitch;const a=P.a;
     const inV=fpvInVeh45();if(inV){if(!CAM.drag&&Math.abs(P.spd)>1)FPV43.vyaw*=Math.exp(-d*1.2);fpvVehEye45(_fv1,_fv2,_fup2,FPV43.vyaw,pitch);_fm1.lookAt(_fv1,_fv2,_fup2)}
-    else{const ex=P.x+Math.cos(a)*0.14,ey=P.h+(sw?0.32:1.64)+bob,ez=P.y+Math.sin(a)*0.14;const fx=Math.cos(a)*Math.cos(pitch),fy=Math.sin(pitch),fz=Math.sin(a)*Math.cos(pitch);
+    else{const dn=sw?0:clamp(-pitch/1.2,0,1),fo=0.14+0.1*dn;const ex=P.x+Math.cos(a)*fo,ey=P.h+(sw?0.32:1.64-0.06*dn)+bob,ez=P.y+Math.sin(a)*fo;const fx=Math.cos(a)*Math.cos(pitch),fy=Math.sin(pitch),fz=Math.sin(a)*Math.cos(pitch);
     _fm1.lookAt(_fv1.set(ex,ey,ez),_fv2.set(ex+fx,ey+fy,ez+fz),_fup)}_fq2.setFromRotationMatrix(_fm1);_fq1.copy(camera.quaternion);
     camera.position.lerp(_fv1,k);camera.quaternion.copy(_fq1).slerp(_fq2,k);if(shake>0&&k>0.5){camera.position.x+=(Math.random()-0.5)*shake*0.2;camera.position.y+=(Math.random()-0.5)*shake*0.2}
     const fov=camera.fov*(1-k)+(inV?72:FPV43.fov)*k,near=k>0.5?(inV?0.07:FPV43.near):0.3;if(Math.abs(camera.fov-fov)>0.01||camera.near!==near){camera.fov=fov;camera.near=near;camera.updateProjectionMatrix()}
     // his own head would fill the view
-    if(karl){if(k>0.55){if(inV){if(FPV43.hid==='body')karl.visible=true;fpvHead45(false);FPV43.hid='head'}else{fpvHead45(true);karl.visible=false;FPV43.hid='body'}}else if(FPV43.hid){if(FPV43.hid==='body')karl.visible=true;fpvHead45(true);FPV43.hid=false}}}
+    if(karl){if(k>0.55){if(FPV43.hid==='body')karl.visible=true;fpvHead45(false);FPV43.hid='head'}else if(FPV43.hid){if(FPV43.hid==='body')karl.visible=true;fpvHead45(true);FPV43.hid=false}}}
   try{updateAim43()}catch(e){console.error('aim43',e)}}}
 // mouse: in first person a drag turns you and looks up and down
 canvas.addEventListener('pointerdown',e=>{FPV43.last={x:e.clientX,y:e.clientY}});
 canvas.addEventListener('pointermove',e=>{if(!CAM.drag||FPV43.k<0.5||SPRM43.on)return;if(typeof aimArmed==='function'&&aimArmed())return;const L=FPV43.last||{x:e.clientX,y:e.clientY};const dx=e.clientX-L.x,dy=e.clientY-L.y;FPV43.last={x:e.clientX,y:e.clientY};
-  CAM.yawOff=CAM.drag.yo;CAM.pitch=CAM.drag.p;if(fpvInVeh45())FPV43.vyaw=clamp(FPV43.vyaw+dx*0.0034,-2.4,2.4);else P.a+=dx*0.0034;FPV43.pitch=clamp(FPV43.pitch-dy*0.003,-1.3,1.3)});
+  CAM.yawOff=CAM.drag.yo;CAM.pitch=CAM.drag.p;if(fpvInVeh45())FPV43.vyaw=clamp(FPV43.vyaw+dx*0.0034,-2.4,2.4);else P.a+=dx*0.0034;FPV43.pitch=clamp(FPV43.pitch-dy*0.003,fpvInVeh45()?-1.3:-1.48,1.3)});
 function cycleCam43(){CAM.mode=(CAM.mode+1)%4;CAM.yawOff=0;if(CAM.mode===3){FPV43.pitch=0;FPV43.vyaw=0}
   toast([tr('Kamera: bakom','Camera: behind'),tr('Kamera: snett bakifrån','Camera: three-quarter'),tr('Kamera: från sidan','Camera: from the side'),tr('Kamera: med hans ögon (dra med musen för att titta)','Camera: through his eyes (drag the mouse to look)')][CAM.mode],'')}
 addEventListener('keydown',e=>{if(e.code!=='KeyC'||!S.playing||menuOpen)return;const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)cycleCam43()},true);
@@ -5047,12 +5047,12 @@ function boxCabin46(g,st,lea,blk,chr,col){const dk=plastic45(0x232427,0.65),dk2=
     const key=rbox(0.012,0.035,0.022,0.004,chr,0.12,-0.06,0.16);swg.add(key);const kr=new THREE.Mesh(new THREE.TorusGeometry(0.014,0.002,6,14),chr);kr.position.set(0.12,-0.09,0.16);swg.add(kr)}}
 
 // ================= v46 (Jonas): three camera views only: the usual one, close behind like the big city games, and through his eyes =================
-const CAMS46=[0,1,3];
+const CAMS46=[1,0,3];CAM.mode=1; // Jonas: close behind is the default view
 cycleCam43=function(){const i=CAMS46.indexOf(CAM.mode);CAM.mode=CAMS46[(i+1)%CAMS46.length];CAM.yawOff=0;if(CAM.mode===3){FPV43.pitch=0;FPV43.vyaw=0}
   toast([tr('Kamera: standard','Camera: default'),tr('Kamera: nära bakom','Camera: close behind'),'',tr('Kamera: med hans ögon (dra med musen för att titta)','Camera: first person (drag the mouse to look)')][CAM.mode],'')};
 // the close camera: the same chase camera pulled in to a few metres and lowered, looking past his shoulder
 {const _uc=updateCamera;updateCamera=function(dt){if(CAM.mode===2)CAM.mode=0;if(CAM.mode!==1)return _uc(dt);const z0=CAM.zoom,p0=CAM.pitch,veh=!!(P.veh||S.ride);
-  CAM.mode=0;CAM.zoom=z0*(veh?0.42:0.36);CAM.pitch=Math.max(0.04,p0-(veh?0.13:0.17));try{return _uc(dt)}finally{CAM.mode=1;CAM.zoom=z0;CAM.pitch=p0}}}
+  CAM.mode=0;CAM.zoom=z0*(veh?0.32:0.27);CAM.pitch=Math.max(0.04,p0-(veh?0.13:0.17));try{return _uc(dt)}finally{CAM.mode=1;CAM.zoom=z0;CAM.pitch=p0}}}
 // ================= v46 (Jonas): boats get more inside them: live gauges (revs, speed, fuel, temperature, trim) in place of the painted ones,
 // a compass card that turns, switches and a key on a float, and the things a boat carries: life jackets, a coiled line, a paddle, a fire
 // extinguisher, a fuel line to the outboard, rod holders; on the sports boats a cassette stereo, a grab handle, a glovebox, footrests,
@@ -5309,3 +5309,891 @@ function readSave47Meta47(id){return lsGet47(SAVE47.pre+id)!=null}
   del.onclick=()=>{const id=SAVE47.sel;if(!id)return;if(SAVE47.confirmDel===id){const L=plist47();L.players=L.players.filter(p=>p.id!==id);if(L.last===id)L.last=null;lsDel47(SAVE47.pre+id);pstore47();SAVE47.sel=null;SAVE47.confirmDel=null;render47()}else{SAVE47.confirmDel=id;SAVE47.confirmNew=0;render47()}};
   nb.after(del);render47()}}
 {const _al=applyLang;applyLang=function(){_al.apply(this,arguments);try{render47()}catch(e){}}}
+
+// ================= v48 (Jonas: add the ideas list) goals and progress =================
+// A journal (J), a first-hour trail of soft goals, milestones with a chime, a credits roll in heaven,
+// collectibles from the era hidden by sheds, bunkers and boathouses, a shelf at home and a driveway for
+// vehicles you have driven, and a minimap glow when nothing new has turned up for ten minutes.
+// Everything kept between sessions lives in S (S.st48, S.trail48, S.col48 ...) so the v47 saves carry it.
+const J48={land:null,comp:null,isl:[],landN:0,row:0,done:false,lastPct:-1,chk:0,glowT:0,lastMoney:null,lastPant:0,lastVeh:null,catching:false,pick:[],near:0,pctT:0,pct:0};
+function st48(){if(!S.st48)S.st48={earned:0,fish:0,big:0,bigSp:'',walked:0,drove:0,sailed:0,flown:0,top:{},played:0};if(!S.st48.top)S.st48.top={};return S.st48}
+function ms48(){if(!Array.isArray(S.ms48))S.ms48=[];return S.ms48}
+function col48(){if(!Array.isArray(S.col48))S.col48=[];return S.col48}
+function chime48(big){if(!AC)return;const t=AC.currentTime;(big?[0,4,7,12,16]:[0,7,12]).forEach((n,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=440*Math.pow(2,(64+n-69)/12);g.gain.setValueAtTime(0.0001,t+i*0.11);g.gain.exponentialRampToValueAtTime(big?0.07:0.05,t+i*0.11+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.11+1.6);o.connect(g);g.connect(master);o.start(t+i*0.11);o.stop(t+i*0.11+1.7)})}
+function newFind48(){S.since48=0}
+// ---- land mask and islands, built a few rows per frame while the world loads
+function landStep48(rows){if(J48.done||!DISC||!HG)return;if(!J48.land){J48.land=new Uint8Array(DW*DH)}const L=J48.land;
+  const j1=Math.min(DH,J48.row+rows);for(let j=J48.row;j<j1;j++){const y=REG.y0+(j+0.5)*10;for(let i=0;i<DW;i++){if(groundAt(REG.x0+(i+0.5)*10,y)>0.12){L[j*DW+i]=1;J48.landN++}}}J48.row=j1;
+  if(J48.row>=DH)islands48()}
+function islands48(){const L=J48.land,N=DW*DH,C=new Int32Array(N),Q=new Int32Array(N);let id=0;const isl=[];
+  for(let s=0;s<N;s++){if(!L[s]||C[s])continue;id++;let qh=0,qt=0;Q[qt++]=s;C[s]=id;let sx=0,sy=0,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    while(qh<qt){const k=Q[qh++];const i=k%DW,j=(k/DW)|0;sx+=i;sy+=j;if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j;
+      if(i>0&&L[k-1]&&!C[k-1]){C[k-1]=id;Q[qt++]=k-1}if(i<DW-1&&L[k+1]&&!C[k+1]){C[k+1]=id;Q[qt++]=k+1}if(j>0&&L[k-DW]&&!C[k-DW]){C[k-DW]=id;Q[qt++]=k-DW}if(j<DH-1&&L[k+DW]&&!C[k+DW]){C[k+DW]=id;Q[qt++]=k+DW}}
+    if(qt>=120)isl.push({id,n:qt,cells:Q.slice(0,qt),cx:REG.x0+(sx/qt+0.5)*10,cy:REG.y0+(sy/qt+0.5)*10,x0:REG.x0+x0*10,y0:REG.y0+y0*10,x1:REG.x0+(x1+1)*10,y1:REG.y0+(y1+1)*10,seen:0,name:null})}
+  // the biggest pieces reach the map edge (mainland); they count for the map percentage but not as islands to finish
+  for(const I of isl){I.edge=I.x0<=REG.x0+10||I.y0<=REG.y0+10||I.x1>=REG.x1-10||I.y1>=REG.y1-10||I.n>60000}
+  // the map percentage counts the archipelago, not the mainland that runs off the map
+  J48.landN=0;for(const I of isl){if(I.edge){for(const k of I.cells)L[k]=2}}for(let k=0;k<N;k++)if(L[k]===1)J48.landN++;
+  const cellOf=(x,y)=>{const i=Math.floor((x-REG.x0)/10),j=Math.floor((y-REG.y0)/10);return i>=0&&j>=0&&i<DW&&j<DH?j*DW+i:-1};
+  for(const p of PLACES){let k=cellOf(p.x,p.y);let c=k>=0?C[k]:0;if(!c){// a label just off the shore: look round it
+      for(let r=1;r<=6&&!c;r++)for(let a=0;a<8&&!c;a++){const kk=cellOf(p.x+Math.cos(a*TAU/8)*r*10,p.y+Math.sin(a*TAU/8)*r*10);if(kk>=0&&C[kk])c=C[kk]}}
+    const I=isl.find(q=>q.id===c);if(I&&(!I.name||p.type==='island'&&I.ntype!=='island')){I.name=p.name;I.ntype=p.type}}
+  J48.comp=C;J48.isl=isl.filter(I=>!I.edge&&I.n>=150);for(const I of J48.isl)if(!I.name)I.near=nearPlace48(I.cx,I.cy);J48.done=true}
+function landPct48(){if(!J48.done||!J48.landN)return null;const L=J48.land;let n=0;for(let k=0;k<L.length;k++)if(L[k]===1&&DISC[k]>120)n++;return n/J48.landN*100}
+{const _u=updateChunks;updateChunks=function(){const r=_u.apply(this,arguments);if(!S.playing&&dataReady&&DISC)try{landStep48(60)}catch(e){console.error('land48',e);J48.done=true}return r}}
+// ---- collectibles: mixtapes, postcards, comic books and trading cards
+const COLK48={tape:{sv:'Blandband',en:'Mixtape',col:0xff5ad0},card:{sv:'Vykort',en:'Postcard',col:0x7ad0ff},comic:{sv:'Serietidning',en:'Comic book',col:0xffd23a},trade:{sv:'Samlarkort',en:'Trading card',col:0x6aff7a}};
+const TAPES48=[['Sommar -94, sida A','Summer 94, side A'],['Färjelåtar','Ferry songs'],['Pappas dansband','Dad\'s dance band tape'],['Nattkörning','Night drive'],['Radioinspelningar från Rindö','Radio rips from Rindö'],['Midsommarmix','Midsummer mix'],['Regnig juli','Rainy July'],['Skärgård i C-dur','Skerries in C major'],['Tryckare','Slow dances'],['Topp 20, våren -94','Top 20, spring 94'],['Mormors psalmer','Grandma\'s hymns'],['Mopeder och regn','Mopeds and rain']];
+const COMICS48=[['Kapten Strömming nr 12','Captain Herring #12'],['Älgpatrullen nr 3','The Moose Patrol #3'],['Rymdmåsen nr 7','Space Gull #7'],['Fyrvaktarens hemlighet','The Lighthouse Keeper\'s Secret'],['Skräck i skären nr 1','Terror in the Skerries #1'],['Färjekaparna','The Ferry Hijackers'],['Superpensionären nr 22','Super Pensioner #22'],['Ensam ö, specialnummer','Lonely Island Special'],['Robotfri zon nr 5','Robot-Free Zone #5'],['Sommarlovet som försvann','The Lost Summer Holiday']];
+const TRADE48=[['Målvakten, landslaget -94','The goalkeeper, 94 national squad'],['Mittbacken, landslaget -94','The centre back, 94 national squad'],['Yttern med pannband','The winger with the headband'],['Kaptenen','The captain'],['Ishockey: tre kronor-backen','Ice hockey: the defenceman'],['Ishockey: målvakten','Ice hockey: the netminder'],['Rallyföraren i Volvo','The rally driver'],['Bandyspelaren från Västerås','The bandy player'],['Skidkungen','The ski king'],['Tennisdrottningen','The tennis queen'],['Hjälten från Pasadena','The hero of Pasadena'],['Glanskort: landslagslogga','Shiny card: the team crest']];
+const COL48=[];
+function colName48(c){const T=c.k==='tape'?TAPES48:c.k==='comic'?COMICS48:c.k==='trade'?TRADE48:null;if(T)return tr(T[c.n][0],T[c.n][1]);return tr('Hälsningar från ','Greetings from ')+c.place}
+function spot48(cx,cy,R){for(let k=0;k<12;k++){const a=k/12*TAU;for(const rr of [R,R+1.2,R+2.4]){const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;if(groundAt(x,y)>0.25&&!buildingAt(x,y,0.7)&&!onPier(x,y))return [x,y]}}return null}
+function pickSpread48(cands,n,seed,minD){const r=mulberry32(seed);const a=cands.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  const out=[];for(const c of a){if(out.length>=n)break;if(out.some(o=>Math.hypot(o[0]-c[0],o[1]-c[1])<minD))continue;out.push(c)}return out}
+function nearPlace48(x,y){let b=null,bd=1e9;for(const p of PLACES){const d=Math.hypot(p.x-x,p.y-y)*(p.type==='island'?0.7:1);if(d<bd){bd=d;b=p}}return b?b.name:'Vaxholm'}
+function buildCol48(){if(COL48.length)return;
+  const sheds=[];for(const b of BLD){if(!b||!(b.area>5&&b.area<22)||!b.pts)continue;const R=Math.sqrt(b.area)*0.75+0.9;const s=spot48(b.cx,b.cy,R);if(s)sheds.push(s)}
+  const bh=[];if(typeof SHORE_BOATHOUSES!=='undefined')for(const b of SHORE_BOATHOUSES){const s=spot48(b.x,b.y,3.4);if(s)bh.push(s)}
+  const bunk=[];if(typeof BUNKS41!=='undefined')for(const B of BUNKS41){const s=spot48(B.cx||B.x,B.cy||B.y,4.5);if(s)bunk.push(s)}
+  const views=[];for(const p of PIERS||[]){const x=p.x!=null?p.x:(p.pts?p.pts[0]:null),y=p.y!=null?p.y:(p.pts?p.pts[1]:null);if(x==null)continue;const s=spot48(x,y,6);if(s)views.push(s)}
+  for(const p of PLACES){const s=spot48(p.x,p.y,4);if(s)views.push(s)}
+  const add=(k,list,n,seed,minD)=>{pickSpread48(list,n,seed,minD).forEach((s,i)=>{const c={k,n:i,x:s[0],y:s[1],id:k+i};if(k==='card')c.place=nearPlace48(s[0],s[1]);COL48.push(c)})};
+  add('tape',bh.length>=12?bh:bh.concat(sheds),12,4801,350);
+  add('card',views,12,4802,500);
+  add('comic',bunk.concat(sheds),10,4803,450);
+  add('trade',sheds.concat(bunk),12,4804,450)}
+function colMesh48(c){const g=new THREE.Group();const K=COLK48[c.k];const m=new THREE.MeshStandardMaterial({color:K.col,emissive:K.col,emissiveIntensity:0.55,roughness:0.5});
+  let b;if(c.k==='tape'){b=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.07,0.017),m);const w=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.025,0.019),new THREE.MeshBasicMaterial({color:0x111111}));b.add(w)}
+  else if(c.k==='card')b=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.1,0.004),m);
+  else if(c.k==='comic')b=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.26,0.01),m);
+  else b=new THREE.Mesh(new THREE.BoxGeometry(0.064,0.089,0.004),m);
+  b.scale.setScalar(2.2);g.add(b);g.userData.item=b;
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.35,3.2,10,1,true),new THREE.MeshBasicMaterial({color:K.col,transparent:true,opacity:0.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));beam.position.y=1.2;g.add(beam);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(0.35,0.5,24),new THREE.MeshBasicMaterial({color:K.col,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=-0.55;g.add(ring);
+  return g}
+function updateCol48(dt){if(!COL48.length)return;const have=new Set(col48());const t=performance.now()/1000;
+  for(const c of COL48){const d=Math.hypot(c.x-P.x,c.y-P.y);const got=have.has(c.id);
+    if(!got&&d<140){if(!c.m){c.m=colMesh48(c);c.h=surfAt(c.x,c.y,groundAt(c.x,c.y)+0.5);c.m.position.set(c.x,c.h+0.75,c.y);scene.add(c.m)}c.m.visible=true;c.m.userData.item.rotation.y=t*1.6;c.m.position.y=c.h+0.75+Math.sin(t*2+c.n)*0.06;
+      if(d<1.9&&!S.ride&&P.mode!=='heli'&&P.mode!=='boat'&&Math.abs(P.h-c.h)<2.5)getCol48(c)}
+    else if(c.m){scene.remove(c.m);c.m.traverse(o=>{if(o.geometry)o.geometry.dispose()});c.m=null}}}
+function colCount48(k){const have=new Set(col48());return COL48.filter(c=>c.k===k&&have.has(c.id)).length}
+function getCol48(c){const L=col48();if(L.includes(c.id))return;L.push(c.id);newFind48();chime48(false);
+  const K=COLK48[c.k],n=colCount48(c.k),of=COL48.filter(q=>q.k===c.k).length;
+  const more=c.k==='tape'?tr(' Spela den i en bil med kassettspelare.',' Play it in a car with a tape deck.'):c.k==='card'?tr(' Den hamnar på kylskåpet hemma.',' It goes on the fridge at home.'):tr(' Den hamnar på hyllan hemma.',' It goes on the shelf at home.');
+  toast(tr(K.sv,K.en)+` ${n}/${of}`,colName48(c)+'.'+more,'#'+K.col.toString(16).padStart(6,'0'));
+  if(n===of)milestone48('col:'+c.k,tr(`Alla ${K.sv.toLowerCase()} hittade`,`Every ${K.en.toLowerCase()} found`),tr('Samlingen är komplett. Titta på den hemma.','The collection is complete. Have a look at home.'))}
+// ---- milestones
+function milestone48(id,title,body){const M=ms48();if(M.includes(id))return false;M.push(id);chime48(true);toast(title,body||'','#ffb347');return true}
+function checkMs48(){const st=st48();
+  for(const n of [5,10,20,30,40,50])if(S.found>=n)milestone48('pl'+n,tr(`${n} platser upptäckta`,`${n} places found`),tr(`${PLACES.length-S.found} kvar till slutet.`,`${PLACES.length-S.found} to go before the end.`));
+  for(const n of [50,100,250,500,1000])if((S.recycled|0)>=n)milestone48('can'+n,tr(`${n} burkar pantade`,`${n} cans returned`),tr('Pantautomaterna känner igen dig nu.','The can machines know you by now.'));
+  for(const n of [1,10,25])if(st.fish>=n)milestone48('fish'+n,n===1?tr('Din första fisk','Your first fish'):tr(`${n} fiskar fångade`,`${n} fish caught`),'');
+  for(const n of [1000,5000])if(st.earned>=n)milestone48('kr'+n,tr(`${n} kr intjänat`,`${n} kr earned`),'');
+  const pct=J48.pct;for(const n of [2,5,10,25,50])if(pct>=n)milestone48('map'+n,tr(`${n} % av kartan utforskad`,`${n}% of the map explored`),tr('Kartan (M) fylls på.','The map (M) is filling in.'));
+  // islands: explored when nine tenths of their land has been seen
+  for(const I of J48.isl){if(I.ok)continue;if(Math.max(Math.abs(P.x-I.cx)-(I.x1-I.x0)/2,Math.abs(P.y-I.cy)-(I.y1-I.y0)/2)>500)continue;let n=0;const C=I.cells;for(let k=0;k<C.length;k++)if(DISC[C[k]]>120)n++;I.seen=n;
+    if(n/I.n>=0.9){I.ok=true;const nm=I.name||tr(`holmen vid ${I.near}`,`the islet off ${I.near}`);if(milestone48('isl'+I.id,tr(`Hela ${nm} utforskad`,`All of ${nm} explored`),tr('Varenda stig och strand på ön.','Every path and shore on the island.')))newFind48()}}}
+// ---- the first-hour trail: soft goals with a marker on the map
+const TRAIL48=[
+  {t:()=>tr('Plocka fem burkar längs vägarna','Pick up five cans along the roads'),done:()=>(S.pant|0)+(S.recycled|0)>=5,to:()=>{let b=null,bd=1e9;for(const c of CANS){if(c.got)continue;const d=Math.hypot(c.x-P.x,c.y-P.y);if(d<bd){bd=d;b=c}}return b}},
+  {t:()=>tr('Panta burkarna på ICA eller Coop','Return the cans at ICA or Coop'),done:()=>(S.recycled|0)>0,to:()=>{let b=null,bd=1e9;for(const p of POIS){if(p.kind!=='super')continue;const d=Math.hypot(p.x-P.x,p.y-P.y);if(d<bd){bd=d;b=p}}return b}},
+  {t:()=>tr('Ta en båt från en brygga','Take a boat from a jetty'),done:()=>!!(P.veh&&P.veh.type==='boat'),to:()=>{let b=null,bd=1e9;for(const v of VEH){if(v.type!=='boat'||v.sunk||v.burnt)continue;const d=Math.hypot(v.x-P.x,v.y-P.y);if(d<bd){bd=d;b=v}}return b}},
+  {t:()=>tr('Åk med den gula vägfärjan','Ride the yellow road ferry'),done:()=>!!ferryDeckAt(P.x,P.y),to:()=>{let b=null,bd=1e9;for(const F of FERRIES){const d=Math.hypot(F.x-P.x,F.y-P.y);if(d<bd){bd=d;b=F}}return b}}];
+function trailInit48(){if(S.trail48!=null)return;let s=0;while(s<TRAIL48.length&&TRAIL48[s].done())s++;S.trail48=s;if(S.hints48==null)S.hints48=true}
+function trailTarget48(){if(!S.hints48||S.trail48==null||S.trail48>=TRAIL48.length)return null;try{return TRAIL48[S.trail48].to()}catch(e){return null}}
+function updateTrail48(){const el=J48.el;if(!el)return;trailInit48();
+  if(S.trail48<TRAIL48.length&&TRAIL48[S.trail48].done()){S.trail48++;chime48(false);if(S.trail48>=TRAIL48.length)toast(tr('Du hittar runt nu','You know your way around now'),tr('Resten är ditt. J öppnar dagboken med allt du har gjort och hittat.','The rest is yours. J opens your journal with everything you have done and found.'),'#ffe81a')}
+  const on=S.hints48&&S.trail48<TRAIL48.length&&!S.heaven&&!S.map;el.hidden=!on;if(!on)return;
+  const T=trailTarget48();let d='';if(T){const m=Math.hypot(T.x-P.x,T.y-P.y);d=m>1000?` · ${(m/1000).toFixed(1).replace('.',LANG==='sv'?',':'.')} km`:` · ${Math.round(m/10)*10} m`}
+  el.textContent=tr('Mål: ','Goal: ')+TRAIL48[S.trail48].t()+d}
+// ---- the journal (J)
+function bar48(f,w){const n=Math.round(clamp(f,0,1)*(w||20));return '█'.repeat(n)+'░'.repeat((w||20)-n)}
+function kmh48(v){return Math.round(v)+' km/h'}
+function journal48(){const st=st48();const pct=landPct48();if(pct!=null)J48.pct=pct;
+  const VN={car:tr('Bil','Car'),mc:tr('Motorcykel','Motorcycle'),moped:tr('Moped','Moped'),bike:tr('Cykel','Bicycle'),skate:tr('Skateboard','Skateboard'),boat:tr('Båt','Boat'),heli:tr('Helikopter','Helicopter'),quad:tr('Fyrhjuling','Quad bike')};
+  const tops=Object.entries(st.top).filter(e=>e[1]>1).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${VN[k]||k} ${kmh48(v)}`).join(' · ');
+  const isl=J48.isl.filter(I=>I.ok).length;const hrs=Math.floor(st.played/3600),mins=Math.floor(st.played/60)%60;
+  const km=m=>(m/1000).toFixed(1).replace('.',LANG==='sv'?',':'.')+' km';
+  const lines=[
+    {t:tr(`Platser\u00a0\u00a0${bar48(S.found/PLACES.length)} ${S.found}/${PLACES.length}`,`Places\u00a0\u00a0\u00a0${bar48(S.found/PLACES.length)} ${S.found}/${PLACES.length}`)},
+    {t:tr(`Burkar\u00a0\u00a0\u00a0${bar48((S.recycled|0)/CANS.length)} ${S.recycled|0}/${CANS.length}`,`Cans\u00a0\u00a0\u00a0\u00a0\u00a0${bar48((S.recycled|0)/CANS.length)} ${S.recycled|0}/${CANS.length}`)},
+    {t:tr('Hitta alla platser eller panta alla burkar, så kommer du till himlen.','Find every place or return every can, and you go to heaven.'),sub:1},
+    {t:tr(`Kartan\u00a0\u00a0\u00a0${pct==null?'räknas …':bar48(pct/100)+' '+pct.toFixed(1).replace('.',',')+' %'}`,`Map\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0${pct==null?'counting …':bar48(pct/100)+' '+pct.toFixed(1)+'%'}`)},
+    {t:tr(`Öar utforskade helt: ${isl} av ${J48.isl.length}`,`Islands fully explored: ${isl} of ${J48.isl.length}`),sub:1},
+    {t:tr(`Samlat: blandband ${colCount48('tape')}/12 · vykort ${colCount48('card')}/12 · serietidningar ${colCount48('comic')}/10 · samlarkort ${colCount48('trade')}/12`,`Collected: mixtapes ${colCount48('tape')}/12 · postcards ${colCount48('card')}/12 · comics ${colCount48('comic')}/10 · trading cards ${colCount48('trade')}/12`)},
+    {t:tr(`Intjänat ${fmtKr(st.earned)} · i fickan ${fmtKr(S.money)} · fiskar ${st.fish}${st.big?` (största ${fmtKg(st.big)})`:''}`,`Earned ${fmtKr(st.earned)} · in your pocket ${fmtKr(S.money)} · fish ${st.fish}${st.big?` (biggest ${fmtKg(st.big)})`:''}`)},
+    {t:tr(`Till fots ${km(st.walked)} · kört ${km(st.drove)} · på sjön ${km(st.sailed)} · i luften ${km(st.flown)}`,`On foot ${km(st.walked)} · driven ${km(st.drove)} · at sea ${km(st.sailed)} · in the air ${km(st.flown)}`)},
+    tops?{t:tr('Topphastighet: ','Top speed: ')+tops,sub:1}:'',
+    {t:tr(`Dag ${(S.day|0)+1} · spelat ${hrs} h ${mins} min`,`Day ${(S.day|0)+1} · played ${hrs} h ${mins} min`),sub:1}].filter(Boolean);
+  if(typeof rally49==='object'&&rally49.lines)lines.push(...rally49.lines());
+  openMenu({page:'LAZY-TEXT 300',title:tr('DAGBOK','JOURNAL'),journal48:true,lines,opts:[
+    {t:S.hints48?tr('Dölj målen överst på skärmen','Hide the goals at the top of the screen'):tr('Visa målen överst på skärmen','Show the goals at the top of the screen'),f:()=>{S.hints48=!S.hints48;if(S.hints48&&S.trail48>=TRAIL48.length)S.trail48=0;journal48()}},
+    {t:tr('Milstolpar','Milestones'),f:()=>{const M=ms48();openMenu({page:'LAZY-TEXT 301',title:tr('MILSTOLPAR','MILESTONES'),journal48:true,lines:M.length?[{t:M.map(msName48).join(' · ')}]:[{t:tr('Inga än.','None yet.'),sub:1}],opts:[{t:tr('Tillbaka','Back'),f:()=>journal48()}]})}}]})}
+function msName48(id){let m;if((m=/^pl(\d+)/.exec(id)))return tr(`${m[1]} platser`,`${m[1]} places`);if((m=/^can(\d+)/.exec(id)))return tr(`${m[1]} burkar`,`${m[1]} cans`);if((m=/^fish(\d+)/.exec(id)))return tr(`${m[1]} fiskar`,`${m[1]} fish`);if((m=/^kr(\d+)/.exec(id)))return `${m[1]} kr`;if((m=/^map(\d+)/.exec(id)))return tr(`${m[1]} % av kartan`,`${m[1]}% of the map`);
+  if((m=/^isl(\d+)/.exec(id))){const I=J48.isl.find(q=>q.id===+m[1]);return I?(I.name||tr(`holmen vid ${I.near}`,`the islet off ${I.near}`)):tr('en ö','an island')}if((m=/^col:(\w+)/.exec(id)))return tr('alla '+COLK48[m[1]].sv.toLowerCase(),'every '+COLK48[m[1]].en.toLowerCase());return id}
+addEventListener('keydown',e=>{if(e.code!=='KeyJ'||e.repeat||!S.playing||S.heaven)return;const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;if(menuOpen){if(menuOpen.journal48)closeMenu();return}if(S.map)toggleMap();journal48()});
+// ---- home: a shelf with what you found, and a driveway for vehicles you have driven
+function homeSpot48(){const H={x:START.x,y:START.y};for(const rr of [9,12,15,18])for(let k=0;k<16;k++){const a=k/16*TAU;const x=H.x+Math.cos(a)*rr,y=H.y+Math.sin(a)*rr;if(groundAt(x,y)<0.4||buildingAt(x,y,2.6)||onPier(x,y))continue;let busy=false;for(const v of VEH){if(Math.abs(v.x-x)<4&&Math.abs(v.y-y)<4){busy=true;break}}if(!busy)return {x,y,a:Math.atan2(H.y-y,H.x-x)}}return null}
+function bringHome48(v){const s=homeSpot48();if(!s){toast(tr('Ingen plats','No room'),tr('Uppfarten är full.','The driveway is full.'));return}
+  vRemove(v);v.x=s.x;v.y=s.y;v.a=s.a;v.h=groundAt(s.x,s.y);vAdd(v);if(v.mesh){scene.remove(v.mesh);v.mesh=null}
+  toast(tr('Hämtad hem','Brought home'),tr(`${v.model||v.type} står på uppfarten.`,`The ${v.model||v.type} is on the driveway.`),'#5cff5c')}
+function shelf48(){const have=new Set(col48());const list=k=>COL48.filter(c=>c.k===k&&have.has(c.id)).map(colName48);const st=st48();
+  const L=[];for(const k of ['tape','card','comic','trade']){const a=list(k);const K=COLK48[k];L.push({t:`${tr(K.sv,K.en)} ${a.length}/${COL48.filter(c=>c.k===k).length}: `+(a.length?a.join(' · '):tr('inga än','none yet'))})}
+  if(st.big)L.push({t:tr(`På väggen: en uppstoppad ${st.bigSp||'fisk'} på ${fmtKg(st.big)}, din största.`,`On the wall: a stuffed ${st.bigSp||'fish'}, ${fmtKg(st.big)}, your biggest.`),sub:1});
+  return L}
+function homeMenu48(){const driven=(S.driven48||[]).map(k=>VEH.find(v=>v.k47===k)).filter(v=>v&&v.type!=='boat'&&!v.sunk&&!v.burnt&&v!==P.veh&&Math.hypot(v.x-START.x,v.y-START.y)>25);
+  openMenu({page:'LAZY-TEXT 101',title:tr('HYLLAN HEMMA','THE SHELF AT HOME'),lines:shelf48(),opts:[
+    ...driven.slice(-7).reverse().map(v=>({t:tr(`Hämta hem ${v.model||v.type} till uppfarten`,`Bring the ${v.model||v.type} home to the driveway`),f:()=>{bringHome48(v);closeMenu()}})),
+    {t:tr('Tillbaka','Back'),f:()=>closeMenu()}]})}
+// the POI menus open after a short fade, so extra options are added when the menu itself opens
+const POIM48={p:null,t:0,adds:[]};
+{const _ip=interactPOI;interactPOI=function(p){POIM48.p=p;POIM48.t=performance.now();return _ip.apply(this,arguments)}}
+{const _om=openMenu;openMenu=function(cfg){if(cfg&&cfg.opts&&!cfg.poi48&&POIM48.p&&performance.now()-POIM48.t<4000&&!/^LAZY-TEXT 3/.test(cfg.page||'')){cfg.poi48=1;const p=POIM48.p;POIM48.p=null;for(const f of POIM48.adds){try{f(p,cfg)}catch(e){console.error('poi48',e)}}}return _om.apply(this,arguments)}}
+POIM48.adds.push((p,cfg)=>{if(p.kind==='home'&&!p.big)cfg.opts.push({t:tr('Titta på hyllan och hämta hem fordon','Look at the shelf and bring vehicles home'),f:()=>homeMenu48()})});
+// ---- the minimap: the goal marker, and a glow toward somewhere new after ten quiet minutes
+function glowTarget48(){let b=null,bd=1e9;for(const p of PLACES){if(p.found)continue;const d=Math.hypot(p.x-P.x,p.y-P.y);if(d<bd){bd=d;b=p}}return b}
+{const _dm=drawMapTo;drawMapTo=function(c,cx,cy,z,big){_dm.apply(this,arguments);if(!S.playing)return;const g=c.getContext('2d'),w=c.width,h=c.height,D=devicePixelRatio||1;const toX=x=>(x-cx)*z+w/2,toY=y=>(y-cy)*z+h/2;const t=performance.now()/1000;
+  const T=trailTarget48();if(T){let X=toX(T.x),Y=toY(T.y);const m=8*D;const out=X<m||Y<m||X>w-m||Y>h-m;X=clamp(X,m,w-m);Y=clamp(Y,m,h-m);g.save();g.strokeStyle='#ffe81a';g.lineWidth=2*D;g.globalAlpha=0.6+0.4*Math.sin(t*4);g.beginPath();g.arc(X,Y,(out?4:6+2*Math.sin(t*4))*D,0,TAU);g.stroke();if(!out){g.fillStyle='#ffe81a';g.fillRect(X-1.5*D,Y-1.5*D,3*D,3*D)}g.restore()}
+  if(!big&&(S.since48||0)>600){const G=glowTarget48();if(G){const a=Math.atan2(G.y-cy,G.x-cx);const r=Math.min(w,h)/2;const X=w/2+Math.cos(a)*r*0.82,Y=h/2+Math.sin(a)*r*0.82;const gr=g.createRadialGradient(X,Y,0,X,Y,r*0.6);const al=0.35+0.2*Math.sin(t*1.5);gr.addColorStop(0,`rgba(255,232,26,${al})`);gr.addColorStop(1,'rgba(255,232,26,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}}}}
+// ---- credits in heaven
+{const _gh=goHeaven;goHeaven=function(cheat,why){const was=S.heaven;_gh.apply(this,arguments);if(was||!S.heaven)return;const o=document.getElementById('heaven');if(!o)return;const st=st48();
+  const km=m=>(m/1000).toFixed(1)+' km';const rows=[tr('DIN SOMMAR 1994','YOUR SUMMER OF 1994'),'',tr(`${(S.day|0)+1} dagar på öarna`,`${(S.day|0)+1} days on the islands`),tr(`${S.found} av ${PLACES.length} platser`,`${S.found} of ${PLACES.length} places`),tr(`${S.recycled|0} burkar pantade`,`${S.recycled|0} cans returned`),tr(`${fmtKr(st.earned)} intjänat`,`${fmtKr(st.earned)} earned`),
+    tr(`${st.fish} fiskar`,`${st.fish} fish caught`),tr(`${col48().length} saker samlade`,`${col48().length} things collected`),tr(`${km(st.walked)} till fots, ${km(st.drove)} på vägarna, ${km(st.sailed)} på sjön`,`${km(st.walked)} on foot, ${km(st.drove)} on the roads, ${km(st.sailed)} at sea`),'',tr('Tack för att du spelade','Thank you for playing'),"Lazyboy's Lonesome Island World"];
+  const cr=document.createElement('div');cr.style.cssText='position:absolute;left:0;right:0;bottom:-60%;text-align:center;color:#6a4a10;font-size:26px;line-height:1.6;text-shadow:0 0 8px #fff;animation:cr48 40s linear 8s forwards;pointer-events:none';
+  cr.innerHTML='<style>@keyframes cr48{from{transform:translateY(0)}to{transform:translateY(-230vh)}}</style>';for(const r of rows){const d=document.createElement('div');d.textContent=r;cr.appendChild(d)}o.appendChild(cr)}}
+// ---- bookkeeping each frame
+{const _c=catchFish;catchFish=function(){J48.catching=true;try{return _c.apply(this,arguments)}finally{J48.catching=false}}}
+{const _g=giveFish;giveFish=function(f){if(J48.catching&&f){const st=st48();st.fish++;newFind48();if(f.w>st.big){st.big=f.w;const sp=FISH_SP.find(q=>q.id===f.sp);st.bigSp=sp?tr(sp.sv,sp.en):''}}return _g.apply(this,arguments)}}
+{const _u=update;update=function(dt){_u.apply(this,arguments);if(!S.playing||S.paused)return;
+  if(!J48.done)try{landStep48(12)}catch(e){console.error('land48',e);J48.done=true}
+  if(!COL48.length&&worldReady)try{buildCol48()}catch(e){console.error('col48',e);COL48.push({k:'x',id:'x',x:1e9,y:1e9,n:0})}
+  if(!J48.el){const el=document.createElement('div');el.id='goal48';el.className='tt';el.style.cssText='position:fixed;top:34px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.78);color:#ffe81a;padding:2px 10px;font-size:20px;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis';el.hidden=true;document.body.appendChild(el);J48.el=el}
+  const st=st48();st.played+=dt;S.since48=(S.since48||0)+dt;
+  if(J48.lastMoney!=null&&S.money>J48.lastMoney+0.001)st.earned+=S.money-J48.lastMoney;J48.lastMoney=S.money;
+  if((S.pant|0)>J48.lastPant)newFind48();J48.lastPant=S.pant|0;if((S.found|0)>(J48.lastFound|0))newFind48();J48.lastFound=S.found|0;
+  if(P.veh!==J48.lastVeh){J48.lastVeh=P.veh;if(P.veh&&P.veh.k47){const D=S.driven48=(S.driven48||[]).filter(k=>k!==P.veh.k47);D.push(P.veh.k47);if(D.length>12)D.shift()}}
+  if(J48.px!=null){const d=Math.hypot(P.x-J48.px,P.y-J48.py);if(d<60&&!S.ride){const v=P.veh;if(!v)st.walked+=d;else if(v.type==='boat')st.sailed+=d;else if(v.type==='heli')st.flown+=d;else st.drove+=d}}J48.px=P.x;J48.py=P.y;
+  if(P.veh){const k=P.veh.kind2==='quad'?'quad':P.veh.type;const s=Math.abs(P.spd||0)*3.6;if(s<400&&s>(st.top[k]||0))st.top[k]=s}
+  updateCol48(dt);
+  if((J48.chk+=dt)>2){J48.chk=0;updateTrail48();if(J48.done&&(J48.pctT+=2)>=10){J48.pctT=0;const p=landPct48();if(p!=null)J48.pct=p}checkMs48()}}}
+// ---- bug fix (Jonas: small boats get the waves inside the boat): the v41 waves and wakes rise above the water mask at
+// the gunwale, so the water surface is now cut away inside the hull of the six nearest boats
+const HULL48={hull:Array.from({length:6},()=>new THREE.Vector4()),size:Array.from({length:6},()=>new THREE.Vector4()),n:{value:0},done:false};
+function patchHull48(){if(HULL48.done)return;HULL48.done=true;Object.assign(waterUni,{uHull48:{value:HULL48.hull},uHullS48:{value:HULL48.size},uNH48:HULL48.n});let fs=waterMat.fragmentShader;const k='void main(){vec2 p=vW.xz;';
+  if(fs.indexOf(k)<0){console.warn('hull48: water shader changed');return}
+  fs='uniform vec4 uHull48[6];uniform vec4 uHullS48[6];uniform int uNH48;\n'+fs.replace(k,k+'for(int i=0;i<6;i++){if(i>=uNH48)break;vec4 h=uHull48[i];vec2 d=vW.xz-h.xy;float lx=dot(d,h.zw),ly=dot(d,vec2(-h.w,h.z));vec4 s=uHullS48[i];float ax=abs(lx)/s.x,ay=abs(ly)/s.y;if((lx<0.?max(ax,ay):sqrt(ax*ax+ay*ay))<1.)discard;}');
+  waterMat.fragmentShader=fs;waterMat.needsUpdate=true}
+function updateHull48(){patchHull48();const L=[];for(const v of VEH){if(v.type!=='boat'||v.sunk||!v.mesh||!v.mesh.visible)continue;const x=v===P.veh?P.x:v.x,y=v===P.veh?P.y:v.y;const d=Math.hypot(x-P.x,y-P.y);if(d<90)L.push({v,x,y,a:v===P.veh?P.a:v.a,d})}
+  L.sort((a,b)=>a.d-b.d);const n=Math.min(6,L.length);for(let i=0;i<n;i++){const o=L[i];const sz=typeof boatSize41==='function'?boatSize41(o.v):[2.4,0.9];const big=o.v.kind2==='yacht'||o.v.kind2==='sail'||o.v.kind2==='cb90';
+    HULL48.hull[i].set(o.x,o.y,Math.cos(o.a),Math.sin(o.a));HULL48.size[i].set(sz[0]*(big?0.8:0.94),sz[1]*(big?0.8:0.92),0,0)}HULL48.n.value=n}
+{const _u=update;update=function(dt){_u.apply(this,arguments);try{updateHull48()}catch(e){console.error('hull48',e)}}}
+
+// ================= v49 (Jonas: add the ideas list) things to do =================
+// Gravel rally stages, a buoy course and a long run to Rindö for boats, helicopter landing pads, a dawn fishing
+// contest and a grill by the sauna, scored skate runs with a ghost of your best one, odd jobs for money (the morning
+// paper round, a parcel by boat, mowing the churchyard) and a photo mode with a 90s film look (O).
+// Records and bests live in S (S.best49, S.pads49, S.board49, S.sk49 ...) so the saved games keep them.
+const A49={el:null,courses:[],pads:[],race:null,job:null,sk:null,ghost:null,lastVy:0,prevH:null,wasLanded:true,built:false,photo:null};
+function hud49(t){if(!A49.el){const el=document.createElement('div');el.id='act49';el.className='tt';el.style.cssText='position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.8);color:#3ff3f3;padding:2px 12px;font-size:24px;pointer-events:none;white-space:nowrap';el.hidden=true;document.body.appendChild(el);A49.el=el}
+  A49.el.hidden=!t;if(t)A49.el.textContent=t}
+function tfmt49(s){const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1)}
+function bests49(){if(!S.best49||typeof S.best49!=='object')S.best49={};return S.best49}
+function beam49(col,h,r){const m=new THREE.Mesh(new THREE.CylinderGeometry(r*0.3,r,h,12,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.22,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.position.y=h/2;return m}
+function water49(x,y,d){return groundAt(x,y)<-(d||1.5)&&!onPier(x,y)}
+// ---- courses: rally stages on gravel roads, a buoy loop and the run to Rindö
+function resample49(pts,step){const out=[[pts[0],pts[1]]];let acc=0;for(let k=0;k+3<pts.length;k+=2){const ax=pts[k],ay=pts[k+1],bx=pts[k+2],by=pts[k+3];const L=Math.hypot(bx-ax,by-ay);let s=step-acc;while(s<L){out.push([ax+(bx-ax)*s/L,ay+(by-ay)*s/L]);s+=step}acc=L-(s-step)}
+  const lx=pts[pts.length-2],ly=pts[pts.length-1];const l=out[out.length-1];if(Math.hypot(l[0]-lx,l[1]-ly)>step*0.4)out.push([lx,ly]);else out[out.length-1]=[lx,ly];return out}
+function buildCourses49(){const C=A49.courses;
+  const cand=ROADS.filter(r=>r.drive&&!r.paved&&!r.bridge&&!r.tunnel&&!r.priv&&r.len>650&&r.len<3200&&r.pts.length>=6).sort((a,b)=>b.len-a.len);const got=[];
+  for(const r of cand){if(got.length>=3)break;const mx=r.pts[r.pts.length>>1&~1],my=r.pts[(r.pts.length>>1&~1)+1];if(got.some(g=>Math.hypot(g.mx-mx,g.my-my)<1500))continue;got.push({r,mx,my})}
+  got.forEach((g,i)=>{const pts=resample49(g.r.pts,130);C.push({id:'rally'+i,kind:'land',name:tr('Grusrally: ','Gravel rally: ')+(g.r.name||nearPlace48(g.mx,g.my)),pts,rad:13,len:g.r.len})});
+  // a buoy loop off the Vaxholm harbour: ten buoys in open water
+  let best=null;for(let r=0;r<2500&&!best;r+=100)for(let k=0;k<Math.max(1,Math.round(r/40))&&!best;k++){const a=k/Math.max(1,Math.round(r/40))*TAU;const cx=300+Math.cos(a)*r,cy=-120+Math.sin(a)*r;const R=150,n=10;const ring=[];let ok=true;
+    for(let i=0;i<n&&ok;i++){const b=i/n*TAU;const x=cx+Math.cos(b)*R,y=cy+Math.sin(b)*R*0.7;if(!water49(x,y,2))ok=false;ring.push([x,y])}
+    for(let i=0;i<n&&ok;i++){const p=ring[i],q=ring[(i+1)%n];for(let s=0.25;s<1;s+=0.25)if(!water49(p[0]+(q[0]-p[0])*s,p[1]+(q[1]-p[1])*s,1.2))ok=false}if(ok)best=ring}
+  if(best){C.push({id:'buoy',kind:'boat',name:tr('Bojbanan','The buoy course'),pts:best.concat([best[0]]),rad:18,buoys:true})}
+  // the long run: from the harbour to Rindö and back
+  const rin=PLACES.filter(p=>/Rindö/.test(p.name)).sort((a,b)=>(a.type==='island'?0:1)-(b.type==='island'?0:1))[0];
+  if(best&&rin){let wp=null;for(let r=50;r<900&&!wp;r+=25)for(let k=0;k<24&&!wp;k++){const a=k/24*TAU;const x=rin.x+Math.cos(a)*r,y=rin.y+Math.sin(a)*r;if(water49(x,y,2))wp=[x,y]}
+    if(wp){const s=best[0];C.push({id:'rindo',kind:'boat',name:tr('Långloppet till Rindö','The long run to Rindö'),pts:[s,wp,s],rad:30})}}
+  for(const c of C)courseMeshes49(c)}
+function courseMeshes49(c){const g=new THREE.Group();const s=c.pts[0],n=c.pts[1];const a=Math.atan2(n[1]-s[1],n[0]-s[0]);
+  if(c.kind==='land'){const post=new THREE.MeshStandardMaterial({color:0xeeeeee,roughness:0.6});const ban=checkerMat49();for(const sd of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(0.25,4.2,0.25),post);p.position.set(-Math.sin(a)*sd*6,2.1,Math.cos(a)*sd*6);g.add(p)}
+    const b=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.9,12),ban);b.position.y=3.8;b.rotation.y=-a;g.add(b);g.position.set(s[0],groundAt(s[0],s[1]),s[1]);
+    const f=c.pts[c.pts.length-1],fg=g.clone();fg.position.set(f[0],groundAt(f[0],f[1]),f[1]);scene.add(fg);c.fin=fg}
+  else{const bm=new THREE.MeshStandardMaterial({color:0xffc81e,roughness:0.5,emissive:0x302000});const rm=new THREE.MeshStandardMaterial({color:0xe02018,roughness:0.5,emissive:0x200000});
+    const buoy=(x,y,m)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(0.6,12,8),m);o.position.set(x,0.25,y);g.add(o);const t=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,1.4,6),m);t.position.set(x,1,y);g.add(t)};
+    buoy(s[0]-Math.sin(a)*9,s[1]+Math.cos(a)*9,rm);buoy(s[0]+Math.sin(a)*9,s[1]-Math.cos(a)*9,rm);if(c.buoys)for(let i=1;i<c.pts.length-1;i++)buoy(c.pts[i][0],c.pts[i][1],bm)}
+  scene.add(g);c.g=g;const nb=beam49(c.kind==='land'?0x3ff3f3:0xffc81e,30,c.kind==='land'?7:10);nb.visible=false;scene.add(nb);c.next=nb}
+function checkerMat49(){return vmat('chk49',()=>{const cv=document.createElement('canvas');cv.width=256;cv.height=32;const x=cv.getContext('2d');for(let i=0;i<32;i++)for(let j=0;j<4;j++){x.fillStyle=(i+j)%2?'#111':'#f4f4f4';x.fillRect(i*8,j*8,8,8)}const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:t,roughness:0.7})})}
+function courseOk49(c){const m=P.mode;return c.kind==='land'?(P.veh&&(m==='car'||m==='mc'||m==='moped')):(P.veh&&m==='boat')}
+function updateRace49(dt){const R=A49.race;
+  if(!R){for(const c of A49.courses){if(!courseOk49(c))continue;const s=c.pts[0];if(Math.hypot(P.x-s[0],P.y-s[1])<c.rad&&Math.abs(P.spd||0)>2){A49.race={c,i:1,t:0,cpT:0};chime48(false);toast(c.name,tr('Klockan går! Kör genom ljuspelarna.','The clock is running! Go through the pillars of light.'),'#3ff3f3');break}}
+    for(const c of A49.courses)if(c.next)c.next.visible=false;return}
+  const c=R.c;R.t+=dt;R.cpT+=dt;const p=c.pts[R.i];c.next.visible=true;c.next.position.set(p[0],c.kind==='land'?groundAt(p[0],p[1]):0,p[1]);
+  if(!courseOk49(c)||R.cpT>120){A49.race=null;c.next.visible=false;hud49('');toast(tr('Avbrutet','Abandoned'),c.name,'#ff8040');return}
+  hud49(`${c.name}  ${tfmt49(R.t)}  ·  ${R.i}/${c.pts.length-1}`);
+  if(Math.hypot(P.x-p[0],P.y-p[1])<c.rad){R.cpT=0;R.i++;blip(1100,0.05);if(R.i>=c.pts.length){const B=bests49();const old=B[c.id];const rec=!old||R.t<old;if(rec)B[c.id]=+R.t.toFixed(2);
+      if(!old){S.money+=50}chime48(rec);toast(rec?tr('Nytt rekord!','New record!'):tr('I mål','Finished'),`${c.name}: ${tfmt49(R.t)}`+(old?tr(` (bästa ${tfmt49(old)})`,` (best ${tfmt49(old)})`):tr(' Första gången: 50 kr.',' First finish: 50 kr.')),'#3ff3f3');
+      A49.race=null;c.next.visible=false;hud49('')}}}
+// ---- helicopter landing pads
+function padMat49(){return vmat('pad49',()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.fillStyle='#3a3d40';x.beginPath();x.arc(128,128,126,0,TAU);x.fill();x.strokeStyle='#ffe81a';x.lineWidth=10;x.beginPath();x.arc(128,128,110,0,TAU);x.stroke();
+  x.fillStyle='#f4f4f4';x.fillRect(80,62,24,132);x.fillRect(152,62,24,132);x.fillRect(80,116,96,24);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:0.8,polygonOffset:true,polygonOffsetFactor:-2})})}
+function buildPads49(){const L=[];
+  if(typeof FORT!=='undefined'&&FORT.inner){let x=0,y=0;const n=FORT.inner.length>>1;for(let i=0;i<n;i++){x+=FORT.inner[2*i];y+=FORT.inner[2*i+1]}L.push({id:'fort',name:tr('Kastellets borggård','The fortress courtyard'),x:x/n,y:y/n})}
+  FIELDS.forEach((f,i)=>{if(!f.kind)L.push({id:'field'+i,name:tr('Fotbollsplanen vid ','The football pitch at ')+nearPlace48(f.x,f.y),x:f.x+Math.cos(f.a)*f.L*0.3,y:f.y+Math.sin(f.a)*f.L*0.3})});
+  const longP=PIERS.filter(p=>!p.closed&&p.len>45&&!p.own).sort((a,b)=>b.len-a.len);for(const p of longP){if(L.filter(q=>/^pier/.test(q.id)).length>=3)break;const x=p.pts[p.pts.length-2],y=p.pts[p.pts.length-1];if(L.some(q=>Math.hypot(q.x-x,q.y-y)<1200))continue;L.push({id:'pier'+p.i,name:tr('Bryggan vid ','The jetty at ')+nearPlace48(x,y),x,y,pier:true})}
+  {const h=POIS.find(q=>q.kind==='home'&&!q.big);if(h){const s=spot48(h.x,h.y,22);if(s)L.push({id:'home',name:tr('Gräsmattan hemma','The lawn at home'),x:s[0],y:s[1]})}}
+  for(const q of L){const m=new THREE.Mesh(new THREE.CircleGeometry(5,40),padMat49());m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);q.m=m}A49.pads=L}
+function updatePads49(dt){const H=typeof HELI!=='undefined'?HELI:null;
+  for(const q of A49.pads){const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<400){if(q.h==null){q.h=q.pier?PIER_H:surfAt(q.x,q.y,groundAt(q.x,q.y)+60)}q.m.position.set(q.x,q.h+0.04,q.y);q.m.visible=true}else q.m.visible=false}
+  if(P.mode!=='heli'||!H){A49.prevH=null;A49.wasLanded=true;return}
+  if(A49.prevH!=null&&dt>0)A49.lastVy=A49.lastVy*0.6+((P.h-A49.prevH)/dt)*0.4;A49.prevH=P.h;
+  if(H.landed&&!A49.wasLanded){for(const q of A49.pads){const d=Math.hypot(q.x-P.x,q.y-P.y);if(d>6||q.h==null||Math.abs(P.h-q.h)>1.6)continue;const v=Math.abs(A49.lastVy);const st=v<0.7&&d<2.5?3:v<1.6?2:1;
+      const S2=S.pads49=(S.pads49&&typeof S.pads49==='object')?S.pads49:{};const first=S2[q.id]==null;if(first||st>S2[q.id])S2[q.id]=st;if(first)S.money+=30;
+      chime48(st===3);toast(tr('Landning: ','Landing: ')+'★'.repeat(st)+'☆'.repeat(3-st),q.name+'. '+(st===3?tr('Mjukt som en fjäder.','Soft as a feather.'):st===2?tr('Godkänt.','Not bad.'):tr('Det small rejält.','That was a thump.'))+(first?tr(' Ny plats: 30 kr.',' New pad: 30 kr.'):''),'#ffe81a');break}}
+  A49.wasLanded=H.landed}
+// ---- the dawn fishing contest and the grill by the sauna
+function dawn49(){const t=S.time%1440;return t>=210&&t<=420}
+{const _g=giveFish;giveFish=function(f){if(J48.catching&&f&&dawn49()){const B=S.board49=Array.isArray(S.board49)?S.board49:[];const sp=FISH_SP.find(q=>q.id===f.sp);B.push({w:+f.w.toFixed(3),sp:sp?sp.id:'',d:S.day|0});B.sort((a,b)=>b.w-a.w);const pos=B.findIndex(q=>q.w===+f.w.toFixed(3));B.length=Math.min(B.length,5);
+    if(pos>=0&&pos<5)setTimeout(()=>toast(tr('Gryningstävlingen','The dawn contest'),tr(`Plats ${pos+1} på tavlan vid bryggan.`,`Place ${pos+1} on the board by the jetty.`)+(pos===0?tr(' Du leder!',' You lead!'):''),'#7ad0ff'),900)}return _g.apply(this,arguments)}}
+function grill49(){if(A49.grill)return;const p=POIS.find(q=>q.kind==='sauna');if(!p)return;const s=spot48(p.x,p.y,5)||[p.x+3,p.y];const g=new THREE.Group();const blk=new THREE.MeshStandardMaterial({color:0x151515,roughness:0.5,metalness:0.4});
+  const bowl=new THREE.Mesh(new THREE.SphereGeometry(0.32,16,8,0,TAU,Math.PI/2,Math.PI/2),blk);bowl.position.y=0.75;g.add(bowl);const lid=new THREE.Mesh(new THREE.CircleGeometry(0.3,16),new THREE.MeshStandardMaterial({color:0x777777,metalness:0.7,roughness:0.4}));lid.rotation.x=-Math.PI/2;lid.position.y=0.74;g.add(lid);
+  for(let i=0;i<3;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,0.75,5),blk);const a=i/3*TAU;l.position.set(Math.cos(a)*0.2,0.37,Math.sin(a)*0.2);l.rotation.z=Math.cos(a)*0.2;l.rotation.x=-Math.sin(a)*0.2;g.add(l)}
+  const ember=new THREE.PointLight(0xff6020,0,4);ember.position.y=0.9;g.add(ember);g.userData.ember=ember;g.position.set(s[0],surfAt(s[0],s[1],groundAt(s[0],s[1])+2),s[1]);scene.add(g);A49.grill=g}
+// ---- skate runs at Skejtarberget with a ghost of the best one
+const SKC49={x:733,y:-389,r:46};
+function ghostMesh49(){const g=new THREE.Group();const m=new THREE.MeshBasicMaterial({color:0x7ff7ff,transparent:true,opacity:0.32,depthWrite:false});const b=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.24,1.1,8),m);b.position.y=1.05;g.add(b);
+  const h=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),m);h.position.y=1.8;g.add(h);for(const sd of [-1,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.6,6),m);l.position.set(sd*0.12,0.38,0);g.add(l)}
+  const d=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.04,0.8),m);d.position.y=0.06;g.add(d);g.visible=false;scene.add(g);return g}
+function updateSkate49(dt){const K=A49.sk;const inPark=Math.hypot(P.x-SKC49.x,P.y-SKC49.y)<SKC49.r;
+  if(!K){if(P.mode==='skate'&&inPark&&!A49.race){A49.sk={t:0,score:0,path:[],pt:0,n:0};chime48(false);toast(tr('Skejtrunda','Skate run'),tr('60 sekunder. Trick ger poäng: kickflip, spinn och volter.','60 seconds. Tricks score: kickflips, spins and flips.'),'#ffd84a')}if(A49.ghost)A49.ghost.visible=false;return}
+  K.t+=dt;if((K.pt+=dt)>=0.1){K.pt=0;K.path.push(Math.round(P.x*10)/10,Math.round(P.y*10)/10,Math.round(P.h*10)/10,Math.round(P.a*100)/100)}
+  const G=S.sk49&&S.sk49.path;if(G&&G.length>=4){if(!A49.ghost)A49.ghost=ghostMesh49();const i=Math.min(G.length/4-1,Math.floor(K.t*10))*4;A49.ghost.visible=true;A49.ghost.position.set(G[i],G[i+2],G[i+1]);A49.ghost.rotation.y=-G[i+3]}
+  hud49(tr(`Skejtrunda  ${Math.max(0,60-K.t).toFixed(0)} s  ·  ${K.score} poäng`,`Skate run  ${Math.max(0,60-K.t).toFixed(0)} s  ·  ${K.score} points`)+(S.sk49?tr(`  (rekord ${S.sk49.score})`,`  (best ${S.sk49.score})`):''));
+  if(K.t>=60||P.mode!=='skate'||Math.hypot(P.x-SKC49.x,P.y-SKC49.y)>SKC49.r+25){A49.sk=null;hud49('');if(A49.ghost)A49.ghost.visible=false;if(K.t<5)return;const old=S.sk49;const rec=!old||K.score>old.score;if(rec&&K.score>0)S.sk49={score:K.score,path:K.path.slice(0,2400)};chime48(rec&&K.score>0);
+    toast(rec&&K.score>0?tr('Nytt skejtrekord!','New skate record!'):tr('Rundan slut','Run over'),tr(`${K.score} poäng${old?` (rekord ${Math.max(old.score,K.score)})`:''}. Ditt bästa åk syns som en spöksejtare nästa gång.`,`${K.score} points${old?` (best ${Math.max(old.score,K.score)})`:''}. Your best run rides along as a ghost next time.`),'#ffd84a')}}
+{const _lt=landTrick;landTrick=function(){const n0=S.tricks|0,sp=Math.abs(TRK.spin),fl=Math.abs(TRK.flip);_lt.apply(this,arguments);if(A49.sk&&(S.tricks|0)>n0){const pts=Math.round(sp/Math.PI)*100+Math.round(fl/TAU)*300;A49.sk.score+=Math.max(50,pts)}}}
+{const _kf=kickflip;kickflip=function(){const n0=FLIP.n;_kf.apply(this,arguments);if(A49.sk&&FLIP.n>n0)A49.sk.score+=50}}
+// ---- odd jobs
+function mark49(x,y,col){const g=new THREE.Group();g.add(beam49(col,8,0.9));const r=new THREE.Mesh(new THREE.RingGeometry(1.1,1.4,24),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));r.rotation.x=-Math.PI/2;r.position.y=0.1;g.add(r);g.position.set(x,surfAt(x,y,groundAt(x,y)+1),y);scene.add(g);return g}
+function endJob49(){const J=A49.job;if(!J)return;for(const t of J.targets||[])if(t.m)scene.remove(t.m);if(J.mower)scene.remove(J.mower);if(J.cut)scene.remove(J.cut);A49.job=null;hud49('')}
+function paperJob49(shop){const R=mulberry32((S.day|0)*31+7);const hs=BLD.filter(b=>b&&b.area>70&&b.area<260&&Math.hypot(b.cx-shop.x,b.cy-shop.y)<750).sort(()=>R()-0.5);const T=[];
+  for(const b of hs){if(T.length>=8)break;if(T.some(t=>Math.hypot(t.x-b.cx,t.y-b.cy)<70))continue;const s=spot48(b.cx,b.cy,Math.sqrt(b.area)*0.6+1.5);if(!s)continue;T.push({x:s[0],y:s[1]})}
+  if(!T.length){toast(tr('Inga tidningar idag','No papers today'),'');return}for(const t of T)t.m=mark49(t.x,t.y,0xffe81a);A49.job={k:'paper',targets:T,done:0,pay:15};toast(tr('Morgontidningen','The morning paper round'),tr(`${T.length} tidningar i korgen. Åk förbi de gula ljusen, gärna på moped. 15 kr styck.`,`${T.length} papers in the basket. Ride past the yellow lights, a moped is best. 15 kr each.`),'#ffe81a')}
+function parcelJob49(from){const ps=POIS.filter(q=>q.kind==='pier'&&q!==from).map(q=>({q,d:Math.hypot(q.x-from.x,q.y-from.y)})).filter(o=>o.d>900&&o.d<5000).sort((a,b)=>a.d-b.d);if(!ps.length)return;const to=ps[Math.floor(Math.random()*Math.min(4,ps.length))];
+  const pay=Math.round(40+to.d/60);A49.job={k:'parcel',targets:[{x:to.q.x,y:to.q.y,m:mark49(to.q.x,to.q.y,0xff9a3a),name:to.q.name}],done:0,pay};toast(tr('Ett paket','A parcel'),tr(`Till ${to.q.name}, med båt. ${pay} kr när det är framme.`,`To ${to.q.name}, by boat. ${pay} kr on delivery.`),'#ff9a3a')}
+function mowJob49(ch){const cells=[];for(let dx=-46;dx<=46;dx+=2)for(let dy=-46;dy<=46;dy+=2){const x=ch.x+dx,y=ch.y+dy;if(Math.hypot(dx,dy)<14)continue;if(groundAt(x,y)<0.4||buildingAt(x,y,1.2)||rdistAt(x,y)<2.5||onPier(x,y))continue;cells.push({x,y,d:Math.hypot(dx,dy),cut:false})}
+  cells.sort((a,b)=>a.d-b.d);cells.length=Math.min(cells.length,220);if(cells.length<30){toast(tr('Ingen gräsmatta här','No lawn here'),'');return}
+  const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x8fcf5a,roughness:0.9,transparent:true,opacity:0.55,polygonOffset:true,polygonOffsetFactor:-1}),cells.length);im.count=0;scene.add(im);
+  const mower=new THREE.Group();const red=new THREE.MeshStandardMaterial({color:0xc0281e,roughness:0.5});const deck=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.22,0.6),red);deck.position.y=0.2;mower.add(deck);const hdl=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.04,0.45),new THREE.MeshStandardMaterial({color:0x222222}));hdl.position.set(-0.55,0.95,0);mower.add(hdl);
+  for(const sd of [-1,1]){const bar=new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,0.9,5),hdl.material);bar.position.set(-0.33,0.62,sd*0.2);bar.rotation.z=0.6;mower.add(bar)}scene.add(mower);
+  A49.job={k:'mow',cells,cut:im,mower,done:0,pay:90};toast(tr('Gräsklippning','Mowing the churchyard'),tr('Gå över gräset tills nio tiondelar är klippt. 90 kr.','Walk over the grass until nine tenths is cut. 90 kr.'),'#8fcf5a')}
+function updateJob49(dt){const J=A49.job;if(!J)return;
+  if(J.k==='paper'){if(S.time%1440>540){toast(tr('För sent','Too late'),tr('Klockan är nio. Ingen läser morgontidningen nu.','It is nine o\'clock. Nobody reads the morning paper now.'));endJob49();return}
+    for(const t of J.targets){if(t.ok)continue;if(Math.hypot(t.x-P.x,t.y-P.y)<7&&!S.ride&&P.mode!=='boat'&&P.mode!=='heli'){t.ok=true;scene.remove(t.m);J.done++;S.money+=J.pay;blip(990,0.05)}}
+    hud49(tr(`Tidningar: ${J.done}/${J.targets.length}`,`Papers: ${J.done}/${J.targets.length}`));if(J.done>=J.targets.length){S.money+=40;S.jobs49=(S.jobs49|0)+1;chime48(true);toast(tr('Rundan klar','Round done'),tr(`Alla tidningar utdelade. ${J.done*J.pay+40} kr totalt.`,`Every paper delivered. ${J.done*J.pay+40} kr in all.`),'#ffe81a');endJob49()}}
+  else if(J.k==='parcel'){const t=J.targets[0];hud49(tr(`Paket till ${t.name}: ${Math.round(Math.hypot(t.x-P.x,t.y-P.y))} m`,`Parcel to ${t.name}: ${Math.round(Math.hypot(t.x-P.x,t.y-P.y))} m`));
+    if(Math.hypot(t.x-P.x,t.y-P.y)<(P.mode==='boat'?28:10)){S.money+=J.pay;S.jobs49=(S.jobs49|0)+1;chime48(true);toast(tr('Levererat','Delivered'),tr(`${J.pay} kr.`,`${J.pay} kr.`),'#ff9a3a');endJob49()}}
+  else if(J.k==='mow'){const fwdX=Math.cos(P.a),fwdY=Math.sin(P.a);J.mower.visible=P.mode==='foot';J.mower.position.set(P.x+fwdX*0.9,surfAt(P.x+fwdX*0.9,P.y+fwdY*0.9,P.h+0.5),P.y+fwdY*0.9);J.mower.rotation.y=-P.a;
+    if(P.mode==='foot'){const M=new THREE.Matrix4();for(const c of J.cells){if(c.cut)continue;if(Math.abs(c.x-P.x-fwdX*0.9)<1.6&&Math.abs(c.y-P.y-fwdY*0.9)<1.6){c.cut=true;M.makeTranslation(c.x,groundAt(c.x,c.y)+0.04,c.y);J.cut.setMatrixAt(J.cut.count++,M);J.cut.instanceMatrix.needsUpdate=true;J.done++}}}
+    hud49(tr(`Klippt: ${Math.round(J.done/J.cells.length*100)} %`,`Mown: ${Math.round(J.done/J.cells.length*100)}%`));if(J.done>=J.cells.length*0.9){S.money+=J.pay;S.jobs49=(S.jobs49|0)+1;chime48(true);toast(tr('Klippt och klart','All mown'),tr('Kyrkogården ser prydlig ut igen. 90 kr.','The churchyard looks tidy again. 90 kr.'),'#8fcf5a');const cut=J.cut;J.cut=null;endJob49();setTimeout(()=>scene.remove(cut),60000)}}}
+POIM48.adds.push((p,cfg)=>{const add=o=>cfg.opts.push(o);const busy=!!A49.job;
+  if(p.kind==='super'){const t=S.time%1440;if(t>=270&&t<=450)add({t:tr('Ta morgonrundan med tidningar (15 kr styck)','Take the morning paper round (15 kr a paper)'),dis:busy,f:()=>{closeMenu();paperJob49(p)}});else if(!busy)add({t:tr('Tidningsrundan går klockan 04:30–07:30','The paper round runs 04:30–07:30'),dis:true,f:()=>{}})}
+  else if(p.kind==='pier')add({t:tr('Ta med ett paket med båt (betalt vid leverans)','Take a parcel by boat (paid on delivery)'),dis:busy,f:()=>{closeMenu();parcelJob49(p)}});
+  else if(p.kind==='church')add({t:tr('Klipp kyrkogårdens gräsmatta (90 kr)','Mow the churchyard lawn (90 kr)'),dis:busy,f:()=>{closeMenu();mowJob49(p)}});
+  else if(p.kind==='sauna'&&HELD.kind==='fish'){const f=HELD.fish;const sp=f&&FISH_SP.find(q=>q.id===f.sp);add({t:tr(`Grilla ${sp?sp.sv:'fisken'} på grillen vid bastun`,`Grill the ${sp?sp.en:'fish'} on the grill by the sauna`),f:()=>{closeMenu();dropHeld();S.grilled49=(S.grilled49|0)+1;grill49();const e=A49.grill&&A49.grill.userData.ember;if(e){e.intensity=2.5;setTimeout(()=>e.intensity=0,20000)}
+      toast(tr('Grillad fisk','Grilled fish'),tr('Det fräser på gallret. Du äter på bryggkanten med fötterna i vattnet.','It sizzles on the grill. You eat on the edge of the jetty with your feet in the water.'),'#ff9a3a')}})}
+  if(busy&&A49.job)add({t:tr('Avbryt jobbet du har','Drop the job you have'),f:()=>{endJob49();closeMenu()}})});
+// ---- photo mode (O): a free camera and a 90s film look
+function photoOn49(){if(A49.photo||!S.playing||menuOpen||S.map)return;A49.photo={x:camera.position.x,y:camera.position.y,z:camera.position.z,yaw:0,pitch:0,paused:S.paused,drag:null};const d=new THREE.Vector3();camera.getWorldDirection(d);A49.photo.yaw=Math.atan2(d.x,-d.z);A49.photo.pitch=Math.asin(clamp(d.y,-1,1));S.paused=true;
+  const ov=document.createElement('div');ov.id='photo49';ov.style.cssText='position:fixed;inset:0;z-index:20;pointer-events:none';ov.innerHTML='<div style="position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(20,10,0,.55) 100%)"></div><canvas id="grain49" style="position:absolute;inset:0;width:100%;height:100%;opacity:.13;mix-blend-mode:overlay"></canvas><div style="position:absolute;right:4%;bottom:6%;font:28px VT323,monospace;color:#ff8a1a;text-shadow:0 0 6px #ff5a00;letter-spacing:2px">\'94 6 17</div><div class="tt" style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;padding:2px 10px;font-size:18px">'+tr('FOTO · WASD flytta · Q/Z upp/ner · dra med musen · Mellanslag tar bilden · O eller Esc avslutar','PHOTO · WASD move · Q/Z up/down · drag with the mouse · Space takes the photo · O or Esc leaves')+'</div>';
+  document.body.appendChild(ov);A49.photo.ov=ov;renderer.domElement.style.filter='sepia(.22) saturate(.88) contrast(1.07) brightness(1.03)';for(const id of ['hud','toasts','goal48','act49','touch'])if($('#'+id))$('#'+id).style.visibility='hidden'}
+function photoOff49(){const F=A49.photo;if(!F)return;A49.photo=null;S.paused=F.paused;F.ov.remove();renderer.domElement.style.filter='';for(const id of ['hud','toasts','goal48','act49','touch'])if($('#'+id))$('#'+id).style.visibility='';camInit=false}
+function grain49(){const c=$('#grain49');if(!c)return;if(c.width!==320){c.width=320;c.height=200}const x=c.getContext('2d');const im=x.createImageData(320,200);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}x.putImageData(im,0,0)}
+function snap49(){const src=renderer.domElement;const w=src.width,h=src.height;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.filter='sepia(.22) saturate(.88) contrast(1.07) brightness(1.03)';x.drawImage(src,0,0);x.filter='none';
+  const g=x.createRadialGradient(w/2,h/2,Math.min(w,h)*0.35,w/2,h/2,Math.max(w,h)*0.7);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(20,10,0,.55)');x.fillStyle=g;x.fillRect(0,0,w,h);
+  const im=x.getImageData(0,0,w,h);for(let i=0;i<im.data.length;i+=4){const n=(Math.random()-0.5)*18;im.data[i]+=n;im.data[i+1]+=n;im.data[i+2]+=n}x.putImageData(im,0,0);
+  x.font=`${Math.round(h*0.045)}px VT323, monospace`;x.fillStyle='#ff8a1a';x.shadowColor='#ff5a00';x.shadowBlur=8;x.textAlign='right';x.fillText("'94 6 17",w*0.96,h*0.94);
+  const url=c.toDataURL('image/jpeg',0.9);S.photos49=(S.photos49|0)+1;const a=document.createElement('a');a.href=url;a.download=`lazyboy-1994-06-17-${S.photos49}.jpg`;document.body.appendChild(a);try{a.click()}catch(e){}a.remove();
+  const pv=document.createElement('img');pv.src=url;pv.style.cssText='position:fixed;right:24px;top:24px;width:min(34vw,360px);border:10px solid #f4f0e6;border-bottom-width:34px;box-shadow:0 6px 24px rgba(0,0,0,.6);z-index:30;transform:rotate(2deg);transition:opacity 1s';document.body.appendChild(pv);setTimeout(()=>pv.style.opacity='0',3500);setTimeout(()=>pv.remove(),4600);
+  if(AC){const t=AC.currentTime,b=AC.createBuffer(1,AC.sampleRate*0.12|0,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const s=AC.createBufferSource();s.buffer=b;const gn=AC.createGain();gn.gain.value=0.25;s.connect(gn);gn.connect(master);s.start(t)}}
+{const _rs=renderScene;renderScene=function(){_rs.apply(this,arguments);if(A49.photo&&A49.photo.snap){A49.photo.snap=false;try{snap49()}catch(e){console.error('snap49',e)}}}}
+{const _uc=updateCamera;updateCamera=function(dt){const F=A49.photo;if(!F)return _uc.apply(this,arguments);const sp=(keys.shift?14:5)*dt;const fx=Math.sin(F.yaw),fz=-Math.cos(F.yaw);
+  if(keys.up){F.x+=fx*sp;F.z+=fz*sp}if(keys.down){F.x-=fx*sp;F.z-=fz*sp}if(keys.left){F.x+=fz*sp;F.z-=fx*sp}if(keys.right){F.x-=fz*sp;F.z+=fx*sp}if(F.upK)F.y+=sp;if(F.dnK)F.y-=sp;
+  const dx=F.x-P.x,dz=F.z-P.y,dd=Math.hypot(dx,dz);if(dd>60){F.x=P.x+dx/dd*60;F.z=P.y+dz/dd*60}F.y=clamp(F.y,Math.max(0.3,groundAt(F.x,F.z)+0.3),P.h+40);
+  camera.position.set(F.x,F.y,F.z);camera.lookAt(F.x+Math.sin(F.yaw)*Math.cos(F.pitch),F.y+Math.sin(F.pitch),F.z-Math.cos(F.yaw)*Math.cos(F.pitch));if(Math.random()<0.5)grain49()}}
+addEventListener('keydown',e=>{const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;const F=A49.photo;
+  if(F){if(e.code==='KeyO'||e.code==='Escape'){photoOff49();e.preventDefault();e.stopImmediatePropagation();return}if(e.code==='Space'||e.code==='Enter'){if(!e.repeat)F.snap=true;e.preventDefault();e.stopImmediatePropagation();return}if(e.code==='KeyQ'){F.upK=true;e.stopImmediatePropagation()}if(e.code==='KeyZ'){F.dnK=true;e.stopImmediatePropagation()}
+    if(!KEYMAP[e.code])e.stopImmediatePropagation();return}
+  if(e.code==='KeyO'&&!e.repeat&&S.playing&&!menuOpen&&!S.heaven){photoOn49();e.preventDefault()}},true);
+addEventListener('keyup',e=>{const F=A49.photo;if(!F)return;if(e.code==='KeyQ')F.upK=false;if(e.code==='KeyZ')F.dnK=false},true);
+addEventListener('pointerdown',e=>{const F=A49.photo;if(!F)return;F.drag={x:e.clientX,y:e.clientY,yaw:F.yaw,p:F.pitch}},true);
+addEventListener('pointermove',e=>{const F=A49.photo;if(!F||!F.drag)return;F.yaw=F.drag.yaw+(e.clientX-F.drag.x)*0.005;F.pitch=clamp(F.drag.p-(e.clientY-F.drag.y)*0.005,-1.4,1.4)},true);
+addEventListener('pointerup',()=>{if(A49.photo)A49.photo.drag=null},true);
+// ---- journal lines and the big map
+const rally49={lines(){const out=[];const B=bests49();const cs=A49.courses.filter(c=>B[c.id]);if(cs.length)out.push({t:tr('Bästa tider: ','Best times: ')+cs.map(c=>`${c.name} ${tfmt49(B[c.id])}`).join(' · ')});
+  const P2=S.pads49||{};const pads=A49.pads.filter(q=>P2[q.id]);if(pads.length)out.push({t:tr(`Landningsplatser: ${pads.length}/${A49.pads.length}, `,`Landing pads: ${pads.length}/${A49.pads.length}, `)+pads.map(q=>'★'.repeat(P2[q.id])).join(' ')});
+  if(Array.isArray(S.board49)&&S.board49.length)out.push({t:tr('Gryningstavlan: ','Dawn board: ')+S.board49.map((f,i)=>{const sp=FISH_SP.find(q=>q.id===f.sp);return `${i+1}. ${sp?tr(sp.sv,sp.en):''} ${fmtKg(f.w)}`}).join(' · ')});
+  const ex=[];if(S.sk49)ex.push(tr(`skejtrekord ${S.sk49.score}`,`skate best ${S.sk49.score}`));if(S.jobs49)ex.push(tr(`${S.jobs49} jobb utförda`,`${S.jobs49} jobs done`));if(S.grilled49)ex.push(tr(`${S.grilled49} fiskar grillade`,`${S.grilled49} fish grilled`));if(S.photos49)ex.push(tr(`${S.photos49} foton`,`${S.photos49} photos`));if(ex.length)out.push({t:ex.join(' · '),sub:1});
+  if(!out.length)out.push({t:tr('Att göra: grusrally (kör genom startportarna), bojbanan och långloppet till Rindö med båt, landningsplatser för helikoptern, skejtrundor på Skejtarberget, tidningsrunda, paket och gräsklippning (fråga i butiker, vid bryggor och kyrkor), fisketävling i gryningen och O för foto.','To do: gravel rallies (drive through the start gates), the buoy course and the long run to Rindö by boat, helicopter landing pads, skate runs at Skejtarberget, the paper round, parcels and mowing (ask at shops, jetties and churches), the dawn fishing contest, and O for photos.'),sub:1});return out}};
+{const _dm=drawMapTo;drawMapTo=function(c,cx,cy,z,big){_dm.apply(this,arguments);if(!S.playing)return;const g=c.getContext('2d'),w=c.width,h=c.height,D=devicePixelRatio||1;const toX=x=>(x-cx)*z+w/2,toY=y=>(y-cy)*z+h/2;
+  for(const C of A49.courses){const s=C.pts[0];if(!discovered(s[0],s[1]))continue;const X=toX(s[0]),Y=toY(s[1]);if(X<0||Y<0||X>w||Y>h)continue;g.fillStyle='#000';g.fillRect(X-5*D,Y-5*D,10*D,10*D);for(let i=0;i<2;i++)for(let j=0;j<2;j++){g.fillStyle=(i+j)%2?'#fff':C.kind==='land'?'#3ff3f3':'#ffc81e';g.fillRect(X-4*D+i*4*D,Y-4*D+j*4*D,4*D,4*D)}}
+  for(const q of A49.pads){if(!discovered(q.x,q.y))continue;const X=toX(q.x),Y=toY(q.y);if(X<0||Y<0||X>w||Y>h)continue;g.fillStyle='#000';g.beginPath();g.arc(X,Y,5*D,0,TAU);g.fill();g.fillStyle='#ffe81a';g.font=`bold ${9*D}px monospace`;g.textAlign='center';g.fillText('H',X,Y+3*D)}
+  const R=A49.race;if(R){const p=R.c.pts[R.i];if(p){g.strokeStyle='#3ff3f3';g.lineWidth=2*D;g.beginPath();g.arc(clamp(toX(p[0]),6,w-6),clamp(toY(p[1]),6,h-6),6*D,0,TAU);g.stroke()}}
+  const J=A49.job;if(J&&J.targets)for(const t of J.targets){if(t.ok)continue;g.fillStyle=J.k==='paper'?'#ffe81a':'#ff9a3a';g.beginPath();g.arc(clamp(toX(t.x),5,w-5),clamp(toY(t.y),5,h-5),4*D,0,TAU);g.fill()}}}
+{const _u=update;update=function(dt){_u.apply(this,arguments);if(!S.playing||S.paused)return;
+  if(!A49.built&&worldReady){A49.built=true;try{buildCourses49()}catch(e){console.error('courses49',e)}try{buildPads49()}catch(e){console.error('pads49',e)}}
+  try{updateRace49(dt)}catch(e){console.error('race49',e);A49.race=null}try{updatePads49(dt)}catch(e){console.error('pads49',e)}try{updateSkate49(dt)}catch(e){console.error('sk49',e);A49.sk=null}try{updateJob49(dt)}catch(e){console.error('job49',e);endJob49()}
+  if(!A49.race&&!A49.sk&&!A49.job&&A49.el&&!A49.el.hidden)hud49('')}}
+
+// ================= v50 (Jonas: add the ideas list) world and mood =================
+// Weather (drizzle with wet roads and wipers, sea fog, wind with bigger waves, thunder at night), seasons picked on the
+// start card (summer, Midsummer with a maypole, an August night with lanterns on a jetty, winter with snow, sea ice
+// to walk on and short days), a quiet mystery told by answering machines, notes and the radio, more sound (wind in the
+// pines, halyards, gulls, footsteps that follow the ground), stars and northern lights, and a stray dog.
+const WX50={kind:'clear',left:60,rain:0,fog:0,wind:0,cloud:1,storm:0,tgt:{rain:0,fog:0,wind:0,cloud:1,storm:0},flashT:8,flash:0,windPh:0,snd:null};
+const SEAS50={pick:'summer',cur:null};
+const U50={uSnow50:{value:0},uWet50:{value:0},uIce50:{value:0},uStars50:{value:0},uAur50:{value:0},uWind50:{value:0}};
+const WXK50={clear:{cloud:0.8},cloudy:{cloud:1.7},drizzle:{cloud:1.9,rain:0.6},fog:{cloud:1.3,fog:1},windy:{cloud:1.2,wind:1},storm:{cloud:2,rain:1,wind:0.8,storm:1},snow:{cloud:1.6,rain:0.7}};
+function season50(){return S.season50||SEAS50.pick}
+function wxPick50(){const s=season50(),t=S.time%1440,night=t<240||t>1320;const W=s==='winter'?{clear:3,cloudy:4,fog:2,windy:1,snow:4}:s==='august'?{clear:4,cloudy:3,drizzle:2,fog:2,windy:1,storm:night?2:0}:{clear:7,cloudy:3,drizzle:1.5,fog:1.5,windy:1.5,storm:night?1:0};
+  let tot=0;for(const k in W)tot+=W[k];let r=Math.random()*tot;for(const k in W){r-=W[k];if(r<=0)return k}return 'clear'}
+function setWx50(k,quiet){WX50.kind=k;S.wx50=k;const T=WXK50[k]||WXK50.clear;WX50.tgt={rain:T.rain||0,fog:T.fog||0,wind:T.wind||0,cloud:T.cloud||1,storm:T.storm||0};WX50.left=40+Math.random()*100;S.wxLeft50=WX50.left;
+  if(!quiet){const N={clear:['Det klarnar upp','It is clearing up'],cloudy:['Det mulnar','Clouds are rolling in'],drizzle:['Duggregn','Drizzle'],fog:['Havsdimma','Sea fog'],windy:['Det blåser upp','The wind is picking up'],storm:['Åska i luften','Thunder in the air'],snow:['Det börjar snöa','It is starting to snow']}[k];if(N)toast(tr(N[0],N[1]),'','#9ab8c8')}}
+// ---- shader patches: snow and wet ground, snow on roofs and trees, sea ice, wind on the water, stars and aurora
+{const _gm=groundMat40;groundMat40=function(mat,wt){const r=_gm.apply(this,arguments);const _ob=mat.onBeforeCompile;mat.onBeforeCompile=sh=>{_ob(sh);sh.uniforms.uSnow50=U50.uSnow50;sh.uniforms.uWet50=U50.uWet50;
+    sh.fragmentShader='uniform float uSnow50,uWet50;\n'+sh.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n  {float sn=uSnow50*(1.-0.45*wr);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.9,0.92,0.96),sn);roughnessFactor=mix(roughnessFactor,0.75,sn);\n   float wt50=uWet50*(1.-uSnow50);diffuseColor.rgb*=1.-0.32*wt50;roughnessFactor=mix(roughnessFactor,0.18+0.3*(1.-wa),wt50*0.85);}')};return r}}
+function snowMat50(m,amt){if(!m||m.userData.snow50)return;m.userData.snow50=1;const _ob=m.onBeforeCompile;m.onBeforeCompile=function(sh,rr){if(_ob)_ob.call(this,sh,rr);sh.uniforms.uSnow50=U50.uSnow50;sh.fragmentShader='uniform float uSnow50;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>\n  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.9,0.92,0.96),uSnow50*${amt.toFixed(2)});`)};const ck=m.customProgramCacheKey;m.customProgramCacheKey=function(){return (ck?ck.call(this):'')+'sn50'};m.needsUpdate=true}
+function patchWater50(){if(patchWater50.done)return;patchWater50.done=true;Object.assign(waterUni,{uIce50:U50.uIce50,uWind50:U50.uWind50});let fs=waterMat.fragmentShader;
+  fs='uniform float uIce50;uniform float uWind50;\n'+fs;
+  const k='gl_FragColor=vec4(col,a);';if(fs.indexOf(k)>=0){fs=fs.replace(k,`{float wc=uWind50*smoothstep(0.62,0.8,texture2D(tNorm,p*0.06+vec2(t*0.05,t*0.03)).g)*smoothstep(1.,4.,depth);col+=vec3(0.55)*wc*length(uSunCol)/3.+vec3(0.18)*wc;
+    vec3 ic=vec3(0.8,0.86,0.9)*(0.82+0.18*texture2D(tNorm,p*0.02).r)*(0.35+0.65*clamp(length(uSunCol)/2.,0.,1.))+vec3(0.06,0.07,0.09);ic=mix(ic,refl*0.6+ic*0.5,0.25);col=mix(col,ic,uIce50);a=mix(a,1.,uIce50);}\n    gl_FragColor=vec4(col,a);`)}
+  // stronger normals in wind
+  fs=fs.replace('vec3 nn=normalize(n1*0.55+n2*0.8+n3*0.25+vec3(0.,0.,1.2));','vec3 nn=normalize((n1*0.55+n2*0.8+n3*0.25)*(1.+uWind50*1.2)*(1.-uIce50*0.9)+vec3(0.,0.,1.2));');
+  waterMat.fragmentShader=fs;waterMat.needsUpdate=true}
+function patchSky50(){if(patchSky50.done)return;patchSky50.done=true;Object.assign(skyUni,{uStars50:U50.uStars50,uAur50:U50.uAur50});let fs=skyMat.fragmentShader;
+  fs=fs.replace('varying vec3 vDir;void main(){','uniform float uStars50,uAur50;varying vec3 vDir;void main(){');
+  fs=fs.replace('gl_FragColor=vec4(col,1.);',`if(uStars50>0.01&&d.y>0.){vec3 q=d/max(abs(d.x),max(abs(d.y),abs(d.z)))*260.;float h=h21(floor(q.xz)+floor(q.y)*13.7);float s=smoothstep(0.9965,1.,h)*(0.6+0.4*sin(uTime*3.+h*900.));
+      float cl=smoothstep(0.48,0.78,fbm2(d.xz/(d.y+0.1)*1.17+vec2(uTime*0.0036,uTime*0.00135)))*uCloud;col+=vec3(0.95,0.97,1.)*s*uStars50*(1.-min(1.,cl*1.2))*smoothstep(0.02,0.2,d.y)*1.6;}
+    if(uAur50>0.01&&d.y>0.03){vec2 ap=vec2(d.x/(d.y+0.25),-d.z/(d.y+0.25));float b=fbm2(vec2(ap.x*1.6+uTime*0.02,ap.y*0.4))*1.4;float band=smoothstep(0.08,0.,abs(ap.y-0.9-0.35*sin(ap.x*1.3+uTime*0.05)-b*0.3));
+      float curt=band*smoothstep(0.,0.5,-d.z)*(0.6+0.4*sin(ap.x*14.+uTime*0.4+b*6.));col+=(vec3(0.1,0.95,0.45)*curt+vec3(0.5,0.1,0.6)*curt*smoothstep(0.25,0.6,d.y))*uAur50*0.6;}
+    gl_FragColor=vec4(col,1.);`);skyMat.fragmentShader=fs;skyMat.needsUpdate=true}
+// ---- seasons: the date, the sun, snow and ice
+const SEASON_BASE50={summer:[1994,5,17],midsummer:[1994,5,24],august:[1994,7,12],winter:[1994,11,16]};
+gameDate=function(){const b=SEASON_BASE50[season50()]||SEASON_BASE50.summer;return new Date(Date.UTC(b[0],b[1],b[2]+(S.day|0)))};
+fmtMin=function(abs){const d=Math.floor(abs/1440),m=Math.floor(((abs%1440)+1440)%1440);const b=SEASON_BASE50[season50()]||SEASON_BASE50.summer;const wd=new Date(Date.UTC(b[0],b[1],b[2]+d)).getUTCDay();return (d>S.day?tx(WDAY[wd])+' ':'')+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+{const _sd=sunDirAt;sunDirAt=function(hours){const s=season50();if(s==='summer'||s==='midsummer')return _sd(hours);const dt=gameDate();const doy=Math.floor((dt-Date.UTC(dt.getUTCFullYear(),0,0))/864e5);
+  const dec=23.44*Math.sin(TAU*(284+doy)/365)*Math.PI/180,lat=59.4*Math.PI/180;const solar=hours-(dt.getUTCMonth()>=3&&dt.getUTCMonth()<=8?0.777:-0.223);const H=(solar-12)*15*Math.PI/180;
+  const sinEl=Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(H);const el=Math.asin(sinEl);const az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(lat)-Math.tan(dec)*Math.cos(lat));
+  return new THREE.Vector3(-Math.sin(az)*Math.cos(el),sinEl,Math.cos(az)*Math.cos(el)).normalize()}}
+{const _sa=surfAt;surfAt=function(x,y,h){const r=_sa(x,y,h);if(U50.uIce50.value>0.5&&r<0.08&&groundAt(x,y)<0.08&&!onPier(x,y))return 0.08;return r}}
+function applySeason50(){const s=season50();if(SEAS50.cur===s)return;SEAS50.cur=s;S.season50=s;const w=s==='winter';
+  U50.uSnow50.value=w?0.88:0;U50.uIce50.value=w?1:0;for(const m of [M_ROOF,M_LEAF])snowMat50(m,m===M_ROOF?0.85:0.55);
+  try{if(typeof GRASS!=='undefined'&&GRASS)GRASS.visible=!w}catch(e){}
+  if(s==='midsummer')maypole50();if(s==='august')lanterns50();try{applyTime()}catch(e){}}
+function maypole50(){if(SEAS50.pole)return;const h=POIS.find(q=>q.kind==='home'&&!q.big);if(!h)return;const sp=spot48(h.x,h.y,34)||[h.x+30,h.y];const g=new THREE.Group();
+  const leaf=new THREE.MeshStandardMaterial({color:0x3f7a2a,roughness:0.9});const wood=new THREE.MeshStandardMaterial({color:0xc8b48a,roughness:0.8});
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.2,9,10),leaf);pole.position.y=4.5;g.add(pole);const bar=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,3.4,8),leaf);bar.rotation.z=Math.PI/2;bar.position.y=7.2;g.add(bar);
+  for(const sd of [-1,1]){const ring=new THREE.Mesh(new THREE.TorusGeometry(0.85,0.14,8,24),leaf);ring.position.set(sd*1.25,6.2,0);g.add(ring)}
+  const fl=[0xffe040,0xffffff,0x6a4ad0,0xe0304a];for(let i=0;i<60;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(0.07,6,4),new THREE.MeshStandardMaterial({color:fl[i%4],roughness:0.7}));const a=Math.random()*TAU,y=Math.random();
+    if(i<30){f.position.set(Math.cos(a)*0.19,y*8.6+0.2,Math.sin(a)*0.19)}else{const sd=i%2?1:-1;f.position.set(sd*1.25+Math.cos(a)*0.85,6.2+Math.sin(a)*0.85,0.12)}g.add(f)}
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.6,0.3,8),wood);base.position.y=0.15;g.add(base);g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.position.set(sp[0],groundAt(sp[0],sp[1]),sp[1]);scene.add(g);SEAS50.pole=g}
+function lanterns50(){if(SEAS50.lan)return;const h=POIS.find(q=>q.kind==='home'&&!q.big)||{x:P.x,y:P.y};let best=null,bd=1e9;for(const p of PIERS){if(p.closed||p.len<12)continue;const d=Math.hypot(p.pts[0]-h.x,p.pts[1]-h.y);if(d<bd){bd=d;best=p}}if(!best)return;
+  const g=new THREE.Group();const cols=[0xff5a2a,0xffc040,0xff3a6a,0xfff0a0,0x40b0ff];const pts=best.pts;const L=Math.min(best.len,40);let acc=0;const ax=pts[0],ay=pts[1],bx=pts[2],by=pts[3];const seg=Math.hypot(bx-ax,by-ay)||1;
+  for(let i=0;i<14;i++){const s=Math.min(seg,L)*i/13;const x=ax+(bx-ax)/seg*s,y=ay+(by-ay)/seg*s;const m=new THREE.Mesh(new THREE.SphereGeometry(0.22,12,8),new THREE.MeshStandardMaterial({color:cols[i%5],emissive:cols[i%5],emissiveIntensity:0.9,roughness:0.6}));m.scale.y=1.3;m.position.set(x,PIER_H+2.1+Math.sin(i/13*Math.PI)*0.4,y);g.add(m)}
+  for(const s of [0.25,0.75]){const l=new THREE.PointLight(0xffa050,1.4,14);l.position.set(ax+(bx-ax)*s*Math.min(1,L/seg),PIER_H+2,ay+(by-ay)*s*Math.min(1,L/seg));g.add(l);SEAS50.lights=(SEAS50.lights||[]).concat(l)}
+  const tb=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.06,0.9),new THREE.MeshStandardMaterial({color:0xf4f0e6,roughness:0.8}));tb.position.set(ax+(bx-ax)/seg*4,PIER_H+0.75,ay+(by-ay)/seg*4);g.add(tb);
+  for(let i=0;i<8;i++){const c=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.05,0.06),new THREE.MeshStandardMaterial({color:0xd0301a,roughness:0.6}));c.position.set(tb.position.x+(Math.random()-0.5)*1.2,tb.position.y+0.06,tb.position.z+(Math.random()-0.5)*0.5);c.rotation.y=Math.random()*3;g.add(c)}
+  scene.add(g);SEAS50.lan=g}
+// ---- precipitation: rain streaks or snowflakes round the camera
+function precip50(){if(WX50.pr)return WX50.pr;const N=2600,pos=new Float32Array(N*6);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const m=new THREE.LineBasicMaterial({color:0xc8d4de,transparent:true,opacity:0.45,depthWrite:false});const L=new THREE.LineSegments(g,m);L.frustumCulled=false;L.renderOrder=6;scene.add(L);
+  const seeds=new Float32Array(N*3);for(let i=0;i<N;i++){seeds[i*3]=Math.random()*40-20;seeds[i*3+1]=Math.random()*24;seeds[i*3+2]=Math.random()*40-20}WX50.pr={L,pos,seeds,N,g};return WX50.pr}
+function updatePrecip50(dt){const amt=WX50.rain;const snow=season50()==='winter';if(amt<0.02&&!WX50.pr)return;const R=precip50();R.L.visible=amt>0.02&&!(P.mode==='car'&&CAM.mode!==3&&false);if(!R.L.visible)return;
+  const n=Math.floor(R.N*Math.min(1,amt));R.g.setDrawRange(0,n*2);const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;const fall=snow?1.6:16,len=snow?0.06:0.55;const sx=snow?Math.sin(CLOCK.t*0.7)*0.6:WX50.wind*3;
+  R.L.material.color.setHex(snow?0xffffff:0xc8d4de);R.L.material.opacity=snow?0.9:0.32+0.2*TOD.night*0;
+  for(let i=0;i<n;i++){let y=R.seeds[i*3+1]-dt*fall*(0.8+(i%7)*0.05);if(y<0)y+=24;R.seeds[i*3+1]=y;R.seeds[i*3]+=sx*dt*(snow?(i%3-1):1);if(R.seeds[i*3]>20)R.seeds[i*3]-=40;if(R.seeds[i*3]<-20)R.seeds[i*3]+=40;
+    const x=cx+R.seeds[i*3],z=cz+R.seeds[i*3+2],yy=cy-10+y;const k=i*6;R.pos[k]=x;R.pos[k+1]=yy;R.pos[k+2]=z;R.pos[k+3]=x+sx*0.03+(snow?0.04:0);R.pos[k+4]=yy+len;R.pos[k+5]=z}
+  R.g.attributes.position.needsUpdate=true}
+// wipers on the windscreen in first person in a car when it rains
+function wipers50(){let w=document.getElementById('wipe50');const on=P.mode==='car'&&CAM.mode===3&&WX50.rain>0.15&&!A49.photo;if(!on){if(w)w.hidden=true;return}
+  if(!w){w=document.createElement('div');w.id='wipe50';w.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden';w.innerHTML='<style>@keyframes wp50{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(-112deg)}}#wipe50 i{position:absolute;bottom:6%;width:44vw;height:5px;background:#111;border-radius:3px;transform-origin:0 50%;animation:wp50 1.6s ease-in-out infinite}</style><i style="left:14%"></i><i style="left:46%;animation-delay:.08s"></i>';document.body.appendChild(w)}w.hidden=false}
+// ---- lightning and thunder
+function noiseBurst50(dur,f,q,gain,type){if(!AC)return;const t=AC.currentTime,n=Math.floor(AC.sampleRate*dur),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=l*0.97+w*0.03;d[i]=(type==='brown'?l*6:w)*Math.pow(1-i/n,type==='brown'?1.5:3)}
+  const s=AC.createBufferSource();s.buffer=b;const fl=AC.createBiquadFilter();fl.type=f>2000?'highpass':'bandpass';fl.frequency.value=f;fl.Q.value=q;const g=AC.createGain();g.gain.value=gain;s.connect(fl);fl.connect(g);g.connect(master);s.start(t)}
+function updateStorm50(dt){if(WX50.storm<0.3){WX50.flash=0;return}WX50.flashT-=dt;if(WX50.flashT<=0){WX50.flashT=6+Math.random()*16;WX50.flash=1;const dist=0.8+Math.random()*3.5;setTimeout(()=>noiseBurst50(3.5,90,0.6,0.9/dist+0.2,'brown'),dist*1000)}
+  if(WX50.flash>0){WX50.flash=Math.max(0,WX50.flash-dt*5);const f=WX50.flash;hemi.intensity+=f*2.5;let el=document.getElementById('flash50');if(!el){el=document.createElement('div');el.id='flash50';el.style.cssText='position:fixed;inset:0;background:#dfe8ff;pointer-events:none;z-index:3;opacity:0';document.body.appendChild(el)}el.style.opacity=(f*f*0.35).toFixed(3)}}
+// ---- weather each frame, applied after the time of day has set the sky
+{const _at=applyTime;applyTime=function(){_at.apply(this,arguments);const W=WX50;const oc=clamp((W.cloud-1)/1,0,1),fg=W.fog;const grey=new THREE.Color(0x9aa4aa).multiplyScalar(0.25+0.75*(1-TOD.night));
+  skyUni.uHor.value.lerp(grey,Math.max(oc*0.45,fg*0.75));skyUni.uZen.value.lerp(grey,oc*0.55+fg*0.4);skyUni.uSun.value.multiplyScalar(1-oc*0.7-fg*0.5);sunL.intensity*=1-oc*0.6-fg*0.35;
+  scene.fog.color.lerp(grey,Math.max(oc*0.4,fg));waterUni.uSunCol.value.multiplyScalar(1-oc*0.6);waterUni.uFogCol.value.copy(scene.fog.color);
+  const s=season50();U50.uStars50.value=TOD.night*(1-fg);U50.uAur50.value=s==='winter'&&S.aur50?TOD.night*(1-oc):0;
+  if(SEAS50.lights)for(const l of SEAS50.lights)l.intensity=1.4*TOD.night;if(SEAS50.lan)SEAS50.lan.children.forEach(m=>{if(m.material&&m.material.emissive)m.material.emissiveIntensity=0.15+0.9*TOD.night})}}
+function updateWx50(dt){const W=WX50,T=W.tgt,k=Math.min(1,dt*0.08);for(const q of ['rain','fog','wind','cloud','storm'])W[q]+=(T[q]-W[q])*k;
+  if(S.wx50&&S.wx50!==W.kind)setWx50(S.wx50,true);W.left-=dt*(1/0.5)*0.5;S.wxLeft50=W.left;if(W.left<=0)setWx50(wxPick50());
+  skyUni.uCloud.value=W.cloud;scene.fog.density=0.00032*(1+W.fog*14+W.rain*1.5);U50.uWet50.value=Math.min(1,Math.max(U50.uWet50.value-dt*0.004,W.rain>0.2&&season50()!=='winter'?U50.uWet50.value+dt*0.02:0));U50.uWind50.value=W.wind;
+  W.windPh+=dt*W.wind*1.5;updatePrecip50(dt);updateStorm50(dt);wipers50();
+  // wind slows small boats a little
+  if(P.veh&&P.mode==='boat'&&W.wind>0.3&&!(P.veh.kind2==='cb90'||P.veh.kind2==='speed'))P.spd*=1-W.wind*0.06*dt;
+  // the sea is frozen in winter: boats stay where they are
+  if(U50.uIce50.value>0.5&&P.mode==='boat'&&P.veh){P.spd*=0.8;if(!W.iceTold){W.iceTold=true;toast(tr('Isen ligger','The sea is frozen'),tr('Båten sitter fast i isen. Gå i land och gå över isen i stället.','The boat is stuck in the ice. Step ashore and walk across the ice instead.'),'#bfe0ff')}}}
+{const _uc=updateCamera;updateCamera=function(dt){_uc.apply(this,arguments);TREE_UNI.uTime.value+=WX50.windPh}}
+// ---- the quiet mystery: messages found in the order you explore
+const MYST50={machine:[['Lasse, det är mamma. Alla ska ner till kajen klockan fyra. De säger att det finns plats för alla. Ta med en tröja. Ring mig.','Lasse, it\'s Mum. Everyone is going down to the quay at four. They say there\'s room for everybody. Bring a jumper. Ring me back.'],
+    ['Det är jag. Du sover, va? Jag är inte arg. Vi väntar så länge vi kan. Ljuset är så konstigt i dag.','It\'s me. You\'re asleep, aren\'t you. I\'m not angry. We\'ll wait as long as we can. The light is so strange today.'],
+    ['… detta är ett inspelat meddelande till alla hushåll i Vaxholms kommun. Lämna nycklarna i fordonen. Ta inget bagage. Det behövs inte …','… this is a recorded message to all households in Vaxholm. Leave the keys in your vehicles. Take no luggage. You won\'t need it …']],
+  note:[['"Gått ner till kajen. Katten har fått mat. /B"','"Gone down to the quay. The cat has been fed. /B"'],['"Kalle! Glöm inte termosen. Mamma säger att vi inte kommer tillbaka, så ta den bra."','"Kalle! Don\'t forget the thermos. Mum says we\'re not coming back, so take the good one."'],
+    ['"Till den som kommer efter: kaffet är nykokt, dörren är öppen, ta det du behöver."','"To whoever comes after us: the coffee is fresh, the door is open, take what you need."'],['"Färjkarlen säger att det inte kostar något den här gången."','"The ferryman says it doesn\'t cost anything this time."'],
+    ['"Bertil, ljuset över Kastellet har formen av en dörr. Jag gick dit för att titta. Kom."','"Bertil, the light over the fortress is shaped like a door. I went to have a look. Come."'],['"Hittar du det här så försov du dig också. Var inte ledsen. Det var vackert. Gå till slutet av allt så får du se."','"If you find this, you overslept too. Don\'t be sad. It was beautiful. Walk to the end of everything and you\'ll see."']],
+  radio:[['… hela Roslagen är … (brus) … inga köer vid broarna …','… all of Roslagen has been … (static) … no queues at the bridges …'],['… vi påminner om att sista avgången går när alla är ombord …','… a reminder that the last departure leaves when everyone is aboard …'],['… det här är Svea FM, vi spelar fortfarande, för någon kanske lyssnar. Hej, Lasse.','… this is Svea FM, still playing, because somebody might still be listening. Hello, Lasse.']]};
+function myst50(){if(!S.myst50||typeof S.myst50!=='object')S.myst50={machine:0,note:0,radio:0,log:[]};return S.myst50}
+function nextMyst50(kind){const M=myst50();const L=MYST50[kind];if(M[kind]>=L.length)return null;const t=L[M[kind]];M[kind]++;M.log.push(kind+':'+(M[kind]-1));newFind48&&newFind48();return tr(t[0],t[1])}
+function buildNotes50(){if(SEAS50.notes)return;SEAS50.notes=true;const R=mulberry32(5050);const hs=BLD.filter(b=>b&&b.area>60&&b.area<220).sort(()=>R()-0.5);const out=[];
+  for(const b of hs){if(out.length>=MYST50.note.length+2)break;if(out.some(o=>Math.hypot(o.x-b.cx,o.y-b.cy)<900))continue;const s=spot48(b.cx,b.cy,Math.sqrt(b.area)*0.6+1.2);if(!s)continue;out.push({x:s[0],y:s[1]})}
+  for(const o of out)POIS.push({kind:'note50',name:tx(['Lapp på dörren','Note on the door']),x:o.x,y:o.y,r:2.6})}
+{const _pl=poiLabel;poiLabel=function(p){if(p&&p.kind==='note50')return p.read?tr('Läs lappen på kylskåpet igen','Read the note on the fridge again'):tr('Dörren står öppen. Det sitter en lapp på kylskåpet','The door is open. There is a note on the fridge');if(p&&p.kind==='dog50')return tr('Klappa hunden','Pet the dog');return _pl.apply(this,arguments)}}
+{const _ip=interactPOI;interactPOI=function(p){if(p&&p.kind==='note50'){if(!p.text){p.text=nextMyst50('note')||tr('Lappen är tom, bara en ritad sol.','The note is blank, just a drawing of a sun.');p.read=true}
+    openMenu({page:'LAZY-TEXT 400',title:tr('LAPPEN PÅ KYLSKÅPET','THE NOTE ON THE FRIDGE'),lines:[{t:p.text}],opts:[{t:tr('Lägg tillbaka den','Put it back'),f:()=>closeMenu()}]});return true}return _ip.apply(this,arguments)}}
+POIM48.adds.push((p,cfg)=>{if(p.kind==='home'&&!p.big){const M=myst50();cfg.opts.unshift({t:M.machine<MYST50.machine.length?tr('Lyssna på telefonsvararen (den blinkar)','Listen to the answering machine (it is blinking)'):tr('Telefonsvararen är tom','The answering machine is empty'),dis:M.machine>=MYST50.machine.length,f:()=>{const t=nextMyst50('machine');openMenu({page:'LAZY-TEXT 401',title:tr('TELEFONSVARAREN','THE ANSWERING MACHINE'),lines:[{t:tr('Pip.','Beep.'),sub:1},{t}],opts:[{t:tr('Tillbaka','Back'),f:()=>closeMenu()}]})}})}});
+function updateRadioMyst50(dt){const M=myst50();if(M.radio>=MYST50.radio.length)return;const t=S.time%1440;if(!(t>1320||t<240))return;if(typeof radioLvl==='undefined'||radioLvl<0.1)return;
+  SEAS50.rT=(SEAS50.rT||0)+dt;if(SEAS50.rT<90)return;SEAS50.rT=0;if(Math.random()<0.5){const txt=nextMyst50('radio');if(txt)toast(tr('Mellan stationerna, en röst','Between the stations, a voice'),txt,'#c8a0ff')}}
+function mystLines50(){const M=myst50();if(!M.log.length)return [];return [{t:tr(`Spår av de andra: ${M.log.length} av ${MYST50.machine.length+MYST50.note.length+MYST50.radio.length}. `,`Traces of the others: ${M.log.length} of ${MYST50.machine.length+MYST50.note.length+MYST50.radio.length}. `)+M.log.slice(-2).map(k=>{const [a,i]=k.split(':');const t=MYST50[a][+i];return tr(t[0],t[1])}).join(' '),sub:1}]}
+{const _l=rally49.lines;rally49.lines=function(){return _l.call(this).concat(mystLines50())}}
+// ---- more sound: wind in the pines, halyards, gulls, footsteps
+const SND50={stepT:0,tinkT:2,gullT:8,wind:null};
+function windBed50(){if(SND50.wind||!AC)return;const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;s.loop=true;
+  const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=0.6;const g=AC.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(master);s.start();
+  const rf=AC.createBiquadFilter();rf.type='highpass';rf.frequency.value=2500;const rg=AC.createGain();rg.gain.value=0;s.connect(rf);rf.connect(rg);rg.connect(master);SND50.wind={g,f,rg}}
+function tink50(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=2200+Math.random()*1400;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.025,t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.4)}
+function gull50(){if(!AC)return;const t=AC.currentTime;const n=2+Math.floor(Math.random()*3);for(let k=0;k<n;k++){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';const t0=t+k*0.32;const f0=1250+Math.random()*250;
+  o.frequency.setValueAtTime(f0,t0);o.frequency.linearRampToValueAtTime(f0*0.62,t0+0.26);f.type='bandpass';f.frequency.value=1600;f.Q.value=2.5;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.03,t0+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.3);
+  o.connect(f);f.connect(g);g.connect(master);o.start(t0);o.stop(t0+0.32)}}
+function surf50(){if(onPier(P.x,P.y))return 'wood';const nr=nearRoad(P.x,P.y,1.5,null);if(nr&&nr.d<0.5)return nr.rd.paved?'asph':'grav';const k=Math.floor((P.y-REG.y0)/CS)*CW+Math.floor((P.x-REG.x0)/CS);const c=COV[k];
+  if(U50.uSnow50.value>0.5)return 'snow';if(c===C_ROCK)return 'rock';if(c===C_PAVED)return 'asph';return 'grass'}
+function footstep50(kind,run){if(!AC)return;const v=run?1.3:1;switch(kind){case 'wood':noiseBurst50(0.09,260,1.2,0.12*v);break;case 'grav':noiseBurst50(0.11,2600,0.8,0.05*v);break;case 'asph':noiseBurst50(0.05,1800,1.5,0.04*v);break;case 'rock':noiseBurst50(0.04,3200,1,0.035*v);break;case 'snow':noiseBurst50(0.16,900,0.7,0.05*v);break;default:noiseBurst50(0.08,700,0.8,0.025*v)}}
+function updateSound50(dt){if(!AC||S.paused)return;windBed50();const W=SND50.wind;const k=Math.floor((P.y-REG.y0)/CS)*CW+Math.floor((P.x-REG.x0)/CS);const forest=COV[k]===C_FOREST?1:0.25;const inside=P.mode==='car'||(S.ride&&S.ride.kind==='bus');
+  if(W){W.g.gain.setTargetAtTime((inside?0.25:1)*0.03*forest*(0.35+WX50.wind*1.4)*(0.75+0.25*Math.sin(CLOCK.t*0.3)),AC.currentTime,0.5);W.f.frequency.setTargetAtTime(420+WX50.wind*400,AC.currentTime,1);W.rg.gain.setTargetAtTime(WX50.rain*(inside?0.06:0.035)*(season50()==='winter'?0.15:1),AC.currentTime,0.5)}
+  // halyards near boats at the jetties
+  SND50.tinkT-=dt;if(SND50.tinkT<=0){SND50.tinkT=0.4+Math.random()*(2.5-WX50.wind*1.6);let n=0;for(const v of VEH)if(v.type==='boat'&&Math.abs(v.x-P.x)<45&&Math.abs(v.y-P.y)<45)n++;if(n>=2&&!inside)tink50()}
+  // gulls over the water near the shore and the harbour
+  SND50.gullT-=dt;if(SND50.gullT<=0){SND50.gullT=6+Math.random()*16;const nearWater=groundAt(P.x+30,P.y)<0||groundAt(P.x-30,P.y)<0||groundAt(P.x,P.y+30)<0||groundAt(P.x,P.y-30)<0;if(nearWater&&TOD.night<0.6&&!inside&&WX50.storm<0.3)gull50()}
+  // footsteps
+  if(P.mode==='foot'&&Math.abs(P.spd||0)>0.6&&P.h-surfAt(P.x,P.y,P.h)<0.15){const run=Math.abs(P.spd)>4;SND50.stepT-=dt;if(SND50.stepT<=0){SND50.stepT=run?0.3:0.48;footstep50(surf50(),run)}}else SND50.stepT=0.1}
+// ---- animals: a stray dog, deer at the forest edge at dusk
+ANI29.dog={belly:'#f0e4d0',coat:'#b07c46',back:'#8a5a30',legc:0xa87444,dark:0x1a1410,W:[[0,0.03],[0.08,0.11],[0.3,0.14],[0.6,0.13],[0.85,0.12],[1,0.04]],H:[[0,0.04],[0.08,0.13],[0.3,0.16],[0.6,0.14],[0.85,0.16],[1,0.05]],C:[[0,0.5],[0.5,0.5],[1,0.53]]};
+SPECIES.dog={len:0.78,bh:0.32,bw:0.27,leg:0.4,neck:0.2,head:0.21,col:0xb07c46,belly:0xf0e4d0,walk:1.6,run:7.5,flee:0,scale:1};
+const DOG50={x:0,y:0,a:0,spd:0,ph:0,m:null,st:'idle',t:3,poi:null};
+function initDog50(){if(DOG50.m||DOG50.fail)return;const sup=POIS.filter(q=>q.kind==='super').sort((a,b)=>Math.hypot(a.x-300,a.y)-Math.hypot(b.x-300,b.y))[0];const s=sup?spot48(sup.x,sup.y,14):null;if(!s)return;
+  DOG50.home={x:s[0],y:s[1]};DOG50.x=s[0];DOG50.y=s[1];if(S.dog50){DOG50.x=P.x+2;DOG50.y=P.y+2}DOG50.m=makeAnimalMesh('dog');if(!DOG50.m){DOG50.fail=1;return}DOG50.m.scale.setScalar(1);scene.add(DOG50.m);
+  DOG50.poi={kind:'dog50',name:tx(['Hunden','The dog']),x:DOG50.x,y:DOG50.y,r:2.2};POIS.push(DOG50.poi)}
+{const _ip=interactPOI;interactPOI=function(p){if(p&&p.kind==='dog50'){if(!S.dog50){if(S.sausage50||HELD.kind==='meat'){S.dog50=true;if(HELD.kind==='meat')dropHeld();chime48(true);toast(tr('En kompis','A friend'),tr('Hunden äter korven ur handen på dig och bestämmer sig: du är dess människa nu. Den följer med dig.','The dog eats the sausage from your hand and decides: you are its person now. It follows you.'),'#ffb347')}
+      else toast(tr('Hunden','The dog'),tr('Den viftar på svansen men håller avstånd. Den ser hungrig ut. Korv finns på ICA och Coop.','It wags its tail but keeps its distance. It looks hungry. Sausages are sold at ICA and Coop.'),'#ffb347')}
+    else{toast(tr('Bra hund','Good dog'),tr('Den lutar huvudet mot ditt knä.','It leans its head against your knee.'),'#ffb347');DOG50.st='sit';DOG50.t=4}return true}return _ip.apply(this,arguments)}}
+POIM48.adds.push((p,cfg)=>{if(p.kind==='super')for(const o of cfg.opts){if(/korv|sausage/i.test(o.t)&&!o.d50){o.d50=1;const f=o.f;o.f=()=>{f();S.sausage50=true}}}});
+function updateDog50(dt){if(!DOG50.m){if(worldReady)initDog50();return}const D=DOG50,m=D.m;const fol=S.dog50;const dP=Math.hypot(P.x-D.x,P.y-D.y);
+  if(fol&&(P.veh||S.ride)){m.visible=false;D.x=P.x;D.y=P.y;D.hid=true;D.poi.x=1e9;return}if(D.hid){D.hid=false;D.x=P.x+Math.cos(P.a+2)*2;D.y=P.y+Math.sin(P.a+2)*2}
+  if(dP>500&&!fol){m.visible=false;return}m.visible=true;let tx=D.x,ty=D.y,want=0;D.t-=dt;
+  if(fol){if(dP>120){D.x=P.x-Math.cos(P.a)*3;D.y=P.y-Math.sin(P.a)*3}if(dP>3.2&&D.st!=='sit'){tx=P.x;ty=P.y;want=dP>9?D.spd+6*dt:Math.min(Math.abs(P.spd||0)+0.8,4)}if(D.t<=0&&D.st==='sit')D.st='idle'}
+  else{if(D.t<=0){D.t=4+Math.random()*8;D.st=D.st==='walk'?'idle':'walk';const a=Math.random()*TAU;D.tx=D.home.x+Math.cos(a)*10;D.ty=D.home.y+Math.sin(a)*10}if(D.st==='walk'){tx=D.tx;ty=D.ty;want=1.4}if(dP<6&&!fol){tx=P.x;ty=P.y;want=dP>2.5?1.2:0}}
+  const dx=tx-D.x,dy=ty-D.y,L=Math.hypot(dx,dy);if(L>0.3&&want>0){const ta=Math.atan2(dy,dx);let da=Math.atan2(Math.sin(ta-D.a),Math.cos(ta-D.a));D.a+=clamp(da,-4*dt,4*dt)}else want=0;
+  D.spd+=(Math.min(want,SPECIES.dog.run)-D.spd)*Math.min(1,dt*3);const nx=D.x+Math.cos(D.a)*D.spd*dt,ny=D.y+Math.sin(D.a)*D.spd*dt;if(groundAt(nx,ny)>0.1||onPier(nx,ny)||U50.uIce50.value>0.5){D.x=nx;D.y=ny}
+  m.position.set(D.x,surfAt(D.x,D.y,groundAt(D.x,D.y)+1),D.y);m.rotation.y=-D.a;D.ph+=dt*D.spd/(0.4*0.6);const u=m.userData;const amp=Math.min(0.6,D.spd*0.15);if(u&&u.legs)for(let i=0;i<4;i++)u.legs[i].rotation.z=Math.sin(D.ph+[0,Math.PI,Math.PI,0][i])*amp;
+  if(u&&u.tail)u.tail.rotation.z=0.5+Math.sin(CLOCK.t*(fol?12:5))*0.35;if(u&&u.head)u.head.rotation.z=D.st==='sit'?0.25:0;D.poi.x=D.x;D.poi.y=D.y}
+function updateDusk50(dt){const el=TOD.el;const dusk=el>-5&&el<4&&S.time%1440>900;SEAS50.dkT=(SEAS50.dkT||0)+dt;if(SEAS50.dkT<5)return;SEAS50.dkT=0;
+  const mine=ANIMALS.filter(a=>a.dusk50);if(!dusk){for(const a of mine){if(a.mesh)scene.remove(a.mesh);ANIMALS.splice(ANIMALS.indexOf(a),1)}return}if(mine.length>=3||P.veh)return;
+  for(let k=0;k<30;k++){const a=Math.random()*TAU,d=60+Math.random()*100;const x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;const c=Math.floor((y-REG.y0)/CS)*CW+Math.floor((x-REG.x0)/CS);if(COV[c]!==C_FOREST)continue;
+    const ox=x+Math.cos(a+Math.PI)*12,oy=y+Math.sin(a+Math.PI)*12;const c2=Math.floor((oy-REG.y0)/CS)*CW+Math.floor((ox-REG.x0)/CS);if(COV[c2]===C_FOREST||groundAt(ox,oy)<0.8||buildingAt(ox,oy,4))continue;
+    const isle=isleAt(ox,oy);if(!isle)continue;ANIMALS.push({kind:'deer',isle,x:ox,y:oy,a:Math.random()*TAU,spd:0,tx:ox,ty:oy,st:'idle',t:4+Math.random()*6,ph:Math.random()*10,graze:0,mesh:null,sp:SPECIES.deer,dusk50:true});break}}
+// ---- the season picker on the start card
+function seasonRow50(){const card=document.getElementById('pl47');if(!card||document.getElementById('seas50'))return;const row=document.createElement('div');row.className='row2';row.id='seas50';const lab=document.createElement('span');lab.style.color='var(--tt-cyan)';row.appendChild(lab);
+  const OPTS=[['summer','Sommar','Summer'],['midsummer','Midsommar','Midsummer'],['august','Augustinatt','August night'],['winter','Vinter','Winter']];const bs=[];
+  for(const [k,sv,en] of OPTS){const b=document.createElement('button');b.className='btn alt';b.dataset.k=k;b.onclick=()=>{SEAS50.pick=k;try{localStorage.setItem('lazyboy:season',k)}catch(e){}draw()};row.appendChild(b);bs.push([b,sv,en])}
+  const note=document.createElement('p');note.style.cssText='color:#bbb;font-size:18px;margin:2px 12px';
+  const draw=()=>{lab.textContent=tr('Årstid','Season');for(const [b,sv,en] of bs){b.textContent=tr(sv,en);b.classList.toggle('on',b.dataset.k===SEAS50.pick)}note.textContent=tr('Gäller nya spel. Ett sparat spel behåller sin årstid.','For new games. A saved game keeps its own season.')};
+  card.parentNode.insertBefore(row,card.nextSibling);row.after(note);SEAS50.draw=draw;draw()}
+try{SEAS50.pick=localStorage.getItem('lazyboy:season')||'summer'}catch(e){}
+{const _al=applyLang;applyLang=function(){_al.apply(this,arguments);try{if(SEAS50.draw)SEAS50.draw()}catch(e){}}}
+try{seasonRow50()}catch(e){console.error('seas50',e)}
+// a fresh game takes the season from the start card; a saved one brings its own
+{const _p=play47;play47=function(fresh){const had=S.season50;_p.apply(this,arguments);if(!SAVE47.cur)return;if(fresh||!had&&!S.season50)S.season50=SEAS50.pick;if(!S.season50)S.season50='summer';
+  if(S.season50==='winter'&&S.aur50==null)S.aur50=Math.random()<0.6;if(!S.wx50)setWx50(S.season50==='winter'?'snow':'clear',true);applySeason50()}}
+{const _u=update;update=function(dt){_u.apply(this,arguments);if(!S.playing||S.paused)return;try{patchWater50();patchSky50();if(SEAS50.cur!==season50())applySeason50();if(!SEAS50.notes&&worldReady)buildNotes50();updateWx50(dt);updateSound50(dt);updateDog50(dt);updateDusk50(dt);updateRadioMyst50(dt)}catch(e){console.error('v50',e)}}}
+// ================= v51 (Jonas): vehicles. A manual gearbox if you want one (N, then X up and Z down), fuel that matters (the engine
+// coughs near empty, a warning points to the pumps, a jerrycan from the pumps), a garage at every fuel station (repair, respray),
+// the found mixtapes play in the car's tape deck (K), boats that feel different, indicators (, and .), a headlight flash (B) and a gamepad. =================
+const V51={hud:null,ind:0,indA:0,indT:0,flash:0,cough:0,coughT:0,lowWarn:null,pad:null,padKeys:{},padBtn:[],tape:-1,tapeSt:-1};
+function v51Hud(){if(V51.hud)return V51.hud;const d=document.createElement('div');d.id='hud51';
+  d.style.cssText='position:fixed;right:14px;bottom:150px;z-index:20;font:700 15px/1.25 "VT323",monospace;color:#fff;text-shadow:0 1px 3px #000;text-align:right;pointer-events:none;white-space:pre';
+  document.body.appendChild(d);V51.hud=d;return d}
+function inVeh51(){const v=P.veh;return v&&!S.ride&&(P.mode==='car'||P.mode==='mc'||P.mode==='moped')?v:null}
+
+// ---- manual gearbox: the v46 box still does the sound and the hand on the lever; here only who decides changes ----
+function manual51(){return !!S.manual51}
+{const _g=gearStep46;gearStep46=function(dt){if(manual51()&&GB46.on)GB46.cool=99;return _g(dt)}}
+function gearKey51(d){if(!GB46.on||!manual51()||GB46.t>=0)return;const to=d>0?(GB46.g<=0?1:Math.min(5,GB46.g+1)):(GB46.g<=1?GB46.g:GB46.g-1);
+  if(to!==GB46.g){gbShift46(to);GB46.cool=0}}
+{const _u=update;update=function(dt){const v=P.veh,prev=P.spd;_u(dt);if(!S.playing||S.paused)return;
+  try{if(manual51()&&GB46.on&&v&&P.veh===v&&GB46.g>0){const S2=v.spec||SPEC[P.mode]||SPEC.car,top=Math.max(25,(S2.max||38)*3.6),red=GB46.mc?10000:6000;
+      const cap=(S2.max||38)*GR46[GB46.g-1]*1.04;if(P.spd>cap)P.spd=Math.max(cap,P.spd-dt*(2+(P.spd-cap)*1.5));
+      const dv=P.spd-prev;if(dv>0){const r=gbRpm46(GB46.g,Math.abs(prev)*3.6,top,red)/red;let eff=r<0.18?0.3:r<0.4?0.6:r>1?0.2:1;
+        if(GB46.t>=0&&GB46.t>GT46.reach&&GB46.t<GT46.bite)eff=0.1;P.spd=prev+dv*eff}}
+    fuel51(dt,v,prev);boats51(dt,v,prev);ind51(dt)}catch(e){if(!V51.err){V51.err=1;console.error('v51',e)}}}}
+
+// ---- fuel ----
+function nearFuel51(boat){let b=null,bd=1e9;for(const p of POIS){if(p.kind!==(boat?'boatfuel':'fuel'))continue;const d=Math.hypot(p.x-P.x,p.y-P.y);if(d<bd){bd=d;b=p}}return b?{p:b,d:bd}:null}
+function dirName51(dx,dy){const a=Math.atan2(-dy,dx),i=((Math.round(a/(Math.PI/4))%8)+8)%8;
+  return tr(['öster','nordost','norr','nordväst','väster','sydväst','söder','sydost'][i],['east','north-east','north','north-west','west','south-west','south','south-east'][i])}
+function cough51(){if(!AC||!noiseBuf||!master)return;const t=AC.currentTime;for(let k=0;k<3;k++){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=260;
+  const g=AC.createGain(),t0=t+k*0.13;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.16,t0+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.1);s.connect(f);f.connect(g);g.connect(master);s.start(t0,Math.random()*0.5);s.stop(t0+0.12)}}
+function fuel51(dt,v,prev){if(!v||P.veh!==v||!(v.max>0)||v.fuel==null||S.ride)return;const motor=P.mode==='car'||P.mode==='mc'||P.mode==='moped'||P.mode==='boat';if(!motor)return;
+  const f=v.fuel/v.max;
+  // a jerrycan bought at the pumps is poured in as soon as the tank is dry
+  if(v.fuel<1&&S.can51>0&&P.mode!=='boat'){S.can51--;v.fuel+=10;toast(tr('Dunken','The jerrycan'),tr('Du häller i tio liter ur dunken. Det räcker till macken.','You pour in ten litres from the can. Enough to reach the pumps.'),'#5cff5c');return}
+  if(f<0.12&&f>0&&V51.lowWarn!==v){V51.lowWarn=v;const n=nearFuel51(P.mode==='boat');
+    toast(tr('Snart tom tank','Nearly out of fuel'),n?tr(`Närmaste ${P.mode==='boat'?'sjömack':'mack'}: ${Math.round(n.d/10)*10} m åt ${dirName51(n.p.x-P.x,n.p.y-P.y)}.`,`Nearest ${P.mode==='boat'?'marine pumps':'pumps'}: ${Math.round(n.d/10)*10} m to the ${dirName51(n.p.x-P.x,n.p.y-P.y)}.`):'','#ffb020')}
+  if(f>0.2&&V51.lowWarn===v)V51.lowWarn=null;
+  // near empty the engine misses: no pull for a moment, a cough
+  if(f<0.06&&f>0&&keys.up){V51.coughT-=dt;if(V51.coughT<=0){V51.coughT=0.8+Math.random()*2.5*(f/0.06+0.3);V51.cough=0.35+Math.random()*0.3;cough51()}}
+  if(V51.cough>0){V51.cough-=dt;if(P.spd>prev)P.spd=prev-dt*0.6}}
+
+// ---- boats that feel different: the Eka glides on, a speedboat slams over the chop ----
+function boats51(dt,v,prev){if(!v||P.mode!=='boat'||P.veh!==v||S.ride)return;
+  if(v.model==='Eka'){if(!keys.up&&!keys.down&&P.spd<prev)P.spd=prev-(prev-P.spd)*0.35}
+  else if(v.kind2==='speed'||v.model==='Microfun'){const s=Math.abs(P.spd);if(s>9){V51.slam=(V51.slam||0)-dt*s*(0.12+(typeof WX50!=='undefined'?WX50.wind||0:0)*0.2);
+    if(V51.slam<=0){V51.slam=1+Math.random()*1.6;shake=Math.max(shake,Math.min(0.5,s/40));if(typeof splash40==='function'&&Math.random()<0.6)splash40(P.x+Math.cos(P.a)*2,P.y+Math.sin(P.a)*2,0.4+s/30);
+      if(AC&&noiseBuf){const t=AC.currentTime,b=AC.createBufferSource();b.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=420;const g=AC.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.22,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.25);b.connect(f);f.connect(g);g.connect(master);b.start(t,Math.random()*0.5);b.stop(t+0.3)}}}}
+  else if(v.big||v.kind2==='cb90'){}}
+
+// ---- indicators and the headlight flash ----
+const IND51={m:null,l:null,r:null};
+function indMat51(){if(!IND51.m)IND51.m=new THREE.MeshBasicMaterial({color:0xffa020,transparent:true,opacity:1});return IND51.m}
+function indLamps51(v){if(!v.mesh)return null;if(v.mesh.userData.ind51)return v.mesh.userData.ind51;const B=vehBox(v);if(!B)return null;
+  const geo=new THREE.SphereGeometry(0.07,8,6),L=[],R=[];for(const x of [B.x1-0.05,B.x0+0.05])for(const s of [-1,1]){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xffa020}));
+    m.position.set(x,B.y0+(B.y1-B.y0)*0.42,s<0?B.z0+0.04:B.z1-0.04);m.visible=false;v.mesh.add(m);(s<0?L:R).push(m)}
+  return v.mesh.userData.ind51={L,R}}
+function tick51(hi){if(!AC||!master)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=hi?1900:1500;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.025,t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+0.025);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.03)}
+function setInd51(d){const v=inVeh51();if(!v||v.type==='bike'||v.type==='skate')return;V51.ind=V51.ind===d?0:d;V51.indA=P.a;V51.indT=0;V51.turned=0;tick51(true)}
+function ind51(dt){const v=inVeh51();const d=document.getElementById('hud51');
+  if(!v){if(V51.indV&&V51.indV.mesh&&V51.indV.mesh.userData.ind51){const I=V51.indV.mesh.userData.ind51;[...I.L,...I.R].forEach(m=>m.visible=false)}V51.ind=0;V51.indV=null;
+    if(d)d.textContent='';return}
+  V51.indV=v;V51.flash=Math.max(0,V51.flash-dt);
+  if(V51.ind){V51.indT+=dt;const on=(V51.indT%0.8)<0.4,was=((V51.indT-dt)%0.8)<0.4;if(on!==was)tick51(on);
+    // it switches itself off once a turn is done
+    const da=Math.abs(angDiff(V51.indA,P.a));if(da>0.9)V51.turned=1;if(V51.turned&&da<0.35||V51.turned&&da>2.2){V51.ind=0}
+    const I=indLamps51(v);if(I){I.L.forEach(m=>m.visible=on&&V51.ind<0);I.R.forEach(m=>m.visible=on&&V51.ind>0)}}
+  else{const I=v.mesh&&v.mesh.userData.ind51;if(I)[...I.L,...I.R].forEach(m=>m.visible=false)}
+  const h=v51Hud();let s='';if(V51.ind){const on=(V51.indT%0.8)<0.4;s+=(V51.ind<0?(on?'◀':'◁')+'      ':'      '+(on?'▶':'▷'))+'\n'}
+  if(GB46.on&&manual51())s+=tr('Växel ','Gear ')+(GB46.g<0?'R':GB46.g===0?'N':GB46.g)+tr(' · manuell',' · manual')+'\n';
+  if(TAPE51.on)s+='▶ '+tapeName51()+'\n';if(S.can51>0&&v.max>0)s+=tr('Dunk: 10 l','Jerrycan: 10 l')+'\n';h.textContent=s}
+{const _h=updateHeadlight;updateHeadlight=function(){_h();if(V51.flash>0&&HEADL&&P.veh&&(P.mode==='car'||P.mode==='mc'||P.mode==='moped')){const ca=Math.cos(P.a),sa=Math.sin(P.a);
+  HEADL.intensity=Math.max(HEADL.intensity,1600*Math.min(1,V51.flash*6));HEADL.position.set(P.x+ca*2,P.h+0.8,P.y+sa*2);HEADL.target.position.set(P.x+ca*22,P.h-1,P.y+sa*22);HEADL.target.updateMatrixWorld()}}}
+
+// ---- the tape deck: the mixtapes you have found play in any car ----
+const TAPE51={on:false,i:-1,prevSt:0};
+function myTapes51(){const have=new Set(col48());return COL48.filter(c=>c.k==='tape'&&have.has(c.id))}
+function tapeName51(){const c=myTapes51()[TAPE51.i];return c?colName48(c):''}
+function tapeKey51(){const v=inVeh51();if(!v||P.mode!=='car'){toast(tr('Kassettdäck','Tape deck'),tr('Det finns ett kassettdäck i varje bil.','There is a tape deck in every car.'));return}
+  const T=myTapes51();if(!T.length){toast(tr('Inga band','No tapes'),tr('Du har inte hittat några blandband än. De ligger i sjöbodar.','You have not found any mixtapes yet. They lie in boathouses.'));return}
+  if(!TAPE51.on){TAPE51.on=true;TAPE51.prevSt=station;TAPE51.i=0}else{TAPE51.i++;if(TAPE51.i>=T.length){tapeOff51(true);return}}
+  clunk51();const n=T[TAPE51.i].n;setStation([0,3,2,4,1][n%5]);toast(tr('Kassett','Tape'),tapeName51())}
+function tapeOff51(eject){if(!TAPE51.on)return;TAPE51.on=false;if(eject)clunk51();setStation(TAPE51.prevSt||0)}
+function clunk51(){if(!AC||!noiseBuf)return;const t=AC.currentTime,s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=3;const g=AC.createGain();
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.08,t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+0.06);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+0.08)}
+{const _n=newSong;newSong=function(){_n();if(TAPE51.on&&song){const c=myTapes51()[TAPE51.i];if(c){
+  song.title=[[TAPES48[c.n][0],TAPES48[c.n][1]],['','']];song.artist=tr('ett blandband','a mixtape');
+  const el=document.getElementById('r-st'),tk=document.getElementById('r-tick');if(el)el.textContent=tr('Kassett · ','Tape · ')+colName48(c);if(tk)tk.textContent=`♪ ${tx(song.title[0])}${tx(song.title[1])}  ·  ${tr('Bandsus och sommar.','Tape hiss and summer.')}  ·  `}}}}
+{const _s=setRadioText;setRadioText=function(){_s();if(TAPE51.on){const el=document.getElementById('r-st');if(el)el.textContent=tr('Kassett · ','Tape · ')+tapeName51()}}}
+{const _c=cycleRadio;cycleRadio=function(){if(TAPE51.on){tapeOff51(true);return}return _c.apply(this,arguments)}}
+{const _u=update;update=function(dt){_u(dt);if(TAPE51.on&&(!P.veh||P.mode!=='car'||S.ride))tapeOff51(false);if(TAPE51.on&&AC&&hissGain)hissGain.gain.setTargetAtTime(0.004*radioLvl,AC.currentTime,0.3)}}
+
+// ---- the garage at every fuel station: repair, respray, a jerrycan ----
+const PAINT51=[[0xb8221c,['Röd','Red']],[0x1f3f8a,['Blå','Blue']],[0xe8e4d8,['Vit','White']],[0x1a1a1a,['Svart','Black']],[0x3d6b3a,['Grön','Green']],[0xc9a227,['Senapsgul','Mustard']],[0x8a8f96,['Silver','Silver']],[0x6b2b4a,['Vinröd','Wine red']]];
+function garageVeh51(p){if(P.veh&&P.veh.type!=='boat'&&P.veh.type!=='heli')return P.veh;let b=null,bd=16;for(const v of VEH){if(v.type!=='car'&&v.type!=='mc'&&v.type!=='moped')continue;if(v.burnt||v.sunk)continue;
+  const d=Math.hypot(v.x-p.x,v.y-p.y);if(d<bd){bd=d;b=v}}return b}
+function vehName51(v){return v.model||(v.type==='mc'?tr('motorcykeln','the motorcycle'):tr('bilen','the car'))}
+function repairCost51(v){const hp0=typeof vehHP0==='function'?vehHP0(v):100;const lost=v.hp!=null?Math.max(0,hp0-v.hp)/hp0:0;return Math.round(((v.dmg||0)*1.1+lost*400+(v.wreck?600:0))/10)*10}
+function rebuild51(v){if(!v.mesh)return;if(v.mesh.userData.ind51)delete v.mesh.userData.ind51;scene.remove(v.mesh);v.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose()});v.mesh=vehMesh(v);scene.add(v.mesh);placeVeh(v);v._vb=null}
+POIM48.adds.push((p,cfg)=>{if(p.kind!=='fuel')return;const v=garageVeh51(p);const add=o=>cfg.opts.splice(Math.max(0,cfg.opts.length-1),0,o);
+  add({t:tr('Köp en dunk bensin (10 l, 95 kr)','Buy a jerrycan of fuel (10 l, 95 kr)'),dis:S.money<95||(S.can51||0)>=2,f:()=>{S.money-=95;S.can51=(S.can51||0)+1;toast(tr('Dunk','Jerrycan'),tr('Den hälls i av sig själv när tanken är tom.','It goes in by itself when the tank runs dry.'),'#5cff5c');closeMenu()}});
+  if(!v)return;const cost=repairCost51(v);
+  add({t:cost>0?tr(`Verkstaden: laga ${vehName51(v)} (${cost} kr)`,`Garage: repair ${vehName51(v)} (${cost} kr)`):tr(`Verkstaden: ${vehName51(v)} är hel`,`Garage: ${vehName51(v)} is fine`),dis:cost<=0||S.money<cost,
+    f:()=>{S.money-=cost;v.dmg=0;if(typeof vehHP0==='function')v.hp=vehHP0(v);if(v.wreck){v.wreck=false;if(v.fuel!=null&&v.fuel<=0)v.fuel=Math.min(v.max||10,5)}v.fuse=null;rebuild51(v);
+      toast(tr('Verkstaden','Garage'),tr('Bucklor uträtade, kylaren tät. Som ny, nästan.','Dents knocked out, radiator sealed. As good as new, nearly.'),'#5cff5c');closeMenu()}});
+  if(v.col!=null&&v.type==='car')add({t:tr(`Verkstaden: lacka om ${vehName51(v)} (250 kr)`,`Garage: respray ${vehName51(v)} (250 kr)`),dis:S.money<250,f:()=>paintMenu51(v)})});
+function paintMenu51(v){openMenu({page:'LAZY-TEXT 251',title:tr('LACKERING','RESPRAY'),lines:[{t:tr('Välj färg. 250 kr.','Pick a colour. 250 kr.')}],
+  opts:PAINT51.map(([c,n])=>({t:tx(n),dis:S.money<250||v.col===c,f:()=>{S.money-=250;v.col=c;if(!S.paint51||typeof S.paint51!=='object')S.paint51={};if(v.k47)S.paint51[v.k47]=c;rebuild51(v);
+    toast(tr('Omlackerad','Resprayed'),tr(`${vehName51(v)} är ${tx(n).toLowerCase()} nu.`,`${vehName51(v)} is ${tx(n).toLowerCase()} now.`),'#5cff5c');closeMenu()}}))})}
+// a respray survives a reload: the colours are kept in S and put back after a save is loaded
+{const _a=applySave47;applySave47=function(s){const r=_a.apply(this,arguments);try{const P5=S.paint51;if(P5&&typeof P5==='object')for(const v of VEH)if(v.k47&&P5[v.k47]!=null&&v.col!==P5[v.k47]){v.col=P5[v.k47];if(v.mesh)rebuild51(v)}}catch(e){console.error('paint51',e)}return r}}
+
+// ---- keys ----
+addEventListener('keydown',e=>{if(!S.playing||menuOpen||S.paused||e.repeat)return;const c=e.code;
+  if(c==='KeyN'&&(P.mode==='car'||P.mode==='mc')&&P.veh){S.manual51=!S.manual51;toast(tr('Växellåda','Gearbox'),S.manual51?tr('Manuell: X växlar upp, Z ner.','Manual: X shifts up, Z down.'):tr('Automatisk.','Automatic.'))}
+  else if(c==='KeyX'&&manual51())gearKey51(1);else if(c==='KeyZ'&&manual51()&&P.veh&&P.mode!=='heli')gearKey51(-1);
+  else if(c==='Comma')setInd51(-1);else if(c==='Period')setInd51(1);
+  else if(c==='KeyB'&&inVeh51()){V51.flash=0.35}
+  else if(c==='KeyK')tapeKey51()});
+
+// ---- gamepad: left stick steers, triggers drive, A uses, B jumps, X horn, Y camera, bumpers shift, Start pauses, Back map ----
+const PAD51={on:false,prev:[],set:{}};
+addEventListener('gamepadconnected',e=>{PAD51.on=true;toast(tr('Handkontroll','Gamepad'),tr('Ansluten. Vänster spak styr, avtryckarna gasar och bromsar.','Connected. Left stick steers, triggers drive and brake.'))});
+function padKey51(k,on){if(on){keys[k]=true;PAD51.set[k]=1}else if(PAD51.set[k]){keys[k]=false;delete PAD51.set[k]}}
+function padStep51(){if(!PAD51.on||!navigator.getGamepads)return;const gp=[...navigator.getGamepads()].find(g=>g&&g.connected);if(!gp)return;
+  const ax=gp.axes||[],bt=gp.buttons||[],b=i=>!!(bt[i]&&(bt[i].pressed||bt[i].value>0.5)),press=i=>b(i)&&!PAD51.prev[i];
+  const lx=ax[0]||0,ly=ax[1]||0,rt=bt[7]?bt[7].value:0,lt=bt[6]?bt[6].value:0,drive=!!P.veh;
+  padKey51('left',lx<-0.35);padKey51('right',lx>0.35);padKey51('up',drive?rt>0.25||b(0)&&false:ly<-0.4||rt>0.25);padKey51('down',drive?lt>0.25:ly>0.4||lt>0.25);padKey51('shift',b(10)||(!drive&&rt>0.8));
+  if(Math.abs(ax[2]||0)>0.2&&typeof CAM!=='undefined')CAM.yawOff=(CAM.yawOff||0)-(ax[2])*0.05;
+  if(menuOpen){if(press(1))closeMenu();else if(press(12)||press(13)){const opts=[...document.querySelectorAll('#menu button:not([disabled])')];if(opts.length){PAD51.mi=((PAD51.mi||0)+(press(13)?1:-1)+opts.length)%opts.length;opts[PAD51.mi].focus()}}
+    else if(press(0)){const f=document.activeElement;if(f&&f.closest&&f.closest('#menu'))f.click();else{const o=document.querySelector('#menu button:not([disabled])');if(o)o.click()}}}
+  else if(S.playing){if(press(0))doInteract();if(press(1)&&(P.mode==='foot'||P.mode==='skate')){P.mode==='skate'?kickflip():jump()}if(press(2))horn();
+    if(press(3)){CAM.mode=(CAM.mode+1)%3;CAM.yawOff=0}if(press(4))gearKey51(-1);if(press(5))gearKey51(1);if(press(14))setInd51(-1);if(press(15))setInd51(1);if(press(11)&&inVeh51())V51.flash=0.35;
+    if(press(8))toggleMap();if(press(9))togglePause()}
+  PAD51.prev=bt.map((x,i)=>b(i))}
+(function padLoop51(){try{padStep51()}catch(e){}requestAnimationFrame(padLoop51)})();
+// a vehicle boarded before its model was built (just after loading, or after a long jump) gets it built at once
+{const _u=update;update=function(dt){_u(dt);const v=P.veh;if(v&&!v.mesh&&!v.big&&P.mode!=='heli'&&!S.ride){try{v.mesh=vehMesh(v);scene.add(v.mesh);placeVeh(v)}catch(e){if(!V51.merr){V51.merr=1;console.error('veh51',e)}}}}}
+// ================= v52 (Jonas): comfort. A settings page (view distance, shadows, grass, mouse sensitivity, invert look, volumes),
+// keys you can change, a key list on the pause screen, a quality step-down when the frame rate sinks, and a touch stick. =================
+const SET52={view:1,shadows:true,grass:true,sens:1,invert:false,vol:1,radio:1,auto:true,keys:{}};
+try{const o=JSON.parse(localStorage.getItem('lazyboy:settings')||'null');if(o&&typeof o==='object')Object.assign(SET52,o,{keys:Object.assign({},o.keys||{})})}catch(e){}
+function saveSet52(){try{localStorage.setItem('lazyboy:settings',JSON.stringify(SET52))}catch(e){}}
+
+// ---- applying them ----
+function applySet52(){try{if(typeof sunL!=='undefined')sunL.castShadow=!!SET52.shadows&&GFX.high;if(GRASS)GRASS.visible=!!SET52.grass;
+  if(AC&&master)master.gain.setTargetAtTime(0.85*SET52.vol,AC.currentTime,0.05);camera.far=14000*Math.max(0.5,SET52.view);camera.updateProjectionMatrix()}catch(e){console.error('set52',e)}}
+// view distance: the fog is set fresh by the weather every frame, so it is scaled just for the draw
+{const _r=renderScene;renderScene=function(){const f=scene.fog,d=f?f.density:0;if(f)f.density=d/Math.max(0.35,SET52.view);try{return _r.apply(this,arguments)}finally{if(f)f.density=d}}}
+{const _g=updateGrass;updateGrass=function(){if(!SET52.grass){if(GRASS)GRASS.visible=false;return}const r=_g.apply(this,arguments);if(GRASS)GRASS.visible=true;return r}}
+{const _t=toggleGfx;toggleGfx=function(){_t.apply(this,arguments);applySet52()}}
+// the radio volume rides on the gain the radio code sets
+function radioVol52(){if(!radioBus||radioBus.gain._set52)return;const g=radioBus.gain,orig=g.setTargetAtTime.bind(g);g._set52=1;g.setTargetAtTime=(v,t,c)=>orig(v*SET52.radio,t,c);g.value=g.value*SET52.radio}
+{const _ia=initAudio;initAudio=function(){_ia.apply(this,arguments);try{radioVol52();applySet52()}catch(e){}}}
+
+// mouse: every look handler moves the camera its own way, so the change is measured around them and scaled afterwards
+const LOOK52={};
+addEventListener('pointermove',e=>{if(!CAM.drag)return;LOOK52.a=P.a;LOOK52.vy=FPV43.vyaw;LOOK52.fp=FPV43.pitch;LOOK52.av=typeof AIM!=='undefined'?AIM.v:0;LOOK52.on=1},true);
+addEventListener('pointermove',e=>{if(!LOOK52.on)return;LOOK52.on=0;const s=SET52.sens,inv=SET52.invert?-1:1;if(s===1&&inv===1)return;const D=CAM.drag;if(!D)return;
+  P.a=LOOK52.a+(P.a-LOOK52.a)*s;FPV43.vyaw=LOOK52.vy+(FPV43.vyaw-LOOK52.vy)*s;FPV43.pitch=clamp(LOOK52.fp+(FPV43.pitch-LOOK52.fp)*s*inv,fpvInVeh45()?-1.3:-1.48,1.3);
+  if(typeof AIM!=='undefined')AIM.v=clamp(LOOK52.av+(AIM.v-LOOK52.av)*s*inv,-0.6,0.75);
+  if(D.yo!=null)CAM.yawOff=D.yo+(CAM.yawOff-D.yo)*s;if(D.p!=null)CAM.pitch=clamp(D.p+(CAM.pitch-D.p)*s*inv,0.05,1.25)});
+
+// ---- keys you can change: a pressed key is passed on as the key the game expects ----
+const ACT52=[['up','KeyW',['Framåt / gasa','Forward / throttle']],['down','KeyS',['Bakåt / broms','Back / brake']],['left','KeyA',['Vänster','Left']],['right','KeyD',['Höger','Right']],
+  ['shift','ShiftLeft',['Spring / boost','Sprint / boost']],['use','KeyE',['Använd / kliv i','Use / get in']],['jump','Space',['Hoppa','Jump']],['radio','KeyR',['Byt kanal','Change station']],
+  ['map','KeyM',['Karta','Map']],['horn','KeyH',['Tuta','Horn']],['cam','KeyC',['Kamera','Camera']],['pause','KeyP',['Paus','Pause']],['journal','KeyJ',['Dagbok','Journal']],
+  ['photo','KeyO',['Fotoläge','Photo mode']],['tape','KeyK',['Kassett','Tape']],['gearbox','KeyN',['Manuell/automat','Manual/automatic']],['gup','KeyX',['Växla upp','Shift up']],
+  ['gdn','KeyZ',['Växla ner','Shift down']],['indl','Comma',['Blinkers vänster','Indicate left']],['indr','Period',['Blinkers höger','Indicate right']],['flash','KeyB',['Helljusblink','Flash headlights']],['help','KeyI',['Hjälp','Help']]];
+function bind52(id){const a=ACT52.find(x=>x[0]===id);return (SET52.keys&&SET52.keys[id])||a[1]}
+function keyName52(c){if(!c)return '–';if(/^Key/.test(c))return c.slice(3);if(/^Digit/.test(c))return c.slice(5);
+  return ({Space:tr('Mellanslag','Space'),ShiftLeft:'Shift',ShiftRight:'Shift',Comma:',',Period:'.',Minus:'-',Equal:'=',Semicolon:';',Quote:"'",Slash:'/',Backslash:'\\',BracketLeft:'[',BracketRight:']',Tab:'Tab',
+    ControlLeft:'Ctrl',AltLeft:'Alt',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Enter:'Enter',Backspace:'⌫'})[c]||c}
+function keyRev52(){const m={},hide=new Set();for(const [id,def] of ACT52){const b=bind52(id);if(b!==def){m[b]=def;hide.add(def)}}for(const k in m)hide.delete(k);return {m,hide}}
+let REV52=keyRev52();
+function passKey52(e){if(!e.isTrusted||KEYCAP52.id)return;const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;const R=REV52;const to=R.m[e.code];
+  if(to){e.stopImmediatePropagation();e.preventDefault();const ev=new KeyboardEvent(e.type,{code:to,key:to==='Space'?' ':to.replace(/^Key/,'').toLowerCase(),repeat:e.repeat,bubbles:true,cancelable:true});window.dispatchEvent(ev);return}
+  if(R.hide.has(e.code)){e.stopImmediatePropagation();e.preventDefault()}}
+addEventListener('keydown',passKey52,true);addEventListener('keyup',passKey52,true);
+
+// ---- the settings page ----
+const KEYCAP52={id:null};
+function setLine52(label,val){return {t:label+': '+val}}
+function settings52(){const on=v=>v?tr('På','On'):tr('Av','Off'),pct=v=>Math.round(v*100)+' %';
+  const view=SET52.view<0.8?tr('Kort','Short'):SET52.view<1.3?tr('Normal','Normal'):SET52.view<2?tr('Lång','Long'):tr('Mycket lång','Very long');
+  openMenu({page:'LAZY-TEXT 190',title:tr('INSTÄLLNINGAR','SETTINGS'),set52:true,lines:[{t:tr('Sparas på den här datorn.','Kept on this computer.'),sub:true}],
+    opts:[{t:tr('Siktsträcka: ','View distance: ')+view,f:()=>{SET52.view=SET52.view<0.8?1:SET52.view<1.3?1.6:SET52.view<2?2.4:0.6;saveSet52();applySet52();settings52()}},
+      {t:tr('Skuggor: ','Shadows: ')+on(SET52.shadows),f:()=>{SET52.shadows=!SET52.shadows;saveSet52();applySet52();settings52()}},
+      {t:tr('Gräs: ','Grass: ')+on(SET52.grass),f:()=>{SET52.grass=!SET52.grass;if(SET52.grass)grassAt={x:1e9,y:1e9};saveSet52();applySet52();settings52()}},
+      {t:tr('Grafik: ','Graphics: ')+(GFX.high?tr('Hög','High'):tr('Låg','Low'))+tr(' (G)',' (G)'),f:()=>{toggleGfx();settings52()}},
+      {t:tr('Sänk grafiken av sig själv när det går trögt: ','Lower the graphics by itself when it gets slow: ')+on(SET52.auto),f:()=>{SET52.auto=!SET52.auto;saveSet52();settings52()}},
+      {t:tr('Muskänslighet: ','Mouse sensitivity: ')+pct(SET52.sens),f:()=>{const L=[0.5,0.75,1,1.4,2];SET52.sens=L[(L.indexOf(SET52.sens)+1)%L.length]||1;saveSet52();settings52()}},
+      {t:tr('Inverterad upp/ner: ','Invert look up/down: ')+on(SET52.invert),f:()=>{SET52.invert=!SET52.invert;saveSet52();settings52()}},
+      {t:tr('Volym: ','Volume: ')+pct(SET52.vol),f:()=>{const L=[0,0.25,0.5,0.75,1];SET52.vol=L[(L.indexOf(SET52.vol)+1)%L.length];saveSet52();applySet52();settings52()}},
+      {t:tr('Radiovolym: ','Radio volume: ')+pct(SET52.radio),f:()=>{const L=[0,0.25,0.5,0.75,1];SET52.radio=L[(L.indexOf(SET52.radio)+1)%L.length];saveSet52();if(AC&&radioBus)radioBus.gain.value=0.34*SET52.radio*(radioLvl||0);settings52()}},
+      {t:tr('Tangenter…','Keys…'),f:()=>keys52()}]})}
+function keys52(){openMenu({page:'LAZY-TEXT 191',title:tr('TANGENTER','KEYS'),set52:true,lines:[{t:KEYCAP52.id?tr('Tryck den nya tangenten (Esc avbryter).','Press the new key (Esc cancels).'):tr('Klicka på en rad och tryck sedan den nya tangenten. Piltangenterna fungerar alltid.','Click a line, then press the new key. The arrow keys always work.'),sub:true}],
+  opts:ACT52.map(([id,def,n])=>({t:tx(n)+': '+keyName52(bind52(id))+(KEYCAP52.id===id?'  ← ?':''),f:()=>{KEYCAP52.id=id;keys52()}})).concat([
+    {t:tr('Återställ alla','Reset all'),f:()=>{SET52.keys={};REV52=keyRev52();saveSet52();keys52()}},{t:tr('Tillbaka','Back'),f:()=>{KEYCAP52.id=null;settings52()}}])})}
+addEventListener('keydown',e=>{if(!KEYCAP52.id)return;e.stopImmediatePropagation();e.preventDefault();const id=KEYCAP52.id;KEYCAP52.id=null;
+  if(e.code!=='Escape'&&!/^Arrow|^Digit|^Numpad/.test(e.code)){const def=ACT52.find(x=>x[0]===id)[1];
+    // a key can only do one thing: whoever had it before gets its own key back
+    for(const [o] of ACT52)if(o!==id&&bind52(o)===e.code){delete SET52.keys[o]}
+    if(e.code===def)delete SET52.keys[id];else SET52.keys[id]=e.code;REV52=keyRev52();saveSet52()}
+  keys52()},true);
+// the settings and the key list on the pause screen
+{const _om=openMenu;openMenu=function(cfg){if(cfg&&cfg.pause47&&cfg.opts&&!cfg.p52){cfg.p52=1;const keep=cfg.opts.length;
+  cfg.opts.splice(Math.min(1,keep),0,{t:tr('Inställningar','Settings'),f:()=>settings52()},{t:tr('Visa tangenterna','Show the keys'),f:()=>keyList52()})}return _om.apply(this,arguments)}}
+function keyList52(){const half=Math.ceil(ACT52.length/2),line=(a)=>tx(a[2])+'  '+keyName52(bind52(a[0]));
+  openMenu({page:'LAZY-TEXT 192',title:tr('TANGENTER','KEYS'),set52:true,lines:ACT52.slice(0,half).map((a,i)=>{const L=keyName52(bind52(a[0])).padEnd(6,'\u00a0')+tx(a[2]);return {t:L.padEnd(30,'\u00a0')+(ACT52[i+half]?keyName52(bind52(ACT52[i+half][0])).padEnd(6,'\u00a0')+tx(ACT52[i+half][2]):'')}}).concat([{t:tr('Piltangenterna styr också. Esc stänger menyer. 1–9 väljer i menyer.','The arrow keys steer too. Esc closes menus. 1–9 pick in menus.'),sub:true}]),
+    opts:[{t:tr('Ändra tangenter','Change keys'),f:()=>keys52()}]})}
+// a settings menu opened from the pause screen goes back to the game when closed, like the pause screen
+{const _cm=closeMenu;closeMenu=function(){const was=menuOpen&&menuOpen.set52;KEYCAP52.id=null;_cm.apply(this,arguments);if(!menuOpen){const m=document.getElementById('menu');if(m)m.style.zIndex=''}if(was&&S.paused&&typeof togglePause47==='function')togglePause47()}}
+
+// a settings button on the start card too
+function startBtn52(){const go=document.getElementById('go');if(!go||document.getElementById('set52b'))return;const b=document.createElement('button');b.id='set52b';b.type='button';b.className=go.className;
+  b.style.cssText='margin-left:8px;opacity:.85';b.textContent=tr('Inställningar','Settings');b.onclick=e=>{e.preventDefault();const m=document.getElementById('menu');if(m)m.style.zIndex=40;settings52()};go.insertAdjacentElement('afterend',b)}
+setTimeout(startBtn52,0);
+
+// ---- quality step-down: when the frame rate stays low, the costly things go one at a time ----
+const AQ52={t:0,n:0,acc:0,step:0,cool:20,last:performance.now()};
+(function aqLoop52(){const now=performance.now(),dt=Math.min(1,(now-AQ52.last)/1000);AQ52.last=now;
+  if(SET52.auto&&S.playing&&!S.paused&&!menuOpen&&!document.hidden&&worldReady){AQ52.acc+=dt;AQ52.n++;AQ52.cool-=dt;
+    if(AQ52.acc>=4){const fps=AQ52.n/AQ52.acc;AQ52.acc=0;AQ52.n=0;
+      if(fps<22&&AQ52.cool<=0){AQ52.cool=25;const st=[
+        ()=>{if(SET52.view>1){SET52.view=1;return tr('kortare sikt','shorter view')}},
+        ()=>{if(SET52.shadows&&GFX.high){SET52.shadows=false;return tr('inga skuggor','no shadows')}},
+        ()=>{if(GFX.high){toggleGfx();return tr('låg grafik','low graphics')}},
+        ()=>{if(SET52.grass){SET52.grass=false;return tr('inget gräs','no grass')}},
+        ()=>{if(SET52.view>0.6){SET52.view=0.6;return tr('kort sikt','short view')}}];
+        for(const f of st){const what=f();if(what){applySet52();saveSet52();toast(tr('Det går trögt','Running slowly'),tr(`Grafiken sänktes: ${what}. Ändra i Inställningar (P).`,`Lowered the graphics: ${what}. Change it in Settings (P).`),'#ffb020');break}}}}}
+  else{AQ52.acc=0;AQ52.n=0}
+  requestAnimationFrame(aqLoop52)})();
+
+// ---- touch: a stick on the left half of the screen instead of four arrow buttons ----
+const TS52={id:null,x:0,y:0,el:null,knob:null};
+function touchStick52(){if(!isTouch||TS52.el)return;const el=document.createElement('div');el.id='stick52';
+  el.style.cssText='position:fixed;left:24px;bottom:24px;width:132px;height:132px;border-radius:50%;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.35);z-index:30;touch-action:none';
+  const k=document.createElement('div');k.style.cssText='position:absolute;left:41px;top:41px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55)';el.appendChild(k);document.body.appendChild(el);TS52.el=el;TS52.knob=k;
+  for(const id of ['#t-left','#t-right','#t-up','#t-down']){const b=document.querySelector(id);if(b)b.style.display='none'}
+  const set=(dx,dy)=>{const r=Math.hypot(dx,dy),m=46,s=r>m?m/r:1;k.style.left=(41+dx*s)+'px';k.style.top=(41+dy*s)+'px';const nx=dx/m,ny=dy/m;
+    keys.left=nx<-0.35;keys.right=nx>0.35;keys.up=ny<-0.3;keys.down=ny>0.45;keys.shift=Math.hypot(nx,ny)>1.6};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();TS52.id=e.pointerId;const r=el.getBoundingClientRect();TS52.x=r.left+r.width/2;TS52.y=r.top+r.height/2;el.setPointerCapture(e.pointerId);set(e.clientX-TS52.x,e.clientY-TS52.y)});
+  el.addEventListener('pointermove',e=>{if(e.pointerId!==TS52.id)return;e.preventDefault();set(e.clientX-TS52.x,e.clientY-TS52.y)});
+  const end=e=>{if(e.pointerId!==TS52.id)return;TS52.id=null;set(0,0);keys.shift=false};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
+setTimeout(touchStick52,0);
+{const _u=update;update=function(dt){_u(dt);if(!AQ52.applied&&worldReady){AQ52.applied=1;applySet52()}}}
+
+// ================= Vaxö skola (Jonas): the school on Vaxön at -402,-200, with a name board over the entrance =================
+const VAXO52={x:-402,y:-200,done:false};
+function addVaxo52(){VAXO52.done=true;let b=buildingAt(VAXO52.x,VAXO52.y,0.5);if(!b){let bd=30;for(const o of BLD){const d=Math.hypot(o.cx-VAXO52.x,o.cy-VAXO52.y);if(d<bd){bd=d;b=o}}}if(!b){console.warn('vaxo52: no building');return}
+  const nr=nearRoad(b.cx,b.cy,120,null);const fx=nr?nr.x-b.cx:1,fy=nr?nr.y-b.cy:0,fl=Math.hypot(fx,fy)||1;const n=b.n,P2=b.pts;let E=null;
+  for(let i=0;i<n;i++){const j=(i+1)%n;const ax=P2[2*i],ay=P2[2*i+1],bx=P2[2*j],by=P2[2*j+1];const L=Math.hypot(bx-ax,by-ay);if(L<4)continue;let nx=(by-ay)/L,ny=-(bx-ax)/L;const mx=(ax+bx)/2,my=(ay+by)/2;
+    if(buildingAt(mx+nx*0.6,my+ny*0.6,0)===b){nx=-nx;ny=-ny}const sc=(nx*fx+ny*fy)/fl*Math.min(1,L/10);if(!E||sc>E.sc)E={sc,mx,my,nx,ny,L}}
+  if(!E)return;const f0=b.floor0!=null?b.floor0:groundAt(b.cx,b.cy)+0.4;const rot=Math.atan2(E.nx,E.ny);
+  const W=Math.min(5,E.L*0.5),H=W*0.13,cv=document.createElement('canvas');cv.width=1024;cv.height=Math.round(1024*H/W);const c=cv.getContext('2d');
+  c.fillStyle='#f4f1e8';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#1d3b6e';c.textAlign='center';c.textBaseline='middle';c.font=`bold ${Math.round(cv.height*0.62)}px Helvetica,Arial,sans-serif`;
+  c.fillText('VAXÖ SKOLA',cv.width/2,cv.height*0.54);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshStandardMaterial({map:t,roughness:0.6}));const wallH=b.height>0?b.height:(b.levels||2)*3;const hgt=wallH>4.5?3.05:Math.max(2.4,wallH-0.8);b.name='Vaxö skola';
+  m.position.set(E.mx+E.nx*0.06,f0+hgt,E.my+E.ny*0.06);m.rotation.y=rot;scene.add(m);VAXO52.sign=m;
+  let px=E.mx+E.nx*2,py=E.my+E.ny*2;for(let k=0;k<8&&buildingAt(px,py,0.4);k++){px+=E.nx;py+=E.ny}POIS.push({kind:'vaxo52',name:'Vaxö skola',x:px,y:py,r:5})}
+{const _u=update;update=function(dt){_u(dt);if(!VAXO52.done&&worldReady&&typeof BLD!=='undefined'&&BLD.length){try{addVaxo52()}catch(e){console.error('vaxo52',e)}}}}
+{const _l=poiLabel;poiLabel=function(p){if(p.kind==='vaxo52')return tr('Gå fram till Vaxö skola','Walk up to Vaxö skola');return _l(p)}}
+{const _ip=interactPOI;interactPOI=function(p){if(p&&p.kind==='vaxo52'){openMenu({page:'LAZY-TEXT 315 · VAXÖN',title:'VAXÖ SKOLA',
+  lines:[{t:tr('Sommarlov. Skolgården är tom, gungorna rör sig lite i vinden och någon har glömt en fotboll vid staketet.','Summer holidays. The schoolyard is empty, the swings move a little in the wind and someone has left a football by the fence.')}],
+  opts:[{t:tr('Titta in genom fönstret','Look in through the window'),f:()=>{closeMenu();toast('Vaxö skola',tr('Teckningar av båtar på väggen, en jordglob på hyllan och schemat för hösten uppsatt på tavlan.','Drawings of boats on the wall, a globe on the shelf and the autumn timetable pinned to the board.'),'#9ad0ff')}}]});return}return _ip.apply(this,arguments)}}
+// ================= Getfoten Sjökrog (Jonas): the archipelago restaurant at 376,2561: a name board, a wooden deck out on the rock
+// with tables and chairs, a white party tent over half of it, a flagpole, and a menu =================
+const GET53={x:376,y:2561,done:false,g:null};
+// a white house with a red tiled roof, like the real one
+HOUSE_OV.push({x:381,y:2559,wall:'white',roofc:'tile'});
+function addGetfoten53(){GET53.done=true;let b=buildingAt(GET53.x,GET53.y,0.5);if(!b){let bd=30;for(const o of BLD){const d=Math.hypot(o.cx-GET53.x,o.cy-GET53.y);if(d<bd){bd=d;b=o}}}
+  if(!b){console.warn('getfoten53: no building');return}b.name='Getfoten Sjökrog';
+  // the deck goes on the side that faces the water: the wall whose outside drops away the most
+  const n=b.n,P2=b.pts;let E=null;
+  for(let i=0;i<n;i++){const j=(i+1)%n;const ax=P2[2*i],ay=P2[2*i+1],bx=P2[2*j],by=P2[2*j+1];const L=Math.hypot(bx-ax,by-ay);if(L<3.5)continue;let nx=(by-ay)/L,ny=-(bx-ax)/L;const mx=(ax+bx)/2,my=(ay+by)/2;
+    if(buildingAt(mx+nx*0.6,my+ny*0.6,0)===b){nx=-nx;ny=-ny}let wet=0;for(const r of [10,20,35]){const h=groundAt(mx+nx*r,my+ny*r);if(h<0.3)wet+=1;wet+=Math.max(0,groundAt(mx,my)-h)*0.05}
+    const sc=wet+Math.min(1,L/10)*0.5;if(!E||sc>E.sc)E={sc,mx,my,nx,ny,L,ax,ay,bx,by}}
+  if(!E)return;const tx=-E.ny,ty=E.nx,f0=b.floor0!=null?b.floor0:groundAt(b.cx,b.cy)+0.4,rot=Math.atan2(E.nx,E.ny);
+  const g=new THREE.Group();scene.add(g);GET53.g=g;const wood=mat(0x8a6a48,{roughness:0.85}),dark=mat(0x2a2a2a,{roughness:0.6}),white=mat(0xf4f4f0,{roughness:0.7}),cloth=mat(0xf2f2ee,{roughness:0.9,side:THREE.DoubleSide});
+  const at=(u,v)=>[E.mx+tx*u+E.nx*v,E.my+ty*u+E.ny*v];const add=(m,u,v,h)=>{const [x,y]=at(u,v);m.position.set(x,h,y);m.rotation.y=rot;g.add(m);return m};
+  // deck: along the wall, out over the rock; its surface level with the floor, posts down to the ground
+  const DL=Math.min(18,Math.max(9,E.L+2)),DW=7.5,dh=f0-0.05;add(new THREE.Mesh(new THREE.BoxGeometry(DL,0.14,DW),wood),0,DW/2+0.1,dh-0.07);
+  for(let u=-DL/2+0.4;u<=DL/2-0.3;u+=2.2)for(const v of [0.6,DW/2,DW-0.3]){const [x,y]=at(u,v+0.1);const gh=groundAt(x,y),len=Math.max(0.2,dh-gh+0.3);add(new THREE.Mesh(new THREE.BoxGeometry(0.14,len,0.14),wood),u,v+0.1,dh-0.14-len/2)}
+  // railing on the three open sides, with a gap for the steps at one end
+  const rail=(u0,v0,u1,v1)=>{const L=Math.hypot(u1-u0,v1-v0),a=Math.atan2(v1-v0,u1-u0);const m=new THREE.Mesh(new THREE.BoxGeometry(L,0.07,0.07),wood);const [x,y]=at((u0+u1)/2,(v0+v1)/2);m.position.set(x,dh+0.95,y);m.rotation.y=rot-a;g.add(m);
+    for(let s=0;s<=L;s+=1.2){const [px,py]=at(u0+(u1-u0)*s/L,v0+(v1-v0)*s/L);const p=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.95,0.07),wood);p.position.set(px,dh+0.47,py);g.add(p)}};
+  rail(-DL/2,DW+0.1,DL/2,DW+0.1);rail(DL/2,0.2,DL/2,DW+0.1);rail(-DL/2,2.2,-DL/2,DW+0.1);
+  for(let k=0;k<4;k++)add(new THREE.Mesh(new THREE.BoxGeometry(0.34,0.14,1.8),wood),-DL/2-0.2-k*0.34,1.2,dh-0.2-k*0.2);
+  // the white party tent over the far half of the deck
+  const TL=DL*0.55,TW=DW-0.8,TH=2.3,tu=DL/2-TL/2-0.2,tv=DW/2+0.3;const tg=new THREE.Group();
+  for(const s of [-1,1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(TL,TH),cloth);w.position.set(0,TH/2,s*TW/2);tg.add(w);const e=new THREE.Mesh(new THREE.PlaneGeometry(TW,TH),cloth);e.rotation.y=Math.PI/2;e.position.set(s*TL/2,TH/2,0);tg.add(e)}
+  // windows in the tent walls: clear panes with arched tops are too fine here, so a row of darker panels does it
+  const win=mat(0xc8d0d4,{roughness:0.2,transparent:true,opacity:0.55});for(let u=-TL/2+0.9;u<TL/2-0.5;u+=1.5){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.1),win);p.position.set(u,1.25,TW/2+0.01);tg.add(p)}
+  tg.rotation.y=rot;const [gx,gy]=at(tu,tv);tg.position.set(gx,dh,gy);g.add(tg);
+  // the tent roof: a low gable, one triangular prism
+  {const sh=new THREE.Shape();sh.moveTo(-TW/2-0.1,0);sh.lineTo(TW/2+0.1,0);sh.lineTo(0,0.95);sh.lineTo(-TW/2-0.1,0);
+    const r=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:TL+0.2,bevelEnabled:false}),cloth);r.rotation.y=Math.PI/2;r.position.set(-TL/2-0.1,TH,0);tg.add(r)}
+  // tables and chairs on the open part of the deck
+  const tops=[];for(let u=-DL/2+1.6;u<tu-TL/2-0.6;u+=2.4)for(const v of [2.2,4.6,6.6]){if(v>DW-0.6)continue;tops.push([u,v])}
+  for(const [u,v] of tops){add(new THREE.Mesh(new THREE.BoxGeometry(1.1,0.05,0.75),dark),u,v,dh+0.74);add(new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.72,6),dark),u,v,dh+0.37);
+    for(const s of [-1,1]){add(new THREE.Mesh(new THREE.BoxGeometry(0.42,0.05,0.42),dark),u,v+s*0.62,dh+0.45);add(new THREE.Mesh(new THREE.BoxGeometry(0.42,0.45,0.04),dark),u,v+s*0.83,dh+0.7)}}
+  // a tall flagpole on the rock with the Swedish flag
+  {const [x,y]=at(-DL/2-3,DW*0.6);const gh=groundAt(x,y);const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.09,11,8),white);pole.position.set(x,gh+5.5,y);g.add(pole);
+    const knob=new THREE.Mesh(new THREE.SphereGeometry(0.11,10,8),mat(0xd4af37,{metalness:0.6,roughness:0.3}));knob.position.set(x,gh+11.05,y);g.add(knob);
+    const cv=document.createElement('canvas');cv.width=160;cv.height=100;const c=cv.getContext('2d');c.fillStyle='#006aa7';c.fillRect(0,0,160,100);c.fillStyle='#fecc00';c.fillRect(50,0,20,100);c.fillRect(0,40,160,20);
+    const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.0,8,1),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide,roughness:0.8}));
+    fl.position.set(x+0.8,gh+10.4,y);g.add(fl);GET53.flag=fl;GET53.flag0=fl.geometry.attributes.position.array.slice()}
+  // the name board on the wall above the deck
+  {const W=Math.min(5.5,E.L*0.7),H=W*0.17,cv=document.createElement('canvas');cv.width=1024;cv.height=Math.round(1024*H/W);const c=cv.getContext('2d');c.fillStyle='#f6f3ea';c.fillRect(0,0,cv.width,cv.height);
+    c.strokeStyle='#1d2f52';c.lineWidth=8;c.strokeRect(10,10,cv.width-20,cv.height-20);c.fillStyle='#1d2f52';c.textAlign='center';c.textBaseline='middle';c.font=`bold ${Math.round(cv.height*0.5)}px Georgia,serif`;c.fillText('GETFOTEN SJÖKROG',cv.width/2,cv.height*0.55);
+    const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshStandardMaterial({map:t,roughness:0.6}));add(m,Math.max(-E.L/2+W/2+0.3,tu-TL/2-W/2-0.4),0.06,f0+2.6)}
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  const [px,py]=at(-DL/2+1.2,3.4);POIS.push({kind:'getfoten53',name:'Getfoten Sjökrog',x:px,y:py,r:5})}
+{const _u=update;update=function(dt){_u(dt);if(!GET53.done&&worldReady&&typeof BLD!=='undefined'&&BLD.length){try{addGetfoten53()}catch(e){console.error('getfoten53',e)}}
+  // the flag flutters
+  const F=GET53.flag;if(F&&Math.hypot(F.position.x-P.x,F.position.z-P.y)<250){const a=F.geometry.attributes.position,o=GET53.flag0,t=CLOCK.t,w=1+(typeof WX50!=='undefined'?WX50.wind||0:0);
+    for(let i=0;i<a.count;i++){const x=o[i*3]+0.8;a.array[i*3+2]=Math.sin(t*4*w-x*3)*0.12*x}a.needsUpdate=true}}}
+{const _l=poiLabel;poiLabel=function(p){if(p.kind==='getfoten53')return tr('Gå in på Getfoten Sjökrog','Go into Getfoten Sjökrog');return _l(p)}}
+{const _x=extraPOIMenu;extraPOIMenu=function(p){if(p.kind==='getfoten53')return getMenu53(p);return _x(p)}}
+function eat53(price,min,sv,en,item){if(!pay(price))return;advance(min);closeMenu();if(item)give(item);toast('Getfoten Sjökrog',tr(sv,en),'#9ad0ff')}
+function getMenu53(){openMenu({page:'LAZY-TEXT 289 · SJÖKROGEN',title:'GETFOTEN SJÖKROG',
+  lines:[{t:tr('Krogen ute på klipporna. Tältet är uppe, borden står på däcket och flaggan slår i vinden. Ingen i köket, men allt står framme och priserna sitter på griffeltavlan.','The inn out on the rocks. The tent is up, the tables stand on the deck and the flag snaps in the wind. Nobody in the kitchen, but everything is laid out and the prices are on the chalkboard.')}],
+  opts:[{t:tr('Räksmörgås (85 kr)','Shrimp sandwich (85 kr)'),dis:S.money<85,f:()=>eat53(85,30,'Ett berg av räkor på ägg och sallad, med en citronklyfta. Du äter på däcket och tittar ut över fjärden.','A mountain of shrimp on egg and lettuce, with a wedge of lemon. You eat on the deck looking out over the bay.')},
+    {t:tr('Fisksoppa med aioli (95 kr)','Fish soup with aioli (95 kr)'),dis:S.money<95,f:()=>eat53(95,35,'Het soppa med torsk, lax och musslor. Brödet är nybakat.','Hot soup with cod, salmon and mussels. The bread is freshly baked.')},
+    {t:tr('Sill och potatis med snaps (75 kr)','Herring and potatoes with a schnapps (75 kr)'),dis:S.money<75,f:()=>{eat53(75,30,'Tre sorters sill, nypotatis och gräddfil. Snapsen går ner med en rysning.','Three kinds of herring, new potatoes and sour cream. The schnapps goes down with a shiver.')}},
+    {t:tr('En stor stark (42 kr)','A large lager (42 kr)'),dis:S.money<42,f:()=>eat53(42,5,'Kall och skummande i ett högt glas.','Cold and foaming in a tall glass.','beer')},
+    {t:tr('Kaffe och kanelbulle (28 kr)','Coffee and a cinnamon bun (28 kr)'),dis:S.money<28,f:()=>eat53(28,15,'Bryggkaffe i en tjock kopp och en bulle med pärlsocker.','Filter coffee in a thick cup and a bun with pearl sugar.','coffee')}]});return true}
+// ================= Kajkanten (Jonas): the restaurant and pub by the Rindö ferry at 819,-127: a white house with a black roof,
+// a glassed veranda towards the road, a dark name board along the eaves, a white railing, a flagpole, and a menu =================
+const KAJ54={x:819,y:-127,done:false};
+HOUSE_OV.push({x:819,y:-127,wall:'white',roofc:'black'});
+function addKajkanten54(){KAJ54.done=true;let b=buildingAt(KAJ54.x,KAJ54.y,0.5);if(!b){let bd=25;for(const o of BLD){const d=Math.hypot(o.cx-KAJ54.x,o.cy-KAJ54.y);if(d<bd){bd=d;b=o}}}
+  if(!b){console.warn('kaj54: no building');return}b.name='Kajkanten';
+  // make sure the colours stick even if the override above did not match this footprint's centre
+  if(!b.ov)b.ov={wall:'white',roofc:'black'};
+  const nr=nearRoad(b.cx,b.cy,80,null);const fx=nr?nr.x-b.cx:1,fy=nr?nr.y-b.cy:0,fl=Math.hypot(fx,fy)||1;const n=b.n,P2=b.pts;let E=null;
+  for(let i=0;i<n;i++){const j=(i+1)%n;const ax=P2[2*i],ay=P2[2*i+1],bx=P2[2*j],by=P2[2*j+1];const L=Math.hypot(bx-ax,by-ay);if(L<3.5)continue;let nx=(by-ay)/L,ny=-(bx-ax)/L;const mx=(ax+bx)/2,my=(ay+by)/2;
+    if(buildingAt(mx+nx*0.6,my+ny*0.6,0)===b){nx=-nx;ny=-ny}const sc=(nx*fx+ny*fy)/fl*Math.min(1,L/8);if(!E||sc>E.sc)E={sc,mx,my,nx,ny,L}}
+  if(!E)return;const tx=-E.ny,ty=E.nx,f0=b.floor0!=null?b.floor0:groundAt(b.cx,b.cy)+0.4,rot=Math.atan2(E.nx,E.ny);
+  const st=typeof styleOf==='function'?styleOf(b):{wallH:2.8};const wallH=st.wallH||2.8;
+  const g=new THREE.Group();scene.add(g);const white=mat(0xf4f4f0,{roughness:0.6}),black=mat(0x1e1f22,{roughness:0.7}),glass=new THREE.MeshStandardMaterial({color:0x22303a,roughness:0.08,metalness:0.3,transparent:true,opacity:0.6}),deck=mat(0x7a6a58,{roughness:0.9});
+  const at=(u,v)=>[E.mx+tx*u+E.nx*v,E.my+ty*u+E.ny*v];const add=(m,u,v,h)=>{const [x,y]=at(u,v);m.position.set(x,h,y);m.rotation.y=rot;g.add(m);return m};
+  // the glassed veranda: a low box against the road side, glass between white posts, a flat black roof
+  const VL=Math.min(E.L*0.62,11),VD=3,VH=2.5,vu=-E.L/2+VL/2+0.3;
+  add(new THREE.Mesh(new THREE.BoxGeometry(VL,0.25,VD),white),vu,VD/2,f0-0.05);
+  {let gm=f0;for(const u of [-VL/2,0,VL/2])for(const v of [0,VD/2,VD])gm=Math.min(gm,groundAt(...at(vu+u,v)));const ph=f0-0.15-gm+0.3;if(ph>0.05)add(new THREE.Mesh(new THREE.BoxGeometry(VL-0.1,ph,VD-0.1),mat(0x8c8c88,{roughness:0.9})),vu,VD/2,gm-0.3+ph/2)}
+  add(new THREE.Mesh(new THREE.BoxGeometry(VL+0.3,0.18,VD+0.3),black),vu,VD/2+0.05,f0+VH+0.1);
+  add(new THREE.Mesh(new THREE.BoxGeometry(VL,0.5,0.08),white),vu,VD,f0+0.3);for(const s of [-1,1])add(new THREE.Mesh(new THREE.BoxGeometry(0.08,0.5,VD),white),vu+s*VL/2,VD/2,f0+0.3);
+  add(new THREE.Mesh(new THREE.BoxGeometry(VL,VH-0.6,0.03),glass),vu,VD,f0+0.55+(VH-0.6)/2);for(const s of [-1,1])add(new THREE.Mesh(new THREE.BoxGeometry(0.03,VH-0.6,VD),glass),vu+s*VL/2,VD/2,f0+0.55+(VH-0.6)/2);
+  for(let u=-VL/2;u<=VL/2+0.01;u+=VL/Math.round(VL/0.9))add(new THREE.Mesh(new THREE.BoxGeometry(0.07,VH,0.09),white),vu+u,VD,f0+VH/2);
+  for(let v=0.9;v<VD;v+=0.9)for(const s of [-1,1])add(new THREE.Mesh(new THREE.BoxGeometry(0.09,VH,0.07),white),vu+s*VL/2,v,f0+VH/2);
+  // the name board along the eaves, dark with white script
+  {const W=Math.min(E.L*0.55,7.5),H=0.95,cv=document.createElement('canvas');cv.width=1024;cv.height=Math.round(1024*H/W);const c=cv.getContext('2d');c.fillStyle='#16181c';c.fillRect(0,0,cv.width,cv.height);
+    c.fillStyle='#ffffff';c.textBaseline='middle';c.font=`bold ${Math.round(cv.height*0.3)}px Georgia,serif`;c.textAlign='left';c.fillText('Restaurang & Pub',cv.width*0.04,cv.height*0.4);
+    c.font=`italic ${Math.round(cv.height*0.62)}px "Brush Script MT","Segoe Script",cursive`;c.textAlign='right';c.fillText('Kajkanten',cv.width*0.97,cv.height*0.5);
+    c.font=`${Math.round(cv.height*0.14)}px Arial,sans-serif`;c.textAlign='left';c.fillText('LUNCH · PIZZA · GRILL · KAFFE',cv.width*0.04,cv.height*0.78);
+    const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const m=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshStandardMaterial({map:t,roughness:0.5}));
+    add(m,vu,VD+0.12,f0+VH+0.75);const back=new THREE.Mesh(new THREE.BoxGeometry(W,H,0.08),black);add(back,vu,VD+0.07,f0+VH+0.75)}
+  // a white railing in front, with a gap and steps at the door
+  {const RL=E.L+2,rv=VD+1.6,gap=[E.L*0.18,E.L*0.18+1.4];const seg=(u0,u1)=>{const L=u1-u0;if(L<0.3)return;for(const h of [0.45,0.9])add(new THREE.Mesh(new THREE.BoxGeometry(L,0.06,0.06),white),(u0+u1)/2,rv,groundAt(...at((u0+u1)/2,rv))+h);
+      for(let u=u0;u<=u1+0.01;u+=1.1)add(new THREE.Mesh(new THREE.BoxGeometry(0.08,0.95,0.08),white),u,rv,groundAt(...at(u,rv))+0.47);
+      for(let u=u0+0.55;u<u1;u+=1.1){const h0=groundAt(...at(u,rv));for(const s of [-1,1]){const x=new THREE.Mesh(new THREE.BoxGeometry(0.04,1.1,0.04),white);add(x,u,rv,h0+0.45);x.rotation.z=s*0.78}}};
+    seg(-RL/2,gap[0]);seg(gap[1],RL/2);for(let k=0;k<3;k++)add(new THREE.Mesh(new THREE.BoxGeometry(1.4,0.15,0.32),white),(gap[0]+gap[1])/2,VD+0.2+k*0.32,f0-0.2-k*0.17)}
+  // the flagpole at the end of the house
+  {const [x,y]=at(-E.L/2-1.5,VD+1);const gh=groundAt(x,y);{const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.07,8,8),white);pole.position.set(x,gh+4,y);g.add(pole)}
+    const cv=document.createElement('canvas');cv.width=160;cv.height=100;const c=cv.getContext('2d');c.fillStyle='#006aa7';c.fillRect(0,0,160,100);c.fillStyle='#fecc00';c.fillRect(50,0,20,100);c.fillRect(0,40,160,20);
+    const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.3,0.8),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide,roughness:0.8}));fl.position.set(x+0.65,gh+7.5,y);g.add(fl)}
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  const [px,py]=at((E.L*0.18+E.L*0.18+1.4)/2,VD+2.4);POIS.push({kind:'kaj54',name:'Kajkanten',x:px,y:py,r:4.5})}
+{const _u=update;update=function(dt){_u(dt);if(!KAJ54.done&&worldReady&&typeof BLD!=='undefined'&&BLD.length){try{addKajkanten54()}catch(e){console.error('kaj54',e)}}}}
+{const _l=poiLabel;poiLabel=function(p){if(p.kind==='kaj54')return tr('Gå in på Kajkanten','Go into Kajkanten');return _l(p)}}
+{const _x=extraPOIMenu;extraPOIMenu=function(p){if(p.kind==='kaj54')return kajMenu54(p);return _x(p)}}
+function kajMenu54(){const eat=(price,min,sv,en,item)=>{if(!pay(price))return;advance(min);closeMenu();if(item)give(item);toast('Kajkanten',tr(sv,en),'#9ad0ff')};
+  openMenu({page:'LAZY-TEXT 290 · RINDÖ SMEDJA',title:'RESTAURANG & PUB KAJKANTEN',
+  lines:[{t:tr('Verandan vid färjeläget. Dagens lunch står på svarta tavlan, pizzaugnen är varm och det luktar grillkol. Ingen i kassan, men priserna står där.','The veranda by the ferry landing. Today\'s lunch is on the blackboard, the pizza oven is warm and it smells of charcoal. Nobody at the till, but the prices are up.')}],
+  opts:[{t:tr('Dagens lunch: pannbiff med lök (59 kr)','Lunch of the day: beef patty with onions (59 kr)'),dis:S.money<59,f:()=>eat(59,30,'Pannbiff, stekt lök, kokt potatis och lingon. Salladsbuffén och kaffet ingår.','Beef patty, fried onions, boiled potatoes and lingonberries. Salad bar and coffee included.')},
+    {t:tr('Pizza Kajkanten (65 kr)','Pizza Kajkanten (65 kr)'),dis:S.money<65,f:()=>eat(65,25,'Skinka, räkor och ananas. Du äter halva på verandan och tar med en bit.','Ham, shrimp and pineapple. You eat half on the veranda and take a slice along.','pizza')},
+    {t:tr('Grillad korv med bröd (20 kr)','Grilled sausage in a bun (20 kr)'),dis:S.money<20,f:()=>eat(20,5,'Senap och ketchup, och rostad lök på toppen.','Mustard and ketchup, and crispy onions on top.')},
+    {t:tr('En stor stark (39 kr)','A large lager (39 kr)'),dis:S.money<39,f:()=>eat(39,5,'Kall, i ett tjockt glas, medan färjan lägger till.','Cold, in a thick glass, while the ferry comes in.','beer')},
+    {t:tr('Kaffe och en mjukglass (25 kr)','Coffee and a soft ice cream (25 kr)'),dis:S.money<25,f:()=>eat(25,10,'Glassen smälter fortare än du hinner äta den.','The ice cream melts faster than you can eat it.','coffee')}]});return true}

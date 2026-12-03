@@ -15,7 +15,7 @@ const voxLen=k=>{const b=VOX.buf[k];return b&&b.duration?b.duration:2};
 // getting something: a can is opened (and praised), a drink is poured, a cigarette lit
 const VOX_BEER=/^(beer|lattol|galopp)$/,VOX_POUR=/^(vodka|cock_)/,VOX_BIG=/^(hotdog|sandwich|pizza|meat|truffles|toast)$/;
 {const _g=give;give=function(k){_g(k);if(!AC)return;
-  if(VOX_BEER.test(k)){const praise=vox('beer_nice',{cd:'beer',cdT:300});vox('opening_beer_can',{delay:praise?voxLen('beer_nice')+0.1:0,over:praise})}
+  if(VOX_BEER.test(k)){vox('opening_beer_can')}
   else if(VOX_POUR.test(k))vox('pouring_drink');else if(k==='cig')vox('smoking_lighting_cigarette')}}
 // every sip, bite and drag gets its sound; cigarettes sometimes end in a cough, food sometimes in a fart
 {const _u=updateConsume;updateConsume=function(dt){const k=HELD.kind,l0=HELD.left;_u(dt);if(!k||HELD.kind!==k||!(HELD.left<l0))return;const I=ITEMS[k];
@@ -23,9 +23,7 @@ const VOX_BEER=/^(beer|lattol|galopp)$/,VOX_POUR=/^(vodka|cock_)/,VOX_BIG=/^(hot
   else if(I.eat){vox(VOX_BIG.test(k)?'eating_01_large_portion':'eating_02_small_portion',{delay:0.35});if(HELD.left<=0&&Math.random()<0.5)VOX.fartAt=CLOCK.t+25+Math.random()*50}
   else if(I.smoke){vox('smoking_taking_a_drag',{delay:0.15});if(Math.random()<0.3)VOX.coughAt=CLOCK.t+9+Math.random()*3}}}
 {const _t=takeSnus;takeSnus=function(first){const n=S.snus;_t(first);if(S.snus<n)vox('opening_and_closing_snus_box',{over:true})}}
-{const _c=catchFish;catchFish=function(){_c();const f=HELD.fish;vox(f&&f.w>2.5?'fishing_gets_a_large_fish':'fishing_gets_a_small_fish',{delay:0.5})}}
 // a new song on the radio he can hear: now and then it is his favourite
-{const _n=newSong;newSong=function(){_n();if(!song||!S.playing)return;const r=radioHere();if(r&&r.l>0.3&&Math.random()<0.15)setTimeout(()=>vox('this_my_favourite_song',{cd:'song',cdT:400}),2500)}}
 
 // the neighbourhood cat: it turns up, comes over, sits and stares, and gets told what he thinks of it
 const CAT={m:null,st:'',x:0,y:0,a:0,t:0,next:90,said:false};
@@ -56,8 +54,8 @@ function updateCat(dt){
 
 // moods that come by themselves: drunk mumbling, speeding, standing about too long, the after-effects of food and smoke
 {const _u=update;update=function(dt){_u(dt);if(!S.playing||S.paused||!AC)return;const t=CLOCK.t;
-  if(S.drunkT>0){if(!VOX.drunkNext)VOX.drunkNext=t+6;if(t>VOX.drunkNext){vox(['drunk_mumbling_01','drunk_mumbling_02','drunk_mumbling_03','drunk_mumbling_04','drunk_mumbling_05','drunk_mumbling_06']);VOX.drunkNext=t+(14+Math.random()*24)/Math.max(1,(S.drunkLv||1)*0.7)}}else VOX.drunkNext=0;
-  const fast=(P.mode==='car'||P.mode==='mc'||P.mode==='boat')&&!S.ride&&Math.abs(P.spd)>24;VOX.fastT=fast?VOX.fastT+dt:0;if(VOX.fastT>1.5)vox('driving_fast_commenting_01',{cd:'fast',cdT:150});
+  if(S.drunkT>0){if(!VOX.drunkNext)VOX.drunkNext=t+6;if(t>VOX.drunkNext){vox('drunk_mumbling_04');VOX.drunkNext=t+(14+Math.random()*24)/Math.max(1,(S.drunkLv||1)*0.7)}}else VOX.drunkNext=0;
+  const fast=(P.mode==='car'||P.mode==='mc'||P.mode==='boat')&&!S.ride&&Math.abs(P.spd)>24;VOX.fastT=fast?VOX.fastT+dt:0;
   const still=P.mode==='foot'&&!S.ride&&Math.abs(P.spd)<0.1&&!menuOpen&&!(HELD.act>0)&&!(typeof FISH!=='undefined'&&FISH.on);VOX.idle=still?VOX.idle+dt:0;if(!still)VOX.weird=false;
   if(VOX.idle>45&&!VOX.weird){VOX.weird=true;if(Math.random()<0.6)vox('being_weird')}
   if(VOX.idle>20&&Math.random()<dt/240)vox(['fart_01','fart_02_short'],{cd:'fart',cdT:180});

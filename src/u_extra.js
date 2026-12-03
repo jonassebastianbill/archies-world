@@ -288,7 +288,7 @@ function hotelMenu(){openMenu({page:'LAZY-TEXT 271 · WAXHOLMS HOTELL',title:'WA
   {t:tr('Kaffe och wienerbröd på terrassen (35 kr)','Coffee and a Danish on the terrace (35 kr)'),dis:S.money<35,f:()=>{pay(35);advance(20);closeMenu();toast('Waxholms Hotell',tr('Du sitter under en röd markis och ser färjorna gå. Wienerbrödet är ljummet.','You sit under a red awning watching the ferries. The Danish is still warm.'),'#e8c868')}}]});return true}
 
 // ================= Alfågeln: pizzeria and pub, with pizza and a galopp (a small beer in a wine glass) =================
-const ALF={x:-1889.4,y:-278};
+const ALF={x:-1874,y:-285};
 ITEMS.galopp={sv:'galopp',en:'galopp',drink:5,alc:1};ITEMS.pizza={sv:'pizzabit',en:'slice of pizza',eat:5};
 if(ARMP.cock_pina)ARMP.galopp=ARMP.cock_pina;if(ARMP.sandwich)ARMP.pizza=ARMP.sandwich;GRIP.galopp=GRIP.cock_pina||{g:0.05,r:0.03};GRIP.pizza=GRIP.sandwich||{g:0,r:0.03};SPLASH_COL.galopp=0xe8c860;
 SIP_L.galopp=['Lagom kall pilsner i ett vinglas. Skummet kittlar överläppen.','Cool lager in a wine glass. The foam tickles your upper lip.'];SIP_L.pizza=['Varm Capricciosa. Osten drar långa trådar.','Hot Capricciosa. The cheese pulls into long strings.'];

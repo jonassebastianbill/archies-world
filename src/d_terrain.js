@@ -104,7 +104,7 @@ function buildFar(){farGrp=new THREE.Group();const FX=Math.floor((REG.x1-REG.x0)
   const H=new Float32Array(FX*FY),CAN=new Float32Array(FX*FY);
   for(let j=0;j<FY;j++)for(let i=0;i<FX;i++){const x=REG.x0+i*FARS,y=REG.y0+j*FARS;const h=groundAt(x,y);let f=0;
     if(h>0.6){let s=0,cnt=0;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const c=covAt(x+a*4,y+b*4);s+=c===C_FOREST?1:c===C_NAT?0.4:c===C_SCRUB?0.35:c===C_RES?0.25:c===C_WET?0.25:0;cnt++}f=s/cnt;if(bmaskAt(x,y))f*=0.3}
-    CAN[j*FX+i]=f;H[j*FX+i]=h-0.6+f*12*sstep(0.6,3,h)}
+    CAN[j*FX+i]=f;H[j*FX+i]=(h>0.15?Math.max(h-0.6,0.15):h-0.6)+f*12*sstep(0.6,3,h)}
   // texture: 10 m per pixel
   const TW=Math.floor((REG.x1-REG.x0)/10),TH=Math.floor((REG.y1-REG.y0)/10);const c=document.createElement('canvas');c.width=TW;c.height=TH;const g=c.getContext('2d');const img=g.createImageData(TW,TH),D=img.data;
   for(let py=0;py<TH;py++)for(let px=0;px<TW;px++){const x=REG.x0+(px+0.5)*10,y=REG.y0+(py+0.5)*10;const cl=covAt(x,y);const h=groundAt(x,y);let col;

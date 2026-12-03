@@ -332,6 +332,10 @@ function decodeWorld(d,progress){
   for(const CM of CEMS)for(const poly of CM.polys||[]){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const [x,y] of poly){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
     for(let j=Math.floor((y0-REG.y0)/CS);j<=Math.floor((y1-REG.y0)/CS);j++)for(let i=Math.floor((x0-REG.x0)/CS);i<=Math.floor((x1-REG.x0)/CS);i++){if(i<0||j<0||i>=CW||j>=CHH)continue;const k=j*CW+i;if(!COV[k]||COV[k]===C_PAVED)continue;if(!pipA(poly,REG.x0+(i+0.5)*CS,REG.y0+(j+0.5)*CS))continue;COV[k]=C_GRASS;CM.cells.add(k);CEM_ALL.add(k)}}
   // sports fields: level the ground and keep it clear grass
+  // v48: a pitch placed by Jonas without an angle turns to the angle that hits the fewest houses and roads and the flattest ground
+  for(const f of FIELDS){if(!f.auto)continue;try{let best=f.a,bs=1e18;for(let k=0;k<24;k++){const an=k*Math.PI/24,ca=Math.cos(an),sa=Math.sin(an);let s=0,m=0,m2=0,c=0;
+      for(let u=-1.1;u<=1.1;u+=0.1)for(let v=-1.15;v<=1.15;v+=0.1){const x=f.x+ca*u*f.L/2-sa*v*f.W/2,y=f.y+sa*u*f.L/2+ca*v*f.W/2;if(buildingAt(x,y,1.5))s+=40;if(rdistAt(x,y)<3)s+=4;const g=groundAt(x,y);if(g<0.3)s+=30;m+=g;m2+=g*g;c++}
+      m/=c;s+=(m2/c-m*m)*20;if(s<bs){bs=s;best=an}}f.a=best}catch(e){console.error('field48',e)}}
   for(const f of FIELDS){if(f.noLevel)continue;const ca=Math.cos(f.a),sa=Math.sin(f.a);let a=0,c=0;for(let u=-1;u<=1;u+=0.25)for(let v=-1;v<=1;v+=0.25){a+=groundAt(f.x+ca*u*f.L/2-sa*v*f.W/2,f.y+sa*u*f.L/2+ca*v*f.W/2);c++}f.h=a/c;
     const R=Math.hypot(f.L,f.W)/2+16;const i0=Math.floor((f.x-R-REG.x0)/CS),i1=Math.floor((f.x+R-REG.x0)/CS),j0=Math.floor((f.y-R-REG.y0)/CS),j1=Math.floor((f.y+R-REG.y0)/CS);
     for(let j=Math.max(0,j0);j<=Math.min(CHH-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(CW-1,i1);i++){const k=j*CW+i,x=REG.x0+(i+0.5)*CS,y=REG.y0+(j+0.5)*CS;const dx=x-f.x,dy=y-f.y;const u=Math.abs(dx*ca+dy*sa)-f.L/2,v=Math.abs(-dx*sa+dy*ca)-f.W/2;const d=Math.max(u,v);
@@ -358,7 +362,7 @@ function pipF(P,x,y){let c=false;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2){c
 function polyDistF(P,x,y){let d=1e9;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2)d=Math.min(d,segDist(x,y,P[j],P[j+1],P[i],P[i+1])[0]);return d}
 function inFort(x,y,m){if(x<400||x>600||y<-150||y>40)return false;return pipF(FORT.outer,x,y)||(m>0&&polyDistF(FORT.outer,x,y)<m)}
 // Petersberg's football pitch, east of Petersbergsvägen
-const FIELDS=[{x:-1345,y:-222,L:80,W:50,a:-0.42}];
+const FIELDS=[{x:-1345,y:-222,L:80,W:50,a:-0.42},{x:3169,y:-657,L:80,W:50,a:0,auto:true}];
 // cemeteries traced from aerial photos (outline, grave areas, walls and hedges): Vaxholm's cemetery on the road north-west of town, the churchyard by Vaxholm church, and the cholera graves in the forest
 function pipA(poly,x,y){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 const CEM_ROAD=[[-982,-474],[-957,-481],[-918,-484],[-867,-485],[-842,-483],[-816,-480],[-795,-474],[-775,-463],[-759,-450],[-748,-434],[-743,-418]];
