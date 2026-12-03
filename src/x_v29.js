@@ -6516,6 +6516,9 @@ function addPavilion55(){PAV55.done=true;const C=PAV55,N=8;let gmax=-1e9,gmin=1e
 // and white balconies with blue-and-white striped awnings above
 const HK55={x:76,y:120,corner:[58,123],done:false};
 HOUSE_OV.push({x:76,y:120,wall:'white',roofc:'black'});
+// how far the terrace may reach out from the glass front: up to 3.4 m, but always 0.4 m short of the road's edge (Jonas: it stood on the road)
+function roadEdgeD56(x,y){let best=1e9;for(const r of roadsIn(x-12,y-12,x+12,y+12)){const p=r.pts,hw=(r.hw||(r.w||5)/2);for(let k=0;k+3<p.length;k+=2){const d=segDist(x,y,p[k],p[k+1],p[k+2],p[k+3])[0]-hw;if(d<best)best=d}}return best}
+function hkR56(C,w,fm,FL,D){let R=D+3.4;for(let u=fm-FL/2;u<=fm+FL/2;u+=0.5)for(let v=D;v<=D+3.4;v+=0.2){const x=C[0]+w.ux*u+w.nx*v,y=C[1]+w.uy*u+w.ny*v;if(roadEdgeD56(x,y)<0.4){R=Math.min(R,v-0.2);break}}return R}
 function addHamnkrogen55(){HK55.done=true;const b=buildingAt(HK55.x,HK55.y,1);if(!b){console.warn('hk55: no building');return}if(!b.ov)b.ov={wall:'white',roofc:'black'};
   const n=b.n,P2=b.pts;let ci=0,cd=1e9;for(let i=0;i<n;i++){const d=Math.hypot(P2[2*i]-HK55.corner[0],P2[2*i+1]-HK55.corner[1]);if(d<cd){cd=d;ci=i}}
   const C=[P2[2*ci],P2[2*ci+1]],nxt=(ci+1)%n,prv=(ci+n-1)%n;const st=typeof styleOf==='function'?styleOf(b):{wallH:3};const fl=b.floor0!=null?b.floor0:groundAt(C[0],C[1]);
@@ -6538,11 +6541,11 @@ function addHamnkrogen55(){HK55.done=true;const b=buildingAt(HK55.x,HK55.y,1);if
     const reps=Math.max(1,Math.round(LL/7));for(let r=0;r<reps;r++)c.fillText('HAMNKROGEN',1024*(r+0.5)/reps,34);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
     put(new THREE.Mesh(new THREE.PlaneGeometry(LL+0.4,0.28),new THREE.MeshStandardMaterial({map:t,roughness:0.8})),w,mm,D+1.32,fl+H-0.36);
     // the terrace: white panels with flower boxes, tables and chairs
-    const R=D+3.4,FL=k===0?LL+3.4:LL;const fm=k===0?mm-1.7:mm;for(let u=fm-FL/2;u<fm+FL/2-0.3;u+=1.25){if(k===1&&u>fm+FL/2-2.6)break;const p=put(new THREE.Mesh(new THREE.BoxGeometry(1.15,1.05,0.05),white),w,u+0.6,R,groundAt(...[C[0]+w.ux*(u+0.6)+w.nx*R,C[1]+w.uy*(u+0.6)+w.ny*R])+0.55);
+    const FL=k===0?LL+3.4:LL;const fm=k===0?mm-1.7:mm;const R=hkR56(C,w,fm,FL,D);if(R<D+0.9)continue;for(let u=fm-FL/2;u<fm+FL/2-0.3;u+=1.25){if(k===1&&u>fm+FL/2-2.6)break;const p=put(new THREE.Mesh(new THREE.BoxGeometry(1.15,1.05,0.05),white),w,u+0.6,R,groundAt(...[C[0]+w.ux*(u+0.6)+w.nx*R,C[1]+w.uy*(u+0.6)+w.ny*R])+0.55);
       const bx=put(new THREE.Mesh(new THREE.BoxGeometry(0.9,0.18,0.24),mat(0x5a4632,{roughness:0.9})),w,u+0.6,R,p.position.y+0.6);
       for(let q=0;q<5;q++){const f=new THREE.Mesh(new THREE.SphereGeometry(0.09,6,5),mat(flower[(q+Math.floor(u))%5],{roughness:0.8}));put(f,w,u+0.25+q*0.18,R+(q%2?0.05:-0.05),bx.position.y+0.13)}}
     put(new THREE.Mesh(new THREE.BoxGeometry(FL,0.12,R-D),deck),w,fm,(R+D)/2,fl-0.02);
-    for(let u=mm-LL/2+1.4;u<mm+LL/2-1;u+=2.6){const tb=put(new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,0.04,14),white),w,u,D+1.6,fl+0.74);put(new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.72,6),frame),w,u,D+1.6,fl+0.37);
+    if(R>=D+2.3)for(let u=mm-LL/2+1.4;u<mm+LL/2-1;u+=2.6){const tb=put(new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,0.04,14),white),w,u,D+1.6,fl+0.74);put(new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.72,6),frame),w,u,D+1.6,fl+0.37);
       for(const s of [-1,1]){const ch=put(new THREE.Mesh(new THREE.BoxGeometry(0.42,0.05,0.42),frame),w,u+s*0.6,D+1.6,fl+0.45);put(new THREE.Mesh(new THREE.BoxGeometry(0.05,0.45,0.42),frame),w,u+s*0.82,D+1.6,fl+0.68)}}}
   // balconies with striped awnings near the corner, on the floors above
   {const cv=document.createElement('canvas');cv.width=128;cv.height=32;const c=cv.getContext('2d');for(let i=0;i<8;i++){c.fillStyle=i%2?'#f4f4f0':'#2a3a6a';c.fillRect(i*16,0,16,32)}const st2=new THREE.CanvasTexture(cv);st2.colorSpace=THREE.SRGBColorSpace;
@@ -6903,3 +6906,141 @@ function addSkatepark55(){const C=SKP55;C.done=true;const tex=skpTex55();const c
 {const _s=step;step=function(dt){const r=_s.apply(this,arguments);try{const C=SKP55;if(!C.done||!P.veh||!(P.mode==='skate'||P.mode==='bike'||P.mode==='mc'||P.mode==='moped')){C.flip=false;return r}
   if(!VP29.air){C.flip=false;return r}if(C.flip)return r;if(Math.abs(P.x-C.x)>20||Math.abs(P.y-C.y)>20)return r;const [u,v]=skpL55(P.x,P.y);
   if(u>C.W/2-QP55.deck-QP55.L*0.6&&Math.abs(v)<C.D/2-1&&Math.cos(P.a-C.a)*Math.sign(P.spd||1)>0.3){C.flip=true;P.a+=Math.PI;if(P.veh)P.veh.a=P.a}}catch(e){}return r}}
+
+// ================= Version 56 (Jonas): the beard grows with time; styles at the hairdresser =================
+// S.look.beard = {t0: game minute of the last full shave, style, ts: game minute the style was cut}
+// Inside the style the beard has grown since t0; everywhere else it has grown since ts (fresh stubble).
+// Painted on the head skin (stubble) and grown as shells along the skin's normals (longer beard), all from the head's rest position in cm.
+const BEARD56={NS:9,shells:[],U:null,lm:null,head:null,patched:false,lastL:-1,lastS:-1};
+const BEARD_STYLES56={none:0,full:1,goatee:2,moustache:3,chops:4,strap:5};
+function gameMin56(){return (S.day||0)*1440+(S.time||0)}
+function beardState56(){const L=S.look||(S.look={});if(!L.beard)L.beard={t0:gameMin56()-1440*1.2,style:'none',ts:gameMin56()-1440*1.2};return L.beard}
+// length in cm from days of growth: a quick start, then about 4 mm a day, never more than 9 cm
+function beardLen56(days){return Math.min(8,Math.max(0,days)*0.3)}
+function beardLm56(head){const P=head.geometry.attributes.position;let n=null;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(Math.abs(x)<1.5&&(!n||z>n[2]))n=[x,y,z]}
+  // the chin: furthest forward point between 5 and 11 cm below the nose tip
+  let c=null;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(Math.abs(x)<1.2&&y<n[1]-5&&y>n[1]-11&&(!c||z>c[2]))c=[x,y,z]}
+  let ymin=1e9,ymax=-1e9;for(let i=0;i<P.count;i++){ymin=Math.min(ymin,P.getY(i));ymax=Math.max(ymax,P.getY(i))}
+  return {n,c,ymin,ymax}}
+const BEARD_GLSL56=`
+uniform vec3 uN56;uniform float uChin56;uniform float uStyle56;uniform float uDays56;uniform float uStub56;uniform vec3 uBCol56;
+varying vec3 vR56;
+float h56(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float vn56(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(h56(i),h56(i+vec3(1,0,0)),f.x),mix(h56(i+vec3(0,1,0)),h56(i+vec3(1,1,0)),f.x),f.y),mix(mix(h56(i+vec3(0,0,1)),h56(i+vec3(1,0,1)),f.x),mix(h56(i+vec3(0,1,1)),h56(i+vec3(1,1,1)),f.x),f.y),f.z);}
+// beard areas, 0..1; d = position relative to the nose tip in cm (x across, y up, z forward)
+float zoneAll56(vec3 d){float ax=abs(d.x);
+  float front=smoothstep(-12.5,-10.5,d.z);                      // in front of the ears
+  float cheek=1.0-smoothstep(-1.6+0.22*(-d.z),-0.4+0.22*(-d.z),d.y); // under the cheekbone line, rising toward the ears
+  float neck=smoothstep(uChin56-4.5,uChin56-2.5,d.y);            // down to just under the jaw
+  float side=smoothstep(-0.5,0.5,ax)*0.0+1.0;
+  float m=front*cheek*neck*side;
+  // no hair on the lips or right under the nose's nostrils edge
+  float lips=(1.0-smoothstep(2.2,2.7,ax))*(1.0-smoothstep(0.5,0.75,abs(d.y+2.45)))*smoothstep(-3.5,-2.0,d.z);
+  return m*(1.0-lips);}
+float zoneMou56(vec3 d){float ax=abs(d.x);return (1.0-smoothstep(3.0,3.7,ax))*smoothstep(-2.15,-1.85,d.y)*(1.0-smoothstep(-1.25,-0.95,d.y))*smoothstep(-4.0,-2.5,d.z);}
+float zoneChin56(vec3 d){float ax=abs(d.x);return (1.0-smoothstep(2.6,3.4,ax))*(1.0-smoothstep(-3.3,-2.95,d.y))*smoothstep(uChin56-2.5,uChin56-1.0,d.y)*smoothstep(-6.5,-4.5,d.z);}
+float zoneSide56(vec3 d){return smoothstep(-12.5,-10.8,d.z)*(1.0-smoothstep(-7.0,-5.8,d.z))*(1.0-smoothstep(0.8,1.6,d.y))*smoothstep(uChin56+0.5,uChin56+2.5,d.y);}
+float zoneJaw56(vec3 d){float jy=mix(uChin56-0.3,-6.0,clamp((-3.0-d.z)/8.0,0.0,1.0));return smoothstep(-12.5,-10.8,d.z)*(1.0-smoothstep(1.3,2.0,abs(d.y-jy)));}
+float bStyle56(vec3 d){float s=uStyle56;
+  if(s<0.5)return 0.0;
+  if(s<1.5)return zoneAll56(d);
+  if(s<2.5)return max(zoneMou56(d),zoneChin56(d))*zoneAll56(d)*1.2;
+  if(s<3.5)return zoneMou56(d)*zoneAll56(d)*1.2;
+  if(s<4.5)return zoneSide56(d)*zoneAll56(d)*1.2;
+  return max(zoneJaw56(d),zoneSide56(d)*smoothstep(-9.0,-8.0,d.z)*0.0+zoneSide56(d)*(1.0-smoothstep(-2.0,-1.0,d.y)))*zoneAll56(d)*1.2;}
+`;
+function beardUniforms56(){if(BEARD56.U)return BEARD56.U;BEARD56.U={uN56:{value:new THREE.Vector3()},uChin56:{value:-9},uStyle56:{value:0},uDays56:{value:1},uStub56:{value:1},uBCol56:{value:new THREE.Color(0x9a7a4a)},uOff56:{value:0},uLay56:{value:0}};return BEARD56.U}
+// stubble and short beard painted on the skin
+function patchHead56(head){const U=beardUniforms56(),m=head.material;if(m.userData.b56)return;m.userData.b56=1;const ob=m.onBeforeCompile;
+  m.onBeforeCompile=function(sh,r){if(ob)ob.call(this,sh,r);for(const k of ['uN56','uChin56','uStyle56','uDays56','uStub56','uBCol56'])sh.uniforms[k]=U[k];
+    sh.vertexShader='varying vec3 vR56;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR56=position;');
+    sh.fragmentShader=BEARD_GLSL56+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      {vec3 d=vR56-uN56;float all=zoneAll56(d);float inS=clamp(bStyle56(d),0.0,1.0);
+       float days=mix(uStub56,uDays56,inS);float cov=all*clamp(days*0.55,0.0,0.92)*(0.55+0.45*vn56(d*9.0))*(0.7+0.3*vn56(d*1.3));
+       diffuseColor.rgb=mix(diffuseColor.rgb,uBCol56*(0.45+0.4*vn56(d*14.0)),cov);}`)};
+  const ck=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>'';m.customProgramCacheKey=()=>ck()+'|b56';m.needsUpdate=true}
+// longer beard: shells over the skin, each a little further out along the normal, strands thinning toward the tips
+function beardShells56(head){const U=beardUniforms56();const geo=head.geometry;
+  for(let k=0;k<BEARD56.NS;k++){const f=(k+1)/BEARD56.NS;const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.92,metalness:0,name:'Beard56'});
+    m.onBeforeCompile=sh=>{for(const q of ['uN56','uChin56','uStyle56','uDays56','uStub56','uBCol56'])sh.uniforms[q]=U[q];sh.uniforms.uF56={value:f};
+      sh.vertexShader='uniform float uDays56;uniform float uF56;varying vec3 vR56;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+        vR56=position;{float L=min(8.0,max(0.0,uDays56)*0.3);float o=uF56*L;transformed+=normal*o*0.7;transformed.y-=o*o*0.06;transformed.z+=o*0.08;}`);
+      sh.fragmentShader='uniform float uF56;\n'+BEARD_GLSL56+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        {vec3 d=vR56-uN56;float inS=clamp(bStyle56(d),0.0,1.0)*zoneAll56(d);float L=min(8.0,max(0.0,uDays56)*0.3);if(L<0.35||inS<0.3)discard;
+         vec3 cell=floor(vR56*vec3(7.0,5.0,7.0));float st=h56(cell);float need=uF56*1.1+ (1.0-inS)*0.6;if(st<need)discard;
+         float sh2=0.55+0.45*uF56;diffuseColor.rgb=uBCol56*sh2*(0.85+0.3*h56(cell+3.0));}`)};
+    m.customProgramCacheKey=()=>'b56s'+k;
+    const s=new THREE.SkinnedMesh(geo,m);s.bind(head.skeleton,head.bindMatrix);s.bindMode=head.bindMode;s.position.copy(head.position);s.quaternion.copy(head.quaternion);s.scale.copy(head.scale);
+    s.frustumCulled=false;s.castShadow=false;s.renderOrder=2;s.name='beard56_'+k;head.parent.add(s);BEARD56.shells.push(s)}}
+function beardInit56(){if(BEARD56.head||!karl)return;const h=garSrc().head;if(!h)return;BEARD56.head=h;const lm=beardLm56(h);BEARD56.lm=lm;const U=beardUniforms56();U.uN56.value.set(0,lm.n[1],lm.n[2]);U.uChin56.value=(lm.c?lm.c[1]-lm.n[1]:-9)-1.2;
+  patchHead56(h);beardShells56(h);beardUpdate56(true)}
+function beardCol56(){const hc=HAIR_COL[(S.look||{}).hairCol]||HAIR_COL.natural;const c=new THREE.Color(0xb9ae98);if((S.look||{}).hairCol&&S.look.hairCol!=='natural'){c.setRGB(0.34*hc[0],0.3*hc[1],0.26*hc[2])}return c}
+function beardUpdate56(force){const B=beardState56(),U=beardUniforms56(),now=gameMin56();const days=(now-B.t0)/1440,stub=(now-(B.ts||B.t0))/1440;
+  U.uDays56.value=Math.max(0,days);U.uStub56.value=Math.max(0,B.style==='none'?days:stub);U.uStyle56.value=BEARD_STYLES56[B.style]||0;U.uBCol56.value.copy(beardCol56());
+  const show=BEARD56.head&&BEARD56.head.visible&&karl&&karl.visible;const longOn=beardLen56(days)>=0.35&&B.style!=='none';for(const s of BEARD56.shells)s.visible=!!(show&&longOn)}
+{const _k=updateKarl;updateKarl=function(dt){_k(dt);try{if(!BEARD56.head&&karl&&worldReady)beardInit56();if(BEARD56.head)beardUpdate56(false)}catch(e){if(!BEARD56.err){BEARD56.err=1;console.error('beard56',e)}}}}
+// the hairdresser: shave, trim or cut a style (a style needs enough growth first)
+function beardDays56(){const B=beardState56();return (gameMin56()-B.t0)/1440}
+const BEARD_OPTS56=[
+  ['none',0,60,'Raka av skägget helt','Shave the beard off','Slät som en barnrumpa. Det svider lite.','Smooth as a baby. It stings a little.'],
+  ['stubble',0,40,'Trimma till skäggstubb','Trim it to stubble','Tre dagars stubb. Som en snut i en tv-serie.','Three days of stubble. Like a cop in a TV series.'],
+  ['full',5,90,'Helskägg, putsat','Full beard, tidied up','Som en fyrvaktare på Söderarm.','Like a lighthouse keeper out in the skerries.'],
+  ['goatee',3,80,'Pipskägg','Goatee','Hakan och mustaschen kvar. Lite farlig ut.','Chin and moustache left. A bit dangerous looking.'],
+  ['moustache',2,70,'Bara mustasch','Just a moustache','Mustaschen sitter. Du ser ut som en polis från 1975.','The moustache stays. You look like a 1975 policeman.'],
+  ['chops',4,80,'Polisonger','Mutton chops','Breda polisonger. Raggarstil.','Wide sideburns. Greaser style.'],
+  ['strap',3,80,'Hakbandsskägg','Chin strap','En smal rand längs käken.','A thin line along the jaw.']];
+{const _sm=shopMenu;shopMenu=function(p){BEARD56.hd=(p&&p.type)==='hairdresser';try{return _sm.apply(this,arguments)}finally{BEARD56.hd=false}}}
+{const _om=openMenu;openMenu=function(cfg){try{if(BEARD56.hd&&cfg&&cfg.opts){const days=beardDays56(),B=beardState56();const add=[];
+    add.push({t:tr('— Skägget: ','— Beard: ')+beardDesc56(days),sub:1,dis:true,f:()=>{}});
+    for(const [st,need,price,sv,en,tsv,ten] of BEARD_OPTS56){const ok=days>=need;add.push({t:tr(sv,en)+` (${price} kr)`+(ok?'':tr(' – växer inte så mycket än',' – not grown enough yet')),dis:!ok||S.money<price,f:()=>{if(!pay(price))return;const now=gameMin56();
+        if(st==='none'){B.t0=now;B.ts=now;B.style='none'}else if(st==='stubble'){B.t0=now-1440*2.5;B.ts=B.t0;B.style='none'}
+        else{const keep=st==='full'?Math.min(days,14):Math.min(days,10);B.t0=now-keep*1440;B.ts=now;B.style=st}
+        beardUpdate56(true);closeMenu();toast(tr('Frisören','The hairdresser'),tr(tsv,ten))}})}
+    const n=cfg.opts.length;cfg.opts.splice(Math.max(0,n-1),0,...add)}}catch(e){console.error('beard opts',e)}return _om.apply(this,arguments)}}
+function beardDesc56(d){return d<0.6?tr('nyrakad','freshly shaved'):d<2?tr('lite stubb','a bit of stubble'):d<5?tr('skäggstubb','stubble'):d<10?tr('kort skägg','a short beard'):d<20?tr('helskägg','a full beard'):tr('ett yvigt skägg','a bushy beard')}
+// the foot inside a shoe is not drawn (toes came through the slim dress shoes); the ankle and leg above the shoe stay
+const FOOT56={u:{uOn56:{value:0},uCut56:{value:0}},done:false};
+function footInit56(){if(FOOT56.done||!karl)return;const s=garSrc();const leg=s.leg;if(!leg)return;FOOT56.done=true;const P=leg.geometry.userData.tk44?{getY:i=>leg.geometry.userData.tk44.p0[i*3+1],count:leg.geometry.attributes.position.count}:leg.geometry.attributes.position;
+  let y0=1e9;for(let i=0;i<P.count;i++)y0=Math.min(y0,P.getY(i));FOOT56.u.uCut56.value=y0+6.2;FOOT56.y0=y0;const m=leg.material,ob=m.onBeforeCompile;
+  m.onBeforeCompile=function(sh,r){if(ob)ob.call(this,sh,r);sh.uniforms.uOn56=FOOT56.u.uOn56;sh.uniforms.uCut56=FOOT56.u.uCut56;
+    sh.vertexShader='varying float vY56;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvY56=position.y;');
+    sh.fragmentShader='uniform float uOn56;uniform float uCut56;varying float vY56;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uOn56>0.5&&vY56<uCut56)discard;')};
+  const ck=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>'';m.customProgramCacheKey=()=>ck()+'|f56';m.needsUpdate=true}
+{const _k=updateKarl;updateKarl=function(dt){_k(dt);try{if(!FOOT56.done&&karl&&worldReady)footInit56();FOOT56.u.uOn56.value=(S.look&&S.look.shoes&&S.look.shoes!=='slippers')?1:0}catch(e){}}}
+// ---- the stray dog (Jonas): it no longer walks through buildings, and a sausage in the hand or in a pocket feeds it ----
+const DOGFOOD56=['sausages','hotdog','meat'];
+function dogFood56(){if(DOGFOOD56.includes(HELD.kind))return 'held';const i=(S.pocket||[]).findIndex(e=>e&&DOGFOOD56.includes(e.k));if(i>=0)return i;if((S.meat||0)>0)return 'meat';if(S.sausage50)return 'bought';return null}
+{const _ip=interactPOI;interactPOI=function(p){if(p&&p.kind==='dog50'&&!S.dog50){const f=dogFood56();if(f!==null){if(f==='held')dropHeld();else if(f==='meat')S.meat--;else if(typeof f==='number')S.pocket.splice(f,1);S.sausage50=true}}return _ip.apply(this,arguments)}}
+// the dog wins over a shop door or anything else close by when it is right next to you
+{const _fn=findNear;findNear=function(){const b=_fn();try{const D=DOGFOOD56&&DOG50;if(!D||!D.m||!D.m.visible||P.veh||P.mode!=='foot')return b;if(Math.hypot(D.x-P.x,D.y-P.y)<2.6||(b&&b.p===D.poi)){
+      const lab=S.dog50?tr('Klappa hunden','Pat the dog'):dogFood56()!==null?tr('Ge hunden korv','Give the dog a sausage'):tr('Hunden','The dog');return {kind:'poi',p:D.poi,label:lab}}}catch(e){}return b}}
+// walls: the dog's step is cancelled inside a building, then it tries to slide along the wall; a following dog stuck for a while catches up behind you
+{const _ud=updateDog50;updateDog50=function(dt){const D=DOG50,x0=D.x,y0=D.y;_ud(dt);try{if(!D.m||D.hid)return;if(buildingAt(D.x,D.y,0.35)&&!buildingAt(x0,y0,0.35)){
+      const mx=D.x-x0,my=D.y-y0;if(!buildingAt(x0+mx,y0,0.35)){D.x=x0+mx;D.y=y0}else if(!buildingAt(x0,y0+my,0.35)){D.x=x0;D.y=y0+my}else{D.x=x0;D.y=y0;D.a+=1.2*dt*6;D.stuck=(D.stuck||0)+dt}
+      D.m.position.set(D.x,surfAt(D.x,D.y,groundAt(D.x,D.y)+1),D.y);D.poi.x=D.x;D.poi.y=D.y}else D.stuck=Math.max(0,(D.stuck||0)-dt*0.5);
+    if(S.dog50&&(D.stuck||0)>2.5&&Math.hypot(P.x-D.x,P.y-D.y)>4){for(const k of [3,-3,2.2]){const tx=P.x-Math.cos(P.a)*Math.abs(k)+Math.sin(P.a)*(k<0?1:0),ty=P.y-Math.sin(P.a)*Math.abs(k);if(!buildingAt(tx,ty,0.4)&&groundAt(tx,ty)>0.1){D.x=tx;D.y=ty;break}}D.stuck=0}
+    // a dog already inside a footprint (from an old save or the start) is put outside
+    if(buildingAt(D.x,D.y,0.2)){const b=buildingAt(D.x,D.y,0.2);let [nx,ny,qx,qy]=wallNormal(b,D.x,D.y);if(pipF(b.pts,D.x,D.y)){nx=-nx;ny=-ny}D.x=qx+nx*0.6;D.y=qy+ny*0.6}}catch(e){}}}
+// the dog comes along (Jonas: it vanished when you got into a vehicle): passenger seat in cars and the helicopter,
+// sitting in boats and on ferries, running beside you on two wheels, a quad or a skateboard
+const DOGRIDE56={v:new THREE.Vector3(),run:0};
+{const _ud=updateDog50;updateDog50=function(dt){const D=DOG50;if(!(D.m&&S.dog50&&(P.veh||S.ride)))return _ud(dt);const m=D.m,u=m.userData||{},v=P.veh;D.hid=false;m.visible=true;m.scale.setScalar(1);
+  try{const sit=()=>{if(u.legs)for(let i=0;i<4;i++)u.legs[i].rotation.z=i<2?0.15:-1.2;if(u.tail)u.tail.rotation.z=0.4+Math.sin(CLOCK.t*6)*0.25;if(u.head)u.head.rotation.z=0.2+Math.sin(CLOCK.t*0.7)*0.1};
+    const st=v&&v.mesh&&v.mesh.userData.seat;
+    if(v&&v.mesh&&(P.mode==='car'&&!v.big||P.mode==='heli')&&st){v.mesh.updateMatrixWorld(true);const V=DOGRIDE56.v.set(st[0]+(P.mode==='heli'?-0.1:-0.05),st[1]-0.18,-st[2]).applyMatrix4(v.mesh.matrixWorld);
+      m.scale.setScalar(0.72);m.position.copy(V);m.quaternion.copy(v.mesh.quaternion);m.rotateZ(0.35);sit();D.x=V.x;D.y=V.z}
+    else if(S.ride||P.mode==='boat'||v&&v.big){const a=P.a+(S.ride?1.6:Math.PI);const x=P.x+Math.cos(a)*0.8,y=P.y+Math.sin(a)*0.8;let h=karl?karl.position.y:P.h;if(P.mode==='boat'&&v&&v.mesh)h=v.mesh.position.y+0.25;
+      m.position.set(x,h,y);m.rotation.set(0,-P.a,0.35);sit();D.x=x;D.y=y}
+    else{// runs beside, a little behind the front wheel; it keeps up whatever the speed
+      const sp=Math.abs(P.spd||0);const a=P.a+1.57;const x=P.x+Math.cos(a)*1.3-Math.cos(P.a)*0.6,y=P.y+Math.sin(a)*1.3-Math.sin(P.a)*0.6;D.x=x;D.y=y;D.a=P.a;
+      m.position.set(x,surfAt(x,y,groundAt(x,y)+1),y);m.rotation.set(0,-P.a,0);D.ph+=dt*Math.max(sp,0.3)/(0.4*0.6);const amp=Math.min(0.7,sp*0.15);if(u.legs)for(let i=0;i<4;i++)u.legs[i].rotation.z=Math.sin(D.ph+[0,Math.PI,Math.PI,0][i])*amp;if(u.tail)u.tail.rotation.z=0.5+Math.sin(CLOCK.t*12)*0.35;if(u.head)u.head.rotation.z=0}
+    D.poi.x=1e9}catch(e){console.error('dogride56',e)}}}
+// back on foot the dog jumps out beside you
+{const _lv=leaveVehicle;leaveVehicle=function(){const r=_lv.apply(this,arguments);try{if(S.dog50&&DOG50.m){DOG50.m.scale.setScalar(1);DOG50.m.rotation.set(0,-P.a,0);DOG50.x=P.x+Math.cos(P.a+1.6)*1.2;DOG50.y=P.y+Math.sin(P.a+1.6)*1.2}}catch(e){}return r}}
+// ---- right mouse button (Jonas): a click switches to the next camera view, like C; held and dragged it swings the camera round ----
+const RMB56={down:false,x:0,y:0,moved:0};
+addEventListener('contextmenu',e=>{if(S.playing&&e.target&&e.target.tagName==='CANVAS')e.preventDefault()});
+addEventListener('mousedown',e=>{if(e.button!==2||!S.playing||menuOpen)return;RMB56.down=true;RMB56.x=e.clientX;RMB56.y=e.clientY;RMB56.moved=0},true);
+addEventListener('mousemove',e=>{if(!RMB56.down)return;const dx=e.movementX||0;RMB56.moved+=Math.abs(dx)+Math.abs(e.movementY||0);if(RMB56.moved>6&&typeof CAM!=='undefined'&&CAM.mode!==3){CAM.yawOff=(CAM.yawOff||0)-dx*0.006}},true);
+addEventListener('mouseup',e=>{if(e.button!==2||!RMB56.down)return;RMB56.down=false;if(RMB56.moved<=6&&S.playing&&!menuOpen){const o={code:'KeyC',key:'c',bubbles:true};dispatchEvent(new KeyboardEvent('keydown',o));dispatchEvent(new KeyboardEvent('keyup',o))}},true);
