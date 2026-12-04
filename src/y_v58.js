@@ -28,22 +28,27 @@ function rlKey58(ci,cj){return ci+','+cj}
 function rlLiftAt58(x,y){const ci=Math.floor(x/TS),cj=Math.floor(y/TS);const A=RL58.m.get(rlKey58(ci,cj));if(!A)return 0;const i=Math.floor((x-ci*TS)/RL58.cs),j=Math.floor((y-cj*TS)/RL58.cs);return A[j*RL58.n+i]/100}
 function rlRoad58(rd){if(rd.tunnel||rd.bridge||!rd.paved)return 0;if(rd.type==='steps'||rd.type==='platform')return 0;if(/footway|pedestrian|cycleway/.test(rd.type))return RL58.walk;if(rd.drive)return RL58.road;return 0}
 function rlBuild58(ci,cj,mat){const x0=ci*TS,y0=cj*TS,x1=x0+TS,y1=y0+TS;const A=new Uint8Array(RL58.n*RL58.n);const P=[],U=[],K=[],W=[];let any=false;
-  const mark=(ax,ay,bx,by,hw,lift)=>{const L=Math.hypot(bx-ax,by-ay)||1;const mi=Math.max(0,Math.floor((Math.min(ax,bx)-hw-x0)/RL58.cs)),Mi=Math.min(RL58.n-1,Math.floor((Math.max(ax,bx)+hw-x0)/RL58.cs)),mj=Math.max(0,Math.floor((Math.min(ay,by)-hw-y0)/RL58.cs)),Mj=Math.min(RL58.n-1,Math.floor((Math.max(ay,by)+hw-y0)/RL58.cs));const lv=Math.round(lift*100);
-    for(let j=mj;j<=Mj;j++)for(let i=mi;i<=Mi;i++){const px=x0+(i+0.5)*RL58.cs,py=y0+(j+0.5)*RL58.cs;const t=clamp(((px-ax)*(bx-ax)+(py-ay)*(by-ay))/(L*L),0,1);if(Math.hypot(px-ax-(bx-ax)*t,py-ay-(by-ay)*t)<=hw){const k=j*RL58.n+i;if(A[k]<lv)A[k]=lv}}};
-  const list=roadsIn(x0-8,y0-8,x1+8,y1+8);
+  // v59: an extended raster (8 m margin) is marked first, so a kerb is only built where the ground beyond it is not raised road too
+  const M=16,NE=RL58.n+2*M,E=new Uint8Array(NE*NE),ex0=x0-M*RL58.cs,ey0=y0-M*RL58.cs;
+  const mark=(ax,ay,bx,by,hw,lift)=>{const L=Math.hypot(bx-ax,by-ay)||1;const mi=Math.max(0,Math.floor((Math.min(ax,bx)-hw-ex0)/RL58.cs)),Mi=Math.min(NE-1,Math.floor((Math.max(ax,bx)+hw-ex0)/RL58.cs)),mj=Math.max(0,Math.floor((Math.min(ay,by)-hw-ey0)/RL58.cs)),Mj=Math.min(NE-1,Math.floor((Math.max(ay,by)+hw-ey0)/RL58.cs));const lv=Math.round(lift*100);
+    for(let j=mj;j<=Mj;j++)for(let i=mi;i<=Mi;i++){const px=ex0+(i+0.5)*RL58.cs,py=ey0+(j+0.5)*RL58.cs;const t=clamp(((px-ax)*(bx-ax)+(py-ay)*(by-ay))/(L*L),0,1);if(Math.hypot(px-ax-(bx-ax)*t,py-ay-(by-ay)*t)<=hw){const k=j*NE+i;if(E[k]<lv)E[k]=lv}}};
+  const liftE=(x,y)=>{const i=Math.floor((x-ex0)/RL58.cs),j=Math.floor((y-ey0)/RL58.cs);if(i<0||j<0||i>=NE||j>=NE)return 0;return E[j*NE+i]/100};
+  const list=roadsIn(x0-12,y0-12,x1+12,y1+12);const segs=[];
   for(const pass of [0,1])for(const rd of list){const lift=rlRoad58(rd);if(!lift||(pass===0)!==(lift===RL58.road))continue;const walk=lift===RL58.walk;const hw=walk?rd.w/2:rd.w/2+0.1;
-    // resample the centre line to steps of at most 2.5 m
     const src=rd.pts,pts=[];for(let k=0;k+3<src.length;k+=2){const ax=src[k],ay=src[k+1],bx=src[k+2],by=src[k+3];const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/2.5));for(let s=0;s<n;s++)pts.push([ax+(bx-ax)*s/n,ay+(by-ay)*s/n])}pts.push([src[src.length-2],src[src.length-1]]);
     const N=pts.length;if(N<2)continue;const nrm=pts.map((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(N-1,i+1)];const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return [-dy/l,dx/l]});
-    for(let i=0;i+1<N;i++){const a=pts[i],b=pts[i+1];const cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2;if(cx<x0||cx>=x1||cy<y0||cy>=y1)continue;
+    for(let i=0;i+1<N;i++){const a=pts[i],b=pts[i+1];const cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2;if(cx<ex0||cx>=x1+M*RL58.cs||cy<ey0||cy>=y1+M*RL58.cs)continue;
       if(walk){const nr=nearRoad(cx,cy,12,DRIVEF);if(nr&&nr.d<nr.rd.hw+0.4&&nr.rd.paved)continue}
       if(onPier(cx,cy)||(typeof onBridge==='function'&&onBridge(cx,cy,groundAt(cx,cy)+1)))continue;
-      any=true;mark(a[0],a[1],b[0],b[1],hw,lift);
-      const v=[];for(const [p,n] of [[a,nrm[i]],[b,nrm[i+1]]])for(const s of [-1,1]){const x=p[0]+n[0]*hw*s,y=p[1]+n[1]*hw*s;const g=groundAt(x,y);v.push([x,g+lift,y,g-0.06])}
-      // top: a0 left, a1 right, b0 left, b1 right
+      mark(a[0],a[1],b[0],b[1],hw,lift);if(cx>=x0&&cx<x1&&cy>=y0&&cy<y1)segs.push({a,b,na:nrm[i],nb:nrm[i+1],hw,lift,walk})}}
+  for(let j=0;j<RL58.n;j++)for(let i=0;i<RL58.n;i++)A[j*RL58.n+i]=E[(j+M)*NE+i+M];
+  for(const S8 of segs){const {a,b,hw,lift,walk}=S8;any=true;
+      const v=[];for(const [p,n] of [[a,S8.na],[b,S8.nb]])for(const s of [-1,1]){const x=p[0]+n[0]*hw*s,y=p[1]+n[1]*hw*s;const g=groundAt(x,y);v.push([x,g+lift,y,g-0.06])}
       const base=P.length/3;for(const q of v){P.push(q[0],q[1],q[2]);U.push((q[0]-x0)/TS,1-(q[2]-y0)/TS)}K.push(base,base+2,base+1,base+1,base+2,base+3);
-      // kerb faces on both sides
-      for(const [s0,s1] of [[0,2],[3,1]]){const p0=v[s0],p1=v[s1];const kb=W.length/3;W.push(p0[0],p0[1],p0[2],p1[0],p1[1],p1[2],p1[0],p1[3],p1[2],p0[0],p0[3],p0[2]);(walk?RL58.wi:RL58.ri).push(kb,kb+1,kb+2,kb,kb+2,kb+3)}}}
+      // kerb faces, only where the ground outside is lower (not another raised road or walk)
+      const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nn=[(S8.na[0]+S8.nb[0])/2,(S8.na[1]+S8.nb[1])/2];
+      for(const [s0,s1,sg] of [[0,2,-1],[3,1,1]]){const ox=mx+nn[0]*sg*(hw+0.3),oy=my+nn[1]*sg*(hw+0.3);if(liftE(ox,oy)>=lift-0.005)continue;
+        const p0=v[s0],p1=v[s1];const kb=W.length/3;W.push(p0[0],p0[1],p0[2],p1[0],p1[1],p1[2],p1[0],p1[3],p1[2],p0[0],p0[3],p0[2]);(walk?RL58.wi:RL58.ri).push(kb,kb+1,kb+2,kb,kb+2,kb+3)}}
   if(any)RL58.m.set(rlKey58(ci,cj),A);else RL58.m.delete(rlKey58(ci,cj));
   if(!P.length)return null;const g=new THREE.Group();
   const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));tg.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));tg.setAttribute('normal',new THREE.Float32BufferAttribute(new Float32Array(P.length).map((_,i)=>i%3===1?1:0),3));tg.setIndex(K);
@@ -117,6 +122,48 @@ function furShells58(g,kind){const len=FUR58.len[kind]||0.015;const list=[];g.tr
     // the push-out is in the part's own units; scaled parts (the neck) get it divided back
     const sc=Math.max(1e-3,(o.scale.x+o.scale.y+o.scale.z)/3);s.onBeforeRender=()=>{const sh=sm.userData.sh;if(sh)sh.uniforms.uOff58.value=len*(k+1)/FUR58.N/sc};o.add(s);(g.userData.fur58s||(g.userData.fur58s=[])).push(s)}
   return g}
+// ---- v59 (Jonas): a more detailed dog: a finer body, a real dog's head (rounded skull, stop, muzzle, jaw, wet nose, brows,
+// soft half-folded ears), muscled shoulders and thighs, rounded paws and a long tapered tail that curves up ----
+function dogDetail59(g){const u=g.userData;if(!u||!u.hd)return;const D=ANI29.dog,sp=SPECIES.dog,L=sp.len,x0=-L*0.55,x1=L*0.55;
+  const body=g.children.find(o=>o.isMesh);if(body){body.geometry.dispose();body.geometry=blobGeo(x0,x1,D.W,D.H,D.C,44,32,2.3)}
+  const hs=sp.head,hl=hs*1.3,hd=u.hd;for(const c of hd.children.slice())hd.remove(c);
+  const hm=furMat('dog59H',D.belly,D.coat,D.back,{b0:0.22,b1:0.36}),bel=furMat('dog59J',D.belly,D.belly,D.coat,{b0:0.6,b1:0.9}),dark=mat(0x14100c,{roughness:0.35}),coatM=mat(new THREE.Color(D.coat).getHex(),{roughness:0.92});
+  const HW=[[0,hs*0.30],[0.18,hs*0.40],[0.4,hs*0.38],[0.52,hs*0.25],[0.75,hs*0.2],[0.92,hs*0.16],[1,hs*0.07]];
+  const HH=[[0,hs*0.30],[0.18,hs*0.40],[0.4,hs*0.36],[0.52,hs*0.21],[0.75,hs*0.17],[0.92,hs*0.15],[1,hs*0.07]];
+  const HC=[[0,0],[0.25,hs*0.06],[0.45,hs*0.02],[0.56,-hs*0.07],[0.8,-hs*0.09],[1,-hs*0.1]];
+  const head=new THREE.Mesh(blobGeo(-hl*0.3,hl*0.95,HW,HH,HC,30,24,2.1),hm);hd.add(head);
+  // lower jaw and chin, a little lighter
+  const jaw=new THREE.Mesh(blobGeo(hl*0.18,hl*0.86,[[0,hs*0.2],[0.6,hs*0.15],[1,hs*0.06]],[[0,hs*0.1],[0.6,hs*0.07],[1,hs*0.04]],[[0,-hs*0.18],[1,-hs*0.2]],14,14,2),bel);hd.add(jaw);
+  // nose, nostrils and the dark lip line
+  const nose=ell(hs*0.09,hs*0.07,hs*0.1,dark,hl*0.93,-hs*0.07,0,12);hd.add(nose);for(const z of [-1,1])hd.add(ell(hs*0.02,hs*0.015,hs*0.02,mat(0x050403,{roughness:0.6}),hl*0.99,-hs*0.08,z*hs*0.035,6));
+  for(const z of [-1,1]){const lip=vtube([[hl*0.42,-hs*0.17,z*hs*0.17],[hl*0.66,-hs*0.19,z*hs*0.15],[hl*0.88,-hs*0.16,z*hs*0.09]],hs*0.012,dark,8,5);hd.add(lip)}
+  // eyes with a brow ridge above them
+  const eyeM=vmat('aniEye',()=>new THREE.MeshStandardMaterial({color:0x0c0a08,roughness:0.08,metalness:0.2}));const iris=mat(0x5a3414,{roughness:0.15});
+  for(const z of [-1,1]){const e=ell(hs*0.07,hs*0.065,hs*0.045,iris,hl*0.3,hs*0.12,z*hs*0.27,12);hd.add(e);hd.add(ell(hs*0.04,hs*0.04,hs*0.02,eyeM,hl*0.33,hs*0.12,z*hs*0.305,8));
+    const brow=ell(hs*0.11,hs*0.05,hs*0.09,hm,hl*0.26,hs*0.22,z*hs*0.22,10);hd.add(brow)}
+  // ears: thick soft leaves that stand at the base and fold forward at the tip
+  const ew=hs*0.36,el=hs*0.62;const eg=vgeo('ear:dog59',()=>{const sh=new THREE.Shape();sh.moveTo(-ew/2,0);sh.bezierCurveTo(-ew*0.62,el*0.45,-ew*0.25,el*0.9,0,el);sh.bezierCurveTo(ew*0.3,el*0.9,ew*0.62,el*0.45,ew/2,0);sh.closePath();
+    const g2=new THREE.ExtrudeGeometry(sh,{depth:0.008,bevelEnabled:true,bevelThickness:0.006,bevelSize:0.006,bevelSegments:2,curveSegments:12});g2.translate(0,0,-0.004);
+    const P3=g2.attributes.position;for(let i=0;i<P3.count;i++){const y=P3.getY(i),t=Math.max(0,(y-el*0.55)/(el*0.45));P3.setZ(i,P3.getZ(i)+t*t*el*0.45);P3.setY(i,y-t*t*el*0.18)}g2.computeVertexNormals();return g2});
+  const earM=mat(new THREE.Color(D.back).getHex(),{roughness:0.9,side:THREE.DoubleSide});
+  for(const z of [-1,1]){const e=new THREE.Mesh(eg,earM);e.position.set(-hl*0.08,hs*0.3,z*hs*0.24);e.rotation.set(z*0.5,z>0?-0.25:0.25,0.35,'YXZ');hd.add(e)}
+  // shoulders and thighs: muscle under the coat where the legs meet the body
+  u.legs.forEach((pv,i)=>{const front=i<2;const m=ell(front?0.075:0.095,front?0.11:0.12,0.05,coatM,front?0.0:-0.02,-0.05,0,12);pv.add(m)});
+  // legs: rounder segments with fur, light socks on the lower legs; the old hoof-like foot is hidden
+  {const upM=furMat('dog59L',D.coat,D.coat,D.back,{b0:0.1,b1:0.2}),loM=furMat('dog59P',D.belly,D.coat,D.coat,{b0:0.18,b1:0.55});
+   u.knees.forEach(J=>J.forEach((j,ji)=>{const M=ji===0?upM:loM;for(const c of j.children){if(!c.isMesh)continue;const pr=c.geometry.parameters||{};
+     if(c.geometry.type==='CylinderGeometry'){c.geometry=new THREE.CylinderGeometry(pr.radiusTop*1.05,pr.radiusBottom*1.05,pr.height,18,5);c.material=M}
+     else if(c.geometry.type==='SphereGeometry'){c.geometry=new THREE.SphereGeometry(pr.radius,16,12);c.material=M}}}));
+   for(const J of u.knees){let f=J[J.length-1];while(f.children.find(c=>c.isGroup&&!c.isMesh))f=f.children.find(c=>c.isGroup&&!c.isMesh);for(const c of f.children)if(c.isMesh)c.visible=false}
+   coatM.map=null;u.legs.forEach(pv=>{for(const c of pv.children)if(c.isMesh)c.material=upM})}
+  // paws: rounded with a dark pad line
+  for(const J of u.knees){const last=J[J.length-1];let foot=last;while(foot.children.find(c=>c.isGroup&&!c.isMesh))foot=foot.children.find(c=>c.isGroup&&!c.isMesh);
+    foot.add(ell(0.038,0.022,0.032,furMat('dog59P',D.belly,D.coat,D.coat,{b0:0.18,b1:0.55}),0.012,-0.01,0,14))}
+  // tail: long, tapered, curving up at the tip
+  const tl=u.tail;for(const c of tl.children.slice())tl.remove(c);const tm=furMat('dog59T',D.coat,D.coat,D.back,{b0:0.3,b1:0.5,patch:(x,w,h)=>{x.fillStyle='rgba(240,228,208,0.9)';x.fillRect(0,0,w*0.12,h)}});
+  const tail=new THREE.Mesh(blobGeo(-0.42,0,[[0,0.012],[0.25,0.03],[0.7,0.038],[1,0.03]],[[0,0.012],[0.25,0.032],[0.7,0.04],[1,0.032]],[[0,0.1],[0.35,0.035],[0.7,0.008],[1,0]],24,12,2),tm);tl.add(tail);
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true})}
+{const _m=makeAnimalMesh;makeAnimalMesh=function(kind){const g=_m.apply(this,arguments);if(g&&kind==='dog'){try{dogDetail59(g)}catch(e){console.error('dog59',e)}}return g}}
 {const _m=makeAnimalMesh;makeAnimalMesh=function(kind){const g=_m.apply(this,arguments);try{if(g)furShells58(g,kind)}catch(e){console.error('fur58',e)}return g}}
 // the cat: a blob body and head like the other animals, tabby or plain coat, jointed legs, green eyes, a tapering tail
 ANI29.cat58={belly:'#e8e0d0',coat:'#8a6a48',back:'#5a4430',legc:0x7a5c40,dark:0x1a1612,W:[[0,0.02],[0.1,0.06],[0.35,0.075],[0.65,0.07],[0.88,0.065],[1,0.02]],H:[[0,0.025],[0.1,0.07],[0.35,0.085],[0.65,0.08],[0.88,0.075],[1,0.025]],C:[[0,0.24],[0.5,0.235],[1,0.25]]};
@@ -200,13 +247,13 @@ function addStatoil58(){ST58.done=true;const g=new THREE.Group();g.name='statoil
       pg.add(bx(0.1,0.35,0.12,dark,0.38,0.95,0.12));pg.add(bx(0.1,0.35,0.12,dark,-0.38,0.95,-0.12));put(pg,u,v,g0)}}
   // three flagpoles on the grass by the road side of the forecourt, orange and red flags
   const fl=[0xf07a1a,0xd8261c,0xf07a1a];for(let i=0;i<3;i++){const p=stUV58(-L/2-4+i*3.2,W/2+8.5);const h=groundAt(p[0],p[1]);const fp=new THREE.Group();fp.add(bx(0.09,9.5,0.09,mat(0xf0f0ec,{metalness:0.4,roughness:0.4}),0,4.75,0));
-    const f=new THREE.Mesh(new THREE.PlaneGeometry(0.9,2.6,6,1),new THREE.MeshStandardMaterial({color:fl[i],roughness:0.8,side:THREE.DoubleSide}));f.position.set(0.5,7.9,0);fp.add(f);fp.userData.flag=f;fp.position.set(p[0],h,p[1]);fp.rotation.y=Math.random()*TAU;g.add(fp);(ST58.flags||(ST58.flags=[])).push(f)}
+    const fgm=new THREE.PlaneGeometry(0.9,2.6,8,4);fgm.translate(0.45,0,0);const f=new THREE.Mesh(fgm,waveMat58(new THREE.MeshStandardMaterial({color:fl[i],roughness:0.8,side:THREE.DoubleSide}),0.9));f.position.set(0.05,7.9,0);fp.add(f);fp.userData.flag=f;fp.position.set(p[0],h,p[1]);fp.rotation.y=Math.random()*TAU;g.add(fp);(ST58.flags||(ST58.flags=[])).push(f)}
   // a picnic table and an air and water post
   {const p=stUV58(L/2+5,W/2+6);const t=new THREE.Group();const wd=mat(0x7a5a3a,{roughness:0.85});t.add(bx(1.8,0.05,0.7,wd,0,0.75,0));for(const s of [-1,1])t.add(bx(1.8,0.05,0.28,wd,0,0.45,s*0.62));for(const s of [-0.7,0.7])t.add(bx(0.06,0.75,1.4,wd,s,0.37,0));t.position.set(p[0],groundAt(p[0],p[1]),p[1]);t.rotation.y=-ang;g.add(t)}
   {const p=stUV58(-L/2-2,-2);const a=new THREE.Group();a.add(bx(0.3,1.3,0.25,blue,0,0.65,0));a.add(bx(0.32,0.25,0.27,red,0,1.2,0));a.position.set(p[0],groundAt(p[0],p[1]),p[1]);a.rotation.y=-ang;g.add(a)}
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);ST58.g=g}
 {const _u=update;update=function(dt){_u(dt);if(!ST58.done&&worldReady){try{addStatoil58()}catch(e){ST58.done=true;console.error('st58',e)}}
-  if(ST58.flags&&Math.hypot(P.x-ST58.c[0],P.y-ST58.c[1])<200)for(const f of ST58.flags){f.rotation.y=Math.sin(CLOCK.t*1.7+f.id)*0.35;f.rotation.x=Math.sin(CLOCK.t*2.3+f.id)*0.05}}}
+  if(ST58.flags&&Math.hypot(P.x-ST58.c[0],P.y-ST58.c[1])<200)for(const f of ST58.flags){f.rotation.y=Math.sin(CLOCK.t*0.6+f.id)*0.6}}}
 // the canopy is open: posts block, the roof does not
 {const _b=blockedAt;blockedAt=function(x,y,r,mode){const w=_b.apply(this,arguments);return w}}
 // ---- no stars through rain, snow or full cloud (Jonas); checked every frame, not only when the clock moves ----
@@ -282,12 +329,12 @@ function compBoard58(txt,col){const cv=document.createElement('canvas');cv.width
   x.fillStyle='#fff';x.font='bold 40px monospace';x.textAlign='center';x.textBaseline='middle';let s=txt;while(x.measureText(s).width>490&&s.length>4)s=s.slice(0,-2);x.fillText(s,256,54);
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,fog:false}));sp.scale.set(16,3,1);return sp}
 function buildBeacons58(){for(const c of compList58()){if(c.x==null||c.id==='dawn')continue;const g=new THREE.Group();const col=new THREE.Color(c.col);
-    const b=beam49(col.getHex(),60,2.2);b.material.opacity=0.28;g.add(b);const bd=compBoard58(c.name,c.col);bd.position.y=14;g.add(bd);
+    const b=beam49(col.getHex(),60,2.2);b.material.opacity=0.28;g.add(b);const bd=null;// v59 (Jonas): the beam alone, no name board
     const water=A49.courses.some(q=>q.id===c.id&&q.kind!=='land');g.position.set(c.x,water?0:groundAt(c.x,c.y),c.y);g.visible=false;scene.add(g);COMP58.beacons.push({g,c,board:bd})}}
 {const _u=update;update=function(dt){_u.apply(this,arguments);if(!S.playing||S.paused||!A49.built)return;try{
     if(!COMP58.built){COMP58.built=true;buildBeacons58()}
     const busy=A49.race||A49.sk||A49.job;
-    for(const B of COMP58.beacons){const d=Math.hypot(B.c.x-P.x,B.c.y-P.y);B.g.visible=!busy&&d>12&&d<1400;if(B.g.visible){const k=clamp(d/60,0.8,16);B.board.scale.set(8*k,1.5*k,1);B.board.position.y=8+k*2}
+    for(const B of COMP58.beacons){const d=Math.hypot(B.c.x-P.x,B.c.y-P.y);B.g.visible=!busy&&d>12&&d<1400;
       if(!busy&&d<70&&!COMP58.hinted[B.c.id]){COMP58.hinted[B.c.id]=true;toast(B.c.name,B.c.how+(B.c.best?' '+B.c.best+'.':''),B.c.col)}else if(d>200)COMP58.hinted[B.c.id]=false}
     const t=S.time%1440,day=S.day|0;
     if(t>=180&&t<210&&COMP58.dawnSaid!==day){COMP58.dawnSaid=day;toast(tr('Snart fisketävling','Fishing contest soon'),tr('Klockan 03:30 börjar gryningstävlingen. Fiska var som helst till 07:00: tyngsta fisken vinner.','The dawn contest starts at 03:30. Fish anywhere until 07:00: the heaviest fish wins.'),'#7ad0ff')}
@@ -305,3 +352,17 @@ function buildBeacons58(){for(const c of compList58()){if(c.x==null||c.id==='daw
 // the Eka (Jonas): Lasse sat in the air above the thwart and the dog floated over the stern; both now sit down in the boat
 EKA.y0=-0.62;
 {const _ud=updateDog50;updateDog50=function(dt){_ud(dt);try{const v=P.veh;if(S.dog50&&ekaRowing()&&v&&v.mesh&&DOG50.m){const a=P.a+Math.PI;const x=P.x+Math.cos(a)*0.85,y=P.y+Math.sin(a)*0.85;DOG50.m.position.set(x,v.mesh.position.y-0.3,y);DOG50.x=x;DOG50.y=y}}catch(e){}}}
+
+// ---- flags and pennants wave in the wind (Jonas): a vertex wave that grows from the pole out to the free end; local +x runs from the pole along the flag ----
+const WAVE58={t:{value:0}};
+function waveMat58(m,L){m.onBeforeCompile=sh=>{sh.uniforms.uWT58=WAVE58.t;sh.uniforms.uL58={value:L};
+    sh.vertexShader='uniform float uWT58;uniform float uL58;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      {float s58=clamp(position.x/uL58,0.,1.);vec3 ip58=vec3(0.);
+      #ifdef USE_INSTANCING
+      ip58=instanceMatrix[3].xyz;
+      #endif
+      float ph58=ip58.x*0.37+ip58.z*0.21;float k58=position.x/uL58;
+      transformed.z+=(sin(uWT58*4.2-k58*7.0+ph58)*0.7+sin(uWT58*7.3-k58*12.0+ph58*1.7)*0.3)*0.14*uL58*s58;
+      transformed.y+=sin(uWT58*3.1-k58*5.0+ph58)*0.03*uL58*s58;}`)};
+  m.customProgramCacheKey=()=>'wave58'+(m.map?'m':'')+(m.vertexColors?'v':'');return m}
+{const _u=update;update=function(dt){_u.apply(this,arguments);const w=typeof WX50!=='undefined'&&WX50.wind!=null?WX50.wind:0.4;WAVE58.t.value+=dt*(0.7+Math.min(1.6,w*0.9))}}

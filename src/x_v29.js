@@ -608,14 +608,16 @@ function buildOutfit(k){const s=garSrc();if(!s.body||!s.arm||!s.leg)return null;
   if(k==='suit'){add(garPart(s.body,(x,y,z)=>y-80,(x,y,z)=>2.2+(y<100?(100-y)*0.12:0),0,k));add(garPart(s.leg,(x,y,z)=>y-80.5,(x,y,z)=>3.0+(90-y)*0.12,0,k,{smooth:6}));add(garPart(s.arm,SLEEVE(56.5),(x,y,z)=>1.5+Math.abs(x)*0.012,1,k));add(garPart(s.leg,LEGS(21.5),LOOSE(1.4,0.045),2,k));add(garPart(s.body,(x,y,z)=>95-y,1.4,2,k))}
   else if(k==='swim'){add(garPart(s.body,(x,y,z)=>104-y,1.1,0,k,{rough:0.55}));add(garPart(s.leg,LEGS(66),(x,y,z)=>1.1+Math.max(0,80-y)*0.06,2,k,{rough:0.55}))}
   else if(k==='dress'){add(garPart(s.body,(x,y,z)=>Math.min(y-93,Math.max(145-y,Math.min(2.6-Math.abs(Math.abs(x)-8.5),153-y))),1.0,0,k,{smooth:6}));add(garSkirt(s,k))}
-  else if(k==='ski'){add(garPart(s.body,(x,y,z)=>Math.min(y-88,153.5-y),(x,y,z)=>3.0+0.6*Math.max(0,Math.sin(y*0.52)),0,k,{rough:0.5}));add(garPart(s.arm,SLEEVE(57),(x,y,z)=>2.4+0.5*Math.max(0,Math.sin(Math.abs(x)*0.52)),1,k,{rough:0.5}));
+  else if(k==='ski'){add(garPart(s.body,(x,y,z)=>Math.min(y-88,(z<-1?156.5:153.5)-y),(x,y,z)=>3.0+0.6*Math.max(0,Math.sin(y*0.52))-Math.max(0,y-148)*0.25,0,k,{rough:0.5}));add(garPart(s.arm,SLEEVE(57),(x,y,z)=>2.4+0.5*Math.max(0,Math.sin(Math.abs(x)*0.52)),1,k,{rough:0.5}));
     add(garPart(s.leg,LEGS(21),LOOSE(2.2,0.05),2,k,{rough:0.55}));add(garPart(s.body,(x,y,z)=>96-y,2.2,2,k,{rough:0.55}))}
   else if(k==='shell'){add(garPart(s.body,(x,y,z)=>Math.min(y-90,152.5-y),2.0,0,k,{rough:0.3}));add(garPart(s.arm,SLEEVE(56),1.8,1,k,{rough:0.3}));add(garPart(s.leg,LEGS(21),LOOSE(1.8,0.03),2,k,{rough:0.3}));add(garPart(s.body,(x,y,z)=>94-y,1.8,2,k,{rough:0.3}))}
   else if(k==='denim'){add(garPart(s.body,(x,y,z)=>Math.min(y-94,152.5-y),2.0,0,k,{rough:0.9}));add(garPart(s.arm,SLEEVE(56),1.6,1,k,{rough:0.9}));add(garPart(s.leg,LEGS(21.5),LOOSE(1.2,0.035),2,k,{rough:0.9}));add(garPart(s.body,(x,y,z)=>100-y,1.2,2,k,{rough:0.9}))}
   else if(k==='disco'){add(garPart(s.body,(x,y,z)=>Math.min(y-90,153-y,z<-1.5?99:Math.abs(x)-(y-121)*0.29),1.6,0,k,{rough:0.7}));add(garPart(s.arm,SLEEVE(55.5),1.4,1,k,{rough:0.7}));add(garPart(s.leg,LEGS(21.5),LOOSE(1.2,0.035),2,k,{rough:0.9}));add(garPart(s.body,(x,y,z)=>100-y,1.2,2,k,{rough:0.9}))}
   // v58 (Jonas): the dress shirt gets its collar: up the back and sides of the neck, open at the front
   if(s.head&&k==='disco')add(garPart(s.head,(x,y,z)=>z<-1?157-y:Math.min(155.5-y,Math.abs(x)-3.2),(x,y,z)=>1.0+Math.max(0,y-150)*0.08,5,k,{smooth:4,slide:1,rough:0.7}));
-  if(s.head&&/suit|ski|shell|denim/.test(k))add(garPart(s.head,(x,y,z)=>(z<-6?157:155)-y,(x,y,z)=>0.8+Math.max(0,y-150)*0.05,5,k,{smooth:4,slide:1}));
+  // v59 (Jonas): the ski jacket gets a tall padded collar that meets the jacket at the back
+  if(s.head&&k==='ski')add(garPart(s.head,(x,y,z)=>(z<-4?159:157)-y,(x,y,z)=>2.2+Math.max(0,y-150)*0.06,5,k,{smooth:4,slide:1,rough:0.5}));
+  if(s.head&&/suit|shell|denim/.test(k))add(garPart(s.head,(x,y,z)=>(z<-6?157:155)-y,(x,y,z)=>0.8+Math.max(0,y-150)*0.05,5,k,{smooth:4,slide:1}));
   for(const m of g.children)m.userData.outfit=k;return g}
 function buildShoes(k){const s=garSrc();if(!s.feet||k==='slippers')return null;const f=s.feet;
   if(k==='sneakers')return garPart(f,()=>9,0.5,4,k,{rough:0.6,smooth:5,slide:1.5});if(k==='leather')return garPart(f,()=>9,0.4,4,k,{rough:0.22,metal:0.1,smooth:5,slide:1.5});if(k==='boots')return garPart(f,()=>9,(x,y,z)=>y>21?1.6:0.6,4,k,{rough:0.4,smooth:5,slide:1.5});return null}
@@ -4132,7 +4134,7 @@ function fpvHead45(show){if(!karl)return;if(show&&FPE45.shown!==false)return;if(
     const bob=(!sw&&mv>0.3)?Math.sin((P.ph||0)*2)*0.022*Math.min(1,mv/3):0;if(!CAM.drag&&mv>0.6)FPV43.pitch*=Math.exp(-d*0.7);
     const armed=typeof aimArmed==='function'&&aimArmed();const pitch=armed?AIM.v:FPV43.pitch;const a=P.a;
     const inV=fpvInVeh45();if(inV){if(!CAM.drag&&Math.abs(P.spd)>1)FPV43.vyaw*=Math.exp(-d*1.2);fpvVehEye45(_fv1,_fv2,_fup2,FPV43.vyaw,pitch);_fm1.lookAt(_fv1,_fv2,_fup2)}
-    else{const dn=sw?0:clamp(-pitch/1.2,0,1),fo=0.14+0.1*dn;const ex=P.x+Math.cos(a)*fo,ey=P.h+(sw?0.32:1.64-0.06*dn)+bob,ez=P.y+Math.sin(a)*fo;const fx=Math.cos(a)*Math.cos(pitch),fy=Math.sin(pitch),fz=Math.sin(a)*Math.cos(pitch);
+    else{const dn=sw?0:clamp(-pitch/1.2,0,1),fo=0.14+0.1*dn;let ex=P.x+Math.cos(a)*fo,ey=P.h+(sw?0.32:1.64-0.06*dn)+bob,ez=P.y+Math.sin(a)*fo;if(sw&&karl&&karl.userData.archie){try{const R=karl.userData.archie;karl.updateMatrixWorld(true);const lc=fpvEyeLoc45();if(R.head&&R.head.b&&lc){_fv1.copy(lc).applyMatrix4(R.head.b.matrixWorld);ex=_fv1.x+Math.cos(a)*0.06;ez=_fv1.z+Math.sin(a)*0.06;let wl=0;try{wl=wave41(P.x,P.y)}catch(e){}ey=Math.max(_fv1.y+0.03,wl+0.14)}}catch(e){}}const fx=Math.cos(a)*Math.cos(pitch),fy=Math.sin(pitch),fz=Math.sin(a)*Math.cos(pitch);
     _fm1.lookAt(_fv1.set(ex,ey,ez),_fv2.set(ex+fx,ey+fy,ez+fz),_fup)}_fq2.setFromRotationMatrix(_fm1);_fq1.copy(camera.quaternion);
     camera.position.lerp(_fv1,k);camera.quaternion.copy(_fq1).slerp(_fq2,k);if(shake>0&&k>0.5){camera.position.x+=(Math.random()-0.5)*shake*0.2;camera.position.y+=(Math.random()-0.5)*shake*0.2}
     const fov=camera.fov*(1-k)+(inV?72:FPV43.fov)*k,near=k>0.5?(inV?0.07:FPV43.near):0.3;if(Math.abs(camera.fov-fov)>0.01||camera.near!==near){camera.fov=fov;camera.near=near;camera.updateProjectionMatrix()}
@@ -5225,7 +5227,7 @@ function snapshot47(){vehKeys47();const s={v:47,t:Date.now(),S:{},pos:where47()}
   for(const k of Object.keys(S)){if(SKIP47.has(k))continue;const val=S[k];if(!plain47(val,0))continue;s.S[k]=val instanceof Set?{__set:[...val]}:val}
   if(DISC){s.disc={w:DW,h:DH,d:b64e47(rle47(DISC))}}
   s.places=[];PLACES.forEach((p,i)=>{if(p.found)s.places.push(i)});
-  s.cans={n:CANS.length,b:bits47(CANS,c=>c.got)};
+  s.cans={n:CANS.length,b:bits47(CANS,c=>c.got),p:CANS.filter(c=>c.got).map(c=>[Math.round(c.x*10)/10,Math.round(c.y*10)/10])};
   if(typeof EGG!=='undefined'){s.gnomes=[];EGG.gnomes.forEach((G,i)=>{if(G.got)s.gnomes.push(i)});s.eggFound=EGG.found}
   if(typeof BER_PICKED!=='undefined'){s.berries=[...BER_PICKED];s.berEaten=BER_EATEN}
   const vs=[],now={};for(const v of VEH){if(!v.k47)continue;const o=SAVE47.orig.get(v.k47);
@@ -5245,6 +5247,8 @@ function applySave47(s){vehKeys47();
   if(s.disc&&DISC&&s.disc.w===DW&&s.disc.h===DH){try{DISC.set(unrle47(b64d47(s.disc.d),DW*DH));fogDirty=true}catch(e){console.error('disc47',e)}}
   for(const i of s.places||[])if(PLACES[i])PLACES[i].found=true;S.found=PLACES.filter(q=>q.found).length;
   if(s.cans&&s.cans.n===CANS.length)unbits47(s.cans.b,CANS,c=>{c.got=true});
+  else if(s.cans&&Array.isArray(s.cans.p)){const G=new Map();for(const c of CANS){const k=Math.round(c.x)+','+Math.round(c.y);if(!G.has(k))G.set(k,[]);G.get(k).push(c)}
+    for(const [x,y] of s.cans.p){let hit=null;for(let dx=-1;dx<=1&&!hit;dx++)for(let dy=-1;dy<=1&&!hit;dy++){const L=G.get((Math.round(x)+dx)+','+(Math.round(y)+dy));if(L)hit=L.find(c=>!c.got&&Math.hypot(c.x-x,c.y-y)<1)}if(hit)hit.got=true}}
   if(typeof EGG!=='undefined'&&s.gnomes){for(const i of s.gnomes){const G=EGG.gnomes[i];if(G){G.got=true;if(G.m)G.m.visible=false}}if(s.eggFound!=null)EGG.found=s.eggFound}
   if(typeof BER_PICKED!=='undefined'&&s.berries){for(const b of s.berries)BER_PICKED.add(b);if(s.berEaten!=null)BER_EATEN=s.berEaten;try{updateBerries(true)}catch(e){}}
   const by=new Map();for(const v of VEH)if(v.k47)by.set(v.k47,v);const prev={};
@@ -6191,7 +6195,7 @@ function addKajkanten54(){KAJ54.done=true;let b=buildingAt(KAJ54.x,KAJ54.y,0.5);
   // the flagpole at the end of the house
   {const [x,y]=at(-E.L/2-1.5,VD+1);const gh=groundAt(x,y);{const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.07,8,8),white);pole.position.set(x,gh+4,y);g.add(pole)}
     const cv=document.createElement('canvas');cv.width=160;cv.height=100;const c=cv.getContext('2d');c.fillStyle='#006aa7';c.fillRect(0,0,160,100);c.fillStyle='#fecc00';c.fillRect(50,0,20,100);c.fillRect(0,40,160,20);
-    const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.3,0.8),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide,roughness:0.8}));fl.position.set(x+0.65,gh+7.5,y);g.add(fl)}
+    const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const fg=new THREE.PlaneGeometry(1.3,0.8,10,3);fg.translate(0.65,0,0);const fl=new THREE.Mesh(fg,waveMat58(new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide,roughness:0.8}),1.3));fl.position.set(x+0.04,gh+7.5,y);g.add(fl)}
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   const [px,py]=at((E.L*0.18+E.L*0.18+1.4)/2,VD+2.4);POIS.push({kind:'kaj54',name:'Kajkanten',x:px,y:py,r:4.5})}
 {const _u=update;update=function(dt){_u(dt);if(!KAJ54.done&&worldReady&&typeof BLD!=='undefined'&&BLD.length){try{addKajkanten54()}catch(e){console.error('kaj54',e)}}}}

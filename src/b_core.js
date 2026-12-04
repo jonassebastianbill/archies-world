@@ -348,7 +348,7 @@ function decodeWorld(d,progress){
   // misc
   const M=d.misc;
   for(const s of M.shop)SHOPS.push({type:s[0],name:s[1],x:s[2],y:s[3]});
-  for(const f of M.fuel)FUELS.push({name:f[0].replace(/CircleK/i,'Statoil'),x:f[1],y:f[2]});
+  for(const f of M.fuel)FUELS.push({name:f[0].replace(/CircleK/i,'Statoil'),name0:f[0],x:f[1],y:f[2]});
   FUELS.push({name:'Preem Vaxholm hamn',x:30,y:112}); // by the harbour, west of Hamnkrogen
   for(const b of M.bus)BUSSTOPS.push({name:b[0],x:b[1],y:b[2]});
   for(const p of M.place)PLACES.push({name:p[0],type:p[1],x:p[2],y:p[3],found:false});
