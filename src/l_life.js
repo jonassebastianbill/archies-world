@@ -344,7 +344,7 @@ function updateGrass(){if(!GRASS)initGrass();if(Math.hypot(P.x-grassAt.x,P.y-gra
   for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){if(i*i+j*j>n*n)continue;const gx=cx+i,gy=cy+j;let h=(gx*73856093^gy*19349663)>>>0;h=(h^(h>>>13))*1274126177>>>0;const r1=(h&1023)/1024,r2=((h>>>10)&1023)/1024,r3=((h>>>20)&1023)/1024;
     const x=(gx+r1-0.5)*G,y=(gy+r2-0.5)*G;const cv=covAt(x,y);const dens=cv===C_GRASS?0.95:cv===C_FARM?0.9:cv===C_NAT?0.8:cv===C_FOREST?0.42:cv===C_RES?0.5:cv===C_SCRUB?0.6:cv===C_WET?0.85:0;if(r3>dens)continue;
     const gh=groundAt(x,y);if(gh<0.5||inField(x,y)||inGarden(x,y)||inCem(x,y)||rdistAt(x,y)<6||bmaskAt(x,y)||onPier(x,y))continue;
-    const s=(0.35+r1*0.5)*(cv===C_RES?0.6:cv===C_FOREST?0.8:1)*(cv===C_WET?1.4:1);_gq.setFromAxisAngle(_gy,r2*TAU);_gs.set(s*1.1,s,s*1.1);_gp.set(x,gh-0.03,y);_gm.compose(_gp,_gq,_gs);GRASS.setMatrixAt(c,_gm);
+    const s=(0.35+r1*0.5)*(cv===C_RES?0.6:cv===C_FOREST?0.8:1)*(cv===C_WET?1.4:1);_gq.setFromAxisAngle(_gy,r2*TAU);_gs.set(s*1.3,s*1.8,s*1.3);_gp.set(x,gh-0.03,y);_gm.compose(_gp,_gq,_gs);GRASS.setMatrixAt(c,_gm);
     _gc.setRGB(0.78+r3*0.3,0.82+r1*0.25,0.62+r2*0.2);if(cv===C_FARM||cv===C_NAT)_gc.multiplyScalar(1.05).offsetHSL(-0.02,0,0.02);GRASS.setColorAt(c,_gc);if(++c>=GRASS.instanceMatrix.count)break}
   GRASS.count=c;GRASS.instanceMatrix.needsUpdate=true;GRASS.instanceColor.needsUpdate=true}
 
@@ -516,9 +516,9 @@ function updateBarriers(){if(!BAR.length)return;if(!BARM)initBarMeshes();if(Math
 
 // ---------- easter eggs ----------
 const EGG={booth:null,ringT:20,ringing:false,gnomes:[],found:0,ufo:null,typed:''};
-function makeBooth(){const g=new THREE.Group();const red=mat(0xb8261e,{roughness:0.5}),gl=new THREE.MeshStandardMaterial({color:0xaac0cc,transparent:true,opacity:0.3,roughness:0.05});
+function makeBooth(){const g=new THREE.Group();const red=mat(0xb8261e,{roughness:0.5}),gl=new THREE.MeshStandardMaterial({color:0xaac0cc,transparent:true,opacity:0.3,roughness:0.05,side:THREE.DoubleSide,depthWrite:false});
   for(const [x,z] of [[-0.5,-0.5],[0.5,-0.5],[-0.5,0.5],[0.5,0.5]])g.add(bx(0.08,2.3,0.08,red,x,1.15,z));g.add(bx(1.1,0.3,1.1,red,0,2.4,0));
-  for(const [x,z,ry] of [[0,-0.5,0],[0,0.5,0],[-0.5,0,Math.PI/2]]){const p=new THREE.Mesh(new THREE.PlaneGeometry(0.95,1.9),gl);p.position.set(x,1.2,z);p.rotation.y=ry;g.add(p)}
+  for(const [x,z,ry] of [[0,-0.5,0],[0,0.5,0],[-0.5,0,Math.PI/2],[0.5,0,Math.PI/2]]){const p=new THREE.Mesh(new THREE.PlaneGeometry(0.95,1.9),gl);p.position.set(x,1.2,z);p.rotation.y=ry;g.add(p)}
   g.add(bx(0.25,0.4,0.15,mat(0x2a2a2a),0.4,1.4,0));const s=makeSign(['TELE'],'#b8261e','#ffffff',0.9,0.25);s.position.set(0,2.4,0.56);s.rotation.y=Math.PI/2;g.add(s);return g}
 function makeGnome(){const g=new THREE.Group();g.add(ell(0.12,0.16,0.12,mat(0x2a5aa8),0,0.2,0,10));g.add(ell(0.08,0.08,0.08,mat(0xe8b898),0,0.42,0,10));g.add(ell(0.07,0.09,0.07,mat(0xf2f0ea),0,0.36,0.04,8));
   const hat=new THREE.Mesh(new THREE.ConeGeometry(0.085,0.25,12),mat(0xc81e1e));hat.position.y=0.6;g.add(hat);g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}

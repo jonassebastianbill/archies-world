@@ -340,7 +340,7 @@ function makeHat(k){const g=new THREE.Group();const M=(c,o)=>mat(c,Object.assign
 const HATW={m:null,k:null,rel:null};const _htM=new THREE.Matrix4(),_htQ=new THREE.Quaternion(),_htP=new THREE.Vector3(),_htS=new THREE.Vector3(1,1,1),_htE=new THREE.Euler();const HAT_OFF={f:-0.006,u:0.108,t:0.12};
 function applyHat(){const k=S.look.hat;if(HATW.k!==k){if(HATW.m){scene.remove(HATW.m);HATW.m=null}HATW.k=k;if(k){HATW.m=makeHat(k);scene.add(HATW.m)}}
   const W=HELD.wear;if(W&&W.crown&&k)W.crown.visible=false}
-function placeHat(){const m=HATW.m;if(!m||!karl)return;const show=karl.visible&&P.mode!=='car'&&!S.sauna;m.visible=show;if(!show)return;
+function placeHat(){const m=HATW.m;if(!m||!karl)return;const show=karl.visible&&!(P.mode==='car'&&typeof FPV43!=='undefined'&&FPV43.k>0.5)&&!S.sauna;m.visible=show;if(!show)return;
   if(S.look.crown&&HELD.wear&&HELD.wear.crown)HELD.wear.crown.visible=false;
   if(S.look.hair==='afro'){m.scale.setScalar(1.5)}else m.scale.setScalar(1.12);
   headWorld(_iv);const a=P.a,cx=Math.cos(a),cz=Math.sin(a);
@@ -612,7 +612,9 @@ function buildOutfit(k){const s=garSrc();if(!s.body||!s.arm||!s.leg)return null;
     add(garPart(s.leg,LEGS(21),LOOSE(2.2,0.05),2,k,{rough:0.55}));add(garPart(s.body,(x,y,z)=>96-y,2.2,2,k,{rough:0.55}))}
   else if(k==='shell'){add(garPart(s.body,(x,y,z)=>Math.min(y-90,152.5-y),2.0,0,k,{rough:0.3}));add(garPart(s.arm,SLEEVE(56),1.8,1,k,{rough:0.3}));add(garPart(s.leg,LEGS(21),LOOSE(1.8,0.03),2,k,{rough:0.3}));add(garPart(s.body,(x,y,z)=>94-y,1.8,2,k,{rough:0.3}))}
   else if(k==='denim'){add(garPart(s.body,(x,y,z)=>Math.min(y-94,152.5-y),2.0,0,k,{rough:0.9}));add(garPart(s.arm,SLEEVE(56),1.6,1,k,{rough:0.9}));add(garPart(s.leg,LEGS(21.5),LOOSE(1.2,0.035),2,k,{rough:0.9}));add(garPart(s.body,(x,y,z)=>100-y,1.2,2,k,{rough:0.9}))}
-  else if(k==='disco'){add(garPart(s.body,(x,y,z)=>Math.min(y-90,152-y,z<-7?99:Math.abs(x)-(y-121)*0.29),1.6,0,k,{rough:0.7}));add(garPart(s.arm,SLEEVE(55.5),1.4,1,k,{rough:0.7}));add(garPart(s.leg,LEGS(21.5),LOOSE(1.2,0.035),2,k,{rough:0.9}));add(garPart(s.body,(x,y,z)=>100-y,1.2,2,k,{rough:0.9}))}
+  else if(k==='disco'){add(garPart(s.body,(x,y,z)=>Math.min(y-90,153-y,z<-1.5?99:Math.abs(x)-(y-121)*0.29),1.6,0,k,{rough:0.7}));add(garPart(s.arm,SLEEVE(55.5),1.4,1,k,{rough:0.7}));add(garPart(s.leg,LEGS(21.5),LOOSE(1.2,0.035),2,k,{rough:0.9}));add(garPart(s.body,(x,y,z)=>100-y,1.2,2,k,{rough:0.9}))}
+  // v58 (Jonas): the dress shirt gets its collar: up the back and sides of the neck, open at the front
+  if(s.head&&k==='disco')add(garPart(s.head,(x,y,z)=>z<-1?157-y:Math.min(155.5-y,Math.abs(x)-3.2),(x,y,z)=>1.0+Math.max(0,y-150)*0.08,5,k,{smooth:4,slide:1,rough:0.7}));
   if(s.head&&/suit|ski|shell|denim/.test(k))add(garPart(s.head,(x,y,z)=>(z<-6?157:155)-y,(x,y,z)=>0.8+Math.max(0,y-150)*0.05,5,k,{smooth:4,slide:1}));
   for(const m of g.children)m.userData.outfit=k;return g}
 function buildShoes(k){const s=garSrc();if(!s.feet||k==='slippers')return null;const f=s.feet;
@@ -1106,7 +1108,7 @@ function airTrick(dt,k){// a key held since before take-off does nothing: let go
 function trickName(){const sp=Math.round(Math.abs(TRK.spin)/Math.PI)*180,fl=Math.round(TRK.flip/TAU);const p=[];if(fl>0)p.push(tr(fl>1?fl+' x backflip':'Backflip',fl>1?fl+'x backflip':'Backflip'));if(fl<0)p.push(tr(-fl>1?(-fl)+' x frontflip':'Frontflip',-fl>1?(-fl)+'x front flip':'Front flip'));if(sp>=180)p.push(String(sp));return p.join(' + ')}
 function landTrick(){TRK.inAir=false;if(!TRK.on){TRK.spin=TRK.flip=TRK.ws=TRK.wf=0;return}const v=P.veh;const wrap=x=>{x=((x%TAU)+TAU)%TAU;return x>Math.PI?x-TAU:x};
   const ef=Math.abs(wrap(TRK.flip)),es0=wrap(TRK.spin),skate=P.mode==='skate';const back=Math.abs(Math.abs(es0)-Math.PI)<0.8;const es=back?Math.abs(Math.abs(es0)-Math.PI):Math.abs(es0);const name=trickName();
-  TRK.on=false;TRK.inAir=false;const two=P.mode==='bike'||P.mode==='skate';const slow=two&&Math.abs(P.spd)<9.75;const ok=slow||ef<(two?0.9:1.15)&&es<(two?0.75:1.15);if(slow&&!back&&es>0.3){P.a+=es0;P.spd*=Math.max(0.35,Math.cos(es0)*0.85);shake=Math.max(shake,0.2)}else if(slow&&!(ef<0.9&&es<0.75)){P.spd*=0.5;shake=Math.max(shake,0.25)}TRK.spin=TRK.flip=TRK.ws=TRK.wf=0;
+  TRK.on=false;TRK.inAir=false;const two=P.mode==='bike'||P.mode==='skate';const slow=two&&Math.abs(P.spd)<9.75;const ok=slow||ef<(two?0.9:1.15)&&es<(two?1.0:1.2);const res58=back?wrap(es0-Math.sign(es0)*Math.PI):es0;if(ok&&!slow&&Math.abs(res58)>0.04){P.a+=res58;P.spd*=Math.max(0.6,Math.cos(res58));if(typeof VP33!=='undefined')VP33.slip=0;if(P.veh)P.veh.a=P.a;shake=Math.max(shake,0.15+Math.abs(res58)*0.3)}if(slow&&!back&&es>0.3){P.a+=es0;P.spd*=Math.max(0.35,Math.cos(es0)*0.85);shake=Math.max(shake,0.2)}else if(slow&&!(ef<0.9&&es<0.75)){P.spd*=0.5;shake=Math.max(shake,0.25)}TRK.spin=TRK.flip=TRK.ws=TRK.wf=0;
   if(ok){if(back){P.a+=Math.PI;P.spd=-P.spd;if(P.veh)P.veh.a=P.a}if(name){S.tricks=(S.tricks||0)+1;toast(name+'!',tr(['Ren landning.','Ingen såg det. Ingen alls.','Mamma hade blundat.','Det där borde ha filmats.'][S.tricks%4],['Clean landing.','Nobody saw it. Nobody at all.','Mum would have looked away.','Somebody should have filmed that.'][S.tricks%4]),'#ffd84a');blip(880,0.08)}}
   else{const V=[Math.cos(P.a)*P.spd,Math.sin(P.a)*P.spd];if(v){v.dmg=(v.dmg||0)+30;metalCrunch(6)}toast(tr('Vurpa','Bail'),tr('Fel ände ner.','Wrong end down.'),'#ff8040');throwRider(v,Math.max(4,Math.abs(P.spd)),V)}}
 {const _s=step;step=function(dt){const was=VP29.air&&landVeh(P.mode)&&P.mode!=='car';_s(dt);if(was&&!VP29.air&&P.veh)landTrick();if(!VP29.air&&TRK.on&&!P.veh){TRK.on=false;TRK.spin=TRK.flip=0}if(!VP29.air)TRK.inAir=false}}
@@ -1707,8 +1709,8 @@ function cafeChair40(seatM,ironM){const c=new THREE.Group();c.add(bx(0.42,0.04,0
 {const _u=updateLife;updateLife=function(dt){_u(dt);if(!(DANCE.on&&DANCE.kab&&KAB.light))return;const t=DANCE.t;KAB.light.intensity=3.5+2.5*Math.max(0,Math.sin(t*TAU*2.1));KAB.light.color.setHSL((t*0.4)%1,0.95,0.55)}}
 // ---- Jonas's recorded cat: a "hello" when a cat comes up and sits, the attack sound when one flies at you ----
 {const _h=catHiss;catHiss=function(strong){if(strong&&vox('cat_attack',{over:true,cd:'catatkS',cdT:9,vol:0.85}))return;if(!strong&&VOX.cd.catatkS>CLOCK.t)return;return _h.apply(this,arguments)}}
-{const _u=updateCat;updateCat=function(dt){const st=CAT.m?CAT.st:null;_u(dt);if(CAT.m&&st==='come'&&CAT.st==='sit')vox('cat_hello',{over:true,cd:'cathello',cdT:12,vol:0.9})}}
-{const _u=updateMintCats;updateMintCats=function(dt){const was=MINT.cats.map(c=>c.st);_u(dt);MINT.cats.forEach((c,i)=>{if(was[i]!=='look'&&c.st==='look')vox('cat_hello',{over:true,cd:'cathello',cdT:12,vol:0.8})})}}
+// v58 (Jonas): the cat's hello is removed
+
 // ---- the parked cars along the harbour edge stand about seven metres further inland ----
 {const _p=populate;populate=function(){const r=_p.apply(this,arguments);try{const nx=-0.959,ny=-0.284;
   for(const v of VEH){if(v.type!=='car'||v.ridden||v.own)continue;const s=(v.x-147)*0.284+(v.y-118)*-0.959;const d=(v.x-147)*0.959+(v.y-118)*0.284;if(s<-2||s>30||d<-3||d>6)continue;
@@ -1914,18 +1916,20 @@ function groundMat40(mat,wt){const G=GROUND40;mat.normalMap=null;
   mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{tW40:{value:wt},tG40:{value:G.grass.t},tR40:{value:G.rock.t},tA40:{value:G.asph.t},tV40:{value:G.grav.t},
       uM40:{value:[G.grass.mean,G.rock.mean,G.asph.mean,G.grav.mean]},uSc40:{value:new THREE.Vector4(1/G.grass.scale,1/G.rock.scale,1/G.asph.scale,1/G.grav.scale)},uBump40:{value:GROUND40.bump}});
     sh.vertexShader='varying vec3 vW40;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvW40=(modelMatrix*vec4(transformed,1.0)).xyz;');
-    sh.fragmentShader='varying vec3 vW40;uniform sampler2D tW40,tG40,tR40,tA40,tV40;uniform vec3 uM40[4];uniform vec4 uSc40;uniform float uBump40;\n'+sh.fragmentShader
+    sh.fragmentShader='varying vec3 vW40;uniform sampler2D tW40,tG40,tR40,tA40,tV40;uniform vec3 uM40[4];uniform vec4 uSc40;uniform float uBump40;\nfloat hs58(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn58(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs58(i),hs58(i+vec2(1,0)),f.x),mix(hs58(i+vec2(0,1)),hs58(i+vec2(1,1)),f.x),f.y);}\n'+sh.fragmentShader
       .replace('#include <map_fragment>',`#include <map_fragment>
   vec4 w40=texture2D(tW40,vMapUv);float wr=w40.r,wa=w40.g,wv=w40.b;float wg=max(0.,1.-wr-wa-wv);vec2 p40=vW40.xz;
-  vec4 dG=texture2D(tG40,p40*uSc40.x),dR=texture2D(tR40,p40*uSc40.y),dA=texture2D(tA40,p40*uSc40.z),dV=texture2D(tV40,p40*uSc40.w);
-  vec4 dG2=texture2D(tG40,p40*uSc40.x*0.31+0.37);dG=mix(dG,dG2,0.35);
-  float fd40=1.-smoothstep(35.,150.,length(vW40-cameraPosition));
-  vec3 det40=wg*mix(vec3(1.),dG.rgb/uM40[0],0.5)+wr*mix(vec3(1.),dR.rgb/uM40[1],0.75)+wa*mix(vec3(1.),dA.rgb/uM40[2],0.4)+wv*mix(vec3(1.),dV.rgb/uM40[3],0.8);
-  diffuseColor.rgb*=mix(vec3(1.),clamp(det40,0.,2.2),fd40*0.85);
-  float h40=(wg*dG.a*0.12+wr*dR.a*0.55+wa*dA.a*0.08+wv*dV.a*0.9)*fd40;`)
+  // v58 (Jonas: less repetitive): every texture is also read a second time turned and shifted, and the two are blended by a slow noise; a broad light/dark drift on top
+  float n40=vn58(p40*0.045),m40=vn58(p40*0.011+7.3),b40=smoothstep(0.32,0.68,n40);vec2 q40=mat2(0.8,-0.6,0.6,0.8)*p40+vec2(17.3,41.1);
+  vec4 dG=mix(texture2D(tG40,p40*uSc40.x),texture2D(tG40,q40*uSc40.x*0.79),b40),dR=mix(texture2D(tR40,p40*uSc40.y),texture2D(tR40,q40*uSc40.y*0.83),b40);
+  vec4 dA=mix(texture2D(tA40,p40*uSc40.z),texture2D(tA40,q40*uSc40.z*0.87),b40),dV=mix(texture2D(tV40,p40*uSc40.w),texture2D(tV40,q40*uSc40.w*0.81),b40);
+  float cd40=length(vW40-cameraPosition);float fd40=1.-smoothstep(35.,150.,cd40);float fb40=1.-smoothstep(6.,30.,cd40);
+  vec3 det40=wg*mix(vec3(1.),dG.rgb/uM40[0],0.3)+wr*mix(vec3(1.),dR.rgb/uM40[1],0.75)+wa*mix(vec3(1.),dA.rgb/uM40[2],0.4)+wv*mix(vec3(1.),dV.rgb/uM40[3],0.55+0.25*fb40);
+  diffuseColor.rgb*=mix(vec3(1.),clamp(det40,0.,2.2),fd40*0.85);diffuseColor.rgb*=0.9+0.2*m40*(1.-wa*0.6);
+  float h40=(wg*dG.a*0.08+wr*dR.a*0.55+wa*dA.a*0.08+wv*dV.a*0.35)*fb40;`)
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   {vec2 dH=vec2(dFdx(h40),dFdy(h40))*uBump40;vec3 sX=dFdx(-vViewPosition),sY=dFdy(-vViewPosition);vec3 R1=cross(sY,normal),R2=cross(normal,sX);float fDet=dot(sX,R1)*faceDirection;vec3 gr=sign(fDet)*(dH.x*R1+dH.y*R2);normal=normalize(abs(fDet)*normal-gr);}`)};
-  mat.customProgramCacheKey=()=>'ground40';mat.needsUpdate=true}
+  mat.customProgramCacheKey=()=>'ground58';mat.needsUpdate=true}
 GROUND40.bump=0.5;
 {const _bc=buildChunk;buildChunk=function(ci,cj){WMAP40=null;const res=_bc(ci,cj);if(res.mat&&WMAP40){groundMat40(res.mat,WMAP40);res.disp.push(WMAP40)}WMAP40=null;return res}}
 // ---- v40: a more faithful Vespa: one pressed-steel body with bulging side cowls that hide the engine and the rear wheel, a tall
@@ -2287,13 +2291,13 @@ const GL41={cd:0};
   if(why==='bld'&&v&&!v.big&&Math.abs(P.spd)>1.5){const ca=Math.cos(P.a),sa=Math.sin(P.a),sg=Math.sign(P.spd)||1;const V=[ca*P.spd-sa*VP33.slip,sa*P.spd+ca*VP33.slip];const sp=Math.hypot(V[0],V[1]);
     const HL=v.type==='car'?2.2:0.95;const b=buildingAt(nx+ca*HL*sg,ny+sa*HL*sg,0.9)||buildingAt(nx,ny,r+0.3)||buildingAt(P.x+ca*HL*sg,P.y+sa*HL*sg,1.2);
     if(b&&sp<120/3.6){const w=wallNormal(b,P.x,P.y),n=[w[0],w[1]];const vn=V[0]*n[0]+V[1]*n[1],inc=-vn/sp;
-      if(vn<0&&inc<0.82){let t=[-n[1],n[0]],vt=V[0]*t[0]+V[1]*t[1];if(vt<0){t=[-t[0],-t[1]];vt=-vt}
-        const nt=vt*(1-0.1-0.45*inc*inc),out=Math.min(0.3*-vn+0.8,3.5);const NV=[t[0]*nt+n[0]*out,t[1]*nt+n[1]*out];
+      const tw58=m==='mc'||m==='moped'||m==='bike'||m==='skate'||v.kind2==='quad';if(vn>=0){P.x+=n[0]*0.25;P.y+=n[1]*0.25;return}if(vn<0&&inc<(tw58?0.92:0.82)){let t=[-n[1],n[0]],vt=V[0]*t[0]+V[1]*t[1];if(vt<0){t=[-t[0],-t[1]];vt=-vt}
+        const nt=vt*(1-0.1-0.45*inc*inc),out=tw58?Math.min(0.55*-vn+1.2,5):Math.min(0.3*-vn+0.8,3.5);const NV=[t[0]*nt+n[0]*out,t[1]*nt+n[1]*out];
         P.a=Math.atan2(NV[1],NV[0])+(sg<0?Math.PI:0);P.spd=sg*Math.hypot(NV[0],NV[1]);VP33.slip=0;VP33.w=(Math.random()-0.5)*0.3;P.x+=n[0]*0.15;P.y+=n[1]*0.15;
         const sev=-vn*1.3;if(GL41.cd<=0){GL41.cd=0.35;shake=Math.max(shake,Math.min(1,0.12+sev/12));metalCrunch(sev);const hx=w[2],hy=w[3];
           if(sev>2)debris(hx,P.h+0.6,hy,v.col!=null?v.col:0x888888,Math.round(3+sev),Math.min(4,1+sev*0.25),1.5+sev*0.15);if(sev>1.5)debris(hx,P.h+0.45,hy,0xffc050,Math.round(5+sev*1.5),2.5,1.2)}
         v.dmg=(v.dmg||0)+Math.max(0,sev-4)**2*0.6;if(v.dmg>300&&!v.wreck&&v.type!=='bike'&&v.type!=='skate'){v.wreck=true;v.fuel=0;toast(tr('Kvaddad','Written off'),tr('Kylaren ångar, motorn tystnar. Den här kommer ingenstans mer.','The radiator steams and the engine dies. This one is going nowhere any more.'),'#ff4a3a')}
-        const two=m==='mc'||m==='moped'||m==='bike'||m==='skate'||v.kind2==='quad';if(two&&sev>7.5){throwRider(v,sp,V);return}
+        const two=m==='mc'||m==='moped'||m==='bike'||m==='skate'||v.kind2==='quad';if(two&&inc>0.8&&sev>13){throwRider(v,sp,V);return}if(two){P.spd*=0.9;if(GL41.cd>=0.34&&sev>6){shake=Math.max(shake,0.5);toast(tr('Studs','Bounce'),tr('Du studsar mot väggen och håller dig kvar.','You bounce off the wall and hang on.'),'#ffb060')}}
         S.crashCd=0.3;return}}}
   return _im(why,nx,ny,r,m)}}
 {const _u=updateLife;updateLife=function(dt){_u(dt);if(GL41.cd>0)GL41.cd-=dt}}
@@ -6042,11 +6046,12 @@ setTimeout(startBtn52,0);
 const AQ52={t:0,n:0,acc:0,step:0,cool:20,last:performance.now()};
 (function aqLoop52(){const now=performance.now(),dt=Math.min(1,(now-AQ52.last)/1000);AQ52.last=now;
   if(SET52.auto&&S.playing&&!S.paused&&!menuOpen&&!document.hidden&&worldReady){AQ52.acc+=dt;AQ52.n++;AQ52.cool-=dt;
-    if(AQ52.acc>=4){const fps=AQ52.n/AQ52.acc;AQ52.acc=0;AQ52.n=0;
-      if(fps<22&&AQ52.cool<=0){AQ52.cool=25;const st=[
+    if(AQ52.acc>=4){const fps=AQ52.n/AQ52.acc;AQ52.acc=0;AQ52.n=0;AQ52.low=fps<20?(AQ52.low|0)+1:0;
+      // v58 (Jonas): only after 3 low readings in a row (12 s), never in the first minute after a change, and never below a level the player chose by hand
+      if(AQ52.low>=3&&AQ52.cool<=0){AQ52.cool=45;AQ52.low=0;const st=[
         ()=>{if(SET52.view>1){SET52.view=1;return tr('kortare sikt','shorter view')}},
-        ()=>{if(SET52.shadows&&GFX.high){SET52.shadows=false;return tr('inga skuggor','no shadows')}},
-        ()=>{if(GFX.high){toggleGfx();return tr('låg grafik','low graphics')}},
+        ()=>{if(SET52.shadows&&GFX.high&&!AQ52.manual){SET52.shadows=false;return tr('inga skuggor','no shadows')}},
+        ()=>{if(GFX.high&&!AQ52.manual){AQ52.self=1;toggleGfx();AQ52.self=0;return tr('låg grafik','low graphics')}},
         ()=>{if(SET52.grass){SET52.grass=false;return tr('inget gräs','no grass')}},
         ()=>{if(SET52.view>0.6){SET52.view=0.6;return tr('kort sikt','short view')}}];
         for(const f of st){const what=f();if(what){applySet52();saveSet52();toast(tr('Det går trögt','Running slowly'),tr(`Grafiken sänktes: ${what}. Ändra i Inställningar (P).`,`Lowered the graphics: ${what}. Change it in Settings (P).`),'#ffb020');break}}}}}
@@ -6529,12 +6534,16 @@ function addHamnkrogen55(){HK55.done=true;const b=buildingAt(HK55.x,HK55.y,1);if
   const walls=[];for(const j of [nxt,prv]){const B=[P2[2*j],P2[2*j+1]];const L=Math.hypot(B[0]-C[0],B[1]-C[1]);const ux=(B[0]-C[0])/L,uy=(B[1]-C[1])/L;let nx=-uy,ny=ux;if(buildingAt(C[0]+ux*L/2+nx*0.6,C[1]+uy*L/2+ny*0.6,0)===b){nx=-nx;ny=-ny}walls.push({L,ux,uy,nx,ny})}
   const put=(m,w,u,v,h,rot)=>{m.position.set(C[0]+w.ux*u+w.nx*v,h,C[1]+w.uy*u+w.ny*v);m.rotation.y=Math.atan2(w.nx,w.ny)+(rot||0);g.add(m);return m};
   const D=2.8,H=3.0;
-  for(let k=0;k<2;k++){const w=walls[k],len=Math.min(w.L-0.5,k===0?w.L-0.5:15);const u0=-D*0+0,u1=len;const mid=(u0+u1)/2,LL=u1-u0+(k===0?D:0),mm=k===0?(u1-D)/2:mid;
+  // v58 (Jonas): only one glassed veranda, on the side that faces the fuel station by the harbour; it stands on a granite plinth, not in the air
+  const fs=(typeof FUELS!=='undefined'&&FUELS.find(f=>/hamn/i.test(f.name)))||{x:30,y:112};let sel=0,bdot=-9;for(let k=0;k<2;k++){const w=walls[k];const dx=fs.x-(C[0]+w.ux*w.L/2),dy=fs.y-(C[1]+w.uy*w.L/2),l=Math.hypot(dx,dy)||1;const dd=(w.nx*dx+w.ny*dy)/l;if(dd>bdot){bdot=dd;sel=k}}
+  const stoneM=mat(0x8a8680,{roughness:0.95});
+  for(let k=0;k<2;k++){if(k!==sel)continue;const w=walls[k],len=Math.min(w.L-0.5,k===0?w.L-0.5:15);const u0=-D*0+0,u1=len;const mid=(u0+u1)/2,LL=u1-u0+(k===0?D:0),mm=k===0?(u1-D)/2:mid;
     // floor, roof slab, glass front with mullions
     put(new THREE.Mesh(new THREE.BoxGeometry(LL,0.2,D),deck),w,mm,D/2,fl+0.05);put(new THREE.Mesh(new THREE.BoxGeometry(LL+0.2,0.22,D+0.3),frame),w,mm,D/2,fl+H+0.1);
     put(new THREE.Mesh(new THREE.BoxGeometry(LL,H-0.5,0.03),glass),w,mm,D,fl+0.45+(H-0.5)/2);put(new THREE.Mesh(new THREE.BoxGeometry(LL,0.45,0.1),frame),w,mm,D,fl+0.22);
     for(let u=mm-LL/2;u<=mm+LL/2+0.01;u+=LL/Math.round(LL/1.2))put(new THREE.Mesh(new THREE.BoxGeometry(0.07,H,0.09),frame),w,u,D,fl+H/2);
-    if(k===1)put(new THREE.Mesh(new THREE.BoxGeometry(0.03,H-0.5,D),glass),w,u1,D/2,fl+0.45+(H-0.5)/2);
+    for(const ue of [mm-LL/2,mm+LL/2])put(new THREE.Mesh(new THREE.BoxGeometry(0.03,H-0.5,D),glass),w,ue,D/2,fl+0.45+(H-0.5)/2);
+    {let gmin=fl;for(let u=mm-LL/2;u<=mm+LL/2;u+=1)for(const v of [0.3,D/2,D])gmin=Math.min(gmin,groundAt(C[0]+w.ux*u+w.nx*v,C[1]+w.uy*u+w.ny*v));if(fl-gmin>0.05){const ph=fl-gmin+0.4;put(new THREE.Mesh(new THREE.BoxGeometry(LL,ph,D),stoneM),w,mm,D/2,fl-0.05-ph/2)}}
     // the awning: a sloping navy canvas with a valance that carries the name
     const aw=put(new THREE.Mesh(new THREE.BoxGeometry(LL+0.4,0.04,1.5),navy),w,mm,D+0.6,fl+H+0.05);aw.rotation.x=0;aw.rotateX(-0.32);
     const cv=document.createElement('canvas');cv.width=1024;cv.height=64;const c=cv.getContext('2d');c.fillStyle='#1c2a4a';c.fillRect(0,0,1024,64);c.fillStyle='#f2efe6';c.font='bold 38px Georgia,serif';c.textAlign='center';c.textBaseline='middle';
@@ -6670,10 +6679,10 @@ AB55.diag=function(){const r={};const add=k=>r[k]=(r[k]||0)+1;scene.traverse(o=>
       if(m.isMeshPhysicalMaterial)why='physical';else if(!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshBasicMaterial))why='mat:'+m.type;return add(why)}add('cand')});return r};
 
 // ---- the gravel car park between Lasse's house and Kajkanten (Jonas): a few cars left parked nose-in on both sides
-{const _pp=populate;populate=function(){_pp.apply(this,arguments);try{const L=[786,-131,778,-137.4,769.7,-145.8,762.5,-153.1,753.7,-163.1,749,-169.5];const r=mulberry32(5501);
-    const spots=[[0.12,1],[0.3,1],[0.38,-1],[0.55,1],[0.7,-1],[0.86,-1]];let cum=[0];for(let i=2;i<L.length;i+=2)cum.push(cum[cum.length-1]+Math.hypot(L[i]-L[i-2],L[i+1]-L[i-1]));const tot=cum[cum.length-1];
-    for(const [f,side] of spots){const d=f*tot;let k=0;while(k<cum.length-2&&cum[k+1]<d)k++;const t=(d-cum[k])/(cum[k+1]-cum[k]);const x0=L[2*k]+(L[2*k+2]-L[2*k])*t,y0=L[2*k+1]+(L[2*k+3]-L[2*k+1])*t;const a=Math.atan2(L[2*k+3]-L[2*k+1],L[2*k+2]-L[2*k]);
-      const nx=-Math.sin(a)*side,ny=Math.cos(a)*side;const x=x0+nx*3.6,y=y0+ny*3.6;if(buildingAt(x,y,1.5))continue;const v=makeVeh('car',x,y,Math.atan2(ny,nx)+(r()<0.5?0:Math.PI),r);VEH.push(v);vAdd(v)}}catch(e){console.error('park55',e)}}}
+// v58 (Jonas): the car park is two flat gravel strips, one on each side of the small road; cars stand nose-in towards the road
+{const _pp=populate;populate=function(){_pp.apply(this,arguments);try{const r=mulberry32(5501);const A=[788.4,-139.0],B=[758.5,-172.3];const L=Math.hypot(B[0]-A[0],B[1]-A[1]);const ux=(B[0]-A[0])/L,uy=(B[1]-A[1])/L,nx=-uy,ny=ux;
+    const spots=[[0.1,1],[0.22,1],[0.5,1],[0.62,1],[0.86,1],[0.15,-1],[0.4,-1],[0.52,-1],[0.78,-1]];
+    for(const [f,side] of spots){const x=A[0]+ux*L*f+nx*side*4.9,y=A[1]+uy*L*f+ny*side*4.9;if(buildingAt(x,y,1.5))continue;const v=makeVeh('car',x,y,Math.atan2(-ny*side,-nx*side)+(r()<0.25?Math.PI:0),r);VEH.push(v);vAdd(v)}}catch(e){console.error('park58',e)}}}
 
 // ---- tree level of detail: terrain chunks further than ~250 m draw their trees with the light far-tree shapes (about a fifth of the
 // triangles), without leaf cards and without casting shadows; close chunks get the full trees back
@@ -6724,7 +6733,7 @@ function fwc55L(x,y){const C=FWC55,ca=Math.cos(C.a),sa=Math.sin(C.a),dx=x-C.x,dy
 {const _pp=populate;populate=function(){_pp.apply(this,arguments);try{const rx=mulberry32(5577);const R=ROADS.filter(r=>!r.bridge&&!r.tunnel&&r.rank>=1&&r.len>60);let moved=0;
     for(const c of CANS){if(inReg(c.x,c.y,50))continue;let ok=false;for(let tries=0;tries<200&&!ok;tries++){const rd=R[Math.floor(rx()*R.length)];const p=rd.pts,n=p.length>>1;const cum=[0];for(let k=1;k<n;k++)cum.push(cum[k-1]+Math.hypot(p[2*k]-p[2*k-2],p[2*k+1]-p[2*k-1]));
         const q=ptAlong(p,cum,rx()*cum[n-1]);const sd=rx()<0.5?1:-1;const x=q[0]-Math.sin(q[2])*(rd.hw+0.6+rx())*sd,y=q[1]+Math.cos(q[2])*(rd.hw+0.6+rx())*sd;if(!inReg(x,y,80)||buildingAt(x,y,0.3)||groundAt(x,y)<0.3)continue;
-        const k0=gk(Math.floor(c.x/64),Math.floor(c.y/64)),a0=cGrid.get(k0);if(a0){const i=a0.indexOf(c);if(i>=0)a0.splice(i,1)}c.x=x;c.y=y;const k=gk(Math.floor(x/64),Math.floor(y/64));let a=cGrid.get(k);if(!a){a=[];cGrid.set(k,a)}a.push(c);ok=true;moved++}}
+        const k0=gk(Math.floor(c.x/64),Math.floor(c.y/64)),a0=cGrid.get(k0);if(a0){const i=a0.indexOf(c);if(i>=0)a0.splice(i,1)}c.x=x;c.y=y;c.gy=null;const k=gk(Math.floor(x/64),Math.floor(y/64));let a=cGrid.get(k);if(!a){a=[];cGrid.set(k,a)}a.push(c);ok=true;moved++}}
     CANS55=moved}catch(e){console.error('cans55',e)}}}
 var CANS55=0;
 // hats follow the head after the waves have rocked the boat or the swimmer
@@ -7009,12 +7018,16 @@ function footInit56(){if(FOOT56.done||!karl)return;const s=garSrc();const leg=s.
   const ck=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>'';m.customProgramCacheKey=()=>ck()+'|f56';m.needsUpdate=true}
 {const _k=updateKarl;updateKarl=function(dt){_k(dt);try{if(!FOOT56.done&&karl&&worldReady)footInit56();FOOT56.u.uOn56.value=(S.look&&S.look.shoes&&S.look.shoes!=='slippers')?1:0}catch(e){}}}
 // ---- the stray dog (Jonas): it no longer walks through buildings, and a sausage in the hand or in a pocket feeds it ----
-const DOGFOOD56=['sausages','hotdog','meat'];
+const DOGFOOD56=['sausages','hotdog','meat','fish'];
 function dogFood56(){if(DOGFOOD56.includes(HELD.kind))return 'held';const i=(S.pocket||[]).findIndex(e=>e&&DOGFOOD56.includes(e.k));if(i>=0)return i;if((S.meat||0)>0)return 'meat';if(S.sausage50)return 'bought';return null}
 {const _ip=interactPOI;interactPOI=function(p){if(p&&p.kind==='dog50'&&!S.dog50){const f=dogFood56();if(f!==null){if(f==='held')dropHeld();else if(f==='meat')S.meat--;else if(typeof f==='number')S.pocket.splice(f,1);S.sausage50=true}}return _ip.apply(this,arguments)}}
 // the dog wins over a shop door or anything else close by when it is right next to you
-{const _fn=findNear;findNear=function(){const b=_fn();try{const D=DOGFOOD56&&DOG50;if(!D||!D.m||!D.m.visible||P.veh||P.mode!=='foot')return b;if(Math.hypot(D.x-P.x,D.y-P.y)<2.6||(b&&b.p===D.poi)){
-      const lab=S.dog50?tr('Klappa hunden','Pat the dog'):dogFood56()!==null?tr('Ge hunden korv','Give the dog a sausage'):tr('Hunden','The dog');return {kind:'poi',p:D.poi,label:lab}}}catch(e){}return b}}
+{const _fn=findNear;findNear=function(){const b=_fn();try{const D=DOGFOOD56&&DOG50;if(!D||!D.m||!D.m.visible||P.veh||P.mode!=='foot')return b;
+      // v58 (Jonas): once it follows you the dog is no longer something to press E for
+      if(S.dog50&&DOGFOOD56.includes(HELD.kind)&&Math.hypot(D.x-P.x,D.y-P.y)<2.8)return {kind:'poi',p:D.poi,label:HELD.kind==='fish'?tr('Ge fisken till hunden','Give the fish to the dog'):tr('Ge hunden maten','Give the food to the dog'),feed58:1};
+      if(S.dog50){if(b&&b.p===D.poi){const px=D.poi.x;D.poi.x=1e9;const b2=_fn();D.poi.x=px;return b2}return b}
+      if(Math.hypot(D.x-P.x,D.y-P.y)<2.6||(b&&b.p===D.poi)){
+      const lab=S.dog50?tr('Klappa hunden','Pat the dog'):dogFood56()!==null?(HELD.kind==='fish'?tr('Ge hunden fisken','Give the dog the fish'):tr('Ge hunden korv','Give the dog a sausage')):tr('Hunden','The dog');return {kind:'poi',p:D.poi,label:lab}}}catch(e){}return b}}
 // walls: the dog's step is cancelled inside a building, then it tries to slide along the wall; a following dog stuck for a while catches up behind you
 {const _ud=updateDog50;updateDog50=function(dt){const D=DOG50,x0=D.x,y0=D.y;_ud(dt);try{if(!D.m||D.hid)return;if(buildingAt(D.x,D.y,0.35)&&!buildingAt(x0,y0,0.35)){
       const mx=D.x-x0,my=D.y-y0;if(!buildingAt(x0+mx,y0,0.35)){D.x=x0+mx;D.y=y0}else if(!buildingAt(x0,y0+my,0.35)){D.x=x0;D.y=y0+my}else{D.x=x0;D.y=y0;D.a+=1.2*dt*6;D.stuck=(D.stuck||0)+dt}
@@ -7066,7 +7079,7 @@ function autAmt56(){if(!S.cal56)return 0;const dt=gameDate(),mo=dt.getUTCMonth()
 // the season row on the start card is gone
 try{const r=document.getElementById('seas50');if(r){const n=r.nextElementSibling;if(n&&n.tagName==='P')n.remove();r.remove()}SEAS50.draw=null;SEAS50.pick='summer';localStorage.removeItem('lazyboy:season')}catch(e){}
 // a new game starts on 2 June; an older save keeps today's season and runs on from there
-{const _p=play47;play47=function(fresh){const had=S.cal56;_p.apply(this,arguments);if(!SAVE47.cur)return;
+{const _p=play47;play47=function(fresh){_p.apply(this,arguments);if(!SAVE47.cur)return;const had=S.cal56;// v58 (Jonas): a loaded save keeps its own calendar date
   if(fresh||!had){if(fresh||!S.season50){S.cal56=Math.floor(Date.UTC(1994,5,2)/864e5)-(S.day|0)*CAL56.step}else{const b=SEASON_BASE50[S.season50]||SEASON_BASE50.summer;S.cal56=Math.floor(Date.UTC(b[0],b[1],b[2])/864e5)-(S.day|0)*CAL56.step}}
   CAL56.last=season50();SEAS50.cur=null;applySeason50();if(S.wx50==='snow'&&season50()!=='winter')setWx50('cloudy',true)}}
 const SEAS_NAME56={winter:['Vinter','Winter'],spring:['Vår','Spring'],summer:['Sommar','Summer'],midsummer:['Midsommar','Midsummer'],august:['Augusti','August'],autumn:['Höst','Autumn']};

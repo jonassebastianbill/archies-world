@@ -10,7 +10,7 @@ function boatKind(v,k,r){v.kind2=k;v.spec=SPEC2[k];if(k==='speed'){v.model=pick(
   else if(k==='jetski'){v.model=pick(['Yamaha WaveRunner III','Kawasaki 750SX','Sea-Doo XP'],r);v.col=pick([0x2a6ad0,0xe8c020,0x30a040,0xd02a6a],r);v.max=40;v.fuel=10+Math.round(r()*25);v.noRadio=true}
   else{v.model='Stridsbåt 90';v.col=0x5d646a;v.max=400;v.fuel=300;v.noRadio=false}return v}
 const VNAME={car:['Bil','Car'],bike:['Cykel','Bicycle'],skate:['Skateboard','Skateboard'],moped:['Moped','Moped'],mc:['Motorcykel','Motorcycle'],boat:['Motorbåt','Motorboat']};
-const vehName=v=>v.kind2?(v.kind2==='cb90'?tr('Kustbevakningens Stridsbåt 90','the coast guard\'s Combat Boat 90'):`${tx(VNAME2[v.kind2])} (${v.model})`):v.type==='car'?v.model:v.type==='mc'||v.type==='moped'||v.type==='boat'?`${tx(VNAME[v.type])} (${v.model})`:tx(VNAME[v.type]);
+const vehName=v=>v.model==='Eka'?tr('Roddbåt (Eka)','Rowing boat (Eka)'):v.kind2?(v.kind2==='cb90'?tr('Kustbevakningens Stridsbåt 90','the coast guard\'s Combat Boat 90'):`${tx(VNAME2[v.kind2])} (${v.model})`):v.type==='car'?v.model:v.type==='mc'||v.type==='moped'||v.type==='boat'?`${tx(VNAME[v.type])} (${v.model})`:tx(VNAME[v.type]);
 const MC_MODELS=['Honda CB750','Yamaha XJ600','Kawasaki GPZ500','Suzuki GS500','Husqvarna 510'],MOPED_MODELS=['Vespa PK 50','Vespa PX 125','Vespa Primavera','Vespa PK 50 XL','Puch Dakota','Puch Maxi','Honda MT5','Yamaha FS1'],BOAT_MODELS=['Ryds 435','Uttern S45','Crescent 440','Ockelbo B17','Fjordling'];
 let VEH=[],CANS=[],POIS=[],FERRIES=[],HOME=null,START=null;
 const vGrid=new Map(),cGrid=new Map();
@@ -84,7 +84,7 @@ function populate(){const r=mulberry32(1994);
   for(const s of SHOPS){let kind='shop',brand='';if(/^ICA/i.test(s.name)){kind='super';brand='ICA'}else if(/^Coop/i.test(s.name)){kind='super';brand='Coop'}else if(s.type==='supermarket'||s.type==='convenience')kind='lanthandel';else if(s.type==='alcohol')kind='systemet';else if(/bakery|coffee|chocolate|deli/.test(s.type))kind='cafe';
     POIS.push({kind,brand,name:s.name||tx(s.type==='hairdresser'?['Frisören','The hairdresser']:s.type==='florist'?['Blomsteraffären','The florist']:['Butik','Shop']),type:s.type,x:s.x,y:s.y,r:kind==='super'?18:12})}
   addExtraPOIs();
-  for(const f of FUELS)POIS.push({kind:'fuel',brand:/preem/i.test(f.name)?'Preem':/circle/i.test(f.name)?'Statoil':'Q8',name:f.name,x:f.x,y:f.y,r:16});
+  for(const f of FUELS)POIS.push({kind:'fuel',brand:/preem/i.test(f.name)?'Preem':/circle|statoil/i.test(f.name)?'Statoil':'Q8',name:f.name,x:f.x,y:f.y,r:16});
   for(const c of CHURCH)POIS.push({kind:'church',name:c.name,x:c.x,y:c.y,r:22});
   {const seen=[];for(const b of BUSSTOPS){if(seen.some(q=>q.name===b.name&&Math.hypot(q.x-b.x,q.y-b.y)<80))continue;const q={kind:'bus',name:b.name,x:b.x,y:b.y,r:10};seen.push(q);POIS.push(q)}}
   {const seen=[];for(const t of TERMS){if(/Färjeläget/i.test(t.name))continue;if(seen.some(q=>q.name===t.name&&Math.hypot(q.x-t.x,q.y-t.y)<150))continue;const q={kind:'pier',name:t.name,x:t.x,y:t.y,r:22};seen.push(q);POIS.push(q)}}
@@ -148,8 +148,9 @@ const M_CANBEAM=new THREE.ShaderMaterial({uniforms:CAN_GLOW_UNI,transparent:true
   vertexShader:`varying float vH;varying vec3 vW;void main(){vH=position.y;vec4 w=instanceMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*modelViewMatrix*w;}`,
   fragmentShader:`uniform float uTime;varying float vH;varying vec3 vW;void main(){float p=0.75+0.25*sin(uTime*3.+vW.x*0.7+vW.z*0.3);float a=pow(1.-clamp(vH/2.4,0.,1.),1.6)*p;gl_FragColor=vec4(vec3(0.55,1.0,0.45)*a*0.9,1.);}`});
 function updateCanMesh(){if(!canMesh){const g=new THREE.CylinderGeometry(0.033,0.033,0.118,12);g.rotateZ(Math.PI/2);canMesh=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({roughness:0.25,metalness:0.8,emissive:0x2a4a20,emissiveIntensity:0.6}),400);canMesh.frustumCulled=false;scene.add(canMesh);HIDE_IN_REFL.push(canMesh);
-    const bg=new THREE.CylinderGeometry(0.05,0.3,2.4,10,1,true);bg.translate(0,1.2,0);canBeam=new THREE.InstancedMesh(bg,M_CANBEAM,400);canBeam.frustumCulled=false;canBeam.renderOrder=4;scene.add(canBeam);HIDE_IN_REFL.push(canBeam)}
-  let n=0;for(let i=Math.floor((P.x-150)/64);i<=Math.floor((P.x+150)/64);i++)for(let j=Math.floor((P.y-150)/64);j<=Math.floor((P.y+150)/64);j++){const a=cGrid.get(gk(i,j));if(!a)continue;for(const c of a){if(c.got||n>=400)continue;_q.setFromAxisAngle(_yA,c.a);const gy=groundAt(c.x,c.y);_p3.set(c.x,gy+0.065,c.y);_s3.set(1.9,1.9,1.9);_m4.compose(_p3,_q,_s3);canMesh.setMatrixAt(n,_m4);_p3.set(c.x,gy,c.y);_s3.set(1,1,1);_m4.compose(_p3,_q,_s3);canBeam.setMatrixAt(n,_m4);_col.set(CAN_COLS[c.col]);canMesh.setColorAt(n,_col);n++}}
+    const bg=new THREE.CylinderGeometry(0.05,0.3,2.4,10,1,true);bg.translate(0,1.2,0);canBeam=new THREE.InstancedMesh(bg,M_CANBEAM,400);canBeam.frustumCulled=false;canBeam.renderOrder=8;scene.add(canBeam);HIDE_IN_REFL.push(canBeam)}
+  let n=0;for(let i=Math.floor((P.x-150)/64);i<=Math.floor((P.x+150)/64);i++)for(let j=Math.floor((P.y-150)/64);j<=Math.floor((P.y+150)/64);j++){const a=cGrid.get(gk(i,j));if(!a)continue;for(const c of a){if(c.got||n>=400)continue;_q.setFromAxisAngle(_yA,c.a);// v58: on quays and jetties the can lies on the deck, not in the ground under it
+    if(c.gy==null){let g=groundAt(c.x,c.y);if(onPier(c.x,c.y))g=Math.max(g,PIER_H);if(typeof quayFill38==='function'){}if(typeof rlLiftAt58==='function')g+=rlLiftAt58(c.x,c.y);const sf=surfAt(c.x,c.y,g+0.3);if(sf>g&&sf<g+1.6)g=sf;c.gy=g}const gy=c.gy;_p3.set(c.x,gy+0.065,c.y);_s3.set(1.9,1.9,1.9);_m4.compose(_p3,_q,_s3);canMesh.setMatrixAt(n,_m4);_p3.set(c.x,gy,c.y);_s3.set(1,1,1);_m4.compose(_p3,_q,_s3);canBeam.setMatrixAt(n,_m4);_col.set(CAN_COLS[c.col]);canMesh.setColorAt(n,_col);n++}}
   canMesh.count=n;canMesh.instanceMatrix.needsUpdate=true;canBeam.count=n;canBeam.instanceMatrix.needsUpdate=true;if(canMesh.instanceColor)canMesh.instanceColor.needsUpdate=true}
 
 // ================= Waxholm boats on their real routes =================

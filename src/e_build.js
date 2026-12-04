@@ -65,7 +65,7 @@ M_FACADE_UNI.tFacade.value=facadeTexture();M_ROOF.map=roofTexture();
 const M_LAMP=new THREE.MeshStandardMaterial({color:0xfff0d0,emissive:0xffc27a,emissiveIntensity:0,roughness:0.4});
 
 // ================= building styles =================
-const WALLC={falu:0x8a2c20,yellow:0xd6b25e,ochre:0xc5964a,white:0xe6e4da,cream:0xe2d6b8,grey:0xb2b4ae,lblue:0xa6b8c4,green:0x98a888,pink:0xd8ae9c,brown:0x4e3a2c,brick:0x9c5036,plaster:0xd6ccb6,metal:0x8e908c,stone:0xc9b48e,salmon:0xb8644c,sage:0x9aa48e,teal:0x3f6a6a,blush:0xe9d6cb,buff:0xd9c690,stucco:0x9c8e7c,pyellow:0xe8d69c,redbrick:0x8e4632,dbrick:0x7a3426,lgreyblue:0xb7c3c6,mint:0xbcceb4,navy:0x2a3550};
+const WALLC={stat58:0xc48e6e,falu:0x8a2c20,yellow:0xd6b25e,ochre:0xc5964a,white:0xe6e4da,cream:0xe2d6b8,grey:0xb2b4ae,lblue:0xa6b8c4,green:0x98a888,pink:0xd8ae9c,brown:0x4e3a2c,brick:0x9c5036,plaster:0xd6ccb6,metal:0x8e908c,stone:0xc9b48e,salmon:0xb8644c,sage:0x9aa48e,teal:0x3f6a6a,blush:0xe9d6cb,buff:0xd9c690,stucco:0x9c8e7c,pyellow:0xe8d69c,redbrick:0x8e4632,dbrick:0x7a3426,lgreyblue:0xb7c3c6,mint:0xbcceb4,navy:0x2a3550};
 const ROOFC={black:0x3c3e42,dgrey:0x55575a,tile:0x86392a,redm:0x76281f,greenm:0x4a5948,brown:0x553c2c,grey:0x6a6b6c,patina:0x6f9682,slate:0x3a3d42,mgreen:0x6e8279,pgreen:0xc4cc9a};
 function wpick(r,list){let s=0;for(const [,w] of list)s+=w;let x=r()*s;for(const [k,w] of list){x-=w;if(x<=0)return k}return list[0][0]}
 const OLDTOWN=(x,y)=>Math.hypot(x-60,y+20)<700&&x>-1300&&x<700&&y>-500&&y<600;
@@ -79,7 +79,7 @@ const HOUSE_OV=[{x:1200,y:-733,skip:true},{x:1213,y:-732,skip:true},{x:1189,y:-6
   // the houses with shops in them, coloured and shaped after Street View (v19)
   {x:-11,y:-23,wall:'lgreyblue',roofc:'mgreen',kind:'apt',wallH:8.75,pitch:34},{x:26,y:-60,wall:'white',roofc:'black',kind:'apt',wallH:8.75,pitch:30},{x:49,y:-42,wall:'yellow',roofc:'redm',kind:'house',wallH:5.6,pitch:32},
   {x:58,y:-55,wall:'sage',roofc:'dgrey',kind:'house',wallH:3.0,pitch:24,roof:'hip',noChim:1},{x:-49,y:-100,wall:'blush',roofc:'black',kind:'apt',wallH:8.75,pitch:30},{x:211,y:-93,wall:'dbrick',roofc:'black',kind:'house',wallH:3.0,pitch:16,noChim:1},
-  {x:194,y:45,wall:'mint',roofc:'black',kind:'apt',wallH:11.6,pitch:18},{x:-1082,y:66,wall:'brick',roofc:'redm',kind:'apt',wallH:8.75,pitch:0},{x:-1424,y:-48,wall:'white',roofc:'dgrey',kind:'big',wallH:4.2,pitch:0},
+  {x:194,y:45,wall:'mint',roofc:'black',kind:'apt',wallH:11.6,pitch:18},{x:-1082,y:66,wall:'brick',roofc:'redm',kind:'apt',wallH:8.75,pitch:0},{x:-1424,y:-48,wall:'stat58',roofc:'dgrey',kind:'house',wallH:3.4,pitch:18,roof:'hip',noChim:1},
   // Skarpö round 1248,-796 (Jonas, 29 Nov 2026): nr 7 navy with a gambrel roof, nr 12 falu red, the long falu outbuilding with a grey roof
   {x:1293.5,y:-823.9,wall:'navy',roofc:'tile',roof:'gambrel',kind:'house',wallH:5.0,pitch:30},{x:1235.4,y:-753.9,wall:'falu',roofc:'redm',kind:'house',wallH:5.6,pitch:36},{x:1218.2,y:-760.8,wall:'falu',roofc:'grey',kind:'shed',wallH:2.6,pitch:16},
   {x:2775,y:835,wall:'pyellow',roofc:'dgrey',kind:'house',wallH:5.6,pitch:28,roof:'hip'},{x:3044,y:3084,wall:'falu',roofc:'black',kind:'big',wallH:3.2,pitch:0}];

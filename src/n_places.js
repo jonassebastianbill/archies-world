@@ -331,8 +331,10 @@ function addCustomPlaces(){
     const s1=makeRoadSign('#1f5aa8','#ffffff',['VAXHOLM','FÄRJA'],1.0,0.7);s1.position.set(px-side[0]*4.2,groundAt(px-side[0]*4.2,py-side[1]*4.2),py-side[1]*4.2);s1.rotation.y=Math.atan2(-d[0],-d[1]);scene.add(s1);
     const s2=makeRoadSign('#ffffff','#202020',['VÄNTA','HÄR'],0.7,0.7);s2.position.set(px+side[0]*4.6+d[0]*3,groundAt(px+side[0]*4.6,py+side[1]*4.6),py+side[1]*4.6+d[1]*3);s2.rotation.y=s1.rotation.y;scene.add(s2);
     const kx=814,ky=-114;const kg=new THREE.Group();const post=mat(0x2a2a2c);kg.add(bx(0.1,2.4,0.1,post,-1.6,1.2,0));kg.add(bx(0.1,2.4,0.1,post,1.6,1.2,0));
-    const board=new THREE.Mesh(new THREE.BoxGeometry(3.6,0.9,0.06),[post,post,post,post,new THREE.MeshStandardMaterial({map:labelTex2('#123a72','#ffffff',['Restaurang & Pub','KAJKANTEN'],3.6,0.9),roughness:0.5}),post]);board.position.y=2.1;kg.add(board);
-    kg.position.set(kx,groundAt(kx,ky),ky);kg.rotation.y=Math.atan2(fx-kx,fy-ky);scene.add(kg)}
+    const board=new THREE.Mesh(new THREE.BoxGeometry(3.6,0.9,0.06),[post,post,post,post,new THREE.MeshStandardMaterial({map:(()=>{const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#1f5aa8';x.fillRect(0,0,512,128);x.strokeStyle='#fff';x.lineWidth=6;x.strokeRect(6,6,500,116);x.fillStyle='#fff';x.font='bold 48px Arial,sans-serif';x.textBaseline='middle';x.textAlign='left';x.fillText('← Skarpö',22,38);x.textAlign='right';x.fillText('Rindö →',490,92);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})(),roughness:0.5}),post]);board.position.y=2.1;kg.add(board);
+    // v58 (Jonas): on the little grass patch west of the road bend, not on the road
+    {let gx=805.5,gy=-113.5,bd=null;for(let r=0;r<=6&&!bd;r+=0.5)for(let k=0;k<16&&!bd;k++){const an=k/16*Math.PI*2,x=gx+Math.cos(an)*r,y=gy+Math.sin(an)*r;const q=nearRoad(x,y,20,null);if(q&&q.d<2.2)continue;const cv=covAt(x,y);if(cv===C_PAVED||cv===C_WATER||buildingAt(x,y,1))continue;bd=[x,y]}
+      const P2=bd||[gx,gy];kg.position.set(P2[0],groundAt(P2[0],P2[1]),P2[1]);window.SIGN58=[P2[0],P2[1]]}kg.rotation.y=Math.atan2(fx-kx,fy-ky);scene.add(kg)}
   // Vaxholms kastell
   scene.add(mergeStatic(makeFortress()));
   // football pitch(es)

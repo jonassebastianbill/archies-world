@@ -155,7 +155,7 @@ function lcPip(P,x,y){let c=false;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2){
 // narrow boat passages the map has as land (Jonas): centre lines traced from the aerial view, half width in metres
 // extra piers traced from aerial photos: [closed, width, points]
 // the long boat pontoon on Skarpö's south shore (x 1417): a stem straight out from the shore with a T at the end
-const EXTRA_ROADS53=[{type:'service',surface:'gravel',w:11,name:'',pts:[786,-131,778,-137.4,769.7,-145.8,762.5,-153.1,753.7,-163.1,749,-169.5]},{type:'track',surface:'dirt',w:3.2,pts:[1758.0, -1134.0, 1774.7, -1119.9, 1791.5, -1104.5, 1813.8, -1093.4, 1864.0, -1096.5, 1914.2, -1089.1, 1970.0, -1061.5, 2003.5, -1062.7, 2042.5, -1066.4, 2087.2, -1055.3, 2109.5, -1036.9, 2126.2, -1018.5, 2165.3, -997.0, 2209.9, -969.3, 2260.1, -926.3, 2310.3, -889.4, 2349.4, -867.9, 2357.7, -849.5, 2365.0, -828.0]}];
+const EXTRA_ROADS53=[{type:'service',surface:'gravel',w:5.2,name:'',park58:1,pts:[791.8,-142.1,761.9,-175.4]},{type:'service',surface:'gravel',w:5.2,name:'',park58:1,pts:[785.0,-135.9,755.1,-169.2]},{type:'track',surface:'dirt',w:3.2,pts:[1758.0, -1134.0, 1774.7, -1119.9, 1791.5, -1104.5, 1813.8, -1093.4, 1864.0, -1096.5, 1914.2, -1089.1, 1970.0, -1061.5, 2003.5, -1062.7, 2042.5, -1066.4, 2087.2, -1055.3, 2109.5, -1036.9, 2126.2, -1018.5, 2165.3, -997.0, 2209.9, -969.3, 2260.1, -926.3, 2310.3, -889.4, 2349.4, -867.9, 2357.7, -849.5, 2365.0, -828.0]}];
 const EXTRA_PIERS=[[false,2.6,[1417.5,-718,1416.7,-637.5]],[true,0,[1408.4,-641.5,1425.5,-641.5,1425.5,-634.9,1408.4,-634.9]]];
 const BRIDGE_OV=[{name:'Pålsundsbron',x:-1525,y:322,r:120,deck:3.0},
   // the arch bridge over Kodjupet on road 274 (Google Earth as reference): a level deck about 6 m over the water, with the cycle bridge beside it
@@ -348,7 +348,7 @@ function decodeWorld(d,progress){
   // misc
   const M=d.misc;
   for(const s of M.shop)SHOPS.push({type:s[0],name:s[1],x:s[2],y:s[3]});
-  for(const f of M.fuel)FUELS.push({name:f[0],x:f[1],y:f[2]});
+  for(const f of M.fuel)FUELS.push({name:f[0].replace(/CircleK/i,'Statoil'),x:f[1],y:f[2]});
   FUELS.push({name:'Preem Vaxholm hamn',x:30,y:112}); // by the harbour, west of Hamnkrogen
   for(const b of M.bus)BUSSTOPS.push({name:b[0],x:b[1],y:b[2]});
   for(const p of M.place)PLACES.push({name:p[0],type:p[1],x:p[2],y:p[3],found:false});

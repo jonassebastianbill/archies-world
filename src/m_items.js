@@ -56,7 +56,7 @@ function makeItemMesh(k){const g=new THREE.Group();const wht=mat(0xf2f0ea,{rough
   else if(k==='hotdog'){const br=mat(0xd8a868,{roughness:0.85});const bb=new THREE.Mesh(new THREE.CapsuleGeometry(0.025,0.1,4,8),br);bb.rotation.z=Math.PI/2;bb.scale.set(1,1,0.8);g.add(bb);const s=new THREE.Mesh(new THREE.CapsuleGeometry(0.016,0.13,4,8),mat(0xa84a2a,{roughness:0.5}));s.rotation.z=Math.PI/2;s.position.y=0.018;g.add(s);const mu=new THREE.Mesh(new THREE.CapsuleGeometry(0.005,0.1,3,6),mat(0xe8c020));mu.rotation.z=Math.PI/2;mu.position.y=0.034;g.add(mu)}
   else if(k==='sandwich'){const br=mat(0x7a5232,{roughness:0.9});const b1=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.016,0.08),br);g.add(b1);const f=new THREE.Mesh(new THREE.BoxGeometry(0.115,0.012,0.085),mat(0xf08a6a,{roughness:0.5}));f.position.y=0.014;g.add(f);const d=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.006,0.07),mat(0x4a8a3a));d.position.y=0.022;g.add(d)}
   else if(k==='truffles'){const bx2=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.035,0.08),mat(0x3a1a12,{roughness:0.5}));g.add(bx2);const r=new THREE.Mesh(new THREE.BoxGeometry(0.122,0.012,0.082),mat(0xc8a040,{metalness:0.7,roughness:0.3}));r.position.y=0.01;g.add(r)}
-  else if(k==='cake'){g.add(cyl(0.13,0.13,0.01,wht,0,0,0,24));g.add(sph(0.1,mat(0x9cc46a,{roughness:0.6}),0,0.01,0,1,0.75,1));g.add(sph(0.018,mat(0xe86a8a,{roughness:0.5}),0,0.085,0))}
+  else if(k==='cake'){g.add(cyl(0.13,0.13,0.01,wht,0,0,0,24));{const dm=new THREE.Mesh(new THREE.SphereGeometry(0.1,20,10,0,TAU,0,Math.PI/2),mat(0x9cc46a,{roughness:0.6}));dm.scale.set(1,0.75,1);dm.position.y=0.005;g.add(dm);const bs=new THREE.Mesh(new THREE.CircleGeometry(0.1,20),mat(0xf2e6c8,{roughness:0.8}));bs.rotation.x=-Math.PI/2;bs.position.y=0.006;g.add(bs)}g.add(sph(0.018,mat(0xe86a8a,{roughness:0.5}),0,0.085,0))}
   else if(k==='puffs'){const m2=new THREE.MeshStandardMaterial({map:labelTex('#f2c41a','#c0281e','PUFFAR',128,160),roughness:0.6});g.add(new THREE.Mesh(new THREE.BoxGeometry(0.1,0.15,0.04),m2));g.children[0].position.y=0.075}
   else if(k==='herring'){g.add(lathe([[0,0],[0.04,0],[0.042,0.09],[0.03,0.1],[0,0.1]],new THREE.MeshStandardMaterial({color:0xdfe8e0,roughness:0.1,transparent:true,opacity:0.6})));g.add(cyl(0.032,0.032,0.015,mat(0xd0b030,{metalness:0.6,roughness:0.4}),0,0.105,0));g.add(cyl(0.035,0.035,0.07,mat(0xd8d0b8,{roughness:0.8}),0,0.04,0))}
   else if(k==='sausages'){const m2=new THREE.MeshStandardMaterial({map:labelTex('#c02a20','#fff2d0','GRILLKORV',160,80),roughness:0.5});const o=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.04,0.08),m2);g.add(o)}
@@ -147,7 +147,7 @@ function itemAttach(){const onFoot=P.mode==='foot'&&karl&&karl.visible&&!S.sauna
     _ie.set(0,-a,(HELD.kind==='pistol'||HELD.kind==='torch'||HELD.kind==='chart'?0:tilt));m.quaternion.setFromEuler(_ie);
     if(HELD.kind==='pistol'&&keys.use)m.position.y+=0.02;
     if(m.userData.lens)m.userData.lens.material.emissiveIntensity=S.torch?2:0}}
-  const W=HELD.wear;if(!karl)return;const show=karl.visible&&P.mode!=='car';
+  const W=HELD.wear;if(!karl)return;const show=karl.visible&&!(P.mode==='car'&&typeof FPV43!=='undefined'&&FPV43.k>0.5);
   if(W.afro||W.crown||W.shades){headWorld(_iv);const a=P.a,cx=Math.cos(a),cz=Math.sin(a);_ie.set(0,-a,0);
     if(W.afro){W.afro.visible=show&&S.look.hair==='afro';W.afro.position.set(_iv.x-cx*0.02,_iv.y+0.13,_iv.z-cz*0.02);W.afro.quaternion.setFromEuler(_ie)}
     if(W.crown){W.crown.visible=show&&!!S.look.crown;W.crown.position.set(_iv.x,_iv.y+(S.look.hair==='afro'?0.25:0.15),_iv.z);W.crown.quaternion.setFromEuler(_ie)}
