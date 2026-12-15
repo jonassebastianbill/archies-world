@@ -9503,7 +9503,8 @@ function cannonStep(dt){const C=CANNON;const st=(keys.right?1:0)-(keys.left?1:0)
 // ---------- dancing at Badholmen ----------
 const DANCE={on:false,t:0,dur:18,cam:0};
 function startDance(){if(P.mode!=='foot')return;DANCE.on=true;DANCE.t=0;DANCE.cam=P.a+0.6;P.spd=0;
-  if(BADH.px!=null){let x=BADH.px,y=BADH.py;if(!buildingAt(x,y,0.6)){P.x=x;P.y=y;P.h=surfAt(x,y,P.h+1)}}
+  // only step onto Badholmen's dance floor when dancing there: elsewhere (the Skarpö pavilion) you dance where you stand
+  if(BADH.px!=null&&Math.hypot(P.x-BADH.px,P.y-BADH.py)<30){let x=BADH.px,y=BADH.py;if(!buildingAt(x,y,0.6)){P.x=x;P.y=y;P.h=surfAt(x,y,P.h+1)}}
   toast(tr('Dansgolvet','The dance floor'),tr('Musiken dunkar ut över vattnet och du släpper loss. Ingen ser dig. Det är det bästa med det. (Pilarna eller E slutar.)','The music thumps out over the water and you let go. Nobody is watching. That is the best part. (Arrows or E stop.)'),'#ff60e0')}
 function stopDance(done){DANCE.on=false;camInit=false;if(done){advance(20);toast(tr('Andfådd','Out of breath'),tr('Tjugo minuter senare är tröjan blöt av svett. Diskolamporna blinkar vidare.','Twenty minutes later your shirt is soaked with sweat. The disco lights keep blinking.'),'#ff60e0')}}
 function danceStep(dt){DANCE.t+=dt;P.spd=0;if(keys.up||keys.down||keys.left||keys.right){stopDance(false);return}if(DANCE.t>DANCE.dur)stopDance(true)}
