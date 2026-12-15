@@ -3799,7 +3799,8 @@ const s2l41=v=>Math.pow(v/255,2.2);
 function ditchChunk41(res,x0,y0){const D=DITCH41,x1=x0+TS,y1=y0+TS;const M=ditchMats41();
   // pieces of runs whose centre points fall in this chunk, overlapping one sample into the neighbours
   const pieces=[];D.runs.forEach((R,ri)=>{let a=-1;for(let i=0;i<=R.s.length;i++){const q=R.s[i];const inn=q&&q.cx>=x0&&q.cx<x1&&q.cy>=y0&&q.cy<y1;if(inn&&a<0)a=i;if(!inn&&a>=0){pieces.push([R,Math.max(0,a-1),Math.min(R.s.length-1,i)]);a=-1}}});
-  if(!pieces.length)return null;
+  const rdHit=typeof rdMaskHit63==='function'&&rdMaskHit63(x0,y0,x1,y1);// v63: the moat round Rindö redutt cuts the terrain too
+  if(!pieces.length&&!rdHit)return null;
   const pos=[],col=[],uv=[],idx=[],wpos=[],widx=[];const reeds=[];const PX=PROFX41,NP=PX.length;
   for(const [R,a,b] of pieces){const base=pos.length/3;for(let i=a;i<=b;i++){const q=R.s[i];
       for(let j=0;j<NP;j++){const s=PX[j][0],x=q.x+q.nx*(R.hw+s),y=q.y+q.ny*(R.hw+s),g=groundAt(x,y);const lip=PX[j][1]==='L';const d=lip?0:(j===2||j===7)?-0.1:(-0.12+(PX[j][1]+0.12)*q.k);pos.push(x,lip?terrMeshH41(x,y)-0.07:g+d,y);uv.push((s+0.6)/5.2,q.d/3);
@@ -3808,17 +3809,18 @@ function ditchChunk41(res,x0,y0){const D=DITCH41,x1=x0+TS,y1=y0+TS;const M=ditch
       if(q.wet&&q.k>0.5){const wb=wpos.length/3;for(const s of [1.12,1.68]){const x=q.x+q.nx*(R.hw+s),y=q.y+q.ny*(R.hw+s);wpos.push(x,groundAt(x,y)-0.12+(-0.53+0.12)*q.k,y)}
         const nq=R.s[i+1];if(i<b&&nq&&nq.wet&&nq.k>0.5)widx.push(wb,wb+2,wb+1,wb+1,wb+2,wb+3);
         if(hash2(Math.round(q.cx*3),Math.round(q.cy*3),77)>0.45)reeds.push([q.x+q.nx*(R.hw+1.2+hash2(i,7,78)*0.6),q.y+q.ny*(R.hw+1.2+hash2(i,7,79)*0.6),q.k])}}}
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
-  const mesh=new THREE.Mesh(geo,M.m);mesh.receiveShadow=true;res.grp.add(mesh);res.disp.push(geo);
+  if(idx.length){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
+  const mesh=new THREE.Mesh(geo,M.m);mesh.receiveShadow=true;res.grp.add(mesh);res.disp.push(geo)}
   if(widx.length){const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wpos,3));wg.setIndex(widx);wg.computeVertexNormals();const wm=new THREE.Mesh(wg,M.w);wm.receiveShadow=true;res.grp.add(wm);res.disp.push(wg)}
   if(reeds.length&&typeof reedGeo==='function'){if(!DITCH41.rg)DITCH41.rg=reedGeo();const im=new THREE.InstancedMesh(DITCH41.rg,M_TREE,reeds.length);const m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),s3=new THREE.Vector3(),p3=new THREE.Vector3(),yA=new THREE.Vector3(0,1,0);
     reeds.forEach(([x,y,k],i)=>{const sc=0.38+hash2(Math.round(x*5),Math.round(y*5),80)*0.3;q4.setFromAxisAngle(yA,hash2(Math.round(x*7),Math.round(y*7),81)*TAU);p3.set(x,groundAt(x,y)-0.12+(-0.58+0.12)*k,y);s3.set(sc,sc*(0.8+0.5*hash2(i,3,82)),sc);m4.compose(p3,q4,s3);im.setMatrixAt(i,m4)});im.castShadow=true;im.receiveShadow=true;res.grp.add(im)}
   // the mask that cuts the terrain open over the ditch
   const N=512,sc=N/TS,cv=cvs41(N,N),g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,N,N);g.strokeStyle='#fff';g.lineCap='butt';g.lineJoin='round';g.lineWidth=1.7*sc;let any=false;
   for(const R of D.runs){let inb=false;for(const q of R.s)if(q.cx>x0-6&&q.cx<x1+6&&q.cy>y0-6&&q.cy<y1+6){inb=true;break}if(!inb)continue;any=true;g.beginPath();R.s.forEach((q,i)=>{const X=(q.cx-x0)*sc,Y=(q.cy-y0)*sc;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke()}
+  if(rdHit){rdMask63(g,x0,y0,sc);any=true}
   if(!any)return null;const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;return t}
 {const _bc=buildChunk;buildChunk=function(ci,cj){if(!DITCH41.ok){try{buildDitches41()}catch(e){console.error('ditch41 build',e);DITCH41.ok=true}}const res=_bc(ci,cj);
-  try{if(res.mat&&DITCH41.runs.length){const t=ditchChunk41(res,ci*TS,cj*TS);if(t){res.disp.push(t);const mat=res.mat,ob=mat.onBeforeCompile;
+  try{if(res.mat&&DITCH41.runs.length){const t=ditchChunk41(res,ci*TS,cj*TS);if(t){res.disp.push(t);res.mask41=t;const mat=res.mat,ob=mat.onBeforeCompile;
         mat.onBeforeCompile=function(sh,r){if(ob)ob.call(this,sh,r);sh.uniforms.tD41={value:t};sh.fragmentShader='uniform sampler2D tD41;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n  if(texture2D(tD41,vMapUv).r>0.5)discard;')};
         const ok=mat.customProgramCacheKey;mat.customProgramCacheKey=()=>(ok?ok.call(mat):'')+'+d41';mat.needsUpdate=true}}}catch(e){console.error('ditch41 chunk',e)}return res}}
 {const _pt=placeTrees;placeTrees=function(ci,cj){const out=_pt(ci,cj);if(!DITCH41.runs.length)return out;return out.filter(t=>ditchDepth41(t.x,t.y,false)>-0.05)}}
