@@ -5186,7 +5186,7 @@ const LOD46={near:30,slow:8,want(v){return !v||v===P.veh||(Math.hypot(v.x-P.x,v.
 // screens are up, one per frame; whatever is left when play starts is still made lazily as before.
 const WARM46=[()=>makeBoxsterMesh(0x777777)];
 try{for(const k of Object.keys(SPECIES))WARM46.push(()=>makeAnimalMesh(k));for(const C of CATC41)WARM46.push(()=>{coatMat41('cat:'+C.k,C.belly,C.coat,C.back,{pat:catStripes41(C,false),b0:C.tux?0.42:0.25});coatMat41('catH:'+C.k,C.belly,C.coat,C.back,{pat:catStripes41(C,true),b0:0.2});catEyeMat41(C)})}catch(e){console.error('warm46 list',e)}
-{const _u=updateChunks;updateChunks=function(){const r=_u.apply(this,arguments);if(!S.playing&&WARM46.length){const f=WARM46.shift();try{f()}catch(e){console.error('warm46',e)}}return r}}
+{const _u=updateChunks;updateChunks=function(){const r=_u.apply(this,arguments);if(!S.playing&&worldReady&&WARM46.length){const f=WARM46.shift();try{f()}catch(e){console.error('warm46',e)}}return r}}
 {const _uv=updateVehMeshes;updateVehMeshes=function(){const t0=performance.now();_uv.apply(this,arguments);if(performance.now()-t0>4)return;try{let best=null,bd=LOD46.near;if(Math.abs(P.spd||0)<LOD46.slow)for(const v of vNear(P.x,P.y,LOD46.near)){if(v.type!=='car'||!LOD46.ok(v))continue;const d=Math.hypot(v.x-P.x,v.y-P.y);if(d<bd){bd=d;best=v}}if(best)LOD46.rebuild(best)}catch(e){console.error('lod46',e)}}}
 {const _up=update;update=function(dt){_up.apply(this,arguments);const v=P.veh;if(v&&v.type==='car'&&v.lod46&&v.mesh&&!v.burnt){try{const keep=v.ridden;v.ridden=false;LOD46.rebuild(v);v.ridden=keep}catch(e){console.error('lod46 own',e)}}}}
 
@@ -5244,7 +5244,7 @@ function saveNow47(why){const id=SAVE47.cur;if(!id||!S.playing||S.heaven)return 
 function readSave47(id){try{return JSON.parse(lsGet47(SAVE47.pre+id)||'null')}catch(e){return null}}
 function applySave47(s){vehKeys47();
   for(const [k,val] of Object.entries(s.S||{})){if(SKIP47.has(k))continue;S[k]=val&&val.__set?new Set(val.__set):val}
-  if(s.disc&&DISC&&s.disc.w===DW&&s.disc.h===DH){try{DISC.set(unrle47(b64d47(s.disc.d),DW*DH));fogDirty=true}catch(e){console.error('disc47',e)}}
+  if(s.disc&&DISC&&s.disc.w===DW&&s.disc.h===DH){try{const sv=unrle47(b64d47(s.disc.d),DW*DH);for(let k=0;k<sv.length;k++)if(sv[k]>DISC[k])DISC[k]=sv[k];fogDirty=true;if(typeof fogAll42!=='undefined'){fogAll42=true;fogR42=null}}catch(e){console.error('disc47',e)}}
   for(const i of s.places||[])if(PLACES[i])PLACES[i].found=true;S.found=PLACES.filter(q=>q.found).length;
   if(s.cans&&s.cans.n===CANS.length)unbits47(s.cans.b,CANS,c=>{c.got=true});
   else if(s.cans&&Array.isArray(s.cans.p)){const G=new Map();for(const c of CANS){const k=Math.round(c.x)+','+Math.round(c.y);if(!G.has(k))G.set(k,[]);G.get(k).push(c)}
@@ -6017,6 +6017,7 @@ function settings52(){const on=v=>v?tr('På','On'):tr('Av','Off'),pct=v=>Math.ro
       {t:tr('Skuggor: ','Shadows: ')+on(SET52.shadows),f:()=>{SET52.shadows=!SET52.shadows;saveSet52();applySet52();settings52()}},
       {t:tr('Gräs: ','Grass: ')+on(SET52.grass),f:()=>{SET52.grass=!SET52.grass;if(SET52.grass)grassAt={x:1e9,y:1e9};saveSet52();applySet52();settings52()}},
       {t:tr('Grafik: ','Graphics: ')+(GFX.high?tr('Hög','High'):tr('Låg','Low'))+tr(' (G)',' (G)'),f:()=>{toggleGfx();settings52()}},
+      {t:tr('Upplösning: ','Resolution: ')+(resMode62()==='auto'?tr('Auto','Auto')+' ('+Math.round(RS62.s*100)+' %)':Math.round(resMode62()*100)+' %'),f:()=>{const L=['auto',1,0.75,0.5];SET52.res=L[(L.indexOf(resMode62())+1)%L.length];saveSet52();rsReady62();settings52()}},
       {t:tr('Sänk grafiken av sig själv när det går trögt: ','Lower the graphics by itself when it gets slow: ')+on(SET52.auto),f:()=>{SET52.auto=!SET52.auto;saveSet52();settings52()}},
       {t:tr('Muskänslighet: ','Mouse sensitivity: ')+pct(SET52.sens),f:()=>{const L=[0.5,0.75,1,1.4,2];SET52.sens=L[(L.indexOf(SET52.sens)+1)%L.length]||1;saveSet52();settings52()}},
       {t:tr('Inverterad upp/ner: ','Invert look up/down: ')+on(SET52.invert),f:()=>{SET52.invert=!SET52.invert;saveSet52();settings52()}},
@@ -6052,7 +6053,7 @@ const AQ52={t:0,n:0,acc:0,step:0,cool:20,last:performance.now()};
   if(SET52.auto&&S.playing&&!S.paused&&!menuOpen&&!document.hidden&&worldReady){AQ52.acc+=dt;AQ52.n++;AQ52.cool-=dt;
     if(AQ52.acc>=4){const fps=AQ52.n/AQ52.acc;AQ52.acc=0;AQ52.n=0;AQ52.low=fps<20?(AQ52.low|0)+1:0;
       // v58 (Jonas): only after 3 low readings in a row (12 s), never in the first minute after a change, and never below a level the player chose by hand
-      if(AQ52.low>=3&&AQ52.cool<=0){AQ52.cool=45;AQ52.low=0;const st=[
+      if(AQ52.low>=3&&AQ52.cool<=0&&!(typeof RS62!=='undefined'&&resMode62()==='auto'&&RS62.s>RS62.min+0.01)){/* v62: the resolution goes down first */AQ52.cool=45;AQ52.low=0;const st=[
         ()=>{if(SET52.view>1){SET52.view=1;return tr('kortare sikt','shorter view')}},
         ()=>{if(SET52.shadows&&GFX.high&&!AQ52.manual){SET52.shadows=false;return tr('inga skuggor','no shadows')}},
         ()=>{if(GFX.high&&!AQ52.manual){AQ52.self=1;toggleGfx();AQ52.self=0;return tr('låg grafik','low graphics')}},

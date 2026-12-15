@@ -45,13 +45,19 @@ void main(){
   gl_FragColor.rgb*=0.955+0.09*g;
   vec2 cv=vUv-0.5;gl_FragColor.rgb*=1.-dot(cv,cv)*0.42;
 }`});
-const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
-{const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMat);q.frustumCulled=false;postScene.add(q)}
+// v62: a lighter painted filter for low graphics: 4 sectors x 2 taps instead of 8 x 6 (same look, a sixth of the texture reads)
+const postMatLo=postMat.clone();postMatLo.uniforms=postUni;
+postMatLo.fragmentShader=postMat.fragmentShader.replace('for(int k=0;k<8;k++)','for(int k=0;k<4;k++)').replace('for(int j=0;j<2;j++)for(int r=1;r<=3;r++)','for(int j=0;j<1;j++)for(int r=1;r<=2;r++)')
+  .replace('float a=(float(k)+0.25+0.5*float(j))*0.785398;float rr=uRad*float(r)/3.;','float a=(float(k)+0.5)*1.570796;float rr=uRad*float(r)/2.;');
+const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);let postQuad=null;
+{const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),postMat);q.frustumCulled=false;postScene.add(q);postQuad=q}
 function sizePost(){const w=Math.max(2,Math.round(innerWidth*renderer.getPixelRatio())),h=Math.max(2,Math.round(innerHeight*renderer.getPixelRatio()));
+  // v62: no multisampling on low graphics (the filter smooths the edges anyway)
+  const smp=GFX.high&&renderer.capabilities.isWebGL2?4:0;if(postRT&&postRT.samples!==smp){postRT.depthTexture.dispose();postRT.dispose();postRT=null}
   if(!postRT){const dt=new THREE.DepthTexture(w,h);dt.type=THREE.UnsignedIntType;
-    postRT=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,depthTexture:dt,depthBuffer:true,samples:renderer.capabilities.isWebGL2?4:0});
+    postRT=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,depthTexture:dt,depthBuffer:true,samples:smp});
     postRT.texture.minFilter=postRT.texture.magFilter=THREE.LinearFilter;postUni.tCol.value=postRT.texture;postUni.tDep.value=dt}
   else postRT.setSize(w,h);postUni.uRes.value.set(w,h);postUni.uRad.value=GFX.high?1.6:1.2}
 function renderScene(){if(!POST.on){renderer.setRenderTarget(null);renderer.render(scene,camera);return}
-  if(!postRT)sizePost();postUni.uNear.value=camera.near;postUni.uFar.value=camera.far;postUni.uTime.value=CLOCK.t;postUni.uNight.value=TOD.night||0;
+  if(!postRT)sizePost();postQuad.material=GFX.high?postMat:postMatLo;postUni.uNear.value=camera.near;postUni.uFar.value=camera.far;postUni.uTime.value=CLOCK.t;postUni.uNight.value=TOD.night||0;
   renderer.setRenderTarget(postRT);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(postScene,postCam)}
