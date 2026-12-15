@@ -1,6 +1,6 @@
 
 // ================= main loop & boot =================
-let pendMax=0;const LZ=(p,l)=>{if(window.LZL)LZL.set(p,l)};
+let pendMax=0,loadDrawT=-1e9;const LZ=(p,l)=>{if(window.LZL)LZL.set(p,l)};
 let last=performance.now(),dataReady=false,worldReady=false,loadStage='',pendingN=0,timeT=0,slowT=0,miniT=0,discT2=0;
 function updateLoadMsg(){const lm=$('#loadmsg');if(!lm)return;lm.textContent=!dataReady?(loadStage||tr('Hämtar kartan …','Loading the map …')):!worldReady?tr(`Bygger Vaxholm … ${pendingN} kvar`,`Building Vaxholm … ${pendingN} left`):tr('Klart. Skärgården väntar.','Ready. The archipelago is waiting.')}
 window.addEventListener('error',e=>{const el=$('#err');el.hidden=false;el.textContent='Fel: '+(e.message||e)+(e.filename?` (${e.lineno}:${e.colno})`:'')});
@@ -9,7 +9,7 @@ function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;
     if(S.playing&&!S.paused&&!menuOpen&&!S.map)update(dt);else if(!S.playing){CLOCK.t+=dt;CAM.yawOff+=dt*0.04;S.time+=dt/30}
     TREE_UNI.uTime.value=CLOCK.t;waterUni.uTime.value=CLOCK.t;skyUni.uTime.value=CLOCK.t;
     const pc=updateChunks(P.x,P.y,worldReady?5:40,false);const pb=updateBCells(P.x,P.y,worldReady?4:40,false);pendingN=pc+pb;updateFarTrees(P.x,P.y,worldReady?3:20,false);
-    if(!worldReady){pendMax=Math.max(pendMax,pendingN);LZ(0.78+0.21*(pendMax?1-pendingN/pendMax:1));if(pendingN===0){worldReady=true;pendMax=0;$('#go').disabled=false;LZ(1)}updateLoadMsg()}
+    if(!worldReady){pendMax=Math.max(pendMax,pendingN);LZ(0.78+0.21*(pendMax?1-pendingN/pendMax:1));if(pendingN===0){worldReady=true;pendMax=0;$('#go').disabled=false;LZ(1);if(typeof rsReady62==='function')rsReady62()}updateLoadMsg()}
     if((slowT+=dt)>0.4){slowT=0;updateVehMeshes();updateLampLights();if(canDirty||true){updateCanMesh();canDirty=false}for(const F of FERRIES)F.mesh.visible=Math.hypot(F.x-P.x,F.y-P.y)<3000;for(const B of WAX)B.mesh.visible=Math.hypot(B.x-P.x,B.y-P.y)<3500}
     if((timeT+=dt)>0.25){timeT=0;applyTime();SIGN_MATS.forEach(m=>m.emissiveIntensity=TOD.night*0.8)}
     updateKarl(dt);updateCamera(dt);if(typeof drunkCam==='function')drunkCam();updateRadio(dt);if(S.playing&&!S.paused&&!menuOpen&&!S.map)updateLife(dt);updateHeadlight();CAN_GLOW_UNI.uTime.value=CLOCK.t;
@@ -17,11 +17,12 @@ function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;
     const ld=TOD.lightDir||TOD.dir;const tx0=Math.round(P.x/0.5)*0.5,tz0=Math.round(P.y/0.5)*0.5;sunL.target.position.set(tx0,P.h,tz0);sunL.position.set(tx0+ld.x*400,P.h+ld.y*400,tz0+ld.z*400);sunL.target.updateMatrixWorld();
     sky.position.copy(camera.position);water.position.set(camera.position.x,0,camera.position.z);
     renderer.shadowMap.needsUpdate=GFX.high;
-    renderScene();renderReflection();
+    // v62: while the world is still being built behind the loading card, draw a few frames a second at low resolution so the work goes to the building
+    if(worldReady||t-loadDrawT>250){loadDrawT=t;renderScene();renderReflection()}
     if(S.playing){if((hudT+=dt)>0.12){hudT=0;updateHUD()}if((miniT+=dt)>0.2){miniT=0;drawMinimap()}if((discT2+=dt)>0.3){discT2=0;reveal(P.x,P.y,S.ride?260:P.mode==='car'?220:170);checkPlaces()}}
     if(AC&&engGain){const m=P.mode;const motor=(m==='car'||m==='moped'||m==='mc'||(m==='boat'&&!(P.veh&&P.veh.model==='Eka'))||S.ride)&&!S.paused;const mx=S.ride?12:SPEC[m]?SPEC[m].max||10:10;const r=motor?Math.min(1,Math.abs(P.spd)/mx):0;
       engOsc.frequency.setTargetAtTime(m==='moped'?70+r*160:m==='mc'?48+r*150:m==='boat'?40+r*60:S.ride?32+r*40:36+r*80,AC.currentTime,0.1);engFilt.frequency.setTargetAtTime(m==='moped'?900:280+r*480,AC.currentTime,0.1);engOsc.type=m==='moped'?'square':'sawtooth';engGain.gain.setTargetAtTime(motor?(m==='moped'?0.02:m==='mc'?0.035:S.ride?0.025:0.04):0,AC.currentTime,0.15)}
-  }else{renderScene()}
+  }else if(t-loadDrawT>250){loadDrawT=t;renderScene()}
   requestAnimationFrame(frame)}
 const tick=()=>new Promise(r=>setTimeout(r,0));
 async function boot(){try{

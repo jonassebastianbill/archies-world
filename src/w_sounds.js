@@ -1,6 +1,7 @@
 
 // ================= v28: Lasse's own voice and noises, recorded by Jonas =================
 const VOX={buf:{},busy:0,cd:{},idle:0,weird:false,drunkNext:0,fastT:0,fartAt:0};
+const VOX_DATA={};// v62: filled by vox.js after loading (see z_v62.js)
 function voxLoad(k){if(!AC||!VOX_DATA[k])return null;if(VOX.buf[k])return VOX.buf[k];VOX.buf[k]='loading';
   try{const s=atob(VOX_DATA[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);AC.decodeAudioData(u.buffer,d=>{VOX.buf[k]=d},()=>{VOX.buf[k]=null})}catch(e){VOX.buf[k]=null}return null}
 function voxPreload(){if(AC)for(const k in VOX_DATA)voxLoad(k)}

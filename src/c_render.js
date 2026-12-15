@@ -11,7 +11,9 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(50,1,0.3,14000);
 scene.fog=new THREE.FogExp2(0xcdd0c8,0.00032);
 const CLOCK={t:0};
-function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,GFX.high?1.25:1));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(reflRT){const s=GFX.high?0.5:0.35;reflRT.setSize(Math.max(64,Math.round(w*renderer.getPixelRatio()*s)),Math.max(64,Math.round(h*renderer.getPixelRatio()*s)))}if(typeof postRT!=='undefined'&&postRT)sizePost()}
+// v62: RS62.s scales the drawing resolution (the canvas is stretched by CSS; menus and HUD stay sharp)
+const RS62={s:0.5,min:0.5,max:1,load:0.5};
+function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,GFX.high?1.25:1)*RS62.s);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(reflRT){const s=GFX.high?0.5:0.35;reflRT.setSize(Math.max(64,Math.round(w*renderer.getPixelRatio()*s)),Math.max(64,Math.round(h*renderer.getPixelRatio()*s)))}if(typeof postRT!=='undefined'&&postRT)sizePost()}
 
 // --- sky dome ---
 const SKY_GLSL=`
