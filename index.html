@@ -7321,9 +7321,9 @@ function step(dt){updateFerries(dt);updateWax(dt);
   const m=P.mode;const up=keys.up?1:0,dn=keys.down?1:0,st=(keys.right?1:0)-(keys.left?1:0);
   if(m==='foot'||m==='swim'){const sp=m==='swim'?(keys.shift?4.4:1.7):keys.shift?SPEC.foot.run:SPEC.foot.walk;const tgt=up?sp:dn?-1.0:0;P.spd+=clamp(tgt-P.spd,-10*dt,9*dt);P.a+=st*SPEC.foot.turn*dt*(m==='swim'?0.8:1);
     moveTry(P.spd*dt,0.32,m);const as=Math.abs(P.spd);P.ph+=dt*(m==='swim'?(keys.shift&&as>2?3.9:2.2):as/(1.5+as*0.28)*TAU)}
-  else{const v=P.veh,S0=v&&v.big?SPEC.bus:v&&v.spec?v.spec:SPEC[m];const S2=(m==='bike'||m==='skate')&&keys.shift?Object.assign({},S0,{max:S0.max*1.55,acc:S0.acc*1.7}):S0;const motor=m==='car'||m==='mc'||m==='moped'||m==='boat';const dry=motor&&v.fuel<=0;
+  else{const v=P.veh,S0=v&&v.big?SPEC.bus:v&&v.spec?v.spec:SPEC[m];const S2=(m==='bike'||m==='skate')&&keys.shift?Object.assign({},S0,{max:S0.max*1.55,acc:S0.acc*1.7}):S0;const motor=m==='car'||m==='mc'||m==='moped'||m==='boat';const dead=motor&&!!v.wreck&&!(m==='boat'&&v.model==='Eka');const dry=motor&&(v.fuel<=0||dead);
     const roll=m==='bike'||m==='skate';const sp0=P.spd;
-    if(up&&!dry)P.spd+=S2.acc*dt*Math.max(0,1-Math.max(0,P.spd)/S2.max)*(P.spd<0?3:1);else if(dn){if(P.spd>0.3)P.spd-=S2.brk*dt;else P.spd=Math.max(-S2.max*0.25,P.spd-S2.acc*0.5*dt)}else if(!roll||P.spd<0)P.spd*=1-(m==='boat'?0.35:m==='skate'?0.15:0.25)*dt;
+    if(up&&!dry)P.spd+=S2.acc*dt*Math.max(0,1-Math.max(0,P.spd)/S2.max)*(P.spd<0?3:1);else if(dn){if(P.spd>0.3)P.spd-=S2.brk*dt;else if(!dry)P.spd=Math.max(-S2.max*0.25,P.spd-S2.acc*0.5*dt);else P.spd*=1-Math.min(1,1.5*dt)}else if(!roll||P.spd<0)P.spd*=1-(m==='boat'?0.35:m==='skate'?0.15:0.25)*dt;
     // bikes and skateboards roll: gravity along the slope under them, rolling resistance when coasting, air drag above cruising speed
     if(roll&&(P.spd>0.05||up)){const ca=Math.cos(P.a),sa=Math.sin(P.a);const h1=surfAt(P.x+ca*1.2,P.y+sa*1.2,P.h),h0=surfAt(P.x-ca*1.2,P.y-sa*1.2,P.h);const sl=clamp((h1-h0)/2.4,-0.6,0.6);
       P.slope=sl;P.spd-=9.81*sl/Math.sqrt(1+sl*sl)*0.85*dt;const v=Math.max(0,P.spd);P.spd-=(0.004*Math.max(0,v*v-Math.pow(S2.max*0.8,2))+(up||dn?0:m==='skate'?0.32:0.28))*dt;
@@ -7335,7 +7335,7 @@ function step(dt){updateFerries(dt);updateWax(dt);
     const rate=off?(m==='car'?5:7):(m==='car'?1.8:m==='boat'?(v&&v.kind2==='jetski'?2.6:1.6):2.6);const tgtS=st*steerMax;P.steer+=(tgtS-P.steer)*Math.min(1,dt*(st===0?rate*1.6:rate));
     const wb=v&&v.big?6:m==='car'?2.6:m==='boat'?(v&&v.kind2==='jetski'?1.4:v&&v.kind2==='cb90'?5:v&&v.wb?v.wb:2.6):1.1;P.a+=P.spd/wb*Math.tan(P.steer)*dt*(m==='boat'?0.9:1)+(m==='boat'&&Math.abs(P.spd)<1.5?st*0.25*dt:0);
     if(motor&&Math.abs(P.spd)>0.3)v.fuel=Math.max(0,v.fuel-Math.abs(P.spd)*dt*(m==='car'?0.00012:m==='boat'?0.0003:0.00005)*(m==='boat'?1:1));
-    if(dry&&up&&!S.warnedFuel){S.warnedFuel=true;toast(tr('Tom tank','Empty tank'),m==='boat'?tr('Motorn hostar och dör. Ro inte, kliv ur och simma.','The engine coughs and dies. Get out and swim.'):tr('Motorn hostar och dör. Macken finns vid Vaxholmsvägen, eller ta en annan bil.','The engine coughs and dies. The petrol station is by Vaxholmsvägen, or take another car.'),'#ff4a3a')}
+    if(dry&&!dead&&(up||dn)&&!S.warnedFuel){S.warnedFuel=true;toast(tr('Tom tank','Empty tank'),m==='boat'?tr('Motorn hostar och dör. Ro inte, kliv ur och simma.','The engine coughs and dies. Get out and swim.'):tr('Motorn hostar och dör. Macken finns vid Vaxholmsvägen, eller ta en annan bil.','The engine coughs and dies. The petrol station is by Vaxholmsvägen, or take another car.'),'#ff4a3a')}
     moveTry(P.spd*dt,S2.r,m);P.ph+=dt*Math.abs(P.spd)*1.6;v.x=P.x;v.y=P.y;v.a=P.a}
   S.crashCd=Math.max(0,S.crashCd-dt);
   // cans
