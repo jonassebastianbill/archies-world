@@ -1,5 +1,6 @@
 
 // ================= main loop & boot =================
+let pendMax=0;const LZ=(p,l)=>{if(window.LZL)LZL.set(p,l)};
 let last=performance.now(),dataReady=false,worldReady=false,loadStage='',pendingN=0,timeT=0,slowT=0,miniT=0,discT2=0;
 function updateLoadMsg(){const lm=$('#loadmsg');if(!lm)return;lm.textContent=!dataReady?(loadStage||tr('Hämtar kartan …','Loading the map …')):!worldReady?tr(`Bygger Vaxholm … ${pendingN} kvar`,`Building Vaxholm … ${pendingN} left`):tr('Klart. Skärgården väntar.','Ready. The archipelago is waiting.')}
 window.addEventListener('error',e=>{const el=$('#err');el.hidden=false;el.textContent='Fel: '+(e.message||e)+(e.filename?` (${e.lineno}:${e.colno})`:'')});
@@ -8,7 +9,7 @@ function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;
     if(S.playing&&!S.paused&&!menuOpen&&!S.map)update(dt);else if(!S.playing){CLOCK.t+=dt;CAM.yawOff+=dt*0.04;S.time+=dt/30}
     TREE_UNI.uTime.value=CLOCK.t;waterUni.uTime.value=CLOCK.t;skyUni.uTime.value=CLOCK.t;
     const pc=updateChunks(P.x,P.y,worldReady?5:40,false);const pb=updateBCells(P.x,P.y,worldReady?4:40,false);pendingN=pc+pb;updateFarTrees(P.x,P.y,worldReady?3:20,false);
-    if(!worldReady){if(pendingN===0){worldReady=true;$('#go').disabled=false}updateLoadMsg()}
+    if(!worldReady){pendMax=Math.max(pendMax,pendingN);LZ(0.78+0.21*(pendMax?1-pendingN/pendMax:1));if(pendingN===0){worldReady=true;pendMax=0;$('#go').disabled=false;LZ(1)}updateLoadMsg()}
     if((slowT+=dt)>0.4){slowT=0;updateVehMeshes();updateLampLights();if(canDirty||true){updateCanMesh();canDirty=false}for(const F of FERRIES)F.mesh.visible=Math.hypot(F.x-P.x,F.y-P.y)<3000;for(const B of WAX)B.mesh.visible=Math.hypot(B.x-P.x,B.y-P.y)<3500}
     if((timeT+=dt)>0.25){timeT=0;applyTime();SIGN_MATS.forEach(m=>m.emissiveIntensity=TOD.night*0.8)}
     updateKarl(dt);updateCamera(dt);if(typeof drunkCam==='function')drunkCam();updateRadio(dt);if(S.playing&&!S.paused&&!menuOpen&&!S.map)updateLife(dt);updateHeadlight();CAN_GLOW_UNI.uTime.value=CLOCK.t;
@@ -25,17 +26,17 @@ function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;
 const tick=()=>new Promise(r=>setTimeout(r,0));
 async function boot(){try{
   loadStage=tr('Hämtar kartdata (1,7 MB) …','Downloading map data (1.7 MB) …');updateLoadMsg();
-  const r=await fetch('vax3.json');if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();
-  loadStage=tr('Formar öarna …','Shaping the islands …');updateLoadMsg();await tick();
+  let d;if(window.LZL){const buf=await LZL.fetch('vax3.json',0.44,0.64,loadStage);d=JSON.parse(new TextDecoder().decode(buf))}else{const r=await fetch('vax3.json');if(!r.ok)throw new Error('HTTP '+r.status);d=await r.json()}
+  loadStage=tr('Formar öarna …','Shaping the islands …');LZ(0.66);updateLoadMsg();await tick();
   decodeWorld(d);
-  loadStage=tr('Lägger ut vägar, bryggor och hus …','Laying out roads, jetties and houses …');updateLoadMsg();await tick();
+  loadStage=tr('Lägger ut vägar, bryggor och hus …','Laying out roads, jetties and houses …');LZ(0.70);updateLoadMsg();await tick();
   initWater();buildFar();indexBCells();buildBridges();genShoreJetties();buildPiers();buildLampsAndFlags();
-  loadStage=tr('Parkerar bilar och båtar …','Parking cars and boats …');updateLoadMsg();await tick();
+  loadStage=tr('Parkerar bilar och båtar …','Parking cars and boats …');LZ(0.74);updateLoadMsg();await tick();
   populate();buildWildlife();buildBarriers();buildGraphs();buildFerries();buildWaxLines();buildPOIMeshes();buildShoreExtras();initDisc();
   karl=makeKarl();scene.add(karl);loadArchie();
   P.x=START.x;P.y=START.y;P.a=START.a;P.h=surfAt(P.x,P.y,5);reveal(P.x,P.y,220);
-  CAM.yawOff=-0.5;applyTime();updateEnv(true);dataReady=true;updateLoadMsg();
-}catch(e){console.error(e);const el=$('#err');el.hidden=false;el.textContent=tr('Kunde inte ladda världen: ','Could not load the world: ')+e.message}}
+  CAM.yawOff=-0.5;applyTime();updateEnv(true);dataReady=true;LZ(0.78);updateLoadMsg();
+}catch(e){console.error(e);const el=$('#err');el.hidden=false;el.textContent=tr('Kunde inte ladda världen: ','Could not load the world: ')+e.message;if(window.LZL)LZL.fail(el.textContent)}}
 $('#go').onclick=()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();
   $('#start').hidden=true;$('#hud').hidden=false;if(isTouch)$('#touch').hidden=false;S.playing=true;CAM.yawOff=0;resize();setStation(0);
   toast(tr('Hemma, fredag kväll','Home, Friday evening'),tr('Lasse "LazyBoy" B., 35, kliver ut på trappan. Kvällssolen ligger lågt över Skarpö. Inte en båt på fjärden, inte en bil på vägen. Din blå Volvo 240 och cykeln står vid huset.','Lasse "LazyBoy" B., 35, steps out onto the porch. The evening sun is low over Skarpö. Not a boat on the water, not a car on the road. Your blue Volvo 240 and your bike are by the house.'),'#ffe81a');

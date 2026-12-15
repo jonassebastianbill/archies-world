@@ -24,7 +24,7 @@ You can also turn on GitHub Pages for this repository (Settings → Pages → de
 
 ## Building
 
-The game is one HTML file assembled from the parts in `src/`. Edit a part, then run:
+The game is built from the parts in `src/` into two files: a small `index.html` (start card and loading screen, `src/a_head.html` + `src/a1_loader.js`) that shows up at once, and `game.js` (all the game code), which the loading screen downloads with a progress bar. Edit a part, then run:
 
 ```sh
 sh build.sh
