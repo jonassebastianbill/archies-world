@@ -5244,7 +5244,7 @@ function saveNow47(why){const id=SAVE47.cur;if(!id||!S.playing||S.heaven)return 
 function readSave47(id){try{return JSON.parse(lsGet47(SAVE47.pre+id)||'null')}catch(e){return null}}
 function applySave47(s){vehKeys47();
   for(const [k,val] of Object.entries(s.S||{})){if(SKIP47.has(k))continue;S[k]=val&&val.__set?new Set(val.__set):val}
-  if(s.disc&&DISC&&s.disc.w===DW&&s.disc.h===DH){try{DISC.set(unrle47(b64d47(s.disc.d),DW*DH));fogDirty=true}catch(e){console.error('disc47',e)}}
+  if(s.disc&&DISC&&s.disc.w===DW&&s.disc.h===DH){try{const sv=unrle47(b64d47(s.disc.d),DW*DH);for(let k=0;k<sv.length;k++)if(sv[k]>DISC[k])DISC[k]=sv[k];fogDirty=true;if(typeof fogAll42!=='undefined'){fogAll42=true;fogR42=null}}catch(e){console.error('disc47',e)}}
   for(const i of s.places||[])if(PLACES[i])PLACES[i].found=true;S.found=PLACES.filter(q=>q.found).length;
   if(s.cans&&s.cans.n===CANS.length)unbits47(s.cans.b,CANS,c=>{c.got=true});
   else if(s.cans&&Array.isArray(s.cans.p)){const G=new Map();for(const c of CANS){const k=Math.round(c.x)+','+Math.round(c.y);if(!G.has(k))G.set(k,[]);G.get(k).push(c)}
