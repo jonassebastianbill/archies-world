@@ -2952,7 +2952,7 @@ function makeCinema41(){const F=CIN41;const g=new THREE.Group();const W=11.4,D=2
     const sb=bx(0.95,0.52,0.3,blk,bx2-0.25,Fy+2.95,-1.2);g.add(sb);const bt=textPlane('BIO',0.82,0.42,'% Arial','#ffffff','#111111');bt.material.emissive=new THREE.Color(0xffffff);bt.material.emissiveMap=bt.material.map;bt.material.emissiveIntensity=0.6;bt.position.set(bx2-0.25,Fy+2.95,-1.356);bt.rotation.y=Math.PI;g.add(bt);SIGN_MATS.push(bt.material);
     // steps and railings
     const st=Math.max(1,Math.round(Fy/0.2));for(let i=0;i<st;i++){const w=3.9-i*0.25,dd=0.36*(st-i);g.add(bx(w,Fy/st,dd,stone,(bx1+bx2)/2,Fy/st*(i+0.5),-0.33-dd/2))}
-    for(const sx of [-0.95,0.95]){const x=(bx1+bx2)/2+sx;const L=Math.hypot(0.36*st,Fy);const r=cyl(0.02,0.02,L,blk,x,Fy/2+0.85,-0.33-0.36*st/2,6);r.rotation.x=Math.atan2(0.36*st,Fy)*-1+Math.PI/2;r.rotation.x=-(Math.PI/2-Math.atan2(Fy,0.36*st));g.add(r);
+    for(const sx of [-0.95,0.95]){const x=(bx1+bx2)/2+sx;const L=Math.hypot(0.36*st,Fy);const r=cyl(0.02,0.02,L,blk,x,Fy/2+0.85,-0.33-0.36*st/2,6);r.rotation.x=Math.PI/2-Math.atan2(Fy,0.36*st);g.add(r);
       for(const t of [0.2,0.85])g.add(cyl(0.017,0.017,0.88,blk,x,(1-t)*0+Fy*t+0.44,-0.33-0.36*st*(1-t),6))}
     F.steps={x1:bx1-0.2,x2:bx2+0.2,z1:-0.33-0.36*st,z2:-0.2,Fy}}
   // windows: big ones either side of the entrance, two rows down the long sides
@@ -2964,7 +2964,7 @@ function makeCinema41(){const F=CIN41;const g=new THREE.Group();const W=11.4,D=2
   for(const [x,z] of [[W+0.12,-0.12],[-0.12,-0.12]])g.add(cyl(0.05,0.05,E-b0,blk,x,b0+(E-b0)/2,z,8));
   const bench=(x,z,a)=>{const b=new THREE.Group();const gm=mat(0x2e4a36,{roughness:0.6});for(let i=0;i<4;i++)b.add(bx(1.7,0.035,0.08,gm,0,0.45,-0.16+i*0.1));for(let i=0;i<3;i++)b.add(bx(1.7,0.08,0.03,gm,0,0.62+i*0.11,0.2+i*0.012));
     for(const sx of [-0.75,0.75]){b.add(bx(0.05,0.45,0.05,blk,sx,0.22,-0.15));b.add(bx(0.05,0.45,0.05,blk,sx,0.22,0.17));b.add(bx(0.05,0.05,0.42,blk,sx,0.66,0.0))}const p=fW41(F,x,z);b.position.set(x,groundAt(p[0],p[1])-gfr,z);b.rotation.y=a;g.add(b)};
-  bench(2.2,-1.1,Math.PI);bench(9.3,-1.1,Math.PI);
+  bench(2.2,-1.1,0);bench(9.3,-1.1,0);
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return g}
 function addCinema41(){if(CIN41.g)return;CIN41.g=makeCinema41();scene.add(CIN41.g);const p=fW41(CIN41,5.7,-2.3);POIS.push({kind:'cinema41',name:'Vaxholms Biograf',x:p[0],y:p[1],r:2.6})}
 {const _sa=surfAt;surfAt=function(x,y,curH){const h=_sa(x,y,curH);const T=CIN41.steps;if(!T||Math.abs(x-CIN41.O[0])>20||Math.abs(y-CIN41.O[1])>20)return h;const l=fL41(CIN41,x,y);
