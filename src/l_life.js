@@ -534,7 +534,7 @@ function initEggs(){
   const u=new THREE.Group();const disc=new THREE.Mesh(new THREE.SphereGeometry(4,32,12),new THREE.MeshStandardMaterial({color:0x9aa0a8,metalness:0.9,roughness:0.25,emissive:0x203040}));disc.scale.y=0.22;u.add(disc);
   const dome=new THREE.Mesh(new THREE.SphereGeometry(1.4,24,12,0,TAU,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x88ffcc,emissive:0x44ffaa,emissiveIntensity:1.2,transparent:true,opacity:0.7}));dome.position.y=0.5;u.add(dome);
   for(let i=0;i<8;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(0.22,8,6),new THREE.MeshBasicMaterial({color:i%2?0xff5050:0x50ffcc}));l.position.set(Math.cos(i/8*TAU)*3.6,-0.1,Math.sin(i/8*TAU)*3.6);u.add(l)}
-  const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.2,4.5,34,24,1,true),new THREE.MeshBasicMaterial({color:0x88ffcc,transparent:true,opacity:0.12,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));beam.position.y=-17;u.add(beam);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.2,4.5,34,24,1,true),new THREE.MeshBasicMaterial({color:0x88ffcc,transparent:true,opacity:0.12,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));beam.position.y=-17;beam.renderOrder=8;u.add(beam);
   u.visible=false;scene.add(u);EGG.ufo={m:u,x:2350,y:420}}
 function eggMenu(p){if(p.kind!=='booth')return false;const L=[['Hallå? ... Det är din fru. Jag glömde stänga av spisen. Kan du kolla? ... Klick.','Hello? ... It is your wife. I forgot to turn off the stove. Can you check? ... Click.'],
   ['Grattis! Du har vunnit en weekendresa till Vaxholm. Du är redan här. Tack för samtalet.','Congratulations! You have won a weekend trip to Vaxholm. You are already here. Thank you for calling.'],

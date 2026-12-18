@@ -7844,7 +7844,7 @@ function initEggs(){
   const u=new THREE.Group();const disc=new THREE.Mesh(new THREE.SphereGeometry(4,32,12),new THREE.MeshStandardMaterial({color:0x9aa0a8,metalness:0.9,roughness:0.25,emissive:0x203040}));disc.scale.y=0.22;u.add(disc);
   const dome=new THREE.Mesh(new THREE.SphereGeometry(1.4,24,12,0,TAU,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x88ffcc,emissive:0x44ffaa,emissiveIntensity:1.2,transparent:true,opacity:0.7}));dome.position.y=0.5;u.add(dome);
   for(let i=0;i<8;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(0.22,8,6),new THREE.MeshBasicMaterial({color:i%2?0xff5050:0x50ffcc}));l.position.set(Math.cos(i/8*TAU)*3.6,-0.1,Math.sin(i/8*TAU)*3.6);u.add(l)}
-  const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.2,4.5,34,24,1,true),new THREE.MeshBasicMaterial({color:0x88ffcc,transparent:true,opacity:0.12,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));beam.position.y=-17;u.add(beam);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.2,4.5,34,24,1,true),new THREE.MeshBasicMaterial({color:0x88ffcc,transparent:true,opacity:0.12,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));beam.position.y=-17;beam.renderOrder=8;u.add(beam);
   u.visible=false;scene.add(u);EGG.ufo={m:u,x:2350,y:420}}
 function eggMenu(p){if(p.kind!=='booth')return false;const L=[['Hallå? ... Det är din fru. Jag glömde stänga av spisen. Kan du kolla? ... Klick.','Hello? ... It is your wife. I forgot to turn off the stove. Can you check? ... Click.'],
   ['Grattis! Du har vunnit en weekendresa till Vaxholm. Du är redan här. Tack för samtalet.','Congratulations! You have won a weekend trip to Vaxholm. You are already here. Thank you for calling.'],
@@ -15907,8 +15907,8 @@ function colMesh48(c){const g=new THREE.Group();const K=COLK48[c.k];const m=new 
   else if(c.k==='comic')b=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.26,0.01),m);
   else b=new THREE.Mesh(new THREE.BoxGeometry(0.064,0.089,0.004),m);
   b.scale.setScalar(2.2);g.add(b);g.userData.item=b;
-  const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.35,3.2,10,1,true),new THREE.MeshBasicMaterial({color:K.col,transparent:true,opacity:0.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));beam.position.y=1.2;g.add(beam);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(0.35,0.5,24),new THREE.MeshBasicMaterial({color:K.col,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=-0.55;g.add(ring);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.35,3.2,10,1,true),new THREE.MeshBasicMaterial({color:K.col,transparent:true,opacity:0.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));beam.position.y=1.2;beam.renderOrder=8;g.add(beam);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(0.35,0.5,24),new THREE.MeshBasicMaterial({color:K.col,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=-0.55;ring.renderOrder=8;g.add(ring);
   return g}
 function updateCol48(dt){if(!COL48.length)return;const have=new Set(col48());const t=performance.now()/1000;
   for(const c of COL48){const d=Math.hypot(c.x-P.x,c.y-P.y);const got=have.has(c.id);
@@ -16037,7 +16037,7 @@ function hud49(t){if(!A49.el){const el=document.createElement('div');el.id='act4
   A49.el.hidden=!t;if(t)A49.el.textContent=t}
 function tfmt49(s){const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1)}
 function bests49(){if(!S.best49||typeof S.best49!=='object')S.best49={};return S.best49}
-function beam49(col,h,r){const m=new THREE.Mesh(new THREE.CylinderGeometry(r*0.3,r,h,12,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.22,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.position.y=h/2;return m}
+function beam49(col,h,r){const m=new THREE.Mesh(new THREE.CylinderGeometry(r*0.3,r,h,12,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.22,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.position.y=h/2;m.renderOrder=8;return m}// renderOrder 8: drawn after the sea (5), which otherwise painted over every part of a beam with water behind it
 function water49(x,y,d){return groundAt(x,y)<-(d||1.5)&&!onPier(x,y)}
 // ---- courses: rally stages on gravel roads, a buoy loop and the run to Rindö
 function resample49(pts,step){const out=[[pts[0],pts[1]]];let acc=0;for(let k=0;k+3<pts.length;k+=2){const ax=pts[k],ay=pts[k+1],bx=pts[k+2],by=pts[k+3];const L=Math.hypot(bx-ax,by-ay);let s=step-acc;while(s<L){out.push([ax+(bx-ax)*s/L,ay+(by-ay)*s/L]);s+=step}acc=L-(s-step)}
@@ -16115,7 +16115,7 @@ function updateSkate49(dt){const K=A49.sk;const inPark=Math.hypot(P.x-SKC49.x,P.
 {const _lt=landTrick;landTrick=function(){const n0=S.tricks|0,sp=Math.abs(TRK.spin),fl=Math.abs(TRK.flip);_lt.apply(this,arguments);if(A49.sk&&(S.tricks|0)>n0){const pts=Math.round(sp/Math.PI)*100+Math.round(fl/TAU)*300;A49.sk.score+=Math.max(50,pts)}}}
 {const _kf=kickflip;kickflip=function(){const n0=FLIP.n;_kf.apply(this,arguments);if(A49.sk&&FLIP.n>n0)A49.sk.score+=50}}
 // ---- odd jobs
-function mark49(x,y,col){const g=new THREE.Group();g.add(beam49(col,8,0.9));const r=new THREE.Mesh(new THREE.RingGeometry(1.1,1.4,24),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));r.rotation.x=-Math.PI/2;r.position.y=0.1;g.add(r);g.position.set(x,surfAt(x,y,groundAt(x,y)+1),y);scene.add(g);return g}
+function mark49(x,y,col){const g=new THREE.Group();g.add(beam49(col,8,0.9));const r=new THREE.Mesh(new THREE.RingGeometry(1.1,1.4,24),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));r.rotation.x=-Math.PI/2;r.position.y=0.1;r.renderOrder=8;g.add(r);g.position.set(x,surfAt(x,y,groundAt(x,y)+1),y);scene.add(g);return g}
 function endJob49(){const J=A49.job;if(!J)return;for(const t of J.targets||[])if(t.m)scene.remove(t.m);if(J.mower)scene.remove(J.mower);if(J.cut)scene.remove(J.cut);A49.job=null;hud49('')}
 function paperJob49(shop){const R=mulberry32((S.day|0)*31+7);const hs=BLD.filter(b=>b&&b.area>70&&b.area<260&&Math.hypot(b.cx-shop.x,b.cy-shop.y)<750).sort(()=>R()-0.5);const T=[];
   for(const b of hs){if(T.length>=8)break;if(T.some(t=>Math.hypot(t.x-b.cx,t.y-b.cy)<70))continue;const s=spot48(b.cx,b.cy,Math.sqrt(b.area)*0.6+1.5);if(!s)continue;T.push({x:s[0],y:s[1]})}
