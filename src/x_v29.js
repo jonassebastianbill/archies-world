@@ -6844,11 +6844,17 @@ function findGrips55(v){const R=karl.userData.archie,rc=new THREE.Raycaster(),ou
     BAR55.err=err;if(err>0.05&&BAR55.lean>-0.4)BAR55.lean-=Math.min(0.04,err*0.3);else if(err<0.008&&BAR55.lean<0)BAR55.lean=Math.min(0,BAR55.lean+0.004)
     karl.userData.grip=[0.95,0.95];applyArchie(karl);if(typeof HATW!=='undefined'&&HATW.m){karl.updateMatrixWorld(true);placeHat()}}catch(e){console.error('bar55',e);BAR55.fail=true}}}
 {const _lv=leaveVehicle;leaveVehicle=function(){BAR55.pk=[null,null];BAR55.v=null;return _lv.apply(this,arguments)}}
-// a vehicle that ends up inside a building's footprint (a fast hit can carry it one step through the wall) is pushed back out
-// through the nearest wall, so it can always drive away again
-{const _s=step;step=function(dt){const r=_s.apply(this,arguments);try{const m=P.mode;if(P.veh&&!S.ride&&(m==='car'||m==='mc'||m==='moped'||m==='bike')&&!VP29.air){
-    const rad=m==='car'?(P.veh.big?1.6:1.0):0.4;if(blockedAt(P.x,P.y,rad,m)==='bld'){const b=buildingAt(P.x,P.y,rad);if(b){let [nx,ny,qx,qy]=wallNormal(b,P.x,P.y);if(pipF(b.pts,P.x,P.y)){nx=-nx;ny=-ny}
-      const tx=qx+nx*(rad+0.08),ty=qy+ny*(rad+0.08);if(Math.hypot(tx-P.x,ty-P.y)<12&&!blockedAt(tx,ty,rad*0.8,m)){P.x=tx;P.y=ty;P.veh.x=P.x;P.veh.y=P.y;P.h=surfAt(P.x,P.y,P.h+0.5);if(P.spd*(Math.cos(P.a)*nx+Math.sin(P.a)*ny)<0)P.spd*=0.2}}}}}catch(e){}return r}}
+// a vehicle that ends up inside a building's footprint, or closer to a wall than its own size (a fast hit or a bounce can carry it
+// there), is pushed back out through the nearest wall, so it can always drive away again. The clearance is the same radius the
+// driving uses (a quad or motorbike needs a metre), otherwise it sat just inside that margin and every move was refused (Jonas)
+function vehR64(v,m){const S0=v&&v.big?SPEC.bus:v&&v.spec?v.spec:SPEC[m];return S0&&S0.r?S0.r:1}
+{const _s=step;step=function(dt){const r=_s.apply(this,arguments);try{const m=P.mode;if(P.veh&&!S.ride&&(m==='car'||m==='mc'||m==='moped'||m==='bike'||m==='skate')&&!VP29.air){
+    const rad=vehR64(P.veh,m);if(blockedAt(P.x,P.y,rad,m)==='bld'){const b=buildingAt(P.x,P.y,rad);if(b){let [nx,ny,qx,qy]=wallNormal(b,P.x,P.y);if(pipF(b.pts,P.x,P.y)){nx=-nx;ny=-ny}
+      for(const k of [1,1.5,2.5]){const tx=qx+nx*(rad*k+0.08),ty=qy+ny*(rad*k+0.08);if(Math.hypot(tx-P.x,ty-P.y)<12&&blockedAt(tx,ty,rad,m)!=='bld'){P.x=tx;P.y=ty;P.veh.x=P.x;P.veh.y=P.y;P.h=surfAt(P.x,P.y,P.h+0.5);if(P.spd*(Math.cos(P.a)*nx+Math.sin(P.a)*ny)<0)P.spd*=0.2;break}}}}}}catch(e){}return r}}
+// and if it is still too close (a narrow gap between two houses), a move that takes it further from the wall is always allowed
+{const _cm=canMove;canMove=function(x,y,r,m,d){const why=_cm(x,y,r,m,d);if(why!=='bld'||!P.veh||m==='foot'||m==='swim'||m==='boat'||m==='heli')return why;
+  try{const b0=buildingAt(P.x,P.y,r);if(!b0||pipF(b0.pts,x,y))return why;const b1=buildingAt(x,y,r);if(b1&&b1!==b0)return why;if(polyDist(b0.pts,b0.n,x,y)<=polyDist(b0.pts,b0.n,P.x,P.y)+1e-4)return why;
+    if(m!=='boat'){const s=surfAt(x,y,P.h);if(s<-0.35&&!onBridge(x,y,P.h)&&!ferryDeckAt(x,y))return 'water';if(s>P.h+0.9)return 'step'}return null}catch(e){return why}}}
 
 // ================= small skatepark at x-348 y-163 (Jonas) =================
 // a concrete pad with a quarter pipe, a kicker, a funbox with a rail, a ledge and a flat rail; all of it rideable (surfAt) on a skateboard, bike or on foot
