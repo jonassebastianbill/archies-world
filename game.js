@@ -11039,8 +11039,27 @@ const GAR_KIND={suit:1,swim:2,dress:3,ski:4,shell:5,denim:6,disco:7,sneakers:11,
 const GAR_GLSL=`
 float gaa(float d){float w=max(fwidth(d),1e-3);return smoothstep(-w,w,d);}
 vec3 gl2(vec3 c){return pow(c,vec3(2.2));}
+// v65: real jeans: indigo twill, worn lighter on the thighs and knees, side seams, waistband with a leather belt,
+// fly stitching, front pocket curves, a back yoke and patch pockets, all with faint orange stitching
+vec3 jeans65(float x,float y,float z,float part){float ax=abs(x);vec3 st=gl2(vec3(0.66,0.47,0.24));
+ vec3 c=gl2(vec3(0.17,0.25,0.4))*(0.9+0.1*gaa(fract((x*0.8+y)*1.7)-0.5));
+ float fr=step(-3.,z),bk=step(z,-9.),lf=smoothstep(-6.,-2.5,z);
+ c=mix(c,gl2(vec3(0.33,0.43,0.58)),0.38*lf*(exp(-pow((y-64.)/14.,2.))+0.5*exp(-pow((y-50.)/5.,2.)))*step(y,88.));
+ c=mix(c,gl2(vec3(0.3,0.4,0.55)),0.25*lf*step(80.,y)*step(y,89.)*step(ax,7.)*gaa(0.25-abs(fract((y+ax*0.6)*0.33)-0.5)));
+ if(y<88.5){float sd=abs(z+5.8);c=mix(c,c*0.62,gaa(0.22-sd)*step(9.,ax));c=mix(c,c*0.75,gaa(0.18-sd)*step(ax,8.)*step(y,82.));c=mix(c,st,0.35*gaa(0.07-abs(sd-0.5))*step(9.,ax));}
+ if(y<27.5){c=mix(c,c*1.15,gaa(y-25.6)*gaa(27.2-y));c=mix(c,st,0.55*gaa(0.07-abs(y-26.9)));}
+ if(y>96.8){c*=1.06;c=mix(c,st,0.5*(gaa(0.07-abs(y-97.15))+gaa(0.07-abs(y-101.1))));
+   float belt=step(97.6,y)*step(y,100.7);vec3 bc=gl2(vec3(0.27,0.16,0.08))*(0.92+0.08*gaa(fract(x*1.3)-0.5));
+   float loop=gaa(0.55-abs(ax-6.))*fr+gaa(0.55-abs(ax-11.8))+gaa(0.55-ax)*bk+gaa(0.55-abs(ax-6.5))*bk;belt*=1.-clamp(loop,0.,1.);
+   float bu=fr*gaa(2.4-ax)*step(97.3,y)*step(y,101.);float bh=fr*gaa(1.5-ax)*step(98.2,y)*step(y,100.1);
+   c=mix(c,bc,belt);c=mix(c,gl2(vec3(0.62,0.56,0.38)),bu*(1.-bh));c=mix(c,c*0.75,bu*gaa(0.2-abs(2.3-ax)));c=mix(c,bc*0.7,bh);c=mix(c,gl2(vec3(0.7,0.66,0.55)),bh*gaa(0.25-abs(x-0.4)));return c;}
+ if(y>84.&&fr>0.5){float d=y>89.?abs(x-2.6):abs(length(vec2(x,y-89.))-2.6);c=mix(c,st,0.5*gaa(0.08-d)*step(0.,x));c=mix(c,c*0.7,gaa(0.14-ax)*step(y,96.8));
+   vec2 q=vec2((ax-13.5)/7.,(y-96.8)/6.8);float e=(length(q)-1.)*6.8;float pk=step(ax,13.8)*step(89.5,y);c=mix(c,c*0.55,pk*gaa(0.2-abs(e)));c=mix(c,st,0.45*pk*gaa(0.07-abs(e+0.55)));}
+ if(bk>0.5){float yk=89.5+ax*0.4;c=mix(c,c*0.68,gaa(0.15-abs(y-yk))*step(y,97.));c=mix(c,st,0.45*gaa(0.07-abs(y-yk+0.5))*step(y,96.5));c=mix(c,c*0.72,gaa(0.14-ax)*step(y,yk));
+   float e=min(min(ax-3.5,11.5-ax),min(yk-1.2-y,(y-77.-abs(ax-7.5)*0.6)*0.85));c=mix(c,c*1.06,gaa(e));c=mix(c,c*0.58,gaa(0.2-abs(e)));c=mix(c,st,0.5*gaa(0.07-abs(e-0.5))*gaa(e));c=mix(c,st,0.35*gaa(0.07-abs(e-0.9))*gaa(e));}
+ return c;}
 vec3 garCol(float k,vec3 r,float part){float x=r.x,y=r.y,z=r.z,ax=abs(x);float front=step(0.5,z);
- if(part>4.5){float edge=gaa(abs(y-155.)-0.35);vec3 c=k<1.5?gl2(vec3(0.95,0.94,0.91)):k<4.5?gl2(vec3(0.12,0.66,0.69)):k<5.5?gl2(vec3(0.1,0.16,0.48)):gl2(vec3(0.42,0.54,0.7));return c*(0.85+0.15*edge);}
+ if(part>4.5){float edge=gaa(abs(y-155.)-0.35);vec3 c=k<1.5?gl2(vec3(0.95,0.94,0.91)):k<4.5?gl2(vec3(0.12,0.66,0.69)):k<5.5?gl2(vec3(0.1,0.16,0.48)):k<6.5?gl2(vec3(0.42,0.54,0.7)):gl2(vec3(0.5,0.64,0.86))*(0.85+0.15*gaa(abs(y-155.2)-0.3));return c*(0.85+0.15*edge);}
  if(k<1.5){vec3 cloth=gl2(vec3(0.17,0.185,0.225));cloth*=0.94+0.06*gaa(0.06-abs(fract(x*0.55)-0.5));
    if(part<0.5&&y>94.){float vw=(y-114.)*0.34;float shirt=front*gaa(vw-ax)*step(114.,y);float lap=front*gaa(vw+3.4-ax)*step(108.,y)*(1.-shirt);
      float tie=shirt*gaa(1.35+(y-114.)*0.04-ax)*step(y,147.);vec3 tc=mix(gl2(vec3(0.48,0.08,0.14)),gl2(vec3(0.62,0.17,0.2)),gaa(fract((y+x)*0.42)-0.5));
@@ -11057,11 +11076,19 @@ vec3 garCol(float k,vec3 r,float part){float x=r.x,y=r.y,z=r.z,ax=abs(x);float f
    float b=y+ax*0.55;vec3 c=gl2(vec3(0.1,0.16,0.48));c=mix(c,gl2(vec3(0.13,0.75,0.69)),gaa(b-128.));c=mix(c,gl2(vec3(0.94,0.29,0.6)),gaa(b-136.));c=mix(c,gl2(vec3(0.35,0.16,0.63)),gaa(b-142.));c=mix(c,gl2(vec3(0.1,0.16,0.48)),gaa(b-150.));
    if(part>0.5)c=mix(c,gl2(vec3(0.1,0.16,0.48)),gaa(ax-54.));return c;}
  if(k<6.5){float tw=0.9+0.1*gaa(fract((x+y)*1.6)-0.5);vec3 st=gl2(vec3(0.85,0.62,0.25));
-   if(part>1.5||(part<0.5&&y<98.)){vec3 c=gl2(vec3(0.2,0.33,0.52))*tw;return mix(c,st,gaa(0.25-abs(ax-12.))*step(1.5,part));}
+   if(part>1.5||(part<0.5&&y<98.))return jeans65(x,y,z,part);
    vec3 c=gl2(vec3(0.42,0.54,0.7))*tw;if(part<0.5){c=mix(c,gl2(vec3(0.95,0.94,0.91)),front*gaa(5.5-ax)*step(100.,y));c=mix(c,st,gaa(0.22-abs(y-136.))+front*gaa(0.22-abs(ax-9.))*step(122.,y)*step(y,136.));c*=1.-0.15*gaa(0.6-abs(y-96.));}
    else c=mix(c,c*0.8,gaa(ax-53.));return c;}
- if(k<7.5){float tw=0.9+0.1*gaa(fract((x+y)*1.6)-0.5);if(part>1.5||(part<0.5&&y<98.)){vec3 c=gl2(vec3(0.2,0.33,0.52))*tw;return mix(c,gl2(vec3(0.85,0.62,0.25)),gaa(0.25-abs(ax-12.))*step(1.5,part));}
-   vec3 c=gl2(vec3(0.24,0.42,0.78))*(0.95+0.05*gaa(fract(y*2.2)-0.5));if(part<0.5){c=mix(c,c*0.82,front*gaa(1.1-abs(ax-1.6))*step(y,124.));float b=front*gaa(0.55-length(vec2(ax-0.4,mod(y-100.,6.5)-3.25)))*step(y,123.)*step(96.,y);c=mix(c,gl2(vec3(0.92,0.92,0.95)),b);}else c=mix(c,c*0.82,gaa(ax-54.));return c;}
+ if(k<7.5){if(part>1.5||(part<0.5&&y<97.))return jeans65(x,y,z,part);
+   vec3 c=gl2(vec3(0.5,0.64,0.86))*(0.96+0.04*gaa(fract(y*2.6)-0.5))*(0.97+0.03*gaa(fract(x*2.6)-0.5));
+   if(part<0.5){float fr=step(-5.6,z),bk=1.-fr;float v=ax-(y-135.)*0.39;
+     float wv=clamp((y-141.)*0.55,0.,5.2);float pt=fr*step(141.,y)*gaa(wv-v);c=mix(c,c*1.05,pt);c=mix(c,c*0.62,fr*step(141.,y)*gaa(0.22-abs(v-wv)));
+     float pl=fr*step(y,135.);c=mix(c,c*0.8,pl*gaa(0.16-abs(ax-1.7)));c=mix(c,c*0.9,pl*gaa(0.08-abs(ax-1.25)));
+     float bt=pl*step(100.,y)*step(y,132.5)*gaa(0.7-length(vec2(x-0.1,mod(y-101.,7.5)-3.75)));c=mix(c,gl2(vec3(0.88,0.9,0.93))*(1.-0.25*gaa(0.18-abs(length(vec2(x-0.1,mod(y-101.,7.5)-3.75))-0.55))),bt);
+     c=mix(c,c*0.78,bk*gaa(0.12-abs(y-145.5)));c=mix(c,c*0.86,bk*step(y,145.5)*gaa(0.1-abs(ax-2.2)));
+     c*=1.-0.22*gaa(0.6-abs(y-100.))*step(y,101.);}
+   else{c=mix(c,c*0.8,gaa(0.18-abs(ax-52.8)));c=mix(c,c*0.86,gaa(0.15-abs(ax-20.5)));c=mix(c,c*0.82,gaa(ax-57.));}
+   return c;}
  if(k<11.5){vec3 w=gl2(vec3(0.96,0.95,0.93));if(y>20.5)return mix(w,mix(gl2(vec3(0.1,0.29,0.69)),gl2(vec3(0.82,0.13,0.19)),step(26.,y)),gaa(0.8-abs(y-25.))+gaa(0.8-abs(y-27.2)));
    vec3 c=mix(gl2(vec3(0.85,0.83,0.8)),w,gaa(y-15.2));return mix(c,gl2(vec3(0.1,0.29,0.69)),gaa(1.3-abs(mod(z*0.9+y,5.)-2.5))*gaa(ax-9.5)*step(16.,y)*step(y,19.5));}
  if(k<12.5){return y>20.5?gl2(vec3(0.1,0.1,0.13)):y<14.8?gl2(vec3(0.16,0.1,0.06)):vec3(0.004);}
@@ -11116,7 +11143,7 @@ function garPart(src,keep,off,part,kind,o){o=o||{};const g=src.geometry,P=g.attr
     for(let r=0;r<it;r++){tmp.set(wp);for(let w=0;w<m;w++){if(!use[w]||W.bnd[w]||nb[w].length<3)continue;let sx=0,sy=0,sz=0;for(const q of nb[w]){sx+=tmp[3*q];sy+=tmp[3*q+1];sz+=tmp[3*q+2]}const L=nb[w].length;
         let px=tmp[3*w]+(sx/L-tmp[3*w])*0.55,py=tmp[3*w+1]+(sy/L-tmp[3*w+1])*0.55,pz=tmp[3*w+2]+(sz/L-tmp[3*w+2])*0.55;
         const dx=px-wr[3*w],dy=py-wr[3*w+1],dz=pz-wr[3*w+2],nx=wn[3*w],ny=wn[3*w+1],nz=wn[3*w+2];let d=dx*nx+dy*ny+dz*nz;
-        let tx=dx-nx*d,ty=dy-ny*d,tz=dz-nz*d;const tl=Math.hypot(tx,ty,tz);if(tl>slide){tx*=slide/tl;ty*=slide/tl;tz*=slide/tl}d=Math.min(Math.max(d,wo[w]),wo[w]+slide);
+        let tx=dx-nx*d,ty=dy-ny*d,tz=dz-nz*d;const tl=Math.hypot(tx,ty,tz);const sl=o.edge?slide*Math.min(1,Math.max(0,wc[w])/o.edge):slide;if(tl>sl){const q=sl/Math.max(tl,1e-9);tx*=q;ty*=q;tz*=q}d=Math.min(Math.max(d,wo[w]),wo[w]+slide);
         wp[3*w]=wr[3*w]+tx+nx*d;wp[3*w+1]=wr[3*w+1]+ty+ny*d;wp[3*w+2]=wr[3*w+2]+tz+nz*d}}}
   // smooth normals from the relaxed cloth, shared across the UV splits
   const fn=new Float64Array(m*3);for(let k=0;k<tri.length;k+=3){const a=id[tri[k]],b=id[tri[k+1]],c=id[tri[k+2]];const ux=wp[3*b]-wp[3*a],uy=wp[3*b+1]-wp[3*a+1],uz=wp[3*b+2]-wp[3*a+2],vx=wp[3*c]-wp[3*a],vy=wp[3*c+1]-wp[3*a+1],vz=wp[3*c+2]-wp[3*a+2];
@@ -11133,6 +11160,7 @@ function garSkirt(src,kind){const segA=48,segY=14,pos=[],si=[],sw=[],idx=[];cons
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aRest',new THREE.Float32BufferAttribute(pos.slice(),3));g.setAttribute('aPart',new THREE.Float32BufferAttribute(new Array(pos.length/3).fill(3),1));g.setAttribute('aCut',new THREE.Float32BufferAttribute(new Array(pos.length/3).fill(5),1));
   g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));g.setIndex(idx);g.computeVertexNormals();
   const mt=garMat(kind,0.8).clone();mt.onBeforeCompile=garMat(kind,0.8).onBeforeCompile;mt.customProgramCacheKey=()=>'gar29d';mt.side=THREE.DoubleSide;const m=new THREE.SkinnedMesh(g,mt);m.bind(src.body.skeleton,src.body.bindMatrix);m.castShadow=true;m.frustumCulled=false;return m}
+const JSS65=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
 const SLEEVE=lim=>(x,y,z)=>lim-Math.abs(x),LEGS=lo=>(x,y,z)=>y-lo;
 // loose fits: jackets stand off the body, trouser legs hang straight down to the shoe
 const LOOSE=(a,b)=>(x,y,z)=>a+Math.max(0,62-y)*b;
@@ -11143,10 +11171,16 @@ function buildOutfit(k){const s=garSrc();if(!s.body||!s.arm||!s.leg)return null;
   else if(k==='ski'){add(garPart(s.body,(x,y,z)=>Math.min(y-88,(z<-1?156.5:153.5)-y),(x,y,z)=>3.0+0.6*Math.max(0,Math.sin(y*0.52))-Math.max(0,y-148)*0.25,0,k,{rough:0.5}));add(garPart(s.arm,SLEEVE(57),(x,y,z)=>2.4+0.5*Math.max(0,Math.sin(Math.abs(x)*0.52)),1,k,{rough:0.5}));
     add(garPart(s.leg,LEGS(21),LOOSE(2.2,0.05),2,k,{rough:0.55}));add(garPart(s.body,(x,y,z)=>96-y,2.2,2,k,{rough:0.55}))}
   else if(k==='shell'){add(garPart(s.body,(x,y,z)=>Math.min(y-90,152.5-y),2.0,0,k,{rough:0.3}));add(garPart(s.arm,SLEEVE(56),1.8,1,k,{rough:0.3}));add(garPart(s.leg,LEGS(21),LOOSE(1.8,0.03),2,k,{rough:0.3}));add(garPart(s.body,(x,y,z)=>94-y,1.8,2,k,{rough:0.3}))}
-  else if(k==='denim'){add(garPart(s.body,(x,y,z)=>Math.min(y-94,152.5-y),2.0,0,k,{rough:0.9}));add(garPart(s.arm,SLEEVE(56),1.6,1,k,{rough:0.9}));add(garPart(s.leg,LEGS(21.5),LOOSE(1.2,0.035),2,k,{rough:0.9}));add(garPart(s.body,(x,y,z)=>100-y,1.2,2,k,{rough:0.9}))}
-  else if(k==='disco'){add(garPart(s.body,(x,y,z)=>Math.min(y-90,153-y,z<-1.5?99:Math.abs(x)-(y-121)*0.29),1.6,0,k,{rough:0.7}));add(garPart(s.arm,SLEEVE(55.5),1.4,1,k,{rough:0.7}));add(garPart(s.leg,LEGS(21.5),LOOSE(1.2,0.035),2,k,{rough:0.9}));add(garPart(s.body,(x,y,z)=>100-y,1.2,2,k,{rough:0.9}))}
+  else if(k==='denim'){add(garPart(s.body,(x,y,z)=>Math.min(y-94,152.5-y),2.0,0,k,{rough:0.9}));add(garPart(s.arm,SLEEVE(56),1.6,1,k,{rough:0.9}));add(garPart(s.leg,LEGS(25.5),(x,y,z)=>1.2+Math.max(0,62-y)*0.035+JSS65(40,27,y)*(2.4+1.4*JSS65(-6,-11,z)),2,k,{rough:0.9,edge:2}));add(garPart(s.body,(x,y,z)=>100-y,1.2,2,k,{rough:0.9}))}
+  else if(k==='disco'){// v65 (Jonas: didn't look like a shirt and jeans): a light blue dress shirt tucked into dark jeans with a belt,
+    // the top buttons open in a V with the collar points lying on the chest; the jeans hang over the sneakers instead of into them
+    const ss=JSS65;
+    add(garPart(s.body,(x,y,z)=>Math.min(y-97,156-y,z<-5.6||y>150.5?99:Math.abs(x)-(y-135)*0.39),(x,y,z)=>1.45+0.15*ss(99,101,y)+0.45*Math.exp(-(((y-104)/3.5)**2))+0.9*ss(148,154,y),0,k,{rough:0.62,edge:2.5}));
+    add(garPart(s.arm,SLEEVE(57.5),(x,y,z)=>1.4+0.5*ss(48,55,Math.abs(x))+0.9*ss(148,154,y),1,k,{rough:0.62,edge:2}));
+    add(garPart(s.leg,LEGS(25.5),(x,y,z)=>1.2+Math.max(0,62-y)*0.035+ss(40,27,y)*(2.4+1.4*ss(-6,-11,z)),2,k,{rough:0.9,edge:2}));
+    add(garPart(s.body,(x,y,z)=>101.5-y,(x,y,z)=>1.3+0.95*ss(92,97.5,y),2,k,{rough:0.9,edge:1.5}))}
   // v58 (Jonas): the dress shirt gets its collar: up the back and sides of the neck, open at the front
-  if(s.head&&k==='disco')add(garPart(s.head,(x,y,z)=>z<-1?157-y:Math.min(155.5-y,Math.abs(x)-3.2),(x,y,z)=>1.0+Math.max(0,y-150)*0.08,5,k,{smooth:4,slide:1,rough:0.7}));
+  if(s.head&&k==='disco')add(garPart(s.head,(x,y,z)=>z<-7?158.5-y:Math.min(156-y,Math.abs(x)-4.5),(x,y,z)=>1.7+Math.max(0,y-154)*0.15,5,k,{smooth:2,slide:0.3,rough:0.62,edge:1}));
   // v59 (Jonas): the ski jacket gets a tall padded collar that meets the jacket at the back
   if(s.head&&k==='ski')add(garPart(s.head,(x,y,z)=>(z<-4?159:157)-y,(x,y,z)=>2.2+Math.max(0,y-150)*0.06,5,k,{smooth:4,slide:1,rough:0.5}));
   if(s.head&&/suit|shell|denim/.test(k))add(garPart(s.head,(x,y,z)=>(z<-6?157:155)-y,(x,y,z)=>0.8+Math.max(0,y-150)*0.05,5,k,{smooth:4,slide:1}));
@@ -16954,9 +16988,9 @@ function shoeMesh55(kind,L,W,H){const g=new THREE.Group();const pointy=kind==='l
   if(kind==='sneakers'){// laces, a stripe on each side, a heel tab and the tennis sock
     const lm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.8});for(let k=0;k<5;k++){const t=0.4+k*0.065;const b=new THREE.Mesh(new THREE.BoxGeometry(L*0.018,H*0.03,hw(t)*0.9),lm);b.position.set(t*L,soleH+prof(t)+H*0.01,0);b.rotation.z=-0.35;g.add(b)}
     const sm=new THREE.MeshStandardMaterial({color:cols[2],roughness:0.6});for(const s of [-1,1]){const b=new THREE.Mesh(new THREE.BoxGeometry(L*0.42,H*0.07,W*0.02),sm);b.position.set(L*0.45,soleH+H*0.3,s*hw(0.45)*1.0);b.rotation.z=0.28;g.add(b)}
-    const tab=new THREE.Mesh(new THREE.BoxGeometry(L*0.03,H*0.3,W*0.3),sm);tab.position.set(L*0.01,soleH+top*0.8,0);g.add(tab);
-    const sock=new THREE.Mesh(new THREE.CylinderGeometry(W*0.36,W*0.38,H*0.55,14,1,true),new THREE.MeshStandardMaterial({color:0xfafafa,roughness:0.95,side:THREE.DoubleSide}));sock.position.set(L*0.21,soleH+top+H*0.22,0);g.add(sock);
-    for(const y of [0.36,0.44]){const r=new THREE.Mesh(new THREE.CylinderGeometry(W*0.372,W*0.372,H*0.04,14,1,true),new THREE.MeshStandardMaterial({color:0x1a3a8a,roughness:0.9,side:THREE.DoubleSide}));r.position.set(L*0.21,soleH+top+H*y,0);g.add(r)}}
+    const tab=new THREE.Mesh(new THREE.BoxGeometry(L*0.03,H*0.3,W*0.3),sm);tab.userData.sock55=1;tab.position.set(L*0.01,soleH+top*0.8,0);g.add(tab);
+    const sock=new THREE.Mesh(new THREE.CylinderGeometry(W*0.36,W*0.38,H*0.55,14,1,true),new THREE.MeshStandardMaterial({color:0xfafafa,roughness:0.95,side:THREE.DoubleSide}));sock.position.set(L*0.21,soleH+top+H*0.22,0);sock.userData.sock55=1;g.add(sock);
+    for(const y of [0.36,0.44]){const r=new THREE.Mesh(new THREE.CylinderGeometry(W*0.372,W*0.372,H*0.04,14,1,true),new THREE.MeshStandardMaterial({color:0x1a3a8a,roughness:0.9,side:THREE.DoubleSide}));r.position.set(L*0.21,soleH+top+H*y,0);r.userData.sock55=1;g.add(r)}}
   if(kind==='leather'){const sm=new THREE.MeshStandardMaterial({color:0x2a2420,roughness:0.5});const b=new THREE.Mesh(new THREE.BoxGeometry(L*0.2,H*0.015,W*0.3),sm);b.position.set(L*0.5,soleH+prof(0.5)+H*0.005,0);b.rotation.z=-0.25;g.add(b)}
   if(kind==='boots'){const sh=new THREE.Mesh(new THREE.CylinderGeometry(W*0.62,W*0.52,H*2.1,16,1,true),new THREE.MeshStandardMaterial({color:cols[0],roughness:0.42,side:THREE.DoubleSide}));sh.position.set(L*0.22,soleH+top*0.7+H*1.05,0);g.add(sh);
     const rim=new THREE.Mesh(new THREE.TorusGeometry(W*0.62,W*0.04,6,20),new THREE.MeshStandardMaterial({color:0x1e3e1c,roughness:0.5}));rim.rotation.x=Math.PI/2;rim.position.set(L*0.22,soleH+top*0.7+H*2.1,0);g.add(rim);
@@ -16970,7 +17004,10 @@ buildShoes=function(k){if(k==='slippers')return null;const fit=shoeFit55();if(!f
     const B=new THREE.Matrix4().makeBasis(F.fw,F.up,F.sd);const o=F.fw.clone().multiplyScalar(e.f0-(e.f1-e.f0)*0.03).addScaledVector(F.up,e.u0-H*0.02).addScaledVector(F.sd,(e.s0+e.s1)/2);B.setPosition(o);
     const w=new THREE.Group();w.matrixAutoUpdate=false;w.matrix.copy(B);w.add(m);F.bone.add(w);holder.userData.feet55.push(w)}
   return holder};
-{const _al=applyLook;applyLook=function(){try{if(GAR.shoes)for(const id in GAR.shoes){const h=GAR.shoes[id];if(!h||!h.userData.feet55){if(h&&h.parent)h.parent.remove(h);delete GAR.shoes[id]}}}catch(e){}_al();try{if(!GAR.shoes)return;for(const id in GAR.shoes){const h=GAR.shoes[id];if(h&&h.userData.feet55)for(const w of h.userData.feet55)w.visible=id===(S.look.shoes||'slippers')}}catch(e){}}}
+// v65 (Jonas: the jeans clipped through the sneakers): long trousers hang over the shoe, so the tennis sock and heel tab are hidden under them
+const LONG65=/^(suit|ski|shell|denim|disco)$/;
+function socks65(){try{const long=LONG65.test(S.look.outfit||'');if(GAR.shoes)for(const id in GAR.shoes){const h=GAR.shoes[id];if(h&&h.userData.feet55)for(const w of h.userData.feet55)w.traverse(o=>{if(o.userData.sock55)o.visible=!long})}}catch(e){}}
+{const _al=applyLook;applyLook=function(){try{if(GAR.shoes)for(const id in GAR.shoes){const h=GAR.shoes[id];if(!h||!h.userData.feet55){if(h&&h.parent)h.parent.remove(h);delete GAR.shoes[id]}}}catch(e){}_al();try{if(!GAR.shoes)return;for(const id in GAR.shoes){const h=GAR.shoes[id];if(h&&h.userData.feet55)for(const w of h.userData.feet55)w.visible=id===(S.look.shoes||'slippers')}}catch(e){}socks65()}}
 
 // ---- rowing: both hands hold the oar handles (solved onto the grips every frame from the rowing pose)
 const OAR55={pk:[null,null],hl:[null,null],fail:false};
