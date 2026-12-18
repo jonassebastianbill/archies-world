@@ -214,8 +214,8 @@ body{background:var(--mist);color:var(--tt-white);font-family:var(--font-tt);fon
 // downloads three.js and the game code with a real byte count, runs them, and keeps the bar moving
 // through the map download and the world build. The game reports its own steps through LZL.
 (function(){'use strict';
-const SIZES={"three.min.js":651651,"game.js":2187614,"vax3.json":1677810,"archie.json":4074743};// bytes of each file after unpacking, written by build.sh
-const VER='1848196016';
+const SIZES={"three.min.js":651651,"game.js":2198890,"vax3.json":1677810,"archie.json":4074743};// bytes of each file after unpacking, written by build.sh
+const VER='3987824966';
 const $=s=>document.querySelector(s);
 const lang=()=>{try{if(typeof LANG!=='undefined')return LANG}catch(e){}try{const l=localStorage.getItem('lazy-lang');if(l==='sv'||l==='en')return l}catch(e){}return 'en'};
 const T=(sv,en)=>lang()==='sv'?sv:en;
