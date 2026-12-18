@@ -67,6 +67,9 @@ function dogBoatSpot64(v){const bm=v.mesh,ud=bm.userData;if(ud.dogSpot64)return 
   // a console or cabin side that stands above the driver's seat blocks the spot; things far overhead (booms, hard tops) don't count
   const cap=(HP?HP.y:k2==='jetski'?-0.14:k2==='speed'?-0.32:-0.35)+1.1;
   const rc=DOGBOAT64.rc,O=DOGBOAT64.v;const floor=(x,z)=>{O.set(x,bb.max.y+1,z);rc.set(O,DOGBOAT64.dn);rc.far=bb.max.y-bb.min.y+2;let y=null;for(const h of rc.intersectObjects(meshes,false)){if(h.point.y>cap+1)continue;if(h.point.y>cap)return null;y=h.point.y;break}return y};
+  // jet skis (Jonas): the dog sits on the seat right behind the driver
+  if(k2==='jetski'){const x=px-0.45;let y=null;for(const dx of [-0.12,0,0.12]){const f=floor(x+dx,0);if(f!==null)y=Math.max(y===null?-1e9:y,f)}
+    bm.position.copy(prevP);bm.quaternion.copy(prevQ);bm.updateMatrixWorld(true);ud.dogSpot64={x,y:y===null?0.5:y,z:0,sit:1};return ud.dogSpot64}
   let best=null;for(let x=bb.min.x+0.4;x<=bb.max.x-0.45;x+=0.1){if(Math.abs(x-px)<0.75)continue;
     for(const z of [0,-pz*0.6]){let f=-1e9,ok=true;for(const [dx,dz] of [[0,0],[-0.3,0],[0.3,0],[0,-0.15],[0,0.15],[-0.3,0.12],[0.3,-0.12]]){const y=floor(x+dx,z+dz);if(y===null){ok=false;break}f=Math.max(f,y)}
       if(!ok)continue;const sc=f*3+Math.abs(x-px)*0.25+Math.abs(z)*0.5;if(!best||sc<best.sc)best={x,y:f,z,sc}}}
@@ -76,6 +79,8 @@ function dogBoatSpot64(v){const bm=v.mesh,ud=bm.userData;if(ud.dogSpot64)return 
   if(!(m&&S.dog50&&!S.dogDead58&&P.mode==='boat'&&v&&v.mesh&&!v.big&&!S.ride))return _ud(dt);
   try{const u=m.userData||{};const sp=dogBoatSpot64(v);if(m.parent!==v.mesh)v.mesh.add(m);const sc=v.mesh.scale.x||1,ds=0.8;
     // it lies down on its belly, front paws stretched out, head up and watching the water
-    m.visible=true;D.hid=false;m.scale.setScalar(ds/sc);m.position.set(sp.x,sp.y-0.25*ds,sp.z);m.rotation.set(0,0,0);
-    if(u.legs)for(let i=0;i<4;i++)u.legs[i].rotation.z=i<2?1.45:1.3;if(u.tail)u.tail.rotation.z=0.25+Math.sin(CLOCK.t*5)*0.08;if(u.tail)u.tail.rotation.x=Math.sin(CLOCK.t*3)*0.3;if(u.head){u.head.rotation.z=0.05+Math.sin(CLOCK.t*0.7)*0.08;u.head.rotation.y=Math.sin(CLOCK.t*0.31)*0.5}
+    m.visible=true;D.hid=false;m.scale.setScalar(ds/sc);
+    if(sp.sit){// sitting up on the seat: haunches down, front legs straight, hind legs folded forward under it
+      m.position.set(sp.x,sp.y-0.12*ds,sp.z);m.rotation.set(0,0,0.75);if(u.legs)for(let i=0;i<4;i++)u.legs[i].rotation.z=i<2?-0.72:0.75}
+    else{m.position.set(sp.x,sp.y-0.25*ds,sp.z);m.rotation.set(0,0,0);if(u.legs)for(let i=0;i<4;i++)u.legs[i].rotation.z=i<2?1.45:1.3}if(u.tail)u.tail.rotation.z=0.25+Math.sin(CLOCK.t*5)*0.08;if(u.tail)u.tail.rotation.x=Math.sin(CLOCK.t*3)*0.3;if(u.head){u.head.rotation.z=0.05+Math.sin(CLOCK.t*0.7)*0.08;u.head.rotation.y=Math.sin(CLOCK.t*0.31)*0.5}
     m.updateMatrixWorld(true);const wp=DOGBOAT64.v.setFromMatrixPosition(m.matrixWorld);D.x=wp.x;D.y=wp.z;if(D.poi)D.poi.x=1e9}catch(e){console.error('dogboat64',e)}}}
