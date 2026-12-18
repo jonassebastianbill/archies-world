@@ -6597,7 +6597,7 @@ addEventListener('mousemove',e=>{if(!GAIM55.down)return;const dx=e.clientX-GAIM5
 const CANCAM55={p:new THREE.Vector3(),l:new THREE.Vector3(),i:false};
 {const _uc=updateCamera;updateCamera=function(dt){if(typeof CANNON==='undefined'||!CANNON.on||!CANNON.g)return _uc(dt);const C=CANNON,a=C.yaw,ca=Math.cos(a),sa=Math.sin(a),ce=Math.cos(C.el),se=Math.sin(C.el);const py=C.base+2.65;
   const tp=new THREE.Vector3(C.x-ca*6.2,py+2.0,C.y-sa*6.2),tl=new THREE.Vector3(C.x+ca*ce*80,py+se*80,C.y+sa*ce*80);if(!CANCAM55.i){CANCAM55.p.copy(tp);CANCAM55.l.copy(tl);CANCAM55.i=true}
-  const k=1-Math.exp(-(dt||0.016)*6);CANCAM55.p.lerp(tp,k);CANCAM55.l.lerp(tl,k);camera.position.copy(CANCAM55.p);if(shake>0){camera.position.x+=(Math.random()-0.5)*shake*0.3;camera.position.y+=(Math.random()-0.5)*shake*0.3}camera.lookAt(CANCAM55.l)}}
+  const k=1-Math.exp(-(dt||0.016)*6);CANCAM55.p.lerp(tp,k);CANCAM55.l.lerp(tl,k);camera.position.copy(CANCAM55.p);if(shake>0){camera.position.x+=(Math.random()-0.5)*shake*0.3;camera.position.y+=(Math.random()-0.5)*shake*0.3;shake=Math.max(0,shake-(dt||0.016)*1.6)}camera.lookAt(CANCAM55.l)}}
 {const _ud=update;update=function(dt){_ud(dt);if(typeof CANNON!=='undefined'&&!CANNON.on)CANCAM55.i=false}}
 const CANOFF55={kind:'cannonoff55',name:'',x:0,y:0,r:0};
 {const _fn=findNear;findNear=function(){if(typeof CANNON!=='undefined'&&CANNON.on)return {kind:'poi',p:CANOFF55,label:tr('Kliv av kanonen','Step off the cannon')};return _fn()}}
