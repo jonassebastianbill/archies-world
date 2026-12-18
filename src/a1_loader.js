@@ -24,15 +24,16 @@ const QUIPS=[['Värmer upp TV:n …','Warming up the telly …'],['Spolar tillba
 let qi=Math.floor(Math.random()*QUIPS.length);
 const SPIN='|/-\\';
 function mb(n){return (n/1048576).toFixed(1).replace('.',lang()==='sv'?',':'.')}
+let lastP=-1,doneLang=null;
 function render(){
   const now=performance.now(),secs=Math.floor((now-t0)/1000);
   if(!done&&!failed){shown+=(P-shown)*0.35;if(P-shown<0.002)shown=P}else if(done)shown=1;
   const p=Math.max(0,Math.min(100,Math.floor(shown*100)));
-  fill.style.width=p+'%';bar.setAttribute('aria-valuenow',p);pct.textContent=p+'%';
+  if(p!==lastP){lastP=p;fill.style.width=p+'%';bar.setAttribute('aria-valuenow',p);pct.textContent=p+'%'}
   if(failed){tag.textContent=T('FEL','ERROR');return}
-  if(done){tag.textContent=T('KLART','READY');txt.textContent=T('Klart! Skärgården väntar.','Ready! The archipelago is waiting.');sub.textContent='';quip.textContent='';
-    const go=$('#go');playB.textContent=(go&&go.textContent||T('Spela!','Play!'))+' ▶';return}
-  tag.textContent=T('LADDAR','LOADING')+' '+SPIN[Math.floor(now/150)%4];
+  if(done){const k=lang();if(doneLang!==k){doneLang=k;tag.textContent=T('KLART','READY');txt.textContent=T('Klart! Skärgården väntar.','Ready! The archipelago is waiting.');sub.textContent='';quip.textContent=''}
+    const go=$('#go'),t=(go&&go.textContent||T('Spela!','Play!'))+' ▶';if(playB.textContent!==t)playB.textContent=t;return}
+  doneLang=null;tag.textContent=T('LADDAR','LOADING')+' '+SPIN[Math.floor(now/150)%4];
   txt.textContent=label||T('Laddar spelet …','Loading the game …');
   const slow=now-lastMove>12000;
   sub.textContent=(bytes?mb(bytes[0])+' / '+mb(bytes[1])+' MB · ':'')+secs+' s';
@@ -44,7 +45,8 @@ function tick(){render();
   const go=$('#go');const ready=gameRan&&go&&!go.disabled;
   if(gameRan){if(ready&&!done){done=true;box.classList.add('ok')}else if(!ready&&done){done=false;box.classList.remove('ok');P=Math.min(P,0.75);shown=P}
     if(!done&&lm&&lm.textContent)label=lm.textContent}
-  card.classList.toggle('loading',!done);playB.hidden=!done;pct.hidden=done;if(lm)lm.hidden=!done;
+  // only touch the DOM when something changes: rewriting the button every frame swallowed clicks
+  if(card.classList.contains('loading')===done)card.classList.toggle('loading',!done);if(playB.hidden===done)playB.hidden=!done;if(pct.hidden!==done)pct.hidden=done;if(lm&&lm.hidden===done)lm.hidden=!done;
   requestAnimationFrame(tick)}
 // a Play button right in the loading box, so nobody has to scroll down to find the real one
 const playB=document.createElement('button');playB.className='btn go';playB.id='ldr-play';playB.hidden=true;pct.after(playB);
