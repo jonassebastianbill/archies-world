@@ -22,7 +22,7 @@ const SHOPF=[
   // Hamngatan, the north-east side towards the hotel
   {x:129,y:13,sign:'Jolie Môme',st:'fascia',bg:'#151515',fg:'#f2f2f2',font:'script',W:5,win:2,door:'r',glass:1,frame:0x1a1a1a,inside:'clothes'},
   {x:134,y:16,sign:'GATEAU · PATISSERIE',st:'awning',aw:'#1c1c1e',fg:'#efe4c8',font:'serif',W:6.5,win:3,door:'l',glass:1,frame:0x1a1a1a,inside:'cafe'},
-  {x:144,y:24,sign:'SEASEA',st:'fascia',bg:'#151515',fg:'#ffffff',font:'sans',W:5,win:2,door:'c',glass:1,frame:0x1a1a1a,inside:'clothes'},
+  {x:144,y:24,sign:'WATSKI',st:'fascia',bg:'#151515',fg:'#ffffff',font:'sans',W:5,win:2,door:'c',glass:1,frame:0x1a1a1a,inside:'clothes'},
   {x:173,y:39,sign:'FRISÖR',st:'awning',aw:'#1d4f9a',fg:'#ffffff',font:'sans',W:4.4,win:1,door:'r',glass:1,frame:0x24304a,inside:'hair'},
   {x:185,y:46,bld:[194,45],sign:'happy homes',st:'awning',aw:'#1d4f9a',fg:'#ffffff',font:'sans',W:6,win:2,door:'l',glass:1,frame:0x24304a,inside:'home'},
   {x:209,y:56,sign:'DIDRIKSONS',st:'fascia',bg:'#13284a',fg:'#ffffff',font:'sans',W:5.5,win:2,door:'r',glass:1,frame:0x13284a,inside:'clothes'},

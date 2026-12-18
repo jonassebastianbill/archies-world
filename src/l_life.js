@@ -13,6 +13,8 @@ function pay(n){if(S.money<n)return false;S.money-=n;return true}
 function spawnNear(type,model){const rx=mulberry32((Math.random()*1e9)|0);for(let k=0;k<60;k++){const a=rx()*TAU,d=2.5+rx()*5;const x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d;
     if(type==='boat'){if(groundAt(x,y)>-0.8||onPier(x,y))continue}else if(buildingAt(x,y,0.8)||groundAt(x,y)<0.3)continue;
     const v=makeVeh(type,x,y,rx()*TAU,rx);if(model)v.model=model;v.own=true;vAdd(v);updateVehMeshes();return v}return null}
+// the nearest open water (not a pier) for a rental boat, searched outwards up to 400 m
+function rentWaterNear(x,y){for(let d=6;d<=400;d+=6){const n=Math.max(16,Math.round(d*TAU/6));for(let k=0;k<n;k++){const a=k/n*TAU,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;if(groundAt(px,py)<-1.2&&!onPier(px,py))return [px,py]}}return null}
 function waterNear(x,y,R){for(let k=0;k<24;k++){const a=k/24*TAU;for(const d of [R*0.3,R*0.6,R]){if(groundAt(x+Math.cos(a)*d,y+Math.sin(a)*d)<-0.8)return [x+Math.cos(a)*d,y+Math.sin(a)*d]}}return null}
 function advance(min){S.time+=min;if(S.time>=1440){S.time-=1440;S.day++}applyTime()}
 
@@ -51,7 +53,10 @@ function shopMenu(p){const T=p.type||'',nm=p.name.toUpperCase();const O=[];let l
     opt('Hyr en tioväxlad racer','Rent a ten-speed racer',80,()=>{const v=spawnNear('bike','Crescent racer');toast(tr('Hyrcykel','Rental bike'),v?tr('Den står utanför dörren.','It is waiting outside the door.'):tr('Ingen plats utanför.','No room outside.'))});
     opt('Hyr en tandemcykel','Rent a tandem',120,()=>{const v=spawnNear('bike','Monark tandem');toast(tr('Tandem','Tandem'),tr('Det andra sätet förblir tomt.','The second seat stays empty.'))})}
   else if(T==='boat'){line=tr('Utombordare, flytvästar och sjökort över Stockholms skärgård. Nycklarna till uthyrningsbåtarna sitter på krokar.','Outboards, life jackets and charts of the Stockholm archipelago. The keys to the rental boats hang on hooks.');
-    opt('Hyr en snipa med utombordare','Rent a wooden boat with an outboard',150,()=>{const w=waterNear(P.x,P.y,40);let v=null;if(w){const ox=P.x,oy=P.y;P.x=w[0];P.y=w[1];v=spawnNear('boat','Snipa (hyrd)');P.x=ox;P.y=oy}toast(tr('Hyrbåt','Rental boat'),v?tr('Båten ligger vid kajen nedanför.','The boat is waiting at the quay below.'):tr('Ingen båt kunde läggas i här.','No boat could be put in here.'))});
+    opt('Hyr en snipa med utombordare','Rent a wooden boat with an outboard',150,()=>{const w=rentWaterNear(P.x,P.y);let v=null;if(w){const ox=P.x,oy=P.y;P.x=w[0];P.y=w[1];v=spawnNear('boat','Snipa (hyrd)');P.x=ox;P.y=oy}
+      if(!v){S.money+=150;toast(tr('Hyrbåt','Rental boat'),tr('Ingen båt kunde läggas i här. Du får tillbaka pengarna.','No boat could be put in here. You get your money back.'));return}
+      v.fuel=v.max;const dx=v.x-P.x,dy=v.y-P.y,d=Math.round(Math.hypot(dx,dy)),a=Math.atan2(dx,dy)*180/Math.PI,k=((Math.round(a/45)%8)+8)%8;
+      toast(tr('Hyrbåt','Rental boat'),tr(`Båten ligger vid vattnet, ${d} m åt ${['norr','nordost','öster','sydost','söder','sydväst','väster','nordväst'][k]}.`,`The boat is waiting at the water, ${d} m to the ${['north','north-east','east','south-east','south','south-west','west','north-west'][k]}.`))});
     opt('Ta ett sjökort','Take a chart',30,()=>{reveal(P.x,P.y,1400);toast(tr('Sjökort','Chart'),tr('Kartan visar nu mer av fjärdarna runt Vaxholm.','Your map now shows more of the waters around Vaxholm.'))})}
   else if(T==='hardware'){line=tr('Spikar i lösvikt, färgburkar och en hylla med ficklampor.','Nails sold by weight, tins of paint and a shelf of torches.');
     opt('Ta en ficklampa och batterier','Take a torch and batteries',49,()=>{S.torch=true;toast(tr('Ficklampa','Torch'),tr('Den lyser framför dig när det skymmer.','It lights the way in front of you when it gets dark.'))});
