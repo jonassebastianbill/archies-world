@@ -12,8 +12,10 @@ function addBoathouse2(){const B=BOATHOUSE2;const g=new THREE.Group();const m=ma
 
 // ---------- explosions: dynamite and cannon shells ----------
 const EXPLO={fx:[],craters:[],first:true};
-function boom(x,y,pow){if(!AC)return;const d=Math.hypot(x-P.x,y-P.y);const v=clamp(1.25-d/900,0.04,1)*Math.min(1,0.5+pow*0.25);const t=AC.currentTime+Math.min(2,d/340);
-  const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(80,t+1.9);
+function boom(x,y,pow){if(!AC)return;const d=Math.hypot(x-P.x,y-P.y);
+  // far away blasts (a cannon shell landing out in the fairway) are a quiet, dull rumble, not a second full boom
+  const far=clamp((d-80)/420,0,1);const v=clamp(1.25-d/900,0.04,1)*Math.min(1,0.5+pow*0.25)*(1-0.82*far);const t=AC.currentTime+Math.min(2,d/340);
+  const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(2600-2200*far,t);f.frequency.exponentialRampToValueAtTime(80,t+1.9);
   const g=AC.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.01);g.gain.exponentialRampToValueAtTime(0.0005,t+2.8);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+2.9);
   const o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(75,t);o.frequency.exponentialRampToValueAtTime(26,t+0.9);const g2=AC.createGain();g2.gain.setValueAtTime(v*0.9,t);g2.gain.exponentialRampToValueAtTime(0.0005,t+1.3);o.connect(g2);g2.connect(master);o.start(t);o.stop(t+1.4)}
 function debris(x,y,z,col,n,v0,up){const m=new THREE.MeshBasicMaterial({color:col});for(let i=0;i<n;i++){const o=new THREE.Mesh(new THREE.SphereGeometry(0.05+Math.random()*0.09,5,4),m);o.position.set(x,y,z);scene.add(o);const a=Math.random()*TAU,v=v0*(0.3+Math.random());
