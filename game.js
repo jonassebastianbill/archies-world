@@ -7177,7 +7177,7 @@ function canMove(x,y,r,m,d){const b=blockedAt(x,y,r,m);if(b)return b;
   if(m==='skate'){const nr=nearRoad(x,y,2,null);if(!nr||nr.d>0.3||!nr.rd.paved){const lim=SPEC[m].max*SPEC[m].off;if(Math.abs(P.spd)>lim)P.spd*=0.985}}
   return null}
 function settle(m,moved){if(m==='boat'){P.h=0.05;return}const g=surfAt(P.x,P.y,P.h);
-  if(m==='foot'||m==='swim'){const wet=g<-0.95;if(wet){if(P.mode!=='swim'){P.mode='swim';setRadioText()}P.h=lerp(P.h,0,0.3);P.vy=0;return}if(P.mode==='swim'&&!wet){P.mode='foot';setRadioText()}}
+  if(m==='foot'||m==='swim'){const wet=g<-0.95;if(wet){if(P.mode!=='swim'){if(P.h>0.05||P.vy>0){P.vy-=9.8*1/60;P.h+=P.vy*1/60;if(P.h>0)return;P.h=Math.max(-0.9,P.vy*0.09)}P.mode='swim';setRadioText()}P.h=lerp(P.h,0,P.h<-0.05?0.06:0.3);P.vy=0;return}if(P.mode==='swim'&&!wet){P.mode='foot';setRadioText()}}
   if(P.h>g+0.08||P.vy>0){P.vy-=9.8*1/60;P.h+=P.vy*1/60;if(P.h<=g){P.h=g;if(P.vy<-6)crash();P.vy=0}}else{P.h=g;P.vy=0}}
 function crash(){shake=0.5;if(AC){const t=AC.currentTime;const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const g=AC.createGain();g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.5);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+0.6)}}
 let shake=0,canDirty=true;
