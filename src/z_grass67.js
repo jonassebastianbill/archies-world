@@ -29,8 +29,8 @@ function plot67(x,y,g){const O=_s67;O.d=0;O.l=0.1;O.dry=0;O.f=0;
   if(g<0.45||c===C_WATER||c===C_PAVED||c===C_SAND)return O;
   const n1=nt(x*0.11+3,y*0.11+8),n2=nt(x*0.35+60,y*0.35+21),n3=nt(x*0.04+90,y*0.04+44);
   switch(c){
-    case C_RES:O.d=1;O.l=0.065+0.035*n2+0.05*sstep(0.66,0.8,n1);O.dry=0.12+0.4*sstep(0.6,0.9,n2);O.f=0.35*sstep(0.45,0.7,n1);break;
-    case C_GRASS:{const k=sstep(0.42,0.62,n3);O.d=1;O.l=lerp(0.075+0.04*n2,0.2+0.22*n1,k);O.dry=0.12+0.3*n2;O.f=lerp(0.3,0.7,k)*sstep(0.3,0.6,n1);break}
+    case C_RES:O.d=1;O.l=0.14+0.06*n2+0.06*sstep(0.6,0.8,n1);O.dry=0.12+0.4*sstep(0.6,0.9,n2);O.f=0.35*sstep(0.45,0.7,n1);break;
+    case C_GRASS:{const k=sstep(0.42,0.62,n3);O.d=1;O.l=lerp(0.15+0.06*n2,0.26+0.22*n1,k);O.dry=0.12+0.3*n2;O.f=lerp(0.3,0.7,k)*sstep(0.3,0.6,n1);break}
     case C_NAT:O.d=0.95;O.l=0.3+0.3*n1+0.12*n2;O.dry=0.2+0.5*sstep(0.35,0.75,n2);O.f=0.35+0.65*sstep(0.35,0.7,n1);break;
     case C_FARM:O.d=1;O.l=0.42+0.14*n1;O.dry=0.62+0.25*n2;O.f=0.45;break;
     case C_WET:O.d=0.95;O.l=0.45+0.3*n1;O.dry=0.3*n2;O.f=0.25;break;
@@ -39,15 +39,15 @@ function plot67(x,y,g){const O=_s67;O.d=0;O.l=0.1;O.dry=0;O.f=0;
     case C_ROCK:O.d=0.55*sstep(0.55,0.75,n2);O.l=0.1+0.16*n1;O.dry=0.5;O.f=0.2;break}
   O.d*=clamp(1-rock*1.35,0,1);if(O.d<=0.01)return O;
   // looked-after ground is mown short
-  if(inCem(x,y)||inGarden(x,y)){O.l=0.04+0.02*n2;O.dry*=0.5;O.f*=0.25;if(typeof A49!=='undefined'&&A49.pads&&A49.pads.some(q=>Math.hypot(q.x-x,q.y-y)<6)){O.d=0;return O}}
+  if(inCem(x,y)||inGarden(x,y)){O.l=0.1+0.03*n2;O.dry*=0.5;O.f*=0.25;if(typeof A49!=='undefined'&&A49.pads&&A49.pads.some(q=>Math.hypot(q.x-x,q.y-y)<6)){O.d=0;return O}}
   if(inField(x,y)||onPier(x,y)||bmaskAt(x,y)&&(buildingAt(x,y,O.l>0.15?1.1:0.7)||typeof inMoat63==='function'&&Math.hypot(x-896,y+365)<140)){O.d=0;return O}
   // roads and paths: bare edge, then short trampled grass, then the full length
-  {const nr=nearRoad(x,y,3.2,null);if(nr&&!(nr.rd.bridge||nr.rd.tunnel)){const e=nr.rd.drive?0.55:0.25;if(nr.d<e+0.35){O.d=0;return O}const k=sstep(e+0.3,e+2.4,nr.d);O.l=Math.min(O.l,lerp(0.06,O.l,k));O.d*=lerp(0.6,1,k)}}
+  {const nr=nearRoad(x,y,3.2,null);if(nr&&!(nr.rd.bridge||nr.rd.tunnel)){const e=nr.rd.drive?0.55:0.25;if(nr.d<e+0.35){O.d=0;return O}const k=sstep(e+0.3,e+2.4,nr.d);O.l=Math.min(O.l,lerp(0.09,O.l,k));O.d*=lerp(0.6,1,k)}}
   if(DITCH41.runs.length&&ditchDepth41(x,y,false)<-0.02){O.d=0;return O}
   // the raised side of a floor or deck (surfAt), or any slab lying on the ground
   if(surfAt(x,y,g+0.6)>g+0.03||slab67(x,y,g)){O.d=0;return O}
   // freshly mown churchyard
-  if(MOW66.ch&&MOW66.cut.size&&((A49.job&&A49.job.k==='mow')||MOW66.day===(S.day|0))&&MOW66.cut.has(mowKey66(x,y))){O.l=0.11;O.f=0}
+  if(MOW66.ch&&MOW66.cut.size&&((A49.job&&A49.job.k==='mow')||MOW66.day===(S.day|0))&&MOW66.cut.has(mowKey66(x,y))){O.l=0.085;O.f=0}
   return O}
 function fill67(i){const M=MASK67,x=M.X[i]+0.5,y=M.Y[i]+0.5,g=groundAt(x,y),O=plot67(x,y,g),H=THREE.DataUtils.toHalfFloat,c=O.c;
   M.a[4*i]=c[0];M.a[4*i+1]=c[1];M.a[4*i+2]=c[2];M.a[4*i+3]=O.d*255;M.b[4*i]=H(g);M.b[4*i+1]=H(O.l);M.b[4*i+2]=H(O.dry);M.b[4*i+3]=H(O.d>0.05?O.f:0);
@@ -108,7 +108,7 @@ void main(){
   vec2 w=aI.xy+p*2.;vec4 A=textureLod(tA67,w/96.,0.);vec4 B=textureLod(tB67,w/96.,0.);
   vec3 cr=vec3(w.x,B.x,w.y)-cameraPosition;float d=length(cr);
   // how many of the patch's blades are left at this distance; the last ones to go shrink away
-  float tall=smoothstep(0.09,0.3,B.y);float f=min(1.,pow(${G67.F0.toFixed(1)}/max(d,0.01),${G67.FE.toFixed(2)}));
+  float tall=smoothstep(0.16,0.36,B.y);float f=min(1.,pow(${G67.F0.toFixed(1)}/max(d,0.01),${G67.FE.toFixed(2)}));
   float keep=f*mix(1.,0.85,tall)*min(1.,A.a*1.25);float s=clamp((keep-aB.z)/(keep*0.22+1e-5),0.,1.);
   s*=1.-smoothstep(${(G67.R-14).toFixed(1)},${(G67.R-1).toFixed(1)},d);
   if(s<=0.01||A.a<0.03||uNC67>0&&car67(w)){kill();return;}
@@ -204,7 +204,7 @@ attribute vec4 aB;attribute vec3 aI;varying vec3 vC67;varying vec3 vT67;uniform 
 void main(){
   vec2 p=aB.xy;float k=aI.z;if(k>3.5){p.x=1.-p.x;k-=4.;}if(k>1.5){p=vec2(1.-p.y,p.x);k-=2.;}if(k>0.5)p=1.-p;
   vec2 w=aI.xy+p*2.;vec4 A=textureLod(tA67,w/96.,0.);vec4 B=textureLod(tB67,w/96.,0.);vec3 cr=vec3(w.x,B.x,w.y)-cameraPosition;float d=length(cr);
-  float tall=step(0.13,B.y);float r=h67(w*3.1),r2=h67(w*5.7+3.);
+  float tall=step(0.25,B.y);float r=h67(w*3.1),r2=h67(w*5.7+3.);
   // drifts of the same flower: the kind follows a slow pattern in the world
   float z=h67(floor(w*0.22+r*0.55));int sp;
   if(tall<0.5)sp=z<0.55?8:9;else if(B.z>0.6&&B.y>0.4)sp=r<0.75?5:7;else if(r<0.3)sp=7;else if(r<0.4)sp=5;
@@ -215,7 +215,7 @@ void main(){
 vFogDepth=0.;
 #endif
     return;}
-  vec4 Q=uSp67[sp];float H=mix(Q.y,Q.z,r2);if(tall>0.5)H=min(H,B.y*1.75)*mix(0.85,1.,s);H*=s;
+  vec4 Q=uSp67[sp];float H=mix(Q.y,Q.z,r2);if(tall>0.5)H=min(H,B.y*1.75)*mix(0.85,1.,s);else H=B.y*mix(0.95,1.3,r2);H*=s;
   float t=position.y,a=aB.w*6.2832;vec2 b=vec2(cos(a),sin(a))*H*0.16+wind67(w,aB.w)*H*0.75;
   {vec2 e=w-uPl67.xz;float q=length(e);float pu=(1.-smoothstep(0.12,0.55,q))*step(abs(B.x-uPl67.y),0.7);b+=e/max(q,0.02)*pu*H*0.7;H*=1.-0.35*pu;}
   vec3 st=vec3(b.x*t*t,H*t,b.y*t*t);vec3 ax=normalize(vec3(b.x*2.,H,b.y*2.));vec2 vd=normalize(cr.xz+1e-5);vec3 R=vec3(-vd.y,0.,vd.x);
@@ -283,7 +283,7 @@ updateGrass=function(){if(!worldReady)return;const show=SET52.grass&&!(U50.uSnow
     let hs=Math.imul(ci+i,73856093)^Math.imul(cj+j,19349663);hs=(hs^(hs>>>13))>>>3&7;
     const put=L=>{if(L.n>=L.max)return;const o=L.n*3,A=L.I.array;A[o]=x;A[o+1]=y;A[o+2]=hs;L.n++};put(G67.lod[v]);
     // short turf is much denser than a meadow: a second patch, turned another way, where it is seen close up
-    if(v<2&&l<0.16){hs^=5;put(G67.lod[v]);hs^=5}
+    if(v<2&&l<0.28){hs^=5;put(G67.lod[v]);hs^=5}
     if(d<25&&Math.max(M.fl[k0],M.fl[k1],M.fl[k2],M.fl[k3])>0.02&&U56.uAut56.value<0.98)put(G67.fl)}
   G67.lod.concat(G67.fl).forEach((L,i)=>{L.g.instanceCount=L.n;L.m.visible=L.n>0;if(L.n){L.I.clearUpdateRanges&&L.I.clearUpdateRanges();L.I.updateRange={offset:0,count:L.n*3};L.I.needsUpdate=true}})};
 function setEnvInt67(){try{applyTime()}catch(e){}}
@@ -296,8 +296,11 @@ function setEnvInt67(){try{applyTime()}catch(e){}}
 {const _g=groundMat40;groundMat40=function(mat,wt){const r=_g.apply(this,arguments),_ob=mat.onBeforeCompile;
   mat.onBeforeCompile=function(sh,rr){_ob.call(this,sh,rr);sh.uniforms.tA67={value:MASK67.ta};sh.uniforms.tB67={value:MASK67.tb};sh.uniforms.uG67=GON67;
     sh.fragmentShader='uniform sampler2D tA67,tB67;uniform float uG67;\n'+sh.fragmentShader.replace('float h40=(',`
-  if(uG67>0.5&&cd40<44.){vec4 a67=texture2D(tA67,p40/96.);float l67=texture2D(tB67,p40/96.).y;float k67=a67.a*wg*(1.-smoothstep(8.,40.,cd40)*0.75)*(1.-smoothstep(34.,44.,cd40));diffuseColor.rgb*=mix(vec3(1.),mix(vec3(0.66,0.68,0.6),vec3(0.36,0.38,0.3),smoothstep(0.07,0.3,l67)),k67);}
+  if(uG67>0.5&&cd40<44.){vec4 a67=texture2D(tA67,p40/96.);float l67=texture2D(tB67,p40/96.).y;float k67=a67.a*wg*(1.-smoothstep(8.,40.,cd40)*0.75)*(1.-smoothstep(34.,44.,cd40));diffuseColor.rgb*=mix(vec3(1.),mix(vec3(0.66,0.68,0.6),vec3(0.36,0.38,0.3),smoothstep(0.12,0.34,l67)),k67);}
   float h40=(`)};
   const ck=mat.customProgramCacheKey;mat.customProgramCacheKey=function(){return ck.call(this)+'+g67'};return r}}
 const GON67={value:0};
 {const _r=renderScene;renderScene=function(){GON67.value=G67.grp&&SET52.grass&&!(U50.uSnow50.value>0.5)?1:0;return _r.apply(this,arguments)}}
+// ---- winter: no grass at all, not on the special banks either (ditches, gun pits, sea wall verge, the redutt's roof), and no green reeds ----
+{const _u=updateLife;let t=0;updateLife=function(dt){_u.apply(this,arguments);if((t-=dt)>0)return;t=0.5;const w=U50.uSnow50.value>0.5;if(REEDS)REEDS.visible=!w;
+  if(w)for(const [m,a] of [[DITCH41.M&&DITCH41.M.m,1],[VMAT.get('pitGrass42'),1],[VMAT.get('skqVerge42'),1],[RD63.M&&RD63.M.grass,1],[farMat,1]])if(m)snowMat50(m,a)}}
