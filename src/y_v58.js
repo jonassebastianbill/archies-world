@@ -58,12 +58,6 @@ function rlBuild58(ci,cj,mat){const x0=ci*TS,y0=cj*TS,x1=x0+TS,y1=y0+TS;const A=
   mk(RL58.ri,RL58.kerbM);mk(RL58.wi,RL58.walkM);return g}
 {const _bc=buildChunk;buildChunk=function(ci,cj){const res=_bc(ci,cj);try{if(res&&res.mat){RL58.ri=[];RL58.wi=[];const g=rlBuild58(ci,cj,res.mat);if(g){res.grp.add(g);g.traverse(o=>{if(o.geometry)res.disp.push(o.geometry)})}}}catch(e){console.error('road58',e)}return res}}
 {const _s=surfAt;surfAt=function(x,y,h){const r=_s(x,y,h);try{const L=rlLiftAt58(x,y);if(L>0){const g=groundAt(x,y);if(r<=g+0.03)return g+L}}catch(e){}return r}}
-// ---- grass tufts (Jonas: less detail, taller): fewer, broader blades on each card; the cards are drawn taller in updateGrass ----
-grassTexture=function(){const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d');const r=mulberry32(78);
-  for(let i=0;i<24;i++){const x=12+r()*104,h=120+r()*130,lean=(r()-0.5)*40,w=3+r()*3.5;const sh=0.6+r()*0.4;g.fillStyle=`rgb(${(78+r()*40)*sh|0},${(112+r()*50)*sh|0},${(46+r()*24)*sh|0})`;
-    g.beginPath();g.moveTo(x-w,256);g.quadraticCurveTo(x+lean*0.3,256-h*0.6,x+lean,256-h);g.quadraticCurveTo(x+lean*0.3+1,256-h*0.6,x+w,256);g.fill()}
-  for(let i=0;i<3;i++){const x=24+r()*80,y=40+r()*80;const col=['#f4f0e0','#e8d040','#c86ad0'][i];g.fillStyle=col;for(let k=0;k<5;k++){g.beginPath();g.arc(x+Math.cos(k*1.26)*3,y+Math.sin(k*1.26)*3,2.4,0,TAU);g.fill()}}
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;return t};
 // ---- Hembygdsgården (Jonas): the house at 47,-335; fika, and tables with parasols and chairs facing the water ----
 const HEM58={x:47,y:-335,done:false};
 function hemWaterDir58(x,y){let best=null;for(let k=0;k<32;k++){const a=k*TAU/32;for(let d=4;d<90;d+=1.5){if(groundAt(x+Math.cos(a)*d,y+Math.sin(a)*d)<0.02){if(!best||d<best.d)best={a,d};break}}}return best}

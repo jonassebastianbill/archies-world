@@ -71,13 +71,7 @@ mowJob49=function(ch){const cells=[];for(let dx=-46;dx<=46;dx+=2)for(let dy=-46;
   hud49(tr(`Klippt: ${Math.round(J.done/J.cells.length*100)} %`,`Mown: ${Math.round(J.done/J.cells.length*100)}%`));
   if(J.done>=J.cells.length*0.9){S.money+=J.pay;S.jobs49=(S.jobs49|0)+1;chime48(true);toast(tr('Klippt och klart','All mown'),tr('Kyrkogården ser prydlig ut igen. 90 kr.','The churchyard looks tidy again. 90 kr.'),'#8fcf5a');
     for(const c of J.cells)if(!c.cut){c.cut=true;MOW66.cut.add(mowKey66(c.x,c.y))}MOW66.dirty=1;MOW66.day=S.day|0;endJob49()}}}
-// cut grass stays short: after the tufts round the player are laid out, the ones on a cut cell are squashed to stubble
-{const _g=updateGrass;let last=0;updateGrass=function(){
-  if(MOW66.dirty&&performance.now()-last>250){MOW66.dirty=0;last=performance.now();grassAt={x:1e9,y:1e9}}
-  const before=grassAt,r=_g.apply(this,arguments);
-  try{if(GRASS&&grassAt!==before&&MOW66.ch&&MOW66.cut.size&&((A49.job&&A49.job.k==='mow')||MOW66.day===(S.day|0))){const e=GRASS.instanceMatrix.array;
-      for(let i=0;i<GRASS.count;i++){const o=i*16;if(!MOW66.cut.has(mowKey66(e[o+12],e[o+14])))continue;e[o+4]*=0.16;e[o+5]*=0.16;e[o+6]*=0.16;e[o+13]+=0.02}GRASS.instanceMatrix.needsUpdate=true}}catch(err){}
-  return r}}
+// cut grass stays short: plot67 in z_grass67.js reads MOW66.cut
 // both hands on the handlebar (the same arm solver as the motorbike bars and the oars)
 {const _k=updateKarl;updateKarl=function(dt){_k(dt);const J=A49.job,K=MOW66.ik;if(K.fail||!J||J.k!=='mow'||!J.mower||!J.mower.visible||!karl||!karl.userData.archie||!karl.userData.arms)return;
   try{const A=karl.userData.arms;karl.updateWorldMatrix(true,true);J.mower.updateWorldMatrix(true,false);const T=J.mower.userData.grips66.map(g=>karl.worldToLocal(g.clone().applyMatrix4(J.mower.matrixWorld)));
