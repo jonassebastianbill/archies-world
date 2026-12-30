@@ -6046,7 +6046,7 @@ function settings52(){const on=v=>v?tr('På','On'):tr('Av','Off'),pct=v=>Math.ro
   openMenu({page:'LAZY-TEXT 190',title:tr('INSTÄLLNINGAR','SETTINGS'),set52:true,lines:[{t:tr('Sparas på den här datorn.','Kept on this computer.'),sub:true}],
     opts:[{t:tr('Siktsträcka: ','View distance: ')+view,f:()=>{SET52.view=SET52.view<0.8?1:SET52.view<1.3?1.6:SET52.view<2?2.4:0.6;saveSet52();applySet52();settings52()}},
       {t:tr('Skuggor: ','Shadows: ')+on(SET52.shadows),f:()=>{SET52.shadows=!SET52.shadows;saveSet52();applySet52();settings52()}},
-      {t:tr('Gräs: ','Grass: ')+on(SET52.grass),f:()=>{SET52.grass=!SET52.grass;saveSet52();applySet52();settings52()}},
+      {t:tr('Gräs: ','Grass: ')+(SET52.grass===0.5?tr('Mindre','Less'):on(SET52.grass)),f:()=>{SET52.grass=SET52.grass===0.5?false:SET52.grass?0.5:true;saveSet52();applySet52();settings52()}},
       {t:tr('Grafik: ','Graphics: ')+(GFX.high?tr('Hög','High'):tr('Låg','Low'))+tr(' (G)',' (G)'),f:()=>{toggleGfx();settings52()}},
       {t:tr('Upplösning: ','Resolution: ')+(resMode62()==='auto'?tr('Auto','Auto')+' ('+Math.round(RS62.s*100)+' %)':Math.round(resMode62()*100)+' %'),f:()=>{const L=['auto',1,0.75,0.5];SET52.res=L[(L.indexOf(resMode62())+1)%L.length];saveSet52();rsReady62();settings52()}},
       {t:tr('Sänk grafiken av sig själv när det går trögt: ','Lower the graphics by itself when it gets slow: ')+on(SET52.auto),f:()=>{SET52.auto=!SET52.auto;saveSet52();settings52()}},
@@ -6088,7 +6088,7 @@ const AQ52={t:0,n:0,acc:0,step:0,cool:20,last:performance.now()};
         ()=>{if(SET52.view>1){SET52.view=1;return tr('kortare sikt','shorter view')}},
         ()=>{if(SET52.shadows&&GFX.high&&!AQ52.manual){SET52.shadows=false;return tr('inga skuggor','no shadows')}},
         ()=>{if(GFX.high&&!AQ52.manual){AQ52.self=1;toggleGfx();AQ52.self=0;return tr('låg grafik','low graphics')}},
-        ()=>{if(SET52.grass){SET52.grass=false;return tr('inget gräs','no grass')}},
+        /* v67: thinner grass, it is never taken away by itself any more */()=>{if(SET52.grass===true){SET52.grass=0.5;return tr('glesare gräs','thinner grass')}},
         ()=>{if(SET52.view>0.6){SET52.view=0.6;return tr('kort sikt','short view')}}];
         for(const f of st){const what=f();if(what){applySet52();saveSet52();toast(tr('Det går trögt','Running slowly'),tr(`Grafiken sänktes: ${what}. Ändra i Inställningar (P).`,`Lowered the graphics: ${what}. Change it in Settings (P).`),'#ffb020');break}}}}}
   else{AQ52.acc=0;AQ52.n=0}
