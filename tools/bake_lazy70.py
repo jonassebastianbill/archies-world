@@ -29,7 +29,7 @@ def ss(a,b,x):t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
 def G(p,c,r):
     q=p.copy();q[...,0]=abs(q[...,0]);d=(q-np.array(c,np.float32))/np.array(r,np.float32);return np.exp(-(d**2).sum(-1))
 def tone(p):
-    ax=abs(p[...,0]);x,y,z=p[...,0],p[...,1],p[...,2];base=np.array([226,168,132],np.float32);pale=np.array([233,187,158],np.float32);tan=np.array([214,148,110],np.float32)
+    ax=abs(p[...,0]);x,y,z=p[...,0],p[...,1],p[...,2];base=np.array([214,151,113],np.float32);pale=np.array([219,166,131],np.float32);tan=np.array([201,131,92],np.float32)
     face=ss(151,158,y);fore=ss(38,50,ax)*(y>110);t=np.clip(face*.62+fore*.75+.35*G(p,(0,147,0),(6,9,8)),0,1)[...,None]
     col=pale*(1-t)+tan*.45*t+base*.55*t;return col*(1+.05*(vn(p,5.)-.5)+.06*(vn(p,1.7,9)-.5))[...,None]
 def mblur(a,ok,r):
@@ -95,7 +95,14 @@ def part(m,t,n,N=1024):
         col=red(col,.18*ss(64,74,ax)+.15*G(p,(42,138,-15.5),(3,4,2)));veins=ss(.9,.99,1-abs(vn(p,2.2,20)*2-1));col=red(col,.10*veins*ss(50,60,ax)*(1-ss(66,70,ax)),(110,110,130));col=red(col,.22*ss(.80,.88,vn(p,.45,2))*ss(44,54,ax)*(1-ss(66,72,ax)),(150,95,65))
     if m=='4':col=red(col,.16*G(p,(8.5,50,-2),(4,5,4))+.14*ss(26,18,y))
     if m=='2':col=red(col,.16*G(p,(0,146,-1),(7,6,6)))
-    h=(det-1)*1.6+(vn(p,.2)-.5)*.35;save(col,h,ok,n,N if m!='2' else N)
+    h=(det-1)*1.6+(vn(p,.2)-.5)*.35
+    if m=='2':
+        # chest hair, painted under the real strands: thick between and over the breast muscles, a line down over the belly
+        front=ss(-9,-6,z);w=front*np.clip(1.1*np.exp(-(ax/8.5)**2)*ss(148,143,y)*ss(121,129,y)+.8*np.exp(-((ax-9.5)/4.5)**2-((y-133)/6)**2)+.8*np.exp(-(ax/2.6)**2)*ss(93,98,y)*ss(131,124,y)+.45*np.exp(-(ax/8)**2-((y-108)/8)**2),0,1)
+        for k,sd in ((.2,61),(.13,62)):
+            q=np.stack([x*2.2+.8*vn(p,1.2,sd),y*.45,z*.45],-1);s=ss(.76,.92,1-abs(vn(q,k*2.2,sd)*2-1));col=red(col,.38*s*w,(92,62,42));h+=.12*s*w
+        col=red(col,.16*w,(110,78,56))
+    save(col,h,ok,n,N if m!='2' else N)
 {'head':head,'body':lambda:part('2','t1','body',768),'arm':lambda:part('3','t2','arm'),'leg':lambda:part('4','t3','leg',768)}[sys.argv[1]]()
 
 if sys.argv[1]=='head':

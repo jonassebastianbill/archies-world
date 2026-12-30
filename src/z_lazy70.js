@@ -6,8 +6,8 @@ const LZ70={v:0,shown:null,skin:[],hair:null,brow:null,err:0};
 const lz70g=(x,y,z,c,r)=>{const a=(x-c[0])/r[0],b=(y-c[1])/r[1],d=(z-c[2])/r[2];return Math.exp(-(a*a+b*b+d*d))};
 // [centre, radius, move]; both halves of the face are treated alike, x is the distance from the middle
 const LZ70F=[
-  // nose: a broad, slightly bulbous nose of normal length (the bridge and tip are pulled in below)
-  [[1.5,167.4,4],[1.0,1.2,1.8],[0.32,0.0,0]],[[0,167.2,4.6],[1.4,1.1,1.8],[0,0,0.35]],[[0,170.4,3.2],[0.9,0.8,1.6],[0,0,0.22]],
+  // nose: a strong nose with a straight, high bridge and a rounded tip that stands out from the face
+  [[1.7,167.4,3.4],[1.0,1.2,1.8],[0.08,0.1,0]],[[0,166.6,5.4],[1.5,1.0,1.4],[0,0.15,0.1]],[[0,170.9,3.0],[0.9,1.1,1.6],[0,0,0.55]],
   // brow: heavy, low and drawn together over the nose
   [[1.5,173.3,2.2],[1.5,1.0,2],[-0.18,-0.55,0.5]],[[3.6,173.6,1.6],[2.0,0.9,2],[0,-0.38,0.5]],[[0,173.2,2.4],[0.8,1.0,1.6],[0,-0.25,0.35]],[[5.6,173.6,0],[1.5,1.2,2],[0,-0.1,0.15]],
   // forehead and skull: rounder and a little broader
@@ -28,27 +28,33 @@ const LZ70TORSO=(x,y,z,f)=>{// round the trunk: a belly that carries low, flanks
   const fr=Math.max(0,c),bk=Math.max(0,-c);let d=fr*fr*(11.5*B(108,10.5,17)+3.0*B(134,10,9)*(0.45+0.55*Math.min(1,s*2.2)))+s*(6.2*B(107,14,15)+2.6*B(131,14,11))+bk*(2.4*B(112,12,22)+3.0*B(92,8,9)*(0.5+s));
   // nothing at the shoulder joint, so the arms hang where the bones are
   d*=1-0.8*sstep(140,152,y);d*=sstep(74,86,y);const k=d*f/r;return [dx*k*0.92,-1.5*f*fr*B(104,9,10),dz*k]};
+// Jonas (30 Dec): a slimmer face. His fat face is the one that used to be the thin one; the everyday face is slimmer than that, the hungry one slimmer still.
+const LZ70OLDFAT=[[[5.0,165.5,0.2],[2.4,3.0,3.2],[1.25,-0.15,0.6]],[[5.4,161.0,-2],[2.6,2.2,3.5],[1.7,-1.0,0.5]],[[0,158.0,-0.6],[4.0,2.2,4.2],[0,-1.9,1.6]],[[2.6,157.8,-1.5],[2.6,2.2,3.6],[0.5,-0.9,0.7]],[[0,154.8,-5],[4,2.8,3],[0,0,1.7]],[[5.6,157.5,-7],[2.6,4,4.5],[1.5,0,0.2]],[[0,157,-15.5],[5,4,3],[0,0,-1.3]],[[3.2,169.6,1.4],[1.8,0.8,1.8],[0,0.12,0.25]]];
+const LZ70SLIM=[[[5.2,166.8,0],[2.2,2.4,3.0],[0.62,0,0.42]],[[5.0,161.8,-1.4],[2.2,2.0,3.0],[0.95,-0.25,0.3]],[[6.4,163.8,-5],[2.0,3.2,3.6],[0.85,0,0]],[[0,158.2,-1],[3.6,1.6,3.4],[0,-0.7,0.6]],[[5.2,156.5,-7],[2.8,4,5],[0.9,0,0.2]],[[0,154.8,-5],[4,2.8,3],[0,0,0.6]],[[7.0,175,-3],[2,3,4],[0.35,0,0.1]],[[2.4,161.2,1.6],[1.6,1.6,2],[0.35,0,0]]];
+// from the first sculpt to the face that was the thin one
+function lz70Lean(x,y,z){const ax=Math.abs(x),sg=x<0?-1:1,h=sstep(150,155,y);let dx=0,dy=0,dz=0;if(h<=0)return [0,0,0];for(const [c,r,m] of LZ70OLDFAT){const w=lz70g(ax,y,z,c,r)*h*-0.3;dx+=m[0]*w*sg;dy+=m[1]*w*0.4;dz+=m[2]*w}
+  for(const [c,r,m] of [[[5.2,166,0.4],[1.8,2.2,2.6],[-0.75,0,-0.45]],[[6.6,174.4,-1.6],[1.8,1.6,2],[-0.4,0,-0.2]],[[4.6,157,-5],[2.6,4,4],[-0.7,0,-0.3]]]){const w=lz70g(ax,y,z,c,r)*h;dx+=m[0]*w*sg;dz+=m[2]*w}return [dx,dy,dz]}
 function lz70Fat(x,y,z){const ax=Math.abs(x),sg=x<0?-1:1;let dx=0,dy=0,dz=0;const add=(a,b,c,w)=>{dx+=a*w;dy+=b*w;dz+=c*w};
   if(y>150.5||ax<8&&y>146){// face and neck
-    const h=sstep(146,155,y);const F=[[[5.0,165.5,0.2],[2.4,3.0,3.2],[1.25,-0.15,0.6]],[[5.4,161.0,-2],[2.6,2.2,3.5],[1.7,-1.0,0.5]],[[0,158.0,-0.6],[4.0,2.2,4.2],[0,-1.9,1.6]],[[2.6,157.8,-1.5],[2.6,2.2,3.6],[0.5,-0.9,0.7]],[[0,154.8,-5],[4,2.8,3],[0,0,1.7]],[[5.6,157.5,-7],[2.6,4,4.5],[1.5,0,0.2]],[[0,157,-15.5],[5,4,3],[0,0,-1.3]],[[3.2,169.6,1.4],[1.8,0.8,1.8],[0,0.12,0.25]]];
-    for(const [c,r,m] of F){const w=lz70g(ax,y,z,c,r)*h;dx+=m[0]*w*sg;dy+=m[1]*w;dz+=m[2]*w}}
+    const h=sstep(146,155,y);for(const [c,r,m] of LZ70SLIM){const w=lz70g(ax,y,z,c,r)*h;dx+=m[0]*w*sg;dy+=m[1]*w;dz+=m[2]*w}}
   const arm=sstep(15,20,ax)*sstep(112,117,y)*(1-sstep(155,160,y)*(ax<14?1:0));
   if(arm>0){const up=ax<42.1,t=up?clamp((ax-17.5)/24.6,0,1):clamp((ax-42.1)/18.6,0,1),cy=up?151.5-14.1*t:137.4-10.7*t,k=up?0.46*Math.sin(Math.PI*clamp(t*0.8+0.16,0,1)):0.26*(1-t)+0.06;const ex=0,ey=y-cy,ez=z+11.2;add(ex,ey*(ey<0?1.25:0.85),ez,k*arm*(1-sstep(60,66,ax)*0.8))}
   const leg=1-sstep(78,94,y);if(leg>0&&y>20){const cx=8.4,cz=-6.6-(y<50?1.2:0),k=y>62?0.2+0.14*sstep(60,80,y):0.06+0.14*sstep(24,48,y)*1;const ix=ax-cx;dx+=sg*ix*(ix<0?0.35:1.15)*k*leg;dz+=(z-cz)*k*leg}
   if(ax<20&&y>74&&y<156){const q=LZ70TORSO(x,y,z,1),w=1-arm;dx+=q[0]*w;dy+=q[1]*w;dz+=q[2]*w}
   return [dx,dy,dz]}
-function lz70Thin(x,y,z){const q=lz70Fat(x,y,z),ax=Math.abs(x),sg=x<0?-1:1;const k=y>152?-0.3:-0.36;let d=[q[0]*k,q[1]*k*0.4,q[2]*k];
+function lz70Thin(x,y,z){const q=lz70Fat(x,y,z),ax=Math.abs(x),sg=x<0?-1:1;const k=y>152?-0.55:-0.36;let d=[q[0]*k,q[1]*k*0.4,q[2]*k];
   // hollow cheeks and temples, thinner neck, thinner chest and shoulders
-  if(y>150)for(const [c,r,m] of [[[5.2,166,0.4],[1.8,2.2,2.6],[-0.75,0,-0.45]],[[6.6,174.4,-1.6],[1.8,1.6,2],[-0.4,0,-0.2]],[[4.6,157,-5],[2.6,4,4],[-0.7,0,-0.3]]]){const w=lz70g(ax,y,z,c,r);d[0]+=m[0]*w*sg;d[1]+=m[1]*w;d[2]+=m[2]*w}
+  if(y>150)for(const [c,r,m] of [[[5.2,166,0.4],[1.8,2.2,2.6],[-0.35,0,-0.3]],[[6.6,174.4,-1.6],[1.8,1.6,2],[-0.25,0,-0.15]]]){const w=lz70g(ax,y,z,c,r);d[0]+=m[0]*w*sg;d[1]+=m[1]*w;d[2]+=m[2]*w}
   return d}
 function lz70Sculpt(x,y,z,isEye){if(isEye)return [x,y,z];const sg=x<0?-1:1;let ax=Math.abs(x);
   if(y>150&&ax<14){let px=ax,py=y,pz=z;
-    // the old, long nose: pulled in towards the face and lifted, so there is an upper lip under it
-    const nz=sstep(2.3,3.6,z)*sstep(165.5,166.3,y)*(1-sstep(171.3,172.6,y))*(1-sstep(2.4,3.4,ax));if(nz>0){const zb=2.7;pz=zb+(z-zb)*(1-0.54*nz);py+=nz*0.75*(1-sstep(168,171.4,y))}
+    // the nose keeps its full length forwards; it is only lifted a little, so there is an upper lip under it
+    const nz=sstep(2.3,3.6,z)*sstep(165.5,166.3,y)*(1-sstep(171.3,172.6,y))*(1-sstep(2.4,3.4,ax));if(nz>0){const zb=2.7;pz=zb+(z-zb)*(1-0.12*nz);py+=nz*0.55*(1-sstep(168,171.4,y))}
     let dx=0,dy=0,dz=0;for(const [c,r,m] of LZ70F){const w=lz70g(ax,y,z,c,r);if(w<1e-3)continue;dx+=m[0]*w;dy+=m[1]*w;dz+=m[2]*w}
     px+=dx*Math.min(1,ax/0.5);py+=dy;pz+=dz;
     // lids stay outside the eyeball
     const ex=px-3.2,ey=py-171.62,ez=pz+0.42,e=Math.hypot(ex,ey,ez);if(e<1.74&&ez>-0.4&&e>1.2){const k=1.74/e;px=3.2+ex*k;py=171.62+ey*k;pz=-0.42+ez*k}
+    {const l=lz70Lean(px*sg,py,pz),q=lz70Fat(px*sg,py,pz),h=sstep(150,155,py);px=Math.max(0,px+(l[0]-q[0]*h)*sg);py+=l[1]-q[1]*h;pz+=l[2]-q[2]*h}
     return [px*sg,py,pz]}
   // an ordinary man of his age: a bit of belly and softer flanks already at normal weight
   const q=lz70Fat(x,y,z);return [x+q[0]*0.2,y+q[1]*0.2,z+q[2]*0.2]}
@@ -69,23 +75,29 @@ function lz70Morph(meshes,rests,fat=lz70Fat){const L=meshes.map((m,i)=>{const g=
 function lz70HairMask(x,y,z){const ax=Math.abs(x);const top=174.6+3.3*sstep(-2.6,-9,z)-0.9*sstep(-11,-17,z);let m=sstep(top+0.7,top-0.7,y);
   m*=sstep(-2.2-0.12*(176-y),-3.6-0.12*(176-y),z);const low=z<-9.4?165.6-2.4*sstep(-10,-15,z):172.6;const burn=z>-5.9&&z<-3.2&&y>167.2&&y<173.2?sstep(167.2,168.4,y):0;m*=Math.max(sstep(low-0.7,low+0.7,y),burn);
   const e=Math.hypot((y-170.2)/3.5,(z+7.6)/2.2);if(ax>6.4)m*=sstep(0.95,1.2,e);return ax<14&&y>160?m:0}
+// short curly strands for the chest
+function lz70CurlTex(){return vtex('lz70curl',128,128,(x,w,h)=>{x.clearRect(0,0,w,h);const r=mulberry32(77);for(let i=0;i<5;i++){const u=(i+0.3+r()*0.4)/5*w,g=150+r()*90,b=(r()<0.5?-1:1)*w*(0.1+0.14*r()),L=h*(0.7+0.3*r());x.strokeStyle=`rgb(${g},${g},${g})`;x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(u,h);x.bezierCurveTo(u+b,h-L*0.3,u-b*0.6,h-L*0.7,u+b*0.9,h-L);x.stroke()}})}
+const LZ70OPEN={value:0};// 0 bare chest, 1 dressing gown, 2 open shirt, 3 covered
+function lz70ChestMask(x,y,z){const ax=Math.abs(x);if(z<-8||ax>17||y<92||y>150)return 0;const g=(a,b)=>Math.exp(-a*a-b*b);const m=0.85*Math.exp(-((ax/8)**2))*sstep(149,143,y)*sstep(121,129,y)+0.5*g((ax-9.5)/4.8,(y-133)/6.5)+0.55*Math.exp(-((ax/2.6)**2))*sstep(93,98,y)*sstep(131,124,y)+0.4*g(ax/8,(y-109)/8);return Math.min(1,m)*sstep(-8,-5,z)*(1-0.85*g((ax-10.2)/1.4,(y-131)/1.4))}
 function lz70StrandTex(brow){return vtex(brow?'lz70brow':'lz70hair',128,256,(x,w,h)=>{x.clearRect(0,0,w,h);const r=mulberry32(brow?71:70);const n=brow?9:34;for(let i=0;i<n;i++){const u=(i+0.2+r()*0.6)/n*w,L=h*(0.55+0.45*r()),b=(r()-0.5)*w*0.16,g=150+r()*105;x.strokeStyle=`rgb(${g},${g},${g})`;x.lineWidth=brow?7:3.2+r()*3.4;x.lineCap='round';x.beginPath();x.moveTo(u,h);x.quadraticCurveTo(u+b*0.3,h-L*0.5,u+b,h-L);x.stroke()}})}
 function lz70Cards(head,mask,o){const P=head.geometry.attributes.position,N=head.geometry.attributes.normal,I=head.geometry.index.array,r=mulberry32(o.seed),cum=[],T=[];let A=0;const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3();
   for(let k=0;k<I.length;k+=3){a.fromBufferAttribute(P,I[k]);b.fromBufferAttribute(P,I[k+1]);c.fromBufferAttribute(P,I[k+2]);const mx=(a.x+b.x+c.x)/3,my=(a.y+b.y+c.y)/3,mz=(a.z+b.z+c.z)/3;const m=mask(mx,my,mz);if(m<0.02)continue;const ar=b.clone().sub(a).cross(c.clone().sub(a)).length()/2;A+=ar;cum.push(A);T.push(k)}
-  const pos=[],uv=[],nr=[],col=[],ix=[],S=o.seg||3;const f=new THREE.Vector3(),s=new THREE.Vector3(),q=new THREE.Vector3(),n2=new THREE.Vector3(),cc=new THREE.Color();
+  const pos=[],uv=[],nr=[],col=[],ix=[],src=[],root=[],S=o.seg||3;const f=new THREE.Vector3(),s=new THREE.Vector3(),q=new THREE.Vector3(),n2=new THREE.Vector3(),cc=new THREE.Color();
   for(let i=0;i<o.n;i++){const t=r()*A;let lo=0,hi=cum.length-1;while(lo<hi){const m=(lo+hi)>>1;if(cum[m]<t)lo=m+1;else hi=m}const k=T[lo];let u=r(),v=r();if(u+v>1){u=1-u;v=1-v}const w=1-u-v,i0=I[k],i1=I[k+1],i2=I[k+2];
     const mixv=(at,out)=>out.set(at.getX(i0)*w+at.getX(i1)*u+at.getX(i2)*v,at.getY(i0)*w+at.getY(i1)*u+at.getY(i2)*v,at.getZ(i0)*w+at.getZ(i1)*u+at.getZ(i2)*v);
     mixv(P,a);mixv(N,n).normalize();const mk=mask(a.x,a.y,a.z);if(r()>mk)continue;o.flow(a,n,f,r);f.addScaledVector(n,-f.dot(n)).normalize();s.crossVectors(n,f).normalize();
     const L=o.len*(0.7+0.6*r())*(0.6+0.4*mk),W=o.w*(0.75+0.5*r()),tw=(r()-0.5)*0.9,lift=o.lift*(0.5+r());const base=pos.length/3;o.col(cc,r,mk);
     n2.copy(n).addScaledVector(s,tw*0.6).normalize();const sd=s.clone().addScaledVector(n,tw).normalize();
     for(let j=0;j<=S;j++){const g=j/S;q.copy(a).addScaledVector(n,-0.08+lift*Math.sin(g*2.0)).addScaledVector(f,L*g);q.y-=o.sag*g*g*L*0.35;// lie outside the skull
-      const wd=W*(1-0.45*g)/2;for(const e of [-1,1]){pos.push(q.x+sd.x*e*wd,q.y+sd.y*e*wd,q.z+sd.z*e*wd);uv.push(e<0?0:1,g);nr.push(n2.x+f.x*0.25*g+s.x*e*0.25,n2.y+f.y*0.25*g+s.y*e*0.25,n2.z+f.z*0.25*g+s.z*e*0.25);const d=0.62+0.38*g;col.push(cc.r*d,cc.g*d,cc.b*d)}}
+      const wd=W*(1-0.45*g)/2;for(const e of [-1,1]){pos.push(q.x+sd.x*e*wd,q.y+sd.y*e*wd,q.z+sd.z*e*wd);uv.push(e<0?0:1,g);nr.push(n2.x+f.x*0.25*g+s.x*e*0.25,n2.y+f.y*0.25*g+s.y*e*0.25,n2.z+f.z*0.25*g+s.z*e*0.25);const d=0.62+0.38*g;col.push(cc.r*d,cc.g*d,cc.b*d);if(o.body){src.push(w>u&&w>v?i0:u>v?i1:i2);root.push(a.x,a.y,a.z)}}}
     for(let j=0;j<S;j++){const z0=base+j*2;ix.push(z0,z0+2,z0+1,z0+1,z0+2,z0+3)}}
   const g=new THREE.BufferGeometry(),nV=pos.length/3;g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(ix);
-  const hb=head.skeleton.bones.findIndex(b=>/_Head(_|$)/.test(b.name)),si=new Uint16Array(nV*4),sw=new Float32Array(nV*4);for(let i=0;i<nV;i++){si[4*i]=hb;sw[4*i]=1}g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));
-  const mt=new THREE.MeshStandardMaterial({name:o.name,map:lz70StrandTex(o.brow),alphaTest:0.4,vertexColors:true,roughness:0.62,metalness:0,side:THREE.DoubleSide});mt.color.setRGB(1,1,1);ENV_MATS.push(mt);
+  if(o.body){for(const a of ['skinIndex','skinWeight']){const A=head.geometry.attributes[a],B=a==='skinIndex'?new Uint16Array(nV*4):new Float32Array(nV*4);for(let i=0;i<nV;i++){const k=src[i];B[4*i]=A.getX(k);B[4*i+1]=A.getY(k);B[4*i+2]=A.getZ(k);B[4*i+3]=A.getW(k)}g.setAttribute(a,new THREE.BufferAttribute(B,4))}g.userData.rest=new Float32Array(root)}else{const hb=head.skeleton.bones.findIndex(b=>/_Head(_|$)/.test(b.name)),si=new Uint16Array(nV*4),sw=new Float32Array(nV*4);for(let i=0;i<nV;i++){si[4*i]=hb;sw[4*i]=1}g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4))}
+  const mt=new THREE.MeshStandardMaterial({name:o.name,map:o.body?lz70CurlTex():lz70StrandTex(o.brow),alphaTest:0.4,vertexColors:true,roughness:0.62,metalness:0,side:THREE.DoubleSide});mt.color.setRGB(1,1,1);ENV_MATS.push(mt);
   // the see-through part of the picture is black and would darken every strand seen from afar: divide it out again
-  mt.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=min(diffuseColor.rgb/max(diffuseColor.a,0.08),vec3(1.));')};mt.customProgramCacheKey=()=>'lz70hair';
+  mt.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=min(diffuseColor.rgb/max(diffuseColor.a,0.08),vec3(1.));');
+    if(o.body){sh.uniforms.uOpen70=LZ70OPEN;sh.vertexShader='varying vec3 vC70;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvC70=position;');
+      sh.fragmentShader='uniform float uOpen70;varying vec3 vC70;\n'+sh.fragmentShader.replace('#include <map_fragment>','if(uOpen70>2.5||(uOpen70>1.5&&abs(vC70.x)>(vC70.y-136.)*0.39)||(uOpen70>0.5&&uOpen70<1.5&&(vC70.y<106.||abs(vC70.x)>(vC70.y-104.)*0.132+1.5)))discard;\n#include <map_fragment>')}};mt.customProgramCacheKey=()=>o.body?'lz70chest':'lz70hair';
   const m=new THREE.SkinnedMesh(g,mt);m.bind(head.skeleton,head.bindMatrix);m.castShadow=!o.brow;m.receiveShadow=false;m.frustumCulled=false;m.name=o.name;head.parent.add(m);return m}
 const LZ70BROW=[[1.05,172.75],[2.0,173.45],[3.3,173.95],[4.6,173.75],[5.6,173.0]];
 function lz70Brow(x,y,z){const ax=Math.abs(x);if(z<-1.5||y<171.5||y>176)return 0;let d=9;for(let i=0;i+1<LZ70BROW.length;i++)d=Math.min(d,segDist(ax,y,...LZ70BROW[i],...LZ70BROW[i+1])[0]);return 1-sstep(0.22,0.55,d)}
@@ -119,12 +131,15 @@ function lz70Build(gl){const by={};gl.scene.traverse(o=>{if(o.isSkinnedMesh&&o.g
   const NN=lz70Normals(skin.map((m,i)=>({pos:m.geometry.attributes.position.array,key0:rest0[i],n:rest0[i].length/3,index:m.geometry.index.array})));skin.forEach((m,i)=>m.geometry.setAttribute('normal',new THREE.BufferAttribute(NN[i],3)));
   lz70Morph(skin);try{LZ70.mend=lz70MendRobe(by.belt||[])}catch(e){console.error('mend70',e)}const robe=(by.belt||[]).concat(by.Std_Nails||[]);robe.forEach(move);lz70Morph(robe,null,lz70Drape);
   const T={Std_Skin_Head:'head',Std_Skin_Body:'body',Std_Skin_Arm:'arm',Std_Skin_Leg:'leg'};for(const m of skin){const n=T[m.material.name],mt=m.material;mt.map=lz70Tex(n,true);mt.bumpMap=lz70Tex(n+'_b');mt.bumpScale=n==='head'?1.6:1.0;mt.roughness=0.58;mt.needsUpdate=true}
-  {const mt=leg.material,U=LZ70.leg={uSock70:{value:0},uTrou70:{value:0}};mt.onBeforeCompile=sh=>{sh.uniforms.uSock70=U.uSock70;sh.uniforms.uTrou70=U.uTrou70;
+  {const mt=leg.material,U=LZ70.leg={uSock70:{value:0},uTrou70:{value:0}};mt.onBeforeCompile=sh=>{sh.uniforms.uSock70=U.uSock70;sh.uniforms.uTrou70=U.uTrou70;sh.uniforms.uBoo70=BOOT70;
     sh.vertexShader='uniform float uSock70;varying vec3 vL70;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL70=position;if(uSock70>0.5)transformed+=normal*0.45*(1.-smoothstep(29.6,30.4,position.y));');
-    sh.fragmentShader='uniform float uSock70;uniform float uTrou70;varying vec3 vL70;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(uTrou70>0.5&&vL70.y>33.&&vL70.y<80.)discard;\nif(uSock70>0.5&&vL70.y<30.){float a=atan(vL70.x-sign(vL70.x)*8.6,vL70.z+9.);float rib=0.88+0.12*sin(a*46.);vec3 sk=uSock70>1.5?vec3(0.012,0.012,0.016):vec3(0.8,0.79,0.76);if(uSock70<1.5&&(abs(vL70.y-28.3)<0.45||abs(vL70.y-26.6)<0.45))sk=vec3(0.02,0.07,0.34);diffuseColor.rgb=sk*rib;}')};mt.customProgramCacheKey=()=>'lz70leg'}
+    sh.fragmentShader='uniform float uSock70;uniform float uTrou70;uniform float uBoo70;varying vec3 vL70;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(uTrou70>0.5&&vL70.y>(uTrou70>1.5?57.:28.)&&(vL70.y<92.||uTrou70>1.5))discard;\nif(uBoo70>0.&&vL70.y<uBoo70)discard;\nif(uSock70>0.5&&vL70.y<30.){float a=atan(vL70.x-sign(vL70.x)*8.6,vL70.z+9.);float rib=0.88+0.12*sin(a*46.);vec3 sk=uSock70>1.5?vec3(0.012,0.012,0.016):vec3(0.8,0.79,0.76);if(uSock70<1.5&&(abs(vL70.y-28.3)<0.45||abs(vL70.y-26.6)<0.45))sk=vec3(0.02,0.07,0.34);diffuseColor.rgb=sk*rib;}')};mt.customProgramCacheKey=()=>'lz70leg'}
   // skin that long sleeves cover is not drawn, so a sharply bent elbow cannot come out through the cloth
   {const mt=arm.material,U=LZ70.arm={uSlv70:{value:0}};mt.onBeforeCompile=sh=>{sh.uniforms.uSlv70=U.uSlv70;sh.vertexShader='varying float vA70;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvA70=abs(position.x);');
-    sh.fragmentShader='uniform float uSlv70;varying float vA70;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(uSlv70>0.5&&vA70>21.&&vA70<53.)discard;')};mt.customProgramCacheKey=()=>'lz70arm'}
+    sh.fragmentShader='uniform float uSlv70;varying float vA70;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(uSlv70>0.5&&vA70<53.)discard;')};mt.customProgramCacheKey=()=>'lz70arm'}
+  // the same for the trunk: a covered back or belly cannot come through the clothes when he bends
+  {const mt=body.material,U=LZ70.body={uBod70:{value:0}};mt.onBeforeCompile=sh=>{sh.uniforms.uBod70=U.uBod70;sh.vertexShader='varying vec3 vB70;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB70=position;');
+    sh.fragmentShader='uniform float uBod70;varying vec3 vB70;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(uBod70>0.5){float bx=abs(vB70.x),by=vB70.y;bool nk=length(vec2(vB70.x,vB70.z+10.3))<8.5&&by>148.;bool op=vB70.z>-9.&&(uBod70<1.4?by>132.&&bx<(by-136.)*.4+3.:uBod70>1.9&&uBod70<2.1?by>102.&&bx<(by-104.)*.132+2.5:false);if(uBod70>2.5?by<99.:!nk&&!op)discard;}')};mt.customProgramCacheKey=()=>'lz70body'}
   if(one('Slippers_Socks')){one('Slippers_Socks').material.map=lz70Tex('slip',true)}
   for(const m of by.Std_Nails||[]){const g=m.geometry,P=g.attributes.position,I=g.index&&g.index.array;if(I){const o=[];for(let k=0;k<I.length;k+=3)if(P.getY(I[k])>60)o.push(I[k],I[k+1],I[k+2]);g.setIndex(o)}}// toenails came out through the shoes
   if(one('Std_Nails'))one('Std_Nails').material.color.setRGB(1.12,0.98,0.94);
@@ -133,7 +148,9 @@ function lz70Build(gl){const by={};gl.scene.traverse(o=>{if(o.isSkinnedMesh&&o.g
   const brown=(c,r,mk)=>{const k=r(),g=r();if(g<0.1)c.setRGB(0.42,0.38,0.33);else c.setRGB(0.40+0.16*k,0.255+0.11*k,0.135+0.07*k)};
   const flow=(p,n,f,r)=>{const back=sstep(-9,-14,p.z);f.set((r()-0.5)*0.35,-0.75-0.35*back+(r()-0.5)*0.3,-0.75*(1-back)+(r()-0.5)*0.25);if(p.z>-5.9&&p.y<173)f.set((r()-0.5)*0.2,-1,-0.25)};
   const long=lz70Cards(head,lz70HairMask,{name:'Bald70_long',seed:1,n:3400,len:3.3,w:0.85,lift:0.42,sag:0.5,flow,col:brown}),short=lz70Cards(head,lz70HairMask,{name:'Bald70_short',seed:2,n:3000,len:1.2,w:0.7,lift:0.2,sag:0.1,seg:2,flow,col:brown});
-  const brow=lz70Cards(head,lz70Brow,{name:'Brow70_Head',seed:3,n:620,len:1.05,w:0.5,lift:0.22,sag:0.15,seg:2,brow:true,flow:(p,n,f,r)=>{const sg=p.x<0?-1:1,k=sstep(1,2.4,Math.abs(p.x));f.set(sg*(0.35+0.65*k),0.9*(1-k)+0.25-0.5*sstep(3.6,5.4,Math.abs(p.x))+(r()-0.5)*0.5,0)},col:(c,r)=>{brown(c,r);c.multiplyScalar(0.72)}});
+  const brow=lz70Cards(head,lz70Brow,{name:'Brow70_Head',seed:3,n:620,len:1.05,w:0.5,lift:0.22,sag:0.15,seg:2,brow:true,flow:(p,n,f,r)=>{const sg=p.x<0?-1:1,k=sstep(1,2.4,Math.abs(p.x));f.set(sg*(0.35+0.65*k),0.9*(1-k)+0.25-0.5*sstep(3.6,5.4,Math.abs(p.x))+(r()-0.5)*0.5,0)},col:(c,r)=>{brown(c,r);c.multiplyScalar(0.95)}});
+  // chest hair: short curls that lie over the skin, seen when he is bare-chested and in the opening of the gown and the shirt
+  const chest=lz70Cards(body,lz70ChestMask,{name:'Chest70',seed:5,n:5200,len:1.5,w:0.8,lift:0.2,sag:0.25,seg:2,body:true,flow:(p,n,f,r)=>{f.set((p.x>0?-0.5:0.5)+(r()-0.5)*2.2,-0.55+(r()-0.5)*1.9,0)},col:(c,r)=>{brown(c,r);c.multiplyScalar(1.9)}});chest.castShadow=false;lz70Morph([chest],[chest.geometry.userData.rest]);LZ70.chest=chest;
   LZ70.hair={long,short};LZ70.brow=brow;
   // the hair's colour on the scalp under it (and as shadow when it is cropped or shaved)
   const P=head.geometry.attributes.position,ah=new Float32Array(P.count);for(let i=0;i<P.count;i++)ah[i]=Math.max(lz70HairMask(P.getX(i),P.getY(i),P.getZ(i)),0.75*lz70Brow(P.getX(i),P.getY(i),P.getZ(i)));head.geometry.setAttribute('aHair70',new THREE.BufferAttribute(ah,1));
@@ -142,8 +159,8 @@ function lz70Build(gl){const by={};gl.scene.traverse(o=>{if(o.isSkinnedMesh&&o.g
   // the bare chest in the neck opening stays level with the neck when the gown is on
   for(const m of a.userData.tk44m||[]){const t=m.geometry.userData.tk44;if(!t||m.material.name!=='Std_Skin_Body')continue;for(let i=0;i<t.p0.length;i+=3){const k=sstep(136,142,t.p0[i+1])*(1-sstep(7,10.5,Math.abs(t.p0[i])))*sstep(-12,-7,t.p0[i+2]);for(let c=0;c<3;c++)t.p1[i+c]+=(t.p0[i+c]-t.p1[i+c])*k}t.on=!t.on;tuck44(a,!t.on)}
   if(LZ70.hair){const h=a.userData.hair;h.long=[LZ70.hair.long];h.bald=[LZ70.hair.short];for(const m of [LZ70.hair.long,LZ70.hair.short,LZ70.brow]){m.castShadow=m!==LZ70.brow;m.receiveShadow=false}}return a}}
-const LZ70COL={natural:[1.4,1.2,1.0],blond:[2.6,2.6,2.0],black:[0.13,0.16,0.24],red:[2.0,0.75,0.35],brown:[0.7,0.6,0.55],silver:[1.9,2.8,4.6]};
-{const _al=applyLook;applyLook=function(){_al();if(!LZ70.hair)return;const L=S.look,H=LZ70.hair,c=LZ70COL[L.hairCol]||LZ70COL.natural;H.long.visible=L.hair==='long';H.short.visible=L.hair==='short';for(const m of [H.long,H.short,LZ70.brow])m.material.color.setRGB(...c);
+const LZ70COL={natural:[0.46,0.37,0.3],blond:[2.6,2.6,2.0],black:[0.13,0.16,0.24],red:[2.0,0.75,0.35],brown:[0.7,0.6,0.55],silver:[1.9,2.8,4.6]};
+{const _al=applyLook;applyLook=function(){_al();if(!LZ70.hair)return;const L=S.look,H=LZ70.hair,c=LZ70COL[L.hairCol]||LZ70COL.natural;H.long.visible=L.hair==='long';H.short.visible=L.hair==='short';{const o=L.outfit;LZ70OPEN.value=o==='swim'?0:o==='robe'?1:o==='disco'?2:3}for(const m of [H.long,H.short,LZ70.brow,LZ70.chest])m.material.color.setRGB(...c);
   LZ70.U.uHair70.value.setRGB(0.16*c[0],0.1*c[1],0.055*c[2]);LZ70.U.uHairK70.value=L.hair==='shaved'?0.22:0.85}}
 // clothes made from his skin get the same two shapes
 {const _bo=buildOutfit;buildOutfit=function(k){const g=_bo(k);if(g)try{{const M=g.children.filter(m=>m.isSkinnedMesh);M.forEach(lz70Chest);lz70Morph(M,M.map(m=>m.geometry.attributes.aRest?lz70Arr(m.geometry.attributes.aRest):null),(x,y,z,m)=>{const pt=m.geometry.attributes.aPart.getX(0);return (k==='dress'&&pt===3||k==='suit'&&pt===0?lz70Drape:lz70Fat)(x,y,z)})}}catch(e){console.error('lazy70 outfit',e)}return g}}
@@ -223,7 +240,7 @@ const LZ70MEAL=/\bät |have |eat |lunch|pizza|capricciosa|toast|pannbiff|smörg�
 {const _om=openMenu;openMenu=function(cfg){try{if(cfg&&cfg.opts)for(const o of cfg.opts){if(!o||!o.f||o.f70||!/\d+ kr/.test(o.t||'')||!LZ70MEAL.test(o.t)||/grillkol|charcoal|klubba|club and ball|bensin|petrol/i.test(o.t))continue;o.f70=1;const f=o.f;o.f=function(){const m=S.money,n=weight70().log.length,r=f.apply(this,arguments);if(S.money<m&&weight70().log.length===n){const I=HELD.kind&&ITEMS[HELD.kind];food70(I&&(I.eat||I.drink)&&HELD.left===(I.eat||I.drink)?1:4)}return r}}}catch(e){}return _om.apply(this,arguments)}}
 
 // the socks go with the shoes, and the foot inside a closed shoe is not drawn
-{const _uk=updateKarl;updateKarl=function(dt){_uk(dt);try{const sh=S.look.shoes||'slippers';if(LZ70.leg)LZ70.leg.uSock70.value=sh==='sneakers'?1:sh==='leather'?2:0;const lng=LONG65.test(S.look.outfit||'')&&GAR.cache[S.look.outfit]?1:0;BOOT70.value=sh==='boots'?60:0;if(LZ70.leg)LZ70.leg.uTrou70.value=lng;if(LZ70.arm)LZ70.arm.uSlv70.value=lng;if(FOOT56.y0!=null)FOOT56.u.uCut56.value=FOOT56.y0+(sh==='leather'?9:8)}catch(e){}}}
+{const _uk=updateKarl;updateKarl=function(dt){_uk(dt);try{const sh=S.look.shoes||'slippers';if(LZ70.leg)LZ70.leg.uSock70.value=sh==='sneakers'?1:sh==='leather'?2:0;const lng=LONG65.test(S.look.outfit||'')&&GAR.cache[S.look.outfit]?1:0;BOOT70.value=sh==='boots'?51:0;if(LZ70.leg)LZ70.leg.uTrou70.value=lng||(/^(robe|dress)$/.test(S.look.outfit||'')&&GAR.cache[S.look.outfit]?2:0);if(LZ70.arm)LZ70.arm.uSlv70.value=lng||(S.look.outfit==='robe'&&GAR.cache.robe?1:0);if(FOOT56.y0!=null)FOOT56.u.uCut56.value=FOOT56.y0+(sh==='leather'?9:8)}catch(e){}}}
 // his skull is longer than the hats were made for
 {const _ph=placeHat;placeHat=function(){_ph();const m=HATW.m;if(m&&m.visible)m.scale.x*=1.1}}
 // on a Vespa the feet stand on the floorboard behind the legshield, not through it
