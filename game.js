@@ -16556,7 +16556,7 @@ function settings52(){const on=v=>v?tr('På','On'):tr('Av','Off'),pct=v=>Math.ro
   openMenu({page:'LAZY-TEXT 190',title:tr('INSTÄLLNINGAR','SETTINGS'),set52:true,lines:[{t:tr('Sparas på den här datorn.','Kept on this computer.'),sub:true}],
     opts:[{t:tr('Siktsträcka: ','View distance: ')+view,f:()=>{SET52.view=SET52.view<0.8?1:SET52.view<1.3?1.6:SET52.view<2?2.4:0.6;saveSet52();applySet52();settings52()}},
       {t:tr('Skuggor: ','Shadows: ')+on(SET52.shadows),f:()=>{SET52.shadows=!SET52.shadows;saveSet52();applySet52();settings52()}},
-      {t:tr('Gräs: ','Grass: ')+on(SET52.grass),f:()=>{SET52.grass=!SET52.grass;saveSet52();applySet52();settings52()}},
+      {t:tr('Gräs: ','Grass: ')+(SET52.grass===0.5?tr('Mindre','Less'):on(SET52.grass)),f:()=>{SET52.grass=SET52.grass===0.5?false:SET52.grass?0.5:true;saveSet52();applySet52();settings52()}},
       {t:tr('Grafik: ','Graphics: ')+(GFX.high?tr('Hög','High'):tr('Låg','Low'))+tr(' (G)',' (G)'),f:()=>{toggleGfx();settings52()}},
       {t:tr('Upplösning: ','Resolution: ')+(resMode62()==='auto'?tr('Auto','Auto')+' ('+Math.round(RS62.s*100)+' %)':Math.round(resMode62()*100)+' %'),f:()=>{const L=['auto',1,0.75,0.5];SET52.res=L[(L.indexOf(resMode62())+1)%L.length];saveSet52();rsReady62();settings52()}},
       {t:tr('Sänk grafiken av sig själv när det går trögt: ','Lower the graphics by itself when it gets slow: ')+on(SET52.auto),f:()=>{SET52.auto=!SET52.auto;saveSet52();settings52()}},
@@ -16598,7 +16598,7 @@ const AQ52={t:0,n:0,acc:0,step:0,cool:20,last:performance.now()};
         ()=>{if(SET52.view>1){SET52.view=1;return tr('kortare sikt','shorter view')}},
         ()=>{if(SET52.shadows&&GFX.high&&!AQ52.manual){SET52.shadows=false;return tr('inga skuggor','no shadows')}},
         ()=>{if(GFX.high&&!AQ52.manual){AQ52.self=1;toggleGfx();AQ52.self=0;return tr('låg grafik','low graphics')}},
-        ()=>{if(SET52.grass){SET52.grass=false;return tr('inget gräs','no grass')}},
+        /* v67: thinner grass, it is never taken away by itself any more */()=>{if(SET52.grass===true){SET52.grass=0.5;return tr('glesare gräs','thinner grass')}},
         ()=>{if(SET52.view>0.6){SET52.view=0.6;return tr('kort sikt','short view')}}];
         for(const f of st){const what=f();if(what){applySet52();saveSet52();toast(tr('Det går trögt','Running slowly'),tr(`Grafiken sänktes: ${what}. Ändra i Inställningar (P).`,`Lowered the graphics: ${what}. Change it in Settings (P).`),'#ffb020');break}}}}}
   else{AQ52.acc=0;AQ52.n=0}
@@ -18681,13 +18681,13 @@ precision highp float;precision highp int;
 #include <packing>
 #include <lights_pars_begin>
 #include <fog_pars_vertex>
-uniform sampler2D tA67,tB67;uniform float uT67,uWind67,uAut67,uWet67,uEnv67;uniform vec3 uSky67,uGnd67,uPl67;uniform int uNC67;uniform vec4 uC67[6],uH67[6];
-#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+uniform sampler2D tA67,tB67;uniform float uQ67,uT67,uWind67,uAut67,uWet67,uEnv67;uniform vec3 uSky67,uGnd67,uPl67;uniform int uNC67;uniform vec4 uC67[6],uH67[6];
+#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0 && !defined(PLAIN67)
 uniform sampler2D directionalShadowMap[NUM_DIR_LIGHT_SHADOWS];uniform mat4 directionalShadowMatrix[NUM_DIR_LIGHT_SHADOWS];
 #endif
 float h67(vec2 p){p=fract(p*vec2(0.1031,0.11369));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
 float shade67(vec3 w){
-#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0 && !defined(PLAIN67)
   if(!receiveShadow)return 1.;vec4 s=directionalShadowMatrix[0]*vec4(w,1.);vec3 q=s.xyz/s.w;if(q.x<=0.||q.x>=1.||q.y<=0.||q.y>=1.||q.z>=1.)return 1.;
   float r=0.;vec2 o=vec2(0.0007,0.);r+=step(q.z-0.0006,unpackRGBAToDepth(textureLod(directionalShadowMap[0],q.xy+o.xy,0.)));r+=step(q.z-0.0006,unpackRGBAToDepth(textureLod(directionalShadowMap[0],q.xy-o.yx,0.)));return r*0.5;
 #else
@@ -18700,10 +18700,10 @@ vec2 wind67(vec2 w,float r){float g=sin(dot(w,vec2(0.21,0.13))-uT67*1.15)*0.5+0.
 bool car67(vec2 w){for(int i=0;i<uNC67;i++){vec2 d=w-uC67[i].xy;vec2 l=vec2(d.x*uC67[i].z+d.y*uC67[i].w,-d.x*uC67[i].w+d.y*uC67[i].z)-uH67[i].zw;if(abs(l.x)<uH67[i].x&&abs(l.y)<uH67[i].y)return true;}return false;}
 // lamps, torches and headlights; skipped while they are off
 vec3 lamps67(vec3 mv,vec3 n){vec3 o=vec3(0.);IncidentLight L;
-#if NUM_POINT_LIGHTS > 0
+#if NUM_POINT_LIGHTS > 0 && !defined(PLAIN67)
   for(int i=0;i<NUM_POINT_LIGHTS;i++){if(pointLights[i].color.r+pointLights[i].color.g>0.001&&distance(pointLights[i].position,mv)<pointLights[i].distance){getPointLightInfo(pointLights[i],mv,L);o+=L.color*(0.35+0.65*abs(dot(n,L.direction)));}}
 #endif
-#if NUM_SPOT_LIGHTS > 0
+#if NUM_SPOT_LIGHTS > 0 && !defined(PLAIN67)
   for(int i=0;i<NUM_SPOT_LIGHTS;i++){if(spotLights[i].color.r>0.001){getSpotLightInfo(spotLights[i],mv,L);o+=L.color*(0.35+0.65*abs(dot(n,L.direction)));}}
 #endif
   return o;}
@@ -18720,7 +18720,7 @@ void main(){
   vec2 w=aI.xy+p*2.;vec4 A=textureLod(tA67,w/96.,0.);vec4 B=textureLod(tB67,w/96.,0.);
   vec3 cr=vec3(w.x,B.x,w.y)-cameraPosition;float d=length(cr);
   // how many of the patch's blades are left at this distance; the last ones to go shrink away
-  float tall=smoothstep(0.16,0.36,B.y);float f=min(1.,pow(${G67.F0.toFixed(1)}/max(d,0.01),${G67.FE.toFixed(2)}));
+  float tall=smoothstep(0.16,0.36,B.y);float f=min(1.,uQ67*pow(${G67.F0.toFixed(1)}/max(d,0.01),${G67.FE.toFixed(2)}));
   float keep=f*mix(1.,0.85,tall)*min(1.,A.a*1.25);float s=clamp((keep-aB.z)/(keep*0.22+1e-5),0.,1.);
   s*=1.-smoothstep(${(G67.R-14).toFixed(1)},${(G67.R-1).toFixed(1)},d);
   if(s<=0.01||A.a<0.03||uNC67>0&&car67(w)){kill();return;}
@@ -18863,7 +18863,7 @@ function flPatch67(){const V=9,n=FLN67,pos=new Float32Array(n*V*3),nor=new Float
     ix.push(v0,v0+1,v0+2,v0+1,v0+3,v0+2,v0+2,v0+3,v0+4,v0+5,v0+6,v0+7,v0+5,v0+7,v0+8)}
   const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('aB',new THREE.BufferAttribute(B,4));g.setIndex(ix);return g}
 
-initGrass=function(){if(G67.grp)return;const own={tA67:{value:MASK67.ta},tB67:{value:MASK67.tb},uT67:TREE_UNI.uTime,uWind67:U50.uWind50,uAut67:U56.uAut56,uWet67:U50.uWet50,uEnv67:{value:0},uSky67:{value:new THREE.Color()},uGnd67:{value:new THREE.Color()},
+initGrass=function(){if(G67.grp)return;const own={tA67:{value:MASK67.ta},tB67:{value:MASK67.tb},uT67:TREE_UNI.uTime,uQ67:{value:1},uWind67:U50.uWind50,uAut67:U56.uAut56,uWet67:U50.uWet50,uEnv67:{value:0},uSky67:{value:new THREE.Color()},uGnd67:{value:new THREE.Color()},
     uPl67:{value:new THREE.Vector3(0,-99,0)},uNC67:{value:0},uC67:GRASS_CARS.uC,uH67:GRASS_CARS.uH};G67.uni=own;
   const mk=(vs,fs,ex)=>{const u=THREE.UniformsUtils.merge([THREE.UniformsLib.lights,THREE.UniformsLib.fog]);Object.assign(u,own,ex||{});return new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:fs,lights:true,fog:true,side:THREE.DoubleSide})};
   G67.mat=mk(VS67,FS67);G67.matF=mk(VSF67,FSF67,{tF67:{value:flTex67()},uSp67:{value:FL67.map(q=>new THREE.Vector4(...q))}});
@@ -18887,6 +18887,7 @@ updateGrass=function(){if(!worldReady)return;const show=SET52.grass&&!(U50.uSnow
   // side planes of the view (left, right, bottom, top)
   camera.updateMatrixWorld();const e=_f67.m.copy(camera.matrixWorld).invert().premultiply(camera.projectionMatrix).elements;
   const pl=_f67.pl;[[1,0],[-1,0],[1,1],[-1,1]].forEach(([s,r],i)=>{const v=pl[i].set(e[3]+s*e[r],e[7]+s*e[4+r],e[11]+s*e[8+r],e[15]+s*e[12+r]);v.multiplyScalar(1/Math.hypot(v.x,v.y,v.z))});
+  {const q=SET52.grass===0.5?0.4:1;if(uni.uQ67.value!==q){uni.uQ67.value=q;for(const L of G67.lod)L.g.setDrawRange(0,q===1?Infinity:Math.ceil(L.g.index.count/3*q)*3)}}
   const LV=G67.LV,R=G67.R,ci=Math.floor(c.x/2),cj=Math.floor(c.z/2),n=Math.ceil(R/2)+1,N=G67.N,M=MASK67;for(const L of G67.lod)L.n=0;G67.fl.n=0;
   for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const x=(ci+i)*2,y=(cj+j)*2;const dx=Math.max(0,x-c.x,c.x-x-2),dz=Math.max(0,y-c.z,c.z-y-2);if(dx*dx+dz*dz>R*R)continue;
     const a=(x%N+N)%N,b=(y%N+N)%N,k0=b*N+a,k1=b*N+(a+1)%N,k2=((b+1)%N)*N+a,k3=((b+1)%N)*N+(a+1)%N;const l=Math.max(M.len[k0],M.len[k1],M.len[k2],M.len[k3]);
@@ -18916,6 +18917,13 @@ const GON67={value:0};
 // ---- winter: no grass at all, not on the special banks either (ditches, gun pits, sea wall verge, the redutt's roof), and no green reeds ----
 {const _u=updateLife;let t=0;updateLife=function(dt){_u.apply(this,arguments);if((t-=dt)>0)return;t=0.5;const w=U50.uSnow50.value>0.5;if(REEDS)REEDS.visible=!w;
   if(w)for(const [m,a] of [[DITCH41.M&&DITCH41.M.m,1],[VMAT.get('pitGrass42'),1],[VMAT.get('skqVerge42'),1],[RD63.M&&RD63.M.grass,1],[farMat,1]])if(m)snowMat50(m,a)}}
+
+// ---- the grass must always be there ----
+// Older versions switched the grass off by themselves on a slow computer and saved that as a setting; bring it back once.
+if(!SET52.g67){SET52.g67=1;SET52.grass=true;saveSet52()}
+// a graphics card that refuses the grass shader gets a plainer one (no tree shadows or lamp light on the blades) instead of no grass
+renderer.debug.onShaderError=(gl,pr,vs,fs)=>{console.error('shader error',(gl.getProgramInfoLog(pr)||'').slice(0,400),(gl.getShaderInfoLog(vs)||'').slice(0,600),(gl.getShaderInfoLog(fs)||'').slice(0,600));
+  if(G67.mat&&!G67.plain&&/aI;/.test(gl.getShaderSource(vs)||'')){G67.plain=1;for(const m of [G67.mat,G67.matF]){m.defines={PLAIN67:1};m.needsUpdate=true}}};
 
 // ================= v67 (Jonas): butterflies, in spring and summer only =================
 // A dozen or so round the player where flowers grow, by day in dry and calm weather. They flutter from flower to flower, sit with slowly
