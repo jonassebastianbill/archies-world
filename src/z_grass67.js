@@ -29,8 +29,8 @@ function plot67(x,y,g){const O=_s67;O.d=0;O.l=0.1;O.dry=0;O.f=0;
   if(g<0.45||c===C_WATER||c===C_PAVED||c===C_SAND)return O;
   const n1=nt(x*0.11+3,y*0.11+8),n2=nt(x*0.35+60,y*0.35+21),n3=nt(x*0.04+90,y*0.04+44);
   switch(c){
-    case C_RES:O.d=1;O.l=0.14+0.06*n2+0.06*sstep(0.6,0.8,n1);O.dry=0.12+0.4*sstep(0.6,0.9,n2);O.f=0.35*sstep(0.45,0.7,n1);break;
-    case C_GRASS:{const k=sstep(0.42,0.62,n3);O.d=1;O.l=lerp(0.15+0.06*n2,0.26+0.22*n1,k);O.dry=0.12+0.3*n2;O.f=lerp(0.3,0.7,k)*sstep(0.3,0.6,n1);break}
+    case C_RES:O.d=1;O.l=0.085+0.02*n2;O.dry=0.1+0.3*sstep(0.6,0.9,n2);O.f=0.18*sstep(0.45,0.7,n1);break;
+    case C_GRASS:{/* lawn in the parks and round the houses, meadow only further out */const k=buildingAt(x,y,22)?0:sstep(0.5,0.66,n3);O.d=1;O.l=lerp(0.09+0.025*n2,0.26+0.22*n1,k);O.dry=0.12+0.3*n2;O.f=lerp(0.18,0.7,k)*sstep(0.3,0.6,n1);break}
     case C_NAT:O.d=0.95;O.l=0.3+0.3*n1+0.12*n2;O.dry=0.2+0.5*sstep(0.35,0.75,n2);O.f=0.35+0.65*sstep(0.35,0.7,n1);break;
     case C_FARM:O.d=1;O.l=0.42+0.14*n1;O.dry=0.62+0.25*n2;O.f=0.45;break;
     case C_WET:O.d=0.95;O.l=0.45+0.3*n1;O.dry=0.3*n2;O.f=0.25;break;
@@ -39,15 +39,15 @@ function plot67(x,y,g){const O=_s67;O.d=0;O.l=0.1;O.dry=0;O.f=0;
     case C_ROCK:O.d=0.55*sstep(0.55,0.75,n2);O.l=0.1+0.16*n1;O.dry=0.5;O.f=0.2;break}
   O.d*=clamp(1-rock*1.35,0,1);if(O.d<=0.01)return O;
   // looked-after ground is mown short
-  if(inCem(x,y)||inGarden(x,y)){O.l=0.1+0.03*n2;O.dry*=0.5;O.f*=0.25;if(typeof A49!=='undefined'&&A49.pads&&A49.pads.some(q=>Math.hypot(q.x-x,q.y-y)<6)){O.d=0;return O}}
+  if(inCem(x,y)||inGarden(x,y)){O.l=0.075+0.02*n2;O.dry*=0.5;O.f*=0.25;if(typeof A49!=='undefined'&&A49.pads&&A49.pads.some(q=>Math.hypot(q.x-x,q.y-y)<6)){O.d=0;return O}}
   if(inField(x,y)||onPier(x,y)||bmaskAt(x,y)&&(buildingAt(x,y,O.l>0.15?1.1:0.7)||typeof inMoat63==='function'&&Math.hypot(x-896,y+365)<140)){O.d=0;return O}
   // roads and paths: bare edge, then short trampled grass, then the full length
-  {const nr=nearRoad(x,y,3.2,null);if(nr&&!(nr.rd.bridge||nr.rd.tunnel)){const e=nr.rd.drive?0.55:0.25;if(nr.d<e+0.35){O.d=0;return O}const k=sstep(e+0.3,e+2.4,nr.d);O.l=Math.min(O.l,lerp(0.09,O.l,k));O.d*=lerp(0.6,1,k)}}
+  {const nr=nearRoad(x,y,3.2,null);if(nr&&!(nr.rd.bridge||nr.rd.tunnel)){const e=nr.rd.drive?0.55:0.25;if(nr.d<e+0.35){O.d=0;return O}const k=sstep(e+0.3,e+2.4,nr.d);O.l=Math.min(O.l,lerp(0.075,O.l,k));O.d*=lerp(0.6,1,k)}}
   if(DITCH41.runs.length&&ditchDepth41(x,y,false)<-0.02){O.d=0;return O}
   // the raised side of a floor or deck (surfAt), or any slab lying on the ground
   if(surfAt(x,y,g+0.6)>g+0.03||slab67(x,y,g)){O.d=0;return O}
   // freshly mown churchyard
-  if(MOW66.ch&&MOW66.cut.size&&((A49.job&&A49.job.k==='mow')||MOW66.day===(S.day|0))&&MOW66.cut.has(mowKey66(x,y))){O.l=0.085;O.f=0}
+  if(MOW66.ch&&MOW66.cut.size&&((A49.job&&A49.job.k==='mow')||MOW66.day===(S.day|0))&&MOW66.cut.has(mowKey66(x,y))){O.l=0.05;O.f=0}
   return O}
 function fill67(i){const M=MASK67,x=M.X[i]+0.5,y=M.Y[i]+0.5,g=groundAt(x,y),O=plot67(x,y,g),H=THREE.DataUtils.toHalfFloat,c=O.c;
   M.a[4*i]=c[0];M.a[4*i+1]=c[1];M.a[4*i+2]=c[2];M.a[4*i+3]=O.d*255;M.b[4*i]=H(g);M.b[4*i+1]=H(O.l);M.b[4*i+2]=H(O.dry);M.b[4*i+3]=H(O.d>0.05?O.f:0);

@@ -1065,10 +1065,10 @@ function placeTrees(ci,cj){const x0=ci*TS,y0=cj*TS;const r=mulberry32(hashStr('t
     else{sp=rs<0.3?3:rs<0.55?4:rs<0.75?5:rs<0.88?0:2;sc=sp===5?1.4+r()*1.6:sp===4?6+r()*6:8+r()*8}
     out.push({x,y,h,sp,sc,rot:r()*TAU,r:sp===6?sc:sc*(sp===2?0.24:sp===4?0.3:0.2)+0.6,tint:0.85+r()*0.25})}
   return out}
-const _m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),_s3=new THREE.Vector3(),_p3=new THREE.Vector3(),_col=new THREE.Color(),_yA=new THREE.Vector3(0,1,0);
+const _qT=new THREE.Quaternion(),_vT=new THREE.Vector3(),_m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),_s3=new THREE.Vector3(),_p3=new THREE.Vector3(),_col=new THREE.Color(),_yA=new THREE.Vector3(0,1,0);
 function addTreeMeshes(res){const by=[[],[],[],[],[],[],[]];for(const t of res.trees)by[t.sp].push(t);
   for(let sp=0;sp<7;sp++){const a=by[sp];if(!a.length)continue;const m=new THREE.InstancedMesh(TREE_GEOS[sp],M_TREE,a.length);
-    a.forEach((t,i)=>{_q.setFromAxisAngle(_yA,t.rot);const w=sp===6?t.sc:t.sc*(0.85+0.3*hash2(i,sp,9));_s3.set(w,sp===6?t.sc*0.7:t.sc,w);_p3.set(t.x,t.h-(sp===6?t.sc*0.2:0.15),t.y);_m4.compose(_p3,_q,_s3);m.setMatrixAt(i,_m4);
+    a.forEach((t,i)=>{_q.setFromAxisAngle(_yA,t.rot);if(sp<5){/* v68: no two trees stand perfectly straight */const la=hash2(Math.round(t.x*7),Math.round(t.y*7),68)*TAU,lk=hash2(Math.round(t.x*7),Math.round(t.y*7),69);_qT.setFromAxisAngle(_vT.set(Math.cos(la),0,Math.sin(la)),lk*lk*(sp===2?0.03:sp<2?0.055:0.09));_q.premultiply(_qT)}const w=sp===6?t.sc:t.sc*(0.85+0.3*hash2(i,sp,9));_s3.set(w,sp===6?t.sc*0.7:t.sc,w);_p3.set(t.x,t.h-(sp===6?t.sc*0.2:0.15),t.y);_m4.compose(_p3,_q,_s3);m.setMatrixAt(i,_m4);
       _col.setRGB(t.tint,t.tint*(0.96+0.08*hash2(i,sp,2)),t.tint*0.95);m.setColorAt(i,_col)});
     m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.computeBoundingSphere();m.castShadow=true;m.receiveShadow=true;res.grp.add(m);res.disp.push({dispose:()=>m.dispose()});
     const cg=TREE_GEOS[sp].userData.cards;if(cg){const mc=new THREE.InstancedMesh(cg,M_LEAF,a.length);mc.instanceMatrix.copy(m.instanceMatrix);if(m.instanceColor){mc.instanceColor=m.instanceColor.clone()}mc.instanceMatrix.needsUpdate=true;mc.computeBoundingSphere();mc.castShadow=true;mc.receiveShadow=true;res.grp.add(mc);res.disp.push({dispose:()=>mc.dispose()})}}}
@@ -10039,7 +10039,7 @@ function appleLeafMat(){if(APPLE_LEAF)return APPLE_LEAF;const N=256,cv=document.
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;APPLE_LEAF=new THREE.MeshStandardMaterial({map:t,alphaTest:0.45,side:THREE.DoubleSide,roughness:0.85});return APPLE_LEAF}
 function appleBarkMat(){return APPLE_BARK||(APPLE_BARK=new THREE.MeshStandardMaterial({color:0x5b4b3d,roughness:1}))}
 function appleVariant(i){if(APPLE_VAR[i])return APPLE_VAR[i];const r=mulberry32(9001+i*131);const g=new THREE.Group();const bark=appleBarkMat(),leaf=appleLeafMat();
-  const limb=(a,b,r0,r1)=>{const d=new THREE.Vector3().subVectors(b,a);const L=d.length();const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,L,6),bark);m.position.copy(a).addScaledVector(d,0.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(m)};
+  const limb=(a,b,r0,r1)=>{const d=new THREE.Vector3().subVectors(b,a);const L=d.length();const m=new THREE.Mesh(wood68(r1,r0,L,6,r0>0.12),bark);m.position.copy(a).addScaledVector(d,0.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(m)};
   const cards=[];const card=(p,s)=>{for(let k=0;k<3;k++){const m=new THREE.Mesh(new THREE.PlaneGeometry(s,s*0.92),leaf);m.position.copy(p);m.rotation.set((r()-0.5)*1.2,k*Math.PI/3+r()*0.5,(r()-0.5)*0.8);g.add(m)}cards.push(p)};
   const top=new THREE.Vector3((r()-0.5)*0.25,0.95+r()*0.3,(r()-0.5)*0.25);limb(new THREE.Vector3(0,0,0),top,0.15,0.11);
   const n=4+Math.floor(r()*2);for(let k=0;k<n;k++){const az=k/n*TAU+(r()-0.5)*0.8,el=0.45+r()*0.5,L=1.3+r()*0.7;const dir=new THREE.Vector3(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el));
@@ -11937,14 +11937,14 @@ function barkAtlas(){const W=256,H=1024,NS=4;const AW=W*NS;const col=new Uint8Cl
   const put=(s,x,y,r,g,b,h)=>{const X=s*W+x,k=(y*AW+X);col[k*4]=r;col[k*4+1]=g;col[k*4+2]=b;col[k*4+3]=255;hgt[k]=h};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const u=x/W,v=y/H;
     // 0: Scots pine, long grey-brown plates layered in flakes, split by deep irregular furrows with rust-coloured inner bark
-    {const wx=fbm(u*5,v*3,5,3,5,3)-0.5,wy=fbm(u*5+3.1,v*3,5,3,9,3)-0.5;const [f1,f2,id]=vor(u*19+wx*2.2,v*7+wy*1.2,19,7,3,0.95);const e=f2-f1;const n1=fbm(u*24,v*24,24,24,7,4);const fw=0.14+0.26*n1;
+    {const wx=fbm(u*5,v*3,5,3,5,3)-0.5,wy=fbm(u*5+3.1,v*3,5,3,9,3)-0.5;const [f1,f2,id]=vor(u*14+wx*4,v*13+wy*5,14,13,3,1);const e=f2-f1;const n1=fbm(u*24,v*24,24,24,7,4);const fw=0.05+0.24*n1;
       const plate=ss(fw*0.3,fw,e);const flake=fbm(u*48,v*160,48,160,11,3);const rough=fbm(u*96,v*256,96,256,15,3);const hcr=ss(0.6,0.75,vn(u*40,v*70,40,70,13))*ss(0.5,0.8,fbm(u*12,v*24,12,24,14,2));const layer=ss(0.3,0.75,fbm(u*20+id*7,v*14,20,14,17,3));
       const h=plate*(0.45+0.25*layer+0.2*flake+0.2*rough)-hcr*0.3*plate;const tone=0.7+0.3*id+0.45*(flake-0.5)+0.4*(rough-0.5);const warm=ss(0.55,0.85,fbm(u*4,v*6,4,6,21,3))*0.6+id*0.25;
-      const pr=mix(110,132,warm)*tone,pg=mix(99,96,warm)*tone,pb=mix(90,74,warm)*tone;const inner=ss(0.5,0.0,e/fw)*ss(0.45,0.7,fbm(u*8,v*20,8,20,25,3));const fr=mix(46,132,inner),fg=mix(32,66,inner),fb=mix(26,40,inner);
+      const pr=mix(110,132,warm)*tone,pg=mix(99,96,warm)*tone,pb=mix(90,74,warm)*tone;const inner=ss(0.5,0.0,e/fw)*ss(0.45,0.7,fbm(u*8,v*20,8,20,25,3));const fr=mix(66,96,inner),fg=mix(52,64,inner),fb=mix(44,48,inner);
       const lit=(1-hcr*0.5)*(0.86+0.28*layer);put(0,x,y,mix(fr,pr*lit,plate),mix(fg,pg*lit,plate),mix(fb,pb*lit,plate),h)}
     // 1: spruce, fine round scales, cool grey-brown
-    {const [f1,f2,id]=vor(u*22,v*40,22,40,13,0.9);const e=f2-f1;const n=fbm(u*32,v*64,32,64,19,3);const sc=ss(0.0,0.22,e)*(1-f1*0.6);const h=sc*(0.6+0.4*n);const k=0.75+0.35*id+0.25*n;
-      put(1,x,y,mix(48,104*k,sc),mix(40,90*k,sc),mix(36,82*k,sc),h)}
+    {const [f1,f2,id]=vor(u*34,v*84,34,84,13,1);const e=f2-f1;const n=fbm(u*32,v*64,32,64,19,3);const sc=ss(0.0,0.22,e)*(1-f1*0.6);const h=sc*(0.6+0.4*n);const k=0.75+0.35*id+0.25*n;
+      put(1,x,y,mix(66,104*k,sc),mix(56,91*k,sc),mix(50,83*k,sc),h)}
     // 2: birch, chalk white with grey bands, dark horizontal lenticels and black fissured patches
     {const n=fbm(u*8,v*20,8,20,23,4);const len=vn(u*24,v*180,24,180,29);const lent=ss(0.78,0.86,len)*ss(0.25,0.6,vn(u*10,v*180,10,180,31));const blk=ss(0.66,0.74,fbm(u*4,v*10,4,10,37,4));const crack=ss(0.55,0.9,fbm(u*30,v*12,30,12,41,3))*blk;
       let r=mix(236,214,n),g=mix(232,210,n),b=mix(222,200,n);const band=ss(0.45,0.8,vn(u*2,v*60,2,60,43))*0.12;r*=1-band;g*=1-band;b*=1-band*1.2;const dk=Math.max(lent*0.85,blk*0.9);
@@ -12367,10 +12367,10 @@ function makeBigOak(seed){const r=mulberry32(seed);const g=new THREE.Group();con
   const bark=new THREE.MeshStandardMaterial({map:bk.map,bumpMap:bk.bump,bumpScale:3.5,roughness:1});
   const leaf=new THREE.MeshStandardMaterial({map:leafTex40(505,512,560,30,LEAF_OAK,[[62,96,36],[74,108,40],[52,84,30],[88,118,50]]),alphaTest:0.42,side:THREE.DoubleSide,roughness:0.82});
   const V=(x,y,z)=>new THREE.Vector3(x,y,z);const wood=[],cards=[];
-  const limb=(a,b,r0,r1)=>{const d=V().subVectors(b,a);const L=d.length();const geo=new THREE.CylinderGeometry(r1,r0,L,r0>0.2?12:r0>0.08?8:5,1,false);const m=new THREE.Mesh(geo,bark);m.position.copy(a).addScaledVector(d,0.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.clone().normalize());g.add(m)};
+  const limb=(a,b,r0,r1)=>{const d=V().subVectors(b,a);const L=d.length();const geo=wood68(r1,r0,L,r0>0.2?12:r0>0.08?8:5,r0>0.9);const m=new THREE.Mesh(geo,bark);m.position.copy(a).addScaledVector(d,0.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.clone().normalize());g.add(m)};
   const card=(p,s)=>{for(let k=0;k<3;k++){const m=new THREE.Mesh(new THREE.PlaneGeometry(s,s*0.95),leaf);m.position.copy(p);m.rotation.set((r()-0.5)*1.3,k*Math.PI/3+r()*0.6,(r()-0.5)*0.9);g.add(m)}cards.push(p.clone())};
   // the trunk flares at the foot and leans a little
-  const top=V(0.25,3.4,-0.15);limb(V(0,-0.3,0),V(0.05,0.6,0),0.95,0.66);limb(V(0.05,0.6,0),top,0.66,0.5);
+  const top=V(0.25,3.4,-0.15);limb(V(0,-0.3,0),top,0.92,0.52);
   const grow=(p,dir,len,rad,depth)=>{const e=p.clone().addScaledVector(dir,len);e.y+=len*0.06*(depth<2?-1:1);limb(p,e,rad,rad*0.72);
     if(depth===0){card(e.clone().add(V(0,0.35,0)),2.6+r()*0.8);card(p.clone().lerp(e,0.55).add(V(0,0.6,0)),2.2+r()*0.6);return}
     const n=depth>=2?3:2+Math.floor(r()*2);for(let k=0;k<n;k++){const az=Math.atan2(dir.z,dir.x)+(k-(n-1)/2)*0.9+(r()-0.5)*0.5;const el=Math.asin(Math.max(-0.2,Math.min(0.9,dir.y)))+(r()-0.3)*0.5;
@@ -18641,8 +18641,8 @@ function plot67(x,y,g){const O=_s67;O.d=0;O.l=0.1;O.dry=0;O.f=0;
   if(g<0.45||c===C_WATER||c===C_PAVED||c===C_SAND)return O;
   const n1=nt(x*0.11+3,y*0.11+8),n2=nt(x*0.35+60,y*0.35+21),n3=nt(x*0.04+90,y*0.04+44);
   switch(c){
-    case C_RES:O.d=1;O.l=0.14+0.06*n2+0.06*sstep(0.6,0.8,n1);O.dry=0.12+0.4*sstep(0.6,0.9,n2);O.f=0.35*sstep(0.45,0.7,n1);break;
-    case C_GRASS:{const k=sstep(0.42,0.62,n3);O.d=1;O.l=lerp(0.15+0.06*n2,0.26+0.22*n1,k);O.dry=0.12+0.3*n2;O.f=lerp(0.3,0.7,k)*sstep(0.3,0.6,n1);break}
+    case C_RES:O.d=1;O.l=0.085+0.02*n2;O.dry=0.1+0.3*sstep(0.6,0.9,n2);O.f=0.18*sstep(0.45,0.7,n1);break;
+    case C_GRASS:{/* lawn in the parks and round the houses, meadow only further out */const k=buildingAt(x,y,22)?0:sstep(0.5,0.66,n3);O.d=1;O.l=lerp(0.09+0.025*n2,0.26+0.22*n1,k);O.dry=0.12+0.3*n2;O.f=lerp(0.18,0.7,k)*sstep(0.3,0.6,n1);break}
     case C_NAT:O.d=0.95;O.l=0.3+0.3*n1+0.12*n2;O.dry=0.2+0.5*sstep(0.35,0.75,n2);O.f=0.35+0.65*sstep(0.35,0.7,n1);break;
     case C_FARM:O.d=1;O.l=0.42+0.14*n1;O.dry=0.62+0.25*n2;O.f=0.45;break;
     case C_WET:O.d=0.95;O.l=0.45+0.3*n1;O.dry=0.3*n2;O.f=0.25;break;
@@ -18651,15 +18651,15 @@ function plot67(x,y,g){const O=_s67;O.d=0;O.l=0.1;O.dry=0;O.f=0;
     case C_ROCK:O.d=0.55*sstep(0.55,0.75,n2);O.l=0.1+0.16*n1;O.dry=0.5;O.f=0.2;break}
   O.d*=clamp(1-rock*1.35,0,1);if(O.d<=0.01)return O;
   // looked-after ground is mown short
-  if(inCem(x,y)||inGarden(x,y)){O.l=0.1+0.03*n2;O.dry*=0.5;O.f*=0.25;if(typeof A49!=='undefined'&&A49.pads&&A49.pads.some(q=>Math.hypot(q.x-x,q.y-y)<6)){O.d=0;return O}}
+  if(inCem(x,y)||inGarden(x,y)){O.l=0.075+0.02*n2;O.dry*=0.5;O.f*=0.25;if(typeof A49!=='undefined'&&A49.pads&&A49.pads.some(q=>Math.hypot(q.x-x,q.y-y)<6)){O.d=0;return O}}
   if(inField(x,y)||onPier(x,y)||bmaskAt(x,y)&&(buildingAt(x,y,O.l>0.15?1.1:0.7)||typeof inMoat63==='function'&&Math.hypot(x-896,y+365)<140)){O.d=0;return O}
   // roads and paths: bare edge, then short trampled grass, then the full length
-  {const nr=nearRoad(x,y,3.2,null);if(nr&&!(nr.rd.bridge||nr.rd.tunnel)){const e=nr.rd.drive?0.55:0.25;if(nr.d<e+0.35){O.d=0;return O}const k=sstep(e+0.3,e+2.4,nr.d);O.l=Math.min(O.l,lerp(0.09,O.l,k));O.d*=lerp(0.6,1,k)}}
+  {const nr=nearRoad(x,y,3.2,null);if(nr&&!(nr.rd.bridge||nr.rd.tunnel)){const e=nr.rd.drive?0.55:0.25;if(nr.d<e+0.35){O.d=0;return O}const k=sstep(e+0.3,e+2.4,nr.d);O.l=Math.min(O.l,lerp(0.075,O.l,k));O.d*=lerp(0.6,1,k)}}
   if(DITCH41.runs.length&&ditchDepth41(x,y,false)<-0.02){O.d=0;return O}
   // the raised side of a floor or deck (surfAt), or any slab lying on the ground
   if(surfAt(x,y,g+0.6)>g+0.03||slab67(x,y,g)){O.d=0;return O}
   // freshly mown churchyard
-  if(MOW66.ch&&MOW66.cut.size&&((A49.job&&A49.job.k==='mow')||MOW66.day===(S.day|0))&&MOW66.cut.has(mowKey66(x,y))){O.l=0.085;O.f=0}
+  if(MOW66.ch&&MOW66.cut.size&&((A49.job&&A49.job.k==='mow')||MOW66.day===(S.day|0))&&MOW66.cut.has(mowKey66(x,y))){O.l=0.05;O.f=0}
   return O}
 function fill67(i){const M=MASK67,x=M.X[i]+0.5,y=M.Y[i]+0.5,g=groundAt(x,y),O=plot67(x,y,g),H=THREE.DataUtils.toHalfFloat,c=O.c;
   M.a[4*i]=c[0];M.a[4*i+1]=c[1];M.a[4*i+2]=c[2];M.a[4*i+3]=O.d*255;M.b[4*i]=H(g);M.b[4*i+1]=H(O.l);M.b[4*i+2]=H(O.dry);M.b[4*i+3]=H(O.d>0.05?O.f:0);
@@ -18998,6 +18998,129 @@ function updateFly67(dt){if(!G67.grp)return;const F=FLY67,ok=flySeason67()&&TOD.
   let n=0;const I=F.I.array,A=F.A.array;for(const b of F.B){I[4*n]=b.x;I[4*n+1]=b.h;I[4*n+2]=b.y;I[4*n+3]=b.a;A[4*n]=FLYSZ67[b.k]*1.35*b.s*b.z;A[4*n+1]=b.w;A[4*n+2]=b.n;A[4*n+3]=b.k;n++}
   F.I.needsUpdate=F.A.needsUpdate=true;F.m.geometry.instanceCount=n;F.m.visible=n>0;F.sun.value.copy(sunL.color).multiplyScalar(sunL.intensity*0.75)}
 {const _u=updateLife;updateLife=function(dt){_u.apply(this,arguments);try{updateFly67(dt)}catch(e){if(!FLY67.err){FLY67.err=1;console.error('fly67',e)}}}}
+// ================= v68: tree trunks with a natural shape =================
+// Every stem is one smooth tube along a gently bent line: buttressed roots at the foot, an uneven cross-section, a steady taper up into the
+// crown, and real limbs from the stem out to each clump of leaves. The same line is built twice: a light version for the terrain chunks and
+// a detailed one (roots, knots, dead twigs) that takes over for the trees nearest the player.
+const T68={R:34,near:[],n:0,x:1e9,y:1e9,t:0};
+// a tube through the points P ([x,y,z,r]); shape(ang,i) scales the radius, tint(y,ang) gives the colour; adds to the arrays in G
+function tube68(G,P,seg,strip,shape,tint,vk){const n=P.length,base=G.p.length/3,W=seg+1;let nx=1,ny=0,nz=0,v=0;const pos=[];
+  for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],c=P[i];let tx=b[0]-a[0],ty=b[1]-a[1],tz=b[2]-a[2];const l=Math.hypot(tx,ty,tz)||1;tx/=l;ty/=l;tz/=l;
+    // carry the frame along without twisting
+    const d=nx*tx+ny*ty+nz*tz;nx-=d*tx;ny-=d*ty;nz-=d*tz;let m=Math.hypot(nx,ny,nz);if(m<0.05){nx=0;ny=-tz;nz=ty;m=Math.hypot(nx,ny,nz)||1}nx/=m;ny/=m;nz/=m;const bx=ny*tz-nz*ty,by=nz*tx-nx*tz,bz=nx*ty-ny*tx;
+    if(i){const q=P[i-1];v+=Math.hypot(c[0]-q[0],c[1]-q[1],c[2]-q[2])/(Math.PI*(c[3]+q[3]))*(vk||0.35)}
+    for(let j=0;j<=seg;j++){const t=(j%seg)/seg*TAU,s=c[3]*(shape?shape(t,c[1],i):1),cs=Math.cos(t)*s,sn=Math.sin(t)*s;const x=c[0]+nx*cs+bx*sn,y=c[1]+ny*cs+by*sn,z=c[2]+nz*cs+bz*sn;pos.push(x,y,z);G.p.push(x,y,z);
+      G.u.push((strip+0.02+j/seg*0.96)/4,v);const k=tint?tint(c[1],t):[0.95,0.95,0.95];G.c.push(k[0],k[1],k[2])}}
+  for(let i=0;i<n;i++)for(let j=0;j<=seg;j++){const q=(a,b)=>(Math.min(n-1,Math.max(0,a))*W+((b%seg)+seg)%seg)*3;const a=q(i-1,j),b=q(i+1,j),c=q(i,j-1),d=q(i,j+1);
+    const ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],wx=pos[d]-pos[c],wy=pos[d+1]-pos[c+1],wz=pos[d+2]-pos[c+2];let X=uy*wz-uz*wy,Y=uz*wx-ux*wz,Z=ux*wy-uy*wx;
+    const o=(i*W+j)*3,cx=P[i];if(X*(pos[o]-cx[0])+Y*(pos[o+1]-cx[1])+Z*(pos[o+2]-cx[2])<0){X=-X;Y=-Y;Z=-Z}const l=Math.hypot(X,Y,Z)||1;G.n.push(X/l,Y/l,Z/l)}
+  // the frame is (n, b=n x t): going round it turns against the axis, so the outside is a, a+W, a+1
+  for(let i=0;i+1<n;i++)for(let j=0;j<seg;j++){const a=base+i*W+j;G.i.push(a,a+W,a+1,a+1,a+W,a+W+1)}}
+function geo68(G){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(G.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(G.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(G.c,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(G.u,2));g.setIndex(G.i);g.computeBoundingSphere();return g}
+// root buttresses: a few ridges of different strength that swell out just above the ground
+function roots68(seed,n){const r=mulberry32(seed),L=[];for(let i=0;i<n;i++)L.push([(i+(r()-0.5)*0.7)/n*TAU,0.5+r()*0.8,3+r()*4]);
+  return t=>{let s=0;for(const [a,k,w] of L){const c=Math.cos(t-a);if(c>0)s+=k*Math.pow(c,w*2)}return s}}
+// r: radius at breast height, top: where the stem ends, bend: how crooked, fl/fh: flare and its height, lb: root ridges (all in tree heights)
+const SPEC68=[
+  {s:0,r:0.0130,top:0.93,pw:0.72,bend:0.010,crook:0.016,fl:0.4,rt:1.0,fh:0.015,n:5,seed:101,limb:0.0046},
+  {s:0,r:0.0142,top:0.90,pw:0.66,bend:0.015,crook:0.026,fl:0.45,rt:1.15,fh:0.017,n:4,seed:223,limb:0.0052},
+  {s:1,r:0.0128,top:0.97,pw:0.95,bend:0.003,crook:0,fl:0.5,rt:1.3,fh:0.016,n:6,seed:307,limb:0},
+  {s:2,r:0.0112,top:0.94,pw:0.85,bend:0.022,crook:0.012,fl:0.4,rt:1.0,fh:0.02,n:4,seed:409,limb:0.0054},
+  {s:3,r:0.0225,top:0.84,pw:0.8,bend:0.022,crook:0.022,fl:0.45,rt:1.2,fh:0.032,n:5,seed:503,limb:0.0098}];
+// where the leaf clumps of each species sit: run the old maker with a builder that only takes notes
+function clumps68(make){const out=[],_b=treeGeoBuilder;treeGeoBuilder=function(){const b=_b(),c=b.cards;b.cards=function(x,y,z){out.push([x,y,z]);return c.apply(b,arguments)};b.cyl=()=>{};return b};try{make()}finally{treeGeoBuilder=_b}return out}
+function trunk68(sp,clumps,near){const K=SPEC68[sp],r=mulberry32(K.seed),G={p:[],n:[],c:[],u:[],i:[]};const a1=r()*TAU,a2=r()*TAU,p1=r()*TAU,p2=r()*TAU;
+  const raw=y=>{const u=K.bend*Math.sin(y*4.2+p1),w=K.crook*sstep(0.35,0.75,y)*Math.sin(y*11+p2);return [Math.cos(a1)*u+Math.cos(a2)*w,Math.sin(a1)*u+Math.sin(a2)*w]},o=raw(0);const mid=y=>{const q=raw(Math.max(0,y));return [q[0]-o[0],q[1]-o[1]]};
+  const Y0=0.008,rad=y=>K.r*Math.pow(Math.max(0.02,(K.top+0.01-y)/(K.top-0.06)),K.pw)*(1+K.fl*Math.exp(-Math.max(-0.4,(y-Y0)/K.fh)));const rt=roots68(K.seed+7,K.n);
+  const shape=near?(t,y)=>1+K.rt*Math.min(1.7,Math.exp(-(y-Y0)/K.fh))*(rt(t)-0.25)+0.05*Math.sin(t*2+y*9+p1)+0.035*Math.sin(t*3-y*37+p2)+0.03*Math.sin(t*5+y*70):null;
+  const tint=(y,t)=>{const k=near?0.92+0.1*Math.sin(t*2+y*30):0.95,foot=0.72+0.28*sstep(0,0.03,y);
+    if(K.s===0){const u=sstep(0.26,0.5,y+0.03*Math.sin(t*2+p1));return [lerp(0.98,2.0,u)*k*foot,lerp(0.96,1.18,u)*k*foot,lerp(0.94,0.72,u)*k*foot]}
+    if(K.s===2){const f=1-0.72*(1-sstep(0.012,0.075,y+0.02*Math.sin(t*3+p1)+0.012*Math.sin(t*7+p2)));return [f*k,f*k*0.98,f*k*0.95]}
+    if(K.s===3){const m=1-sstep(0.01,0.12,y);return [k*(1.25-0.35*m),k*(1.25-0.15*m),k*(1.2-0.55*m)]}
+    return [1.25*k*foot,1.15*k*foot,1.08*k*foot]};
+  const ys=near?[-0.05,-0.012,0,0.006,0.013,0.021,0.031,0.045,0.065,0.09,0.13,0.18,0.24,0.31,0.38,0.45,0.52,0.6,0.68,0.77,0.86]:[-0.05,0.004,0.03,0.12,0.32,0.55,0.75];ys.push(K.top);
+  tube68(G,ys.map(y=>{const m=mid(y);return [m[0],y,m[1],rad(y)]}),near?14:6,K.s,shape,tint);
+  if(K.limb)clumps.forEach(([x,y,z],q)=>{const h=Math.min(K.top-0.04,Math.max(K.s===3?0.3:0.42,y-0.07-Math.hypot(x,z)*(K.s===2?1.5:0.7))),m=mid(h),r0=Math.min(K.limb,rad(h)*0.8),P=[];const N=near?5:2;
+      for(let i=0;i<=N;i++){const t=i/N,e=K.s===2?t*t*0.4+t*0.6:Math.pow(t,0.8);const w=near?Math.sin(t*Math.PI*2+q)*0.006*(1-t):0;P.push([lerp(m[0],x,t)+w,lerp(h,y+0.02,e),lerp(m[1],z,t)-w,lerp(r0,r0*0.22,t)])}tube68(G,P,near?6:3,K.s,null,tint)});
+  if(near){const twig=(y,az,L,dr,q)=>{const m=mid(y),P=[];for(let i=0;i<=2;i++){const t=i/2;P.push([m[0]+Math.cos(az+t*0.2)*L*t,y+dr*L*t*(t*0.6+0.4),m[1]+Math.sin(az+t*0.2)*L*t,lerp(q,q*0.3,t)])}tube68(G,P,4,K.s===2?3:K.s,null,()=>[0.8,0.76,0.72])};
+    if(sp<2)for(let i=0;i<7;i++)twig(0.24+r()*0.33,r()*TAU,0.008+r()*r()*0.045,-0.3+r()*0.9,0.0012+r()*0.0012);
+    if(sp===2)for(let i=0;i<20;i++)twig(0.09+Math.floor(i/4)*0.045+r()*0.01,(i%4)/4*TAU+r()*1.2,0.03+r()*0.05,-0.5-r()*0.3,0.0009+r()*0.0005);
+    if(sp===3)for(let i=0;i<5;i++)twig(0.25+r()*0.25,r()*TAU,0.03+r()*0.04,0.4+r()*0.5,0.0012)}
+  return geo68(G)}
+{const mk=[()=>makePine(11),()=>makePine(29),()=>makeSpruce(5),()=>makeBirch(7),()=>makeBroad(3)];
+  for(let sp=0;sp<5;sp++)try{const cl=clumps68(mk[sp]),lo=trunk68(sp,cl,false),hi=trunk68(sp,cl,true);lo.userData.cards=TREE_GEOS[sp].userData.cards;lo.userData.bark=true;TREE_GEOS[sp]=lo;T68.near[sp]={g:hi,m:null}}catch(e){console.error('tree68',e)}}
+// ---- the trees nearest the player: their light trunks step aside (scale zero) and the detailed ones stand in the same place ----
+{const _a=addTreeMeshes;addTreeMeshes=function(res){_a(res);for(const m of res.grp.children)if(m.isInstancedMesh){/* a chunk far away already wears its far shape here, so ask the level-of-detail note for the species */const u=m.userData.tl55,sp=u&&!u.card?u.sp:-1;if(sp>=0){m.userData.t68={sp,base:m.instanceMatrix.array.slice(),off:new Uint8Array(m.count)}}}T68.x=1e9}}
+function near68(){const x=camera.position.x,y=camera.position.z;if(Math.hypot(x-T68.x,y-T68.y)<3)return;T68.x=x;T68.y=y;const CAP=260,R=T68.R,N=[0,0,0,0,0];
+  for(const n of T68.near)if(n&&!n.m){n.m=new THREE.InstancedMesh(n.g,M_BARK,CAP);n.m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(CAP*3),3);n.m.count=0;n.m.frustumCulled=false;n.m.castShadow=true;n.m.receiveShadow=true;n.m.raycast=()=>{};scene.add(n.m)}
+  for(const res of chunks.values()){if(!res||!res.grp||!res.tl55)continue;const cx=(res.ci+0.5)*TS,cy=(res.cj+0.5)*TS,inr=Math.max(Math.abs(cx-x),Math.abs(cy-y))<TS/2+R+4;if(!inr&&!res.t68)continue;res.t68=inr;
+    for(const m of res.grp.children){const u=m.userData.t68;if(!u)continue;const A=m.instanceMatrix.array,B=u.base,n=T68.near[u.sp];let ch=false;
+      for(let i=0;i<u.off.length;i++){const k=i*16,on=Math.hypot(B[k+12]-x,B[k+14]-y)<R&&N[u.sp]<CAP?1:0;
+        if(on){const q=N[u.sp]++;n.m.instanceMatrix.array.set(B.subarray(k,k+16),q*16);if(m.instanceColor)n.m.instanceColor.array.set(m.instanceColor.array.subarray(i*3,i*3+3),q*3)}
+        if(on!==u.off[i]){u.off[i]=on;ch=true;for(let j=0;j<12;j++)A[k+j]=on?0:B[k+j]}}
+      if(ch)m.instanceMatrix.needsUpdate=true}}
+  T68.n=0;T68.near.forEach((n,sp)=>{n.m.count=N[sp];n.m.visible=N[sp]>0;T68.n+=N[sp];n.m.instanceMatrix.needsUpdate=true;n.m.instanceColor.needsUpdate=true})}
+{const _r=renderScene;renderScene=function(){try{if(worldReady)near68()}catch(e){if(!T68.err){T68.err=e;console.error('tree68',e)}}return _r.apply(this,arguments)}}
+// ---- the wood of the apple trees and the big oak: like CylinderGeometry, but uneven, slightly bent, and with roots when foot is set ----
+function wood68(r1,r0,L,seg,foot){const big=Math.max(r0,r1),g=new THREE.CylinderGeometry(r1,r0,L,Math.max(seg,foot?18:big>0.05?8:5),foot?10:4,!foot);const P=g.attributes.position,N=g.attributes.normal,sd=(L*913+r0*7717)%TAU,rt=roots68(Math.floor(L*1000)+11,5);
+  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),l=Math.hypot(x,z);if(l<1e-6)continue;const t=Math.atan2(z,x),u=y/L+0.5,h=y+L/2,e=Math.sin(u*Math.PI);let s=1+0.07*Math.sin(t*2+sd+u*2)+0.05*Math.sin(t*3-sd+u*5);if(foot)s+=0.42*Math.exp(-Math.max(0,h-0.12)/(r0*0.7))*(rt(t)+0.1);
+    const b=Math.min(big*0.35,L*0.05)*e;P.setXYZ(i,x*s+Math.cos(sd)*b,y,z*s+Math.sin(sd)*b)}
+  const flat=g.clone();flat.computeVertexNormals();const Q=flat.attributes.normal;// smooth normals, joined over the seam
+  const W=g.parameters.radialSegments+1,H=g.parameters.heightSegments+1;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=j*W+i;let X=Q.getX(a),Y=Q.getY(a),Z=Q.getZ(a);if(i===0||i===W-1){const b=j*W+(i?0:W-1);X+=Q.getX(b);Y+=Q.getY(b);Z+=Q.getZ(b);const l=Math.hypot(X,Y,Z)||1;X/=l;Y/=l;Z/=l}N.setXYZ(a,X,Y,Z)}
+  return g}
+// ================= v68: blueberry patches (blåbärsris) =================
+// Low dense shrubs of thin green twigs with small pointed leaves, and small dusty-blue berries with a crown at the end, hanging under the leaves.
+// Each patch is a few clumps side by side. Clumps near the player have many small sprigs; further off a lighter version with fewer, larger ones.
+const BER68={R:55,near:8,CAP:700,m:null,cells:new Map()};
+// eight sprigs drawn leaf by leaf: a green zigzag twig with small pointed oval leaves on both sides, pale midrib and fine veins
+function berryTex68(){const W=1024,H=1024,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d',{willReadFrequently:true}),r=mulberry32(6868);
+  const leaf=(x,y,a,L,B,k)=>{const w=L*(0.27+r()*0.05),hue=r(),R=Math.round,col=(f)=>hue<0.62?[88*f,128*f,44*f]:hue<0.9?[112*f,146*f,54*f]:[126*f,120*f,46*f];const css=q=>`rgb(${R(q[0])},${R(q[1])},${R(q[2])})`;c.save();c.translate(x,y);c.rotate(a);c.scale(1,B);
+    const path=()=>{c.beginPath();c.moveTo(0,0);c.bezierCurveTo(L*0.12,-w*0.95,L*0.55,-w*1.35,L*0.97,-w*0.1);c.lineTo(L,0);c.lineTo(L*0.97,w*0.1);c.bezierCurveTo(L*0.55,w*1.35,L*0.12,w*0.95,0,0);c.closePath()};
+    path();const g=c.createLinearGradient(0,0,L,0);g.addColorStop(0,css(col(0.62*k)));g.addColorStop(0.5,css(col(0.92*k)));g.addColorStop(1,css(col(1.05*k)));c.fillStyle=g;c.fill();c.save();path();c.clip();
+    c.fillStyle='rgba(18,34,8,0.2)';c.fillRect(0,0,L,w*1.5);c.lineWidth=1;for(let i=1;i<7;i++)for(const s of [-1,1]){const u=L*(0.08+i*0.125);c.strokeStyle='rgba(26,50,14,0.42)';c.beginPath();c.moveTo(u,0);c.quadraticCurveTo(u+L*0.09,s*w*0.4,u+L*0.16,s*w);c.stroke();c.strokeStyle='rgba(214,232,150,0.16)';c.beginPath();c.moveTo(u+2.5,0);c.quadraticCurveTo(u+L*0.09+2.5,s*w*0.4,u+L*0.16+2.5,s*w);c.stroke()}
+    if(r()<0.13){c.strokeStyle='rgba(140,52,26,0.55)';c.lineWidth=5;path();c.stroke()}else{c.strokeStyle='rgba(30,52,14,0.4)';c.lineWidth=2.4;path();c.stroke()}c.restore();
+    c.strokeStyle='rgba(196,212,128,0.8)';c.lineWidth=1.7;c.beginPath();c.moveTo(-3,0);c.lineTo(L*0.93,0);c.stroke();c.restore()};
+  const sprig=(x,y,a,len,n,L,k)=>{let px=x,py=y;const P=[];for(let i=0;i<n;i++){const s=i%2?1:-1,q=a+s*0.13,st=len/n;const nx=px+Math.cos(q)*st,ny=py+Math.sin(q)*st;c.strokeStyle=k<0.8?'#4a5a26':'#6f8a34';c.lineWidth=lerp(5.5,2.4,i/n);c.beginPath();c.moveTo(px,py);c.lineTo(nx,ny);c.stroke();P.push([nx,ny,s,i]);px=nx;py=ny}
+    for(const [X,Y,s,i] of P){const t=i/n;leaf(X,Y,a+(i===n-1?0:s*(0.95-0.35*t+(r()-0.5)*0.35)),L*(0.72+0.4*Math.sin(Math.PI*(0.2+t*0.65))+(r()-0.5)*0.2),0.62+r()*0.38,k*(0.86+r()*0.24))}};
+  for(let q=0;q<8;q++){const x0=(q%4)*256,y0=Math.floor(q/4)*512;c.save();c.beginPath();c.rect(x0+3,y0+3,250,506);c.clip();const up=-Math.PI/2;
+    sprig(x0+128,y0+330,up-0.62-r()*0.2,185,6,62,0.72);sprig(x0+128,y0+360,up+0.62+r()*0.2,195,6,62,0.76);sprig(x0+128,y0+508,up+(r()-0.5)*0.12,430,11,74,1);if(q%2)sprig(x0+130,y0+240,up+0.5*(r()<0.5?-1:1),150,5,56,1.02);c.restore()}
+  // plain data, so that the clear parts can carry the leaf colour: no dark rims
+  const D=c.getImageData(0,0,W,H).data,o=new Uint8Array(D.length);for(let i=0;i<D.length;i+=4){if(D[i+3]<10){o[i]=74;o[i+1]=106;o[i+2]=38;o[i+3]=0}else{o[i]=D[i];o[i+1]=D[i+1];o[i+2]=D[i+2];o[i+3]=D[i+3]}}
+  const t=new THREE.DataTexture(o,W,H,THREE.RGBAFormat);t.colorSpace=THREE.SRGBColorSpace;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=ANISO;t.needsUpdate=true;return t}
+function berryShrub68(seed,near){const r=mulberry32(seed),p=[],n=[],c=[],uv=[],bp=[],bn=[],bc=[];
+  const add=(a,b,s)=>[a[0]+b[0]*s,a[1]+b[1]*s,a[2]+b[2]*s],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l]};
+  // one sprig: a card that bends outwards, darker low down in the shrub
+  const nodes=[],sprig=(o,az,el,L,k)=>{const q=Math.floor(r()*8),u0=(q%4)/4+0.004,v0=q<4?0:0.5,rows=near?3:2,side=[-Math.sin(az),(r()-0.5)*0.5,Math.cos(az)],W=L*0.25,t=0.85+r()*0.3,warm=r();let at=o,e=el;const R=[];
+    for(let i=0;i<rows;i++){const d=[Math.cos(az)*Math.cos(e),Math.sin(e),Math.sin(az)*Math.cos(e)],f=cross(side,d),N=norm(add([Math.cos(az)*0.25,0.8,Math.sin(az)*0.25],f,f[1]<0?-0.5:0.5)),v=i/(rows-1),h=Math.max(0,at[1]);const s=k*t*(0.42+1.0*Math.min(1,h/0.22));R.push([add(at,side,-W),add(at,side,W),N,v,[s*(warm>0.85?1.2:1),s,s*0.92]]);if(i<rows-1){at=add(at,d,L/(rows-1));e-=0.5}}
+    nodes.push([add(o,add(at,o,-1),0.62),az]);
+    for(let i=0;i+1<rows;i++){const A=R[i],B=R[i+1],V=(X,s)=>{p.push(...X[s]);n.push(...X[2]);c.push(...X[4]);uv.push(u0+s*0.242,v0+0.003+(1-X[3])*0.494)};V(A,0);V(A,1);V(B,0);V(B,0);V(A,1);V(B,1)}};
+  const berry=(o,R)=>{// sphere with a flat, star-edged crown at the lower end
+    const ax=norm([(r()-0.5)*1.3,-0.8,(r()-0.5)*1.3]),s=norm(cross(ax,[0.3,0.1,0.9])),t=cross(ax,s),seg=near?7:4,rg=near?[[-1,0],[-0.62,0.78],[0.05,1],[0.68,0.74],[0.86,0.5],[0.66,0]]:[[-1,0],[0,1],[0.85,0]];const dust=r()<0.25?0.35:0.8+r()*0.5;
+    const pt=(i,j)=>{const [h,w]=rg[i],a=j/seg*TAU,star=near&&i===4?(j%2?1.14:0.92):1,cs=Math.cos(a)*w*star,sn=Math.sin(a)*w*star;const v=[ax[0]*h+s[0]*cs+t[0]*sn,ax[1]*h+s[1]*cs+t[1]*sn,ax[2]*h+s[2]*cs+t[2]*sn];return v};
+    const col=i=>{const w=rg[i][0];if(near&&i>=5)return [0.012,0.013,0.03];if(near&&i===4)return [0.07,0.08,0.13];return [0.062*dust+0.008*w,0.08*dust+0.008*w,0.155*dust+0.015*w]};
+    for(let i=0;i+1<rg.length;i++)for(let j=0;j<seg;j++){const V=[[i,j],[i+1,j],[i,j+1],[i,j+1],[i+1,j],[i+1,j+1]];for(const [a,b] of V){const v=pt(a,b%seg),N=norm(near&&a>=5?ax:v),k=col(a);bp.push(o[0]+v[0]*R,o[1]+v[1]*R,o[2]+v[2]*R);bn.push(N[0],N[1],N[2]);const lt=0.75+0.75*Math.max(0,N[1]*0.7+0.3)+0.25*Math.max(0,N[0]);bc.push(k[0]*lt,k[1]*lt,k[2]*lt)}}};
+  const S=near?92:38,big=near?1:1.35;
+  // low, flat and dark sprigs hide the ground, then the upright ones, highest in the middle
+  for(let i=0;i<S*0.8;i++){const a=i*2.39996,d=Math.sqrt((i+0.5)/(S*0.8))*0.6;sprig([Math.cos(a)*d,0.035+r()*0.05,Math.sin(a)*d],r()*TAU,0.1+r()*0.45,0.2*big,1.0)}
+  for(let i=0;i<S;i++){const a=i*2.39996+r()*0.6,d=Math.sqrt((i+0.5)/S)*0.6*(0.85+r()*0.3),H=(0.15-0.1*d*d/0.36)*(0.7+r()*0.6),m=near?4:3;for(let j=0;j<m;j++){const az=j/m*TAU+r()*1.4,o=[Math.cos(a)*d+Math.cos(az)*0.02,H*(0.35+0.65*r()),Math.sin(a)*d+Math.sin(az)*0.02];sprig(o,az*0.6+a*0.4,0.85+r()*0.55,(0.12+r()*0.055)*big,1)}}
+  const NB=near?52:22;for(let i=0;i<NB;i++){const [at,az]=nodes[Math.floor(S*0.8+r()*(nodes.length-S*0.8))];const o=[at[0]+Math.cos(az)*0.012,at[1]+0.004,at[2]+Math.sin(az)*0.012];if(near&&!(i%4))berry([o[0]+0.012,o[1]-0.007,o[2]+0.007],0.0062+r()*0.0014);berry(o,near?0.0066+r()*0.0018:0.0105)}
+  const G=(p,n,c)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g};const g=G(p,n,c);g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));return [g,G(bp,bn,bc)]}
+berryCell=(f=>function(gx,gy){const k=gx*100003+gy,M=BER68.cells;let b=M.get(k);if(b===undefined){if(M.size>20000)M.clear();M.set(k,b=f(gx,gy))}return b})(berryCell);
+// how close a point is to a blueberry patch: the grass leaves room for it
+function berryGap68(x,y){const cx=Math.floor(x/BERG),cy=Math.floor(y/BERG);let d=9;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const b=berryCell(cx+i,cy+j);if(b)d=Math.min(d,Math.hypot(b.x-x,b.y-y)/b.s)}return d}
+{const _p=plot67;plot67=function(x,y,g){const O=_p(x,y,g);if(O.d>0){const c=covAt(x,y);if(c===C_FOREST||c===C_NAT||c===C_SCRUB){const d=berryGap68(x,y);if(d<2.9){const k=sstep(1.2,2.7,d);O.d*=k*k;O.l=Math.min(O.l,lerp(0.12,0.4,k));O.f*=k}}}return O}}
+initBerries=function(){const leafM=new THREE.MeshStandardMaterial({vertexColors:true,map:berryTex68(),alphaTest:0.42,roughness:0.62,side:THREE.DoubleSide});leafM.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','float faceDirection=1.0;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')};
+  const berM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.42,side:THREE.DoubleSide});ENV_MATS.push(leafM,berM);leafM.userData.envK=0.8;berM.userData.envK=0.9;const mk=(g,m,cap)=>{const o=new THREE.InstancedMesh(g,m,cap);o.count=0;o.frustumCulled=false;o.receiveShadow=true;o.raycast=()=>{};scene.add(o);return o};
+  BER68.leafM=leafM;const a=berryShrub68(681,true),b=berryShrub68(681,false);BER68.m=[mk(a[0],leafM,90),mk(a[1],berM,90),mk(b[0],leafM,BER68.CAP),mk(b[1],berM,BER68.CAP)];BBUSH=BER68.m[2];BBERRY=BER68.m[3]};
+updateBerries=function(force){if(!BBUSH)initBerries();const snow=U50.uSnow50.value>0.5,aut=U56.uAut56.value;if(snow!==BER68.snow||aut!==BER68.aut){BER68.snow=snow;BER68.aut=aut;force=true;BER68.leafM.color.setRGB(1+1.1*aut,1-0.55*aut,1-0.35*aut)}
+  if(!force&&Math.hypot(P.x-berryAt.x,P.y-berryAt.y)<2.5)return;berryAt={x:P.x,y:P.y};const M=BER68.m,N=[0,0,0,0];
+  if(!snow){const cx=Math.round(P.x/BERG),cy=Math.round(P.y/BERG),n=Math.ceil(BER68.R/BERG);
+    for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){if(i*i+j*j>n*n)continue;const b=berryCell(cx+i,cy+j);if(!b)continue;const dd=Math.hypot(b.x-P.x,b.y-P.y),near=dd<BER68.near?0:2,ate=dd>26||BER_PICKED.has(b.k);
+      if(!b.t68){b.t68=[];const h=k=>hash2(Math.round(b.x*10),Math.round(b.y*10),6800+k),nn=6+Math.floor(h(0)*4);for(let q=0;q<=nn;q++){const a=b.a+q/nn*TAU+h(q*4+1)*0.7,d=q?(0.6+h(q*4+2)*0.95)*b.s:0,x=b.x+Math.cos(a)*d,y=b.y+Math.sin(a)*d,s=b.s*(q?0.6+h(q*4+3)*0.4:1);if(q&&covAt(x,y)===C_PAVED)continue;
+          const gx=(groundAt(x+0.4,y)-groundAt(x-0.4,y))/0.8,gy=(groundAt(x,y+0.4)-groundAt(x,y-0.4))/0.8;_gp.set(-gx,1,-gy).normalize();_gq.setFromUnitVectors(_gy,_gp);_qT.setFromAxisAngle(_gy,h(q*4+4)*TAU);_gq.multiply(_qT);_gs.set(s,s*(0.85+h(q+40)*0.35),s);_gp.set(x,groundAt(x,y),y);b.t68.push(new THREE.Matrix4().compose(_gp,_gq,_gs))}}
+      for(const m of b.t68){if(N[near]>=M[near].instanceMatrix.count)break;M[near].setMatrixAt(N[near]++,m);if(!ate)M[near+1].setMatrixAt(N[near+1]++,m)}}}
+  M.forEach((m,i)=>{m.count=N[i];m.visible=N[i]>0;m.instanceMatrix.needsUpdate=true})};
+{const _n=berryNear;berryNear=function(){return U50.uSnow50.value>0.5?null:_n()}}
 
 // ================= main loop & boot =================
 let pendMax=0,loadDrawT=-1e9;const LZ=(p,l)=>{if(window.LZL)LZL.set(p,l)};

@@ -61,10 +61,10 @@ function placeTrees(ci,cj){const x0=ci*TS,y0=cj*TS;const r=mulberry32(hashStr('t
     else{sp=rs<0.3?3:rs<0.55?4:rs<0.75?5:rs<0.88?0:2;sc=sp===5?1.4+r()*1.6:sp===4?6+r()*6:8+r()*8}
     out.push({x,y,h,sp,sc,rot:r()*TAU,r:sp===6?sc:sc*(sp===2?0.24:sp===4?0.3:0.2)+0.6,tint:0.85+r()*0.25})}
   return out}
-const _m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),_s3=new THREE.Vector3(),_p3=new THREE.Vector3(),_col=new THREE.Color(),_yA=new THREE.Vector3(0,1,0);
+const _qT=new THREE.Quaternion(),_vT=new THREE.Vector3(),_m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),_s3=new THREE.Vector3(),_p3=new THREE.Vector3(),_col=new THREE.Color(),_yA=new THREE.Vector3(0,1,0);
 function addTreeMeshes(res){const by=[[],[],[],[],[],[],[]];for(const t of res.trees)by[t.sp].push(t);
   for(let sp=0;sp<7;sp++){const a=by[sp];if(!a.length)continue;const m=new THREE.InstancedMesh(TREE_GEOS[sp],M_TREE,a.length);
-    a.forEach((t,i)=>{_q.setFromAxisAngle(_yA,t.rot);const w=sp===6?t.sc:t.sc*(0.85+0.3*hash2(i,sp,9));_s3.set(w,sp===6?t.sc*0.7:t.sc,w);_p3.set(t.x,t.h-(sp===6?t.sc*0.2:0.15),t.y);_m4.compose(_p3,_q,_s3);m.setMatrixAt(i,_m4);
+    a.forEach((t,i)=>{_q.setFromAxisAngle(_yA,t.rot);if(sp<5){/* v68: no two trees stand perfectly straight */const la=hash2(Math.round(t.x*7),Math.round(t.y*7),68)*TAU,lk=hash2(Math.round(t.x*7),Math.round(t.y*7),69);_qT.setFromAxisAngle(_vT.set(Math.cos(la),0,Math.sin(la)),lk*lk*(sp===2?0.03:sp<2?0.055:0.09));_q.premultiply(_qT)}const w=sp===6?t.sc:t.sc*(0.85+0.3*hash2(i,sp,9));_s3.set(w,sp===6?t.sc*0.7:t.sc,w);_p3.set(t.x,t.h-(sp===6?t.sc*0.2:0.15),t.y);_m4.compose(_p3,_q,_s3);m.setMatrixAt(i,_m4);
       _col.setRGB(t.tint,t.tint*(0.96+0.08*hash2(i,sp,2)),t.tint*0.95);m.setColorAt(i,_col)});
     m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.computeBoundingSphere();m.castShadow=true;m.receiveShadow=true;res.grp.add(m);res.disp.push({dispose:()=>m.dispose()});
     const cg=TREE_GEOS[sp].userData.cards;if(cg){const mc=new THREE.InstancedMesh(cg,M_LEAF,a.length);mc.instanceMatrix.copy(m.instanceMatrix);if(m.instanceColor){mc.instanceColor=m.instanceColor.clone()}mc.instanceMatrix.needsUpdate=true;mc.computeBoundingSphere();mc.castShadow=true;mc.receiveShadow=true;res.grp.add(mc);res.disp.push({dispose:()=>mc.dispose()})}}}

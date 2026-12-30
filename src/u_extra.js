@@ -200,7 +200,7 @@ function appleLeafMat(){if(APPLE_LEAF)return APPLE_LEAF;const N=256,cv=document.
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;APPLE_LEAF=new THREE.MeshStandardMaterial({map:t,alphaTest:0.45,side:THREE.DoubleSide,roughness:0.85});return APPLE_LEAF}
 function appleBarkMat(){return APPLE_BARK||(APPLE_BARK=new THREE.MeshStandardMaterial({color:0x5b4b3d,roughness:1}))}
 function appleVariant(i){if(APPLE_VAR[i])return APPLE_VAR[i];const r=mulberry32(9001+i*131);const g=new THREE.Group();const bark=appleBarkMat(),leaf=appleLeafMat();
-  const limb=(a,b,r0,r1)=>{const d=new THREE.Vector3().subVectors(b,a);const L=d.length();const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,L,6),bark);m.position.copy(a).addScaledVector(d,0.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(m)};
+  const limb=(a,b,r0,r1)=>{const d=new THREE.Vector3().subVectors(b,a);const L=d.length();const m=new THREE.Mesh(wood68(r1,r0,L,6,r0>0.12),bark);m.position.copy(a).addScaledVector(d,0.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(m)};
   const cards=[];const card=(p,s)=>{for(let k=0;k<3;k++){const m=new THREE.Mesh(new THREE.PlaneGeometry(s,s*0.92),leaf);m.position.copy(p);m.rotation.set((r()-0.5)*1.2,k*Math.PI/3+r()*0.5,(r()-0.5)*0.8);g.add(m)}cards.push(p)};
   const top=new THREE.Vector3((r()-0.5)*0.25,0.95+r()*0.3,(r()-0.5)*0.25);limb(new THREE.Vector3(0,0,0),top,0.15,0.11);
   const n=4+Math.floor(r()*2);for(let k=0;k<n;k++){const az=k/n*TAU+(r()-0.5)*0.8,el=0.45+r()*0.5,L=1.3+r()*0.7;const dir=new THREE.Vector3(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el));
