@@ -1427,14 +1427,14 @@ function barkAtlas(){const W=256,H=1024,NS=4;const AW=W*NS;const col=new Uint8Cl
   const put=(s,x,y,r,g,b,h)=>{const X=s*W+x,k=(y*AW+X);col[k*4]=r;col[k*4+1]=g;col[k*4+2]=b;col[k*4+3]=255;hgt[k]=h};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const u=x/W,v=y/H;
     // 0: Scots pine, long grey-brown plates layered in flakes, split by deep irregular furrows with rust-coloured inner bark
-    {const wx=fbm(u*5,v*3,5,3,5,3)-0.5,wy=fbm(u*5+3.1,v*3,5,3,9,3)-0.5;const [f1,f2,id]=vor(u*19+wx*2.2,v*7+wy*1.2,19,7,3,0.95);const e=f2-f1;const n1=fbm(u*24,v*24,24,24,7,4);const fw=0.14+0.26*n1;
+    {const wx=fbm(u*5,v*3,5,3,5,3)-0.5,wy=fbm(u*5+3.1,v*3,5,3,9,3)-0.5;const [f1,f2,id]=vor(u*14+wx*4,v*13+wy*5,14,13,3,1);const e=f2-f1;const n1=fbm(u*24,v*24,24,24,7,4);const fw=0.05+0.24*n1;
       const plate=ss(fw*0.3,fw,e);const flake=fbm(u*48,v*160,48,160,11,3);const rough=fbm(u*96,v*256,96,256,15,3);const hcr=ss(0.6,0.75,vn(u*40,v*70,40,70,13))*ss(0.5,0.8,fbm(u*12,v*24,12,24,14,2));const layer=ss(0.3,0.75,fbm(u*20+id*7,v*14,20,14,17,3));
       const h=plate*(0.45+0.25*layer+0.2*flake+0.2*rough)-hcr*0.3*plate;const tone=0.7+0.3*id+0.45*(flake-0.5)+0.4*(rough-0.5);const warm=ss(0.55,0.85,fbm(u*4,v*6,4,6,21,3))*0.6+id*0.25;
-      const pr=mix(110,132,warm)*tone,pg=mix(99,96,warm)*tone,pb=mix(90,74,warm)*tone;const inner=ss(0.5,0.0,e/fw)*ss(0.45,0.7,fbm(u*8,v*20,8,20,25,3));const fr=mix(46,132,inner),fg=mix(32,66,inner),fb=mix(26,40,inner);
+      const pr=mix(110,132,warm)*tone,pg=mix(99,96,warm)*tone,pb=mix(90,74,warm)*tone;const inner=ss(0.5,0.0,e/fw)*ss(0.45,0.7,fbm(u*8,v*20,8,20,25,3));const fr=mix(66,96,inner),fg=mix(52,64,inner),fb=mix(44,48,inner);
       const lit=(1-hcr*0.5)*(0.86+0.28*layer);put(0,x,y,mix(fr,pr*lit,plate),mix(fg,pg*lit,plate),mix(fb,pb*lit,plate),h)}
     // 1: spruce, fine round scales, cool grey-brown
-    {const [f1,f2,id]=vor(u*22,v*40,22,40,13,0.9);const e=f2-f1;const n=fbm(u*32,v*64,32,64,19,3);const sc=ss(0.0,0.22,e)*(1-f1*0.6);const h=sc*(0.6+0.4*n);const k=0.75+0.35*id+0.25*n;
-      put(1,x,y,mix(48,104*k,sc),mix(40,90*k,sc),mix(36,82*k,sc),h)}
+    {const [f1,f2,id]=vor(u*34,v*84,34,84,13,1);const e=f2-f1;const n=fbm(u*32,v*64,32,64,19,3);const sc=ss(0.0,0.22,e)*(1-f1*0.6);const h=sc*(0.6+0.4*n);const k=0.75+0.35*id+0.25*n;
+      put(1,x,y,mix(66,104*k,sc),mix(56,91*k,sc),mix(50,83*k,sc),h)}
     // 2: birch, chalk white with grey bands, dark horizontal lenticels and black fissured patches
     {const n=fbm(u*8,v*20,8,20,23,4);const len=vn(u*24,v*180,24,180,29);const lent=ss(0.78,0.86,len)*ss(0.25,0.6,vn(u*10,v*180,10,180,31));const blk=ss(0.66,0.74,fbm(u*4,v*10,4,10,37,4));const crack=ss(0.55,0.9,fbm(u*30,v*12,30,12,41,3))*blk;
       let r=mix(236,214,n),g=mix(232,210,n),b=mix(222,200,n);const band=ss(0.45,0.8,vn(u*2,v*60,2,60,43))*0.12;r*=1-band;g*=1-band;b*=1-band*1.2;const dk=Math.max(lent*0.85,blk*0.9);
@@ -1857,10 +1857,10 @@ function makeBigOak(seed){const r=mulberry32(seed);const g=new THREE.Group();con
   const bark=new THREE.MeshStandardMaterial({map:bk.map,bumpMap:bk.bump,bumpScale:3.5,roughness:1});
   const leaf=new THREE.MeshStandardMaterial({map:leafTex40(505,512,560,30,LEAF_OAK,[[62,96,36],[74,108,40],[52,84,30],[88,118,50]]),alphaTest:0.42,side:THREE.DoubleSide,roughness:0.82});
   const V=(x,y,z)=>new THREE.Vector3(x,y,z);const wood=[],cards=[];
-  const limb=(a,b,r0,r1)=>{const d=V().subVectors(b,a);const L=d.length();const geo=new THREE.CylinderGeometry(r1,r0,L,r0>0.2?12:r0>0.08?8:5,1,false);const m=new THREE.Mesh(geo,bark);m.position.copy(a).addScaledVector(d,0.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.clone().normalize());g.add(m)};
+  const limb=(a,b,r0,r1)=>{const d=V().subVectors(b,a);const L=d.length();const geo=wood68(r1,r0,L,r0>0.2?12:r0>0.08?8:5,r0>0.9);const m=new THREE.Mesh(geo,bark);m.position.copy(a).addScaledVector(d,0.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.clone().normalize());g.add(m)};
   const card=(p,s)=>{for(let k=0;k<3;k++){const m=new THREE.Mesh(new THREE.PlaneGeometry(s,s*0.95),leaf);m.position.copy(p);m.rotation.set((r()-0.5)*1.3,k*Math.PI/3+r()*0.6,(r()-0.5)*0.9);g.add(m)}cards.push(p.clone())};
   // the trunk flares at the foot and leans a little
-  const top=V(0.25,3.4,-0.15);limb(V(0,-0.3,0),V(0.05,0.6,0),0.95,0.66);limb(V(0.05,0.6,0),top,0.66,0.5);
+  const top=V(0.25,3.4,-0.15);limb(V(0,-0.3,0),top,0.92,0.52);
   const grow=(p,dir,len,rad,depth)=>{const e=p.clone().addScaledVector(dir,len);e.y+=len*0.06*(depth<2?-1:1);limb(p,e,rad,rad*0.72);
     if(depth===0){card(e.clone().add(V(0,0.35,0)),2.6+r()*0.8);card(p.clone().lerp(e,0.55).add(V(0,0.6,0)),2.2+r()*0.6);return}
     const n=depth>=2?3:2+Math.floor(r()*2);for(let k=0;k<n;k++){const az=Math.atan2(dir.z,dir.x)+(k-(n-1)/2)*0.9+(r()-0.5)*0.5;const el=Math.asin(Math.max(-0.2,Math.min(0.9,dir.y)))+(r()-0.3)*0.5;
