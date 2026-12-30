@@ -160,7 +160,11 @@ function cl70Pat(k){if(CL70.pat[k])return CL70.pat[k];const N=512,d=new Uint8Arr
   for(let i=0;i<620;i++)wrap(R.spots,[r(),r(),0.010+r()*0.010]);const fc=[[0.95,0.3,0.45],[0.98,0.95,0.92],[0.95,0.55,0.15],[0.85,0.2,0.25]];for(let i=0;i<120;i++)wrap(R.flowers,[r(),r(),0.03+r()*0.025,fc[i%4]]);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=robePattern(k,(x+0.5)/N,(y+0.5)/N,R),i=4*(y*N+x);d[i]=c[0]*255;d[i+1]=c[1]*255;d[i+2]=c[2]*255;d[i+3]=255}
   const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=ANISO;t.needsUpdate=true;return CL70.pat[k]=t}
-{const _ao=applyOutfit;applyOutfit=function(){_ao();const s=garSrc();if(!s.body)return;const o=S.look.outfit||'robe',k=S.look.robe||'blue',h=karl.userData.hair;
+// new clothes are downloaded the first time he puts them on; until they are here he keeps what he has on
+{const _a0=applyOutfit;const has=k=>CL70.bin[k]||CL70.tried[k]>1;const _ao=function(){const L=S.look,w=L.outfit||'robe',q=L.shoes||'slippers';let o=w,h=q;
+    if(!has(w)){cl70Load(w);o=CL70.on&&CL70.on!==w&&has(CL70.on)?CL70.on:'robe'}if(q!=='slippers'&&!(has(q)&&(q!=='boots'||has('bootleg')))){cl70Load(q);if(q==='boots')cl70Load('bootleg');h=CL70.sh&&CL70.sh!==q?CL70.sh:'slippers'}
+    CL70.on=o;CL70.sh=h;L.outfit=o;L.shoes=h;try{_a0()}finally{L.outfit=w;L.shoes=q}};
+applyOutfit=function(){_ao();const s=garSrc();if(!s.body)return;const o=CL70.on,k=S.look.robe||'blue',h=karl.userData.hair;
   if(o==='robe'){if(!GAR.cache.robe){const g=buildOutfit('robe');if(g&&g.children.length){GAR.cache.robe=g;s.body.parent.add(g)}}
     if(GAR.cache.robe){GAR.cache.robe.visible=true;if(h&&h.robe)for(const m of h.robe)m.visible=false;tuck44(karl,false)}
     const P=ROBE29[k]&&ROBE29[k].p;CL70.uPatOn.value=P?1:0;if(P){CL70.uPat.value=cl70Pat(k);CL70.uRb.value.setRGB(1,1,1)}else CL70.uRb.value.set(CL70ROBE[k]||ROBE29[k]&&ROBE29[k].c||CL70ROBE.blue)}
