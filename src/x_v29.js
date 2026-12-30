@@ -337,7 +337,7 @@ function makeHat(k){const g=new THREE.Group();const M=(c,o)=>mat(c,Object.assign
       const tg=new THREE.TubeGeometry(hp,12,0.022,8,false);const p=tg.attributes.position;// taper the horn to a point
       for(let i=0;i<p.count;i++){const seg=Math.floor(i/9)/12;const c=hp.getPoint(Math.min(1,seg));const x=p.getX(i)-c.x,y=p.getY(i)-c.y,z=p.getZ(i)-c.z,f=1-seg*0.85;p.setXYZ(i,c.x+x*f,c.y+y*f,c.z+z*f)}tg.computeVertexNormals();g.add(new THREE.Mesh(tg,hn))}}
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
-const HATW={m:null,k:null,rel:null};const _htM=new THREE.Matrix4(),_htQ=new THREE.Quaternion(),_htP=new THREE.Vector3(),_htS=new THREE.Vector3(1,1,1),_htE=new THREE.Euler();const HAT_OFF={f:-0.006,u:0.108,t:0.12};
+const HATW={m:null,k:null,rel:null};const _htM=new THREE.Matrix4(),_htQ=new THREE.Quaternion(),_htP=new THREE.Vector3(),_htS=new THREE.Vector3(1,1,1),_htE=new THREE.Euler();const HAT_OFF={f:0.012,u:0.11,t:0.12};
 function applyHat(){const k=S.look.hat;if(HATW.k!==k){if(HATW.m){scene.remove(HATW.m);HATW.m=null}HATW.k=k;if(k){HATW.m=makeHat(k);scene.add(HATW.m)}}
   const W=HELD.wear;if(W&&W.crown&&k)W.crown.visible=false}
 function placeHat(){const m=HATW.m;if(!m||!karl)return;const show=karl.visible&&!(P.mode==='car'&&typeof FPV43!=='undefined'&&FPV43.k>0.5)&&!S.sauna;m.visible=show;if(!show)return;
@@ -526,7 +526,7 @@ vec3 jeans65(float x,float y,float z,float part){float ax=abs(x);vec3 st=gl2(vec
  if(bk>0.5){float yk=89.5+ax*0.4;c=mix(c,c*0.68,gaa(0.15-abs(y-yk))*step(y,97.));c=mix(c,st,0.45*gaa(0.07-abs(y-yk+0.5))*step(y,96.5));c=mix(c,c*0.72,gaa(0.14-ax)*step(y,yk));
    float e=min(min(ax-3.5,11.5-ax),min(yk-1.2-y,(y-77.-abs(ax-7.5)*0.6)*0.85));c=mix(c,c*1.06,gaa(e));c=mix(c,c*0.58,gaa(0.2-abs(e)));c=mix(c,st,0.5*gaa(0.07-abs(e-0.5))*gaa(e));c=mix(c,st,0.35*gaa(0.07-abs(e-0.9))*gaa(e));}
  return c;}
-vec3 garCol(float k,vec3 r,float part){float x=r.x,y=r.y,z=r.z,ax=abs(x);float front=step(0.5,z);
+vec3 garCol(float k,vec3 r,float part){float x=r.x,y=r.y,z=r.z,ax=abs(x);float front=step(mix(0.5,-6.5,smoothstep(122.,136.,y)),z);
  if(part>4.5){float edge=gaa(abs(y-155.)-0.35);vec3 c=k<1.5?gl2(vec3(0.95,0.94,0.91)):k<4.5?gl2(vec3(0.12,0.66,0.69)):k<5.5?gl2(vec3(0.1,0.16,0.48)):k<6.5?gl2(vec3(0.42,0.54,0.7)):gl2(vec3(0.5,0.64,0.86))*(0.85+0.15*gaa(abs(y-155.2)-0.3));return c*(0.85+0.15*edge);}
  if(k<1.5){vec3 cloth=gl2(vec3(0.17,0.185,0.225));cloth*=0.94+0.06*gaa(0.06-abs(fract(x*0.55)-0.5));
    if(part<0.5&&y>94.){float vw=(y-114.)*0.34;float shirt=front*gaa(vw-ax)*step(114.,y);float lap=front*gaa(vw+3.4-ax)*step(108.,y)*(1.-shirt);
@@ -573,9 +573,10 @@ float garFold(float k,vec3 r,float part){if(k>10.5)return 0.;float x=r.x,y=r.y,z
  if(part>2.5)h+=sin(atan(x,z+3.2)*8.)*2.5*smoothstep(99.,60.,y);
  return h;}
 `;
+const BOOT70={value:0};// trousers go inside rubber boots: cloth below this height (cm) is not drawn
 function garMat(kind,r,mt){const key=kind+':'+r;if(GAR.mats[key])return GAR.mats[key];const m=new THREE.MeshStandardMaterial({roughness:r,metalness:mt||0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
-  m.onBeforeCompile=sh=>{sh.uniforms.uKind={value:GAR_KIND[kind]||1};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aRest;attribute float aPart;attribute float aCut;varying vec3 vR;varying float vPart;varying float vCut;').replace('#include <begin_vertex>','#include <begin_vertex>\nvR=aRest;vPart=aPart;vCut=aCut;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uKind;varying vec3 vR;varying float vPart;varying float vCut;'+GAR_GLSL+GAR_FOLD).replace('#include <color_fragment>','#include <color_fragment>\nif(vCut<0.)discard;diffuseColor.rgb=garCol(uKind,vR,vPart)*mix(0.72,1.,smoothstep(0.15,0.9,vCut));')
+  m.onBeforeCompile=sh=>{sh.uniforms.uKind={value:GAR_KIND[kind]||1};sh.uniforms.uBoot70=BOOT70;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aRest;attribute float aPart;attribute float aCut;varying vec3 vR;varying float vPart;varying float vCut;').replace('#include <begin_vertex>','#include <begin_vertex>\nvR=aRest;vPart=aPart;vCut=aCut;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uKind;uniform float uBoot70;varying vec3 vR;varying float vPart;varying float vCut;'+GAR_GLSL+GAR_FOLD).replace('#include <color_fragment>','#include <color_fragment>\nif(vCut<0.||(vPart>1.5&&vPart<2.5&&vR.y<uBoot70))discard;diffuseColor.rgb=garCol(uKind,vR,vPart)*mix(0.72,1.,smoothstep(0.15,0.9,vCut));')
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 R1=cross(sy,normal),R2=cross(normal,sx);float det=dot(sx,R1)*faceDirection;float h=garFold(uKind,vR,vPart)*0.4;vec2 dH=vec2(dFdx(h),dFdy(h));normal=normalize(abs(det)*normal-sign(det)*(dH.x*R1+dH.y*R2)*0.01);}')};
   m.customProgramCacheKey=()=>'gar29';ENV_MATS.push(m);GAR.mats[key]=m;return m}
 // keep(x,y,z) returns a distance in cm inside the garment's edge (or a boolean); the edge is cut per pixel from it, so hems are clean lines.
@@ -629,26 +630,30 @@ function garSkirt(src,kind){const segA=48,segY=14,pos=[],si=[],sw=[],idx=[];cons
   g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));g.setIndex(idx);g.computeVertexNormals();
   const mt=garMat(kind,0.8).clone();mt.onBeforeCompile=garMat(kind,0.8).onBeforeCompile;mt.customProgramCacheKey=()=>'gar29d';mt.side=THREE.DoubleSide;const m=new THREE.SkinnedMesh(g,mt);m.bind(src.body.skeleton,src.body.bindMatrix);m.castShadow=true;m.frustumCulled=false;return m}
 const JSS65=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
-const SLEEVE=lim=>(x,y,z)=>lim-Math.abs(x),LEGS=lo=>(x,y,z)=>y-lo;
+const SLEEVE=lim=>(x,y,z)=>lim+2.8-Math.abs(x),LEGS=lo=>(x,y,z)=>y-lo;
 // loose fits: jackets stand off the body, trouser legs hang straight down to the shoe
 const LOOSE=(a,b)=>(x,y,z)=>a+Math.max(0,62-y)*b;
+// trouser legs that hang over the shoe instead of being cut by it
+const HEM70=a=>(x,y,z)=>a+Math.max(0,62-y)*0.035+JSS65(40,27,y)*(1.8+1.2*JSS65(-6,-11,z));
+// the open neck of the dress shirt: one line that runs from the chest up along both sides of the collar
+const VNECK70=(x,y,z)=>Math.abs(x)-Math.min(6.2,(y-135)*0.39)+Math.max(0,-5.2-z)*3+(y<135?9:0);
 function buildOutfit(k){const s=garSrc();if(!s.body||!s.arm||!s.leg)return null;GAR_SEAMO.clear();const g=new THREE.Group();const add=m=>{if(m)g.add(m)};
-  if(k==='suit'){add(garPart(s.body,(x,y,z)=>y-80,(x,y,z)=>2.2+(y<100?(100-y)*0.12:0),0,k));add(garPart(s.leg,(x,y,z)=>y-80.5,(x,y,z)=>3.0+(90-y)*0.12,0,k,{smooth:6}));add(garPart(s.arm,SLEEVE(56.5),(x,y,z)=>1.5+Math.abs(x)*0.012,1,k));add(garPart(s.leg,LEGS(21.5),LOOSE(1.4,0.045),2,k));add(garPart(s.body,(x,y,z)=>95-y,1.4,2,k))}
+  if(k==='suit'){add(garPart(s.body,(x,y,z)=>y-80,(x,y,z)=>2.2+(y<100?(100-y)*0.12:0),0,k));add(garPart(s.leg,(x,y,z)=>y-80.5,(x,y,z)=>3.0+(90-y)*0.12,0,k,{smooth:6}));add(garPart(s.arm,SLEEVE(56.5),(x,y,z)=>1.5+Math.abs(x)*0.012,1,k));add(garPart(s.leg,LEGS(24.5),HEM70(1.4),2,k,{edge:2}));add(garPart(s.body,(x,y,z)=>95-y,1.4,2,k))}
   else if(k==='swim'){add(garPart(s.body,(x,y,z)=>104-y,1.1,0,k,{rough:0.55}));add(garPart(s.leg,LEGS(66),(x,y,z)=>1.1+Math.max(0,80-y)*0.06,2,k,{rough:0.55}))}
   else if(k==='dress'){add(garPart(s.body,(x,y,z)=>Math.min(y-93,Math.max(145-y,Math.min(2.6-Math.abs(Math.abs(x)-8.5),153-y))),1.0,0,k,{smooth:6}));add(garSkirt(s,k))}
   else if(k==='ski'){add(garPart(s.body,(x,y,z)=>Math.min(y-88,(z<-1?156.5:153.5)-y),(x,y,z)=>3.0+0.6*Math.max(0,Math.sin(y*0.52))-Math.max(0,y-148)*0.25,0,k,{rough:0.5}));add(garPart(s.arm,SLEEVE(57),(x,y,z)=>2.4+0.5*Math.max(0,Math.sin(Math.abs(x)*0.52)),1,k,{rough:0.5}));
-    add(garPart(s.leg,LEGS(21),LOOSE(2.2,0.05),2,k,{rough:0.55}));add(garPart(s.body,(x,y,z)=>96-y,2.2,2,k,{rough:0.55}))}
-  else if(k==='shell'){add(garPart(s.body,(x,y,z)=>Math.min(y-90,152.5-y),2.0,0,k,{rough:0.3}));add(garPart(s.arm,SLEEVE(56),1.8,1,k,{rough:0.3}));add(garPart(s.leg,LEGS(21),LOOSE(1.8,0.03),2,k,{rough:0.3}));add(garPart(s.body,(x,y,z)=>94-y,1.8,2,k,{rough:0.3}))}
-  else if(k==='denim'){add(garPart(s.body,(x,y,z)=>Math.min(y-94,152.5-y),2.0,0,k,{rough:0.9}));add(garPart(s.arm,SLEEVE(56),1.6,1,k,{rough:0.9}));add(garPart(s.leg,LEGS(25.5),(x,y,z)=>1.2+Math.max(0,62-y)*0.035+JSS65(40,27,y)*(2.4+1.4*JSS65(-6,-11,z)),2,k,{rough:0.9,edge:2}));add(garPart(s.body,(x,y,z)=>100-y,1.2,2,k,{rough:0.9}))}
+    add(garPart(s.leg,LEGS(24.5),HEM70(2.0),2,k,{rough:0.55,edge:2}));add(garPart(s.body,(x,y,z)=>96-y,2.2,2,k,{rough:0.55}))}
+  else if(k==='shell'){add(garPart(s.body,(x,y,z)=>Math.min(y-90,152.5-y),2.0,0,k,{rough:0.3}));add(garPart(s.arm,SLEEVE(56),1.8,1,k,{rough:0.3}));add(garPart(s.leg,LEGS(25),HEM70(1.6),2,k,{rough:0.3,edge:2}));add(garPart(s.body,(x,y,z)=>94-y,1.8,2,k,{rough:0.3}))}
+  else if(k==='denim'){add(garPart(s.body,(x,y,z)=>Math.min(y-91,152.5-y),2.0,0,k,{rough:0.9,edge:3}));add(garPart(s.arm,SLEEVE(56),1.6,1,k,{rough:0.9}));add(garPart(s.leg,LEGS(25.5),(x,y,z)=>1.2+Math.max(0,62-y)*0.035+JSS65(40,27,y)*(2.4+1.4*JSS65(-6,-11,z)),2,k,{rough:0.9,edge:2}));add(garPart(s.body,(x,y,z)=>100-y,1.2,2,k,{rough:0.9}))}
   else if(k==='disco'){// v65 (Jonas: didn't look like a shirt and jeans): a light blue dress shirt tucked into dark jeans with a belt,
     // the top buttons open in a V with the collar points lying on the chest; the jeans hang over the sneakers instead of into them
     const ss=JSS65;
-    add(garPart(s.body,(x,y,z)=>Math.min(y-97,156-y,z<-5.6||y>150.5?99:Math.abs(x)-(y-135)*0.39),(x,y,z)=>1.45+0.15*ss(99,101,y)+0.45*Math.exp(-(((y-104)/3.5)**2))+0.9*ss(148,154,y),0,k,{rough:0.62,edge:2.5}));
+    add(garPart(s.body,(x,y,z)=>Math.min(y-97,VNECK70(x,y,z)),(x,y,z)=>1.45+0.15*ss(99,101,y)+0.45*Math.exp(-(((y-104)/3.5)**2))+0.9*ss(148,154,y),0,k,{rough:0.62,edge:2.5}));
     add(garPart(s.arm,SLEEVE(57.5),(x,y,z)=>1.4+0.5*ss(48,55,Math.abs(x))+0.9*ss(148,154,y),1,k,{rough:0.62,edge:2}));
     add(garPart(s.leg,LEGS(25.5),(x,y,z)=>1.2+Math.max(0,62-y)*0.035+ss(40,27,y)*(2.4+1.4*ss(-6,-11,z)),2,k,{rough:0.9,edge:2}));
     add(garPart(s.body,(x,y,z)=>101.5-y,(x,y,z)=>1.3+0.95*ss(92,97.5,y),2,k,{rough:0.9,edge:1.5}))}
   // v58 (Jonas): the dress shirt gets its collar: up the back and sides of the neck, open at the front
-  if(s.head&&k==='disco')add(garPart(s.head,(x,y,z)=>z<-7?158.5-y:Math.min(156-y,Math.abs(x)-4.5),(x,y,z)=>1.7+Math.max(0,y-154)*0.15,5,k,{smooth:2,slide:0.3,rough:0.62,edge:1}));
+  if(s.head&&k==='disco')add(garPart(s.head,(x,y,z)=>Math.min((z<-7?158.5:157.6)-y,VNECK70(x,y,z)),(x,y,z)=>1.7+Math.max(0,y-154)*0.15,5,k,{smooth:2,slide:0.3,rough:0.62,edge:1}));
   // v59 (Jonas): the ski jacket gets a tall padded collar that meets the jacket at the back
   if(s.head&&k==='ski')add(garPart(s.head,(x,y,z)=>(z<-4?159:157)-y,(x,y,z)=>2.2+Math.max(0,y-150)*0.06,5,k,{smooth:4,slide:1,rough:0.5}));
   if(s.head&&/suit|shell|denim/.test(k))add(garPart(s.head,(x,y,z)=>(z<-6?157:155)-y,(x,y,z)=>0.8+Math.max(0,y-150)*0.05,5,k,{smooth:4,slide:1}));
@@ -6442,26 +6447,26 @@ function shoeMesh55(kind,L,W,H){const g=new THREE.Group();const pointy=kind==='l
   const cols={sneakers:[0xf2f2ee,0xf8f8f6,0x2a5ab0],leather:[0x0c0c0e,0x1a1412,0x0c0c0e],boots:[0x2c5a2a,0x1a1a18,0x2c5a2a]}[kind];
   const upM=new THREE.MeshStandardMaterial({color:cols[0],roughness:kind==='leather'?0.18:kind==='boots'?0.42:0.7,metalness:kind==='leather'?0.15:0}),soleM=new THREE.MeshStandardMaterial({color:cols[1],roughness:0.8});
   // the sole, from the footprint
-  {const sh=new THREE.Shape(),N=28;for(let i=0;i<=N;i++){const t=i/N;const p=[t*L,hw(t)*1.04];i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1])}for(let i=N;i>=0;i--){const t=i/N;sh.lineTo(t*L,-hw(t)*1.04)}
+  {const sh=new THREE.Shape(),N=40,tt=i=>(1-Math.cos(Math.PI*i/N))/2;for(let i=0;i<=N;i++){const t=tt(i);const p=[t*L,hw(t)*1.04];i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1])}for(let i=N;i>=0;i--){const t=tt(i);sh.lineTo(t*L,-hw(t)*1.04)}
     const sg=new THREE.ExtrudeGeometry(sh,{depth:soleH,bevelEnabled:true,bevelThickness:soleH*0.15,bevelSize:W*0.02,bevelSegments:2,curveSegments:4});sg.rotateX(Math.PI/2);sg.translate(0,soleH,0);g.add(new THREE.Mesh(sg,soleM))}
   if(kind==='leather'){const hb=new THREE.Mesh(new THREE.CylinderGeometry(W*0.36,W*0.36,H*0.12,18,1,false,Math.PI*0.5,Math.PI),soleM);hb.position.set(L*0.15,H*0.0,0);hb.scale.set(1.15,1,1);g.add(hb)}
   // the upper: a dome over the footprint, open at the ankle
-  {const NU=30,NV=18,pos=[],idx=[];for(let i=0;i<=NU;i++){const t=0.005+0.99*i/NU;for(let j=0;j<=NV;j++){const a=j/NV*Math.PI;const h=prof(t),w=hw(t);let y=soleH+h*Math.pow(Math.sin(a),0.6),z=w*Math.cos(a);
+  {const NU=44,NV=22,pos=[],idx=[];for(let i=0;i<=NU;i++){const t=0.003+0.994*(1-Math.cos(Math.PI*i/NU))/2;for(let j=0;j<=NV;j++){const a=j/NV*Math.PI;const h=prof(t),w=hw(t);let y=soleH+h*Math.pow(Math.sin(a),0.6),z=w*Math.cos(a);
         // the opening for the leg
         if(t>0.06&&t<0.36&&a>0.5&&a<Math.PI-0.5){y=soleH+h*Math.pow(Math.sin(0.5),0.6)*0.98}pos.push(t*L,y,z)}}
     for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const a=i*(NV+1)+j,b=a+NV+1;idx.push(a,b,a+1,b,b+1,a+1)}
     // close the heel
     const c0=pos.length/3;pos.push(0,soleH+top*0.5,0);for(let j=0;j<NV;j++)idx.push(c0,j+1,j);
     const ug=new THREE.BufferGeometry();ug.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));ug.setIndex(idx);ug.computeVertexNormals();const um=new THREE.Mesh(ug,upM);um.material.side=THREE.DoubleSide;g.add(um)}
-  // the collar round the opening
+  // the sock is painted on the leg itself (z_lazy70.js), so it always fits
   {const c=new THREE.Mesh(new THREE.TorusGeometry(1,0.08,6,20),new THREE.MeshStandardMaterial({color:kind==='sneakers'?0xf0f0ec:0x141210,roughness:0.6}));c.scale.set(L*0.16,W*0.36,1);c.rotation.x=Math.PI/2;c.position.set(L*0.21,soleH+prof(0.21)*Math.pow(Math.sin(0.5),0.6),0);g.add(c)}
   if(kind==='sneakers'){// laces, a stripe on each side, a heel tab and the tennis sock
-    const lm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.8});for(let k=0;k<5;k++){const t=0.4+k*0.065;const b=new THREE.Mesh(new THREE.BoxGeometry(L*0.018,H*0.03,hw(t)*0.9),lm);b.position.set(t*L,soleH+prof(t)+H*0.01,0);b.rotation.z=-0.35;g.add(b)}
-    const sm=new THREE.MeshStandardMaterial({color:cols[2],roughness:0.6});for(const s of [-1,1]){const b=new THREE.Mesh(new THREE.BoxGeometry(L*0.42,H*0.07,W*0.02),sm);b.position.set(L*0.45,soleH+H*0.3,s*hw(0.45)*1.0);b.rotation.z=0.28;g.add(b)}
-    const tab=new THREE.Mesh(new THREE.BoxGeometry(L*0.03,H*0.3,W*0.3),sm);tab.userData.sock55=1;tab.position.set(L*0.01,soleH+top*0.8,0);g.add(tab);
-    const sock=new THREE.Mesh(new THREE.CylinderGeometry(W*0.36,W*0.38,H*0.55,14,1,true),new THREE.MeshStandardMaterial({color:0xfafafa,roughness:0.95,side:THREE.DoubleSide}));sock.position.set(L*0.21,soleH+top+H*0.22,0);sock.userData.sock55=1;g.add(sock);
-    for(const y of [0.36,0.44]){const r=new THREE.Mesh(new THREE.CylinderGeometry(W*0.372,W*0.372,H*0.04,14,1,true),new THREE.MeshStandardMaterial({color:0x1a3a8a,roughness:0.9,side:THREE.DoubleSide}));r.position.set(L*0.21,soleH+top+H*y,0);r.userData.sock55=1;g.add(r)}}
-  if(kind==='leather'){const sm=new THREE.MeshStandardMaterial({color:0x2a2420,roughness:0.5});const b=new THREE.Mesh(new THREE.BoxGeometry(L*0.2,H*0.015,W*0.3),sm);b.position.set(L*0.5,soleH+prof(0.5)+H*0.005,0);b.rotation.z=-0.25;g.add(b)}
+    const lm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.8});for(let k=0;k<5;k++){const t=0.4+k*0.065;const b=new THREE.Mesh(new THREE.BoxGeometry(L*0.022,H*0.035,hw(t)*0.62),lm);b.position.set(t*L,soleH+prof(t)-H*0.002,0);b.rotation.z=-Math.atan(top*0.5/(0.38*L));g.add(b)}
+    const sm=new THREE.MeshStandardMaterial({color:cols[2],roughness:0.6});for(const s of [-1,1]){const b=new THREE.Mesh(new THREE.BoxGeometry(L*0.3,H*0.07,W*0.05),sm);b.position.set(L*0.45,soleH+H*0.24,s*hw(0.45)*0.985);b.rotation.y=s*0.05;b.rotation.z=0.22;g.add(b)}
+    const tab=new THREE.Mesh(new THREE.BoxGeometry(L*0.02,H*0.2,W*0.22),sm);tab.userData.sock55=1;tab.position.set(L*0.004,soleH+top*0.5,0);g.add(tab);
+    const sock=new THREE.Mesh(new THREE.CylinderGeometry(W*0.36,W*0.38,H*0.55,14,1,true),new THREE.MeshStandardMaterial({color:0xfafafa,roughness:0.95,side:THREE.DoubleSide}));sock.position.set(L*0.21,soleH+top+H*0.22,0);sock.userData.sock55=1;
+    for(const y of []){const r=new THREE.Mesh(new THREE.CylinderGeometry(W*0.372,W*0.372,H*0.04,14,1,true),new THREE.MeshStandardMaterial({color:0x1a3a8a,roughness:0.9,side:THREE.DoubleSide}));r.position.set(L*0.21,soleH+top+H*y,0);r.userData.sock55=1;g.add(r)}}
+  if(kind==='leather'){const sm=new THREE.MeshStandardMaterial({color:0x2a2420,roughness:0.5});const b=new THREE.Mesh(new THREE.BoxGeometry(L*0.2,H*0.015,W*0.3),sm);b.position.set(L*0.45,soleH+prof(0.45)-H*0.004,0);b.rotation.z=-Math.atan(top*0.58/(0.38*L));g.add(b)}
   if(kind==='boots'){const sh=new THREE.Mesh(new THREE.CylinderGeometry(W*0.62,W*0.52,H*2.1,16,1,true),new THREE.MeshStandardMaterial({color:cols[0],roughness:0.42,side:THREE.DoubleSide}));sh.position.set(L*0.22,soleH+top*0.7+H*1.05,0);g.add(sh);
     const rim=new THREE.Mesh(new THREE.TorusGeometry(W*0.62,W*0.04,6,20),new THREE.MeshStandardMaterial({color:0x1e3e1c,roughness:0.5}));rim.rotation.x=Math.PI/2;rim.position.set(L*0.22,soleH+top*0.7+H*2.1,0);g.add(rim);
     for(let k=0;k<6;k++){const r=new THREE.Mesh(new THREE.BoxGeometry(L*0.03,soleH*0.4,W*0.9),soleM);r.position.set(L*(0.12+k*0.15),-soleH*0.1,0);g.add(r)}}
@@ -6856,11 +6861,12 @@ const _Y55=new THREE.Vector3(0,1,0);
 // quads: he sits further back on the long seat, back bent forward over the bars, head up
 const QUAD55={back:0.12,dy:0.0,lean:-0.5,head:0.4};
 const BAR55={pk:[null,null],hl:[null,null],fail:false,v:null,lean:0,err:0};
-function barRide55(){const v=P.veh;return !!(v&&v.mesh&&!S.ride&&(P.mode==='mc'||P.mode==='moped')&&karl&&karl.userData.archie)}
+function barRide55(){const v=P.veh;return !!(v&&v.mesh&&!S.ride&&(P.mode==='mc'||P.mode==='moped'||P.mode==='bike'||P.mode==='boat'&&v.kind2==='jetski')&&karl&&karl.userData.archie)}
 // grip centres in each builder's own frame (x forward, y up, z across), read from the handlebar code of each model
 function gripTable55(v){const m=v.model||'';let g=null;
   if(v.kind2==='quad')g=[0.3,1.04,0.38];
-  else if(v.type==='moped')g=/^Vespa/.test(m)?[0.48,1.2,0.33]:[0.29,1.02,0.33];
+  else if(v.type==='bike')g=[0.14,1.075,0.315];else if(v.kind2==='jetski')g=[-0.015,1.02,0.33];
+  else if(v.type==='moped')g=/^Vespa/.test(m)?[0.49,1.125,0.35]:[0.29,1.02,0.33];
   else if(v.type==='mc'){const sty=/CB750/.test(m)?'classic':/XJ600|GPZ/.test(m)?'sport':/Husqvarna|Enduro/.test(m)?'enduro':'naked';const hy=sty==='enduro'?1.12:1.05,bw=sty==='enduro'?0.42:sty==='sport'?0.3:0.36;g=[0.35,hy+0.02,bw+0.03-0.03]}
   if(!g)return null;return [new THREE.Vector3(g[0],g[1],-g[2]),new THREE.Vector3(g[0],g[1],g[2])]}
 function findGrips55(v){const R=karl.userData.archie,rc=new THREE.Raycaster(),out=[];v.mesh.updateWorldMatrix(true,true);const inv=new THREE.Matrix4().copy(v.mesh.matrixWorld).invert();
@@ -7036,7 +7042,7 @@ function beardShells56(head){const U=beardUniforms56();const geo=head.geometry;
     s.frustumCulled=false;s.castShadow=false;s.renderOrder=2;s.name='beard56_'+k;head.parent.add(s);BEARD56.shells.push(s)}}
 function beardInit56(){if(BEARD56.head||!karl)return;const h=garSrc().head;if(!h)return;BEARD56.head=h;const lm=beardLm56(h);BEARD56.lm=lm;const U=beardUniforms56();U.uN56.value.set(0,lm.n[1],lm.n[2]);U.uChin56.value=(lm.c?lm.c[1]-lm.n[1]:-9)-1.2;
   patchHead56(h);beardShells56(h);beardUpdate56(true)}
-function beardCol56(){const hc=HAIR_COL[(S.look||{}).hairCol]||HAIR_COL.natural;const c=new THREE.Color(0xb9ae98);if((S.look||{}).hairCol&&S.look.hairCol!=='natural'){c.setRGB(0.34*hc[0],0.3*hc[1],0.26*hc[2])}return c}
+function beardCol56(){const hc=HAIR_COL[(S.look||{}).hairCol]||HAIR_COL.natural;const c=new THREE.Color(0xa3855c);if((S.look||{}).hairCol&&S.look.hairCol!=='natural'){c.setRGB(0.34*hc[0],0.3*hc[1],0.26*hc[2])}return c}
 function beardUpdate56(force){const B=beardState56(),U=beardUniforms56(),now=gameMin56();const days=(now-B.t0)/1440,stub=(now-(B.ts||B.t0))/1440;
   U.uDays56.value=Math.max(0,days);U.uStub56.value=Math.max(0,B.style==='none'?days:stub);U.uStyle56.value=BEARD_STYLES56[B.style]||0;U.uBCol56.value.copy(beardCol56());
   const show=BEARD56.head&&BEARD56.head.visible&&karl&&karl.visible;const longOn=beardLen56(days)>=0.35&&B.style!=='none';for(const s of BEARD56.shells)s.visible=!!(show&&longOn)}

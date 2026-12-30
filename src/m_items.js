@@ -88,7 +88,7 @@ function applyWear(){const W=HELD.wear;const L=S.look;
 
 // ---------- where the hand and head are ----------
 const _iv=new THREE.Vector3(),_iv2=new THREE.Vector3(),_iq=new THREE.Quaternion(),_ie=new THREE.Euler(0,0,0,'YXZ');
-let HANDB=null,HEADB=null,HANDM1=null,HANDI1=null,HANDP1=null,HANDSIDE='R';const SHADE_OFF={f:0.118,u:0.075},_shM=new THREE.Matrix4();let SHADE_REL=null;
+let HANDB=null,HEADB=null,HANDM1=null,HANDI1=null,HANDP1=null,HANDSIDE='R';const SHADE_OFF={f:0.109,u:0.076},_shM=new THREE.Matrix4();let SHADE_REL=null;
 function findBones(){const R=karl&&karl.userData.archie;if(!R||HANDB)return;const root=R.head&&R.head.b;if(!root)return;let top=root;while(top.parent&&top.parent.isBone)top=top.parent;
   const fa=R.fa[1]&&R.fa[1].b;const side=fa&&/_L_/.test(fa.name)?'L':'R';HANDSIDE=side;top.traverse(o=>{if(!o.isBone)return;const nm=o.name;if(!HANDB&&nm.indexOf(`CC_Base_${side}_Hand`)===0)HANDB=o;if(!HANDM1&&nm.indexOf(`CC_Base_${side}_Mid1`)===0)HANDM1=o;if(!HANDI1&&nm.indexOf(`CC_Base_${side}_Index1`)===0)HANDI1=o;if(!HANDP1&&nm.indexOf(`CC_Base_${side}_Pinky1`)===0)HANDP1=o});HEADB=root}
 function handWorld(out){findBones();if(HANDB){HANDB.getWorldPosition(out);return out}const A=karl.userData.arms[1];return A.el.localToWorld(out.set(0,-0.31,0))}
