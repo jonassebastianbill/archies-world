@@ -7042,7 +7042,7 @@ function beardShells56(head){const U=beardUniforms56();const geo=head.geometry;
     s.frustumCulled=false;s.castShadow=false;s.renderOrder=2;s.name='beard56_'+k;head.parent.add(s);BEARD56.shells.push(s)}}
 function beardInit56(){if(BEARD56.head||!karl)return;const h=garSrc().head;if(!h)return;BEARD56.head=h;const lm=beardLm56(h);BEARD56.lm=lm;const U=beardUniforms56();U.uN56.value.set(0,lm.n[1],lm.n[2]);U.uChin56.value=(lm.c?lm.c[1]-lm.n[1]:-9)-1.2;
   patchHead56(h);beardShells56(h);beardUpdate56(true)}
-function beardCol56(){const hc=HAIR_COL[(S.look||{}).hairCol]||HAIR_COL.natural;const c=new THREE.Color(0x6a5238);if((S.look||{}).hairCol&&S.look.hairCol!=='natural'){c.setRGB(0.34*hc[0],0.3*hc[1],0.26*hc[2])}return c}
+function beardCol56(){const hc=HAIR_COL[(S.look||{}).hairCol]||HAIR_COL.natural;const c=new THREE.Color(0x716251);if((S.look||{}).hairCol&&S.look.hairCol!=='natural'){c.setRGB(0.34*hc[0],0.3*hc[1],0.26*hc[2])}return c}
 function beardUpdate56(force){const B=beardState56(),U=beardUniforms56(),now=gameMin56();const days=(now-B.t0)/1440,stub=(now-(B.ts||B.t0))/1440;
   U.uDays56.value=Math.max(0,days);U.uStub56.value=Math.max(0,B.style==='none'?days:stub);U.uStyle56.value=BEARD_STYLES56[B.style]||0;U.uBCol56.value.copy(beardCol56());
   const show=BEARD56.head&&BEARD56.head.visible&&karl&&karl.visible;const longOn=beardLen56(days)>=0.35&&B.style!=='none';for(const s of BEARD56.shells)s.visible=!!(show&&longOn)}

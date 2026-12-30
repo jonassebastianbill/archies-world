@@ -38,8 +38,22 @@ def blur(a,r):return np.asarray(Image.fromarray(np.clip(a,0,255).astype(np.uint8
 def old(n,N):return np.asarray(Image.open(f'/home/user/archies-world/archie_tex/{n}.jpg').convert('RGB').resize((N,N),Image.LANCZOS),np.float32)
 def red(col,k,c=(196,96,82)):k=np.clip(k,0,1)[...,None];return col*(1-k)+np.array(c,np.float32)*k
 def save(col,h,ok,n,N):
-    col=np.where(ok[...,None],col,np.array([205,155,130]));Image.fromarray(np.clip(col,0,255).astype(np.uint8)).save(f'/home/user/archies-world/lazy_tex/{n}.jpg',quality=88)
+    # the skin colour runs on past the edge of each piece, so that no pale line shows where two pieces meet
+    m=ok.copy();col=np.where(m[...,None],col,0).astype(np.float32)
+    for _ in range(12):
+        c=np.zeros_like(col);w=np.zeros(m.shape,np.float32)
+        for d,a in ((1,0),(-1,0),(1,1),(-1,1)):r=np.roll(m,d,a);w+=r;c+=np.roll(col,d,a)*r[...,None]
+        g=~m&(w>0);col[g]=c[g]/w[g][:,None];m|=g
+    col=np.where(m[...,None],col,np.array([205,155,130]));im=Image.fromarray(np.clip(col,0,255).astype(np.uint8));im=im.resize((1024,1024),Image.LANCZOS) if N==1536 else im;im.save(f'/home/user/archies-world/lazy_tex/{n}.jpg',quality=86 if N==1536 else 88)
+    if h is None:return
     h=np.where(ok,h,0)*np.clip((blur(np.repeat((ok*255.)[...,None],3,2),3)[...,0]/255-.55)/.4,0,1);Image.fromarray(np.clip(128+h*110,0,255).astype(np.uint8)).save(f'/home/user/archies-world/lazy_tex/{n}_b.jpg',quality=88)
+def normal(h,p,ok,N):
+    # height in centimetres to a normal map: slope along the picture's two directions, measured on the skin
+    G2=[]
+    for a in (1,0):
+        dh=(np.roll(h,-1,a)-np.roll(h,1,a))/2;d=np.linalg.norm((np.roll(p,-1,a)-np.roll(p,1,a))/2,axis=-1);good=ok&np.roll(ok,1,a)&np.roll(ok,-1,a)&(d>1e-4)&(d<.25);G2.append(np.where(good,np.clip(dh/np.maximum(d,1e-4),-1.2,1.2),0))
+    n=np.stack([-G2[0],-G2[1],np.ones_like(h)],-1);n/=np.linalg.norm(n,axis=-1,keepdims=True)
+    Image.fromarray(np.clip(n*127.5+127.5,0,255).astype(np.uint8)).save('/home/user/archies-world/lazy_tex/head_n.jpg',quality=75,subsampling=0)
 def seg(u,v,pts,w,fade=True):
     # soft groove along a polyline; w = half width in cm; depth fades at both ends
     best=np.full(u.shape,9.,np.float32);T=np.zeros(u.shape,np.float32);n=len(pts)-1
@@ -47,8 +61,8 @@ def seg(u,v,pts,w,fade=True):
         (a,b),(c,d)=pts[i],pts[i+1];L=(c-a)**2+(d-b)**2;t=np.clip(((u-a)*(c-a)+(v-b)*(d-b))/L,0,1);q=np.hypot(u-a-t*(c-a),v-b-t*(d-b));k=q<best;best[k]=q[k];T[k]=((i+t)/n)[k]
     f=np.sin(np.pi*np.clip(T*.86+.07,0,1))**.6 if fade else 1;return np.exp(-(best/w)**2)*f
 def head():
-    N=1024;p,ok,ok0=raster(M['1'],N);p=np.nan_to_num(p);x,y,z=p[...,0],p[...,1],p[...,2];ax=abs(x);col=tone(p);o=old('t0',N)
-    det=np.clip(o.mean(-1)/np.maximum(20,mblur(o,ok0,14)),.3,1.12);small=np.clip(o.mean(-1)/np.maximum(20,mblur(o,ok0,5)),.9,1.08)
+    N=1536;p,ok,ok0=raster(M['1'],N);p=np.nan_to_num(p);x,y,z=p[...,0],p[...,1],p[...,2];ax=abs(x);col=tone(p);o=old('t0',N)
+    det=np.clip(o.mean(-1)/np.maximum(20,mblur(o,ok0,21)),.3,1.12);small=np.clip(o.mean(-1)/np.maximum(20,mblur(o,ok0,8)),.9,1.08)
     small=1+(small-1)*ss(150.5,155,y)
     hole=np.maximum(G(p,(1.,166.8,3.6),(1.3,1.1,2.2)),G(p,(0,164.7,1.),(3,.9,3.5)));ear=np.clip(1.5*G(p,(8.9,169.6,-7),(1.6,3.0,2.6)),0,1)*ss(7.2,8.0,ax)
     col=col*(small*(1-np.clip(hole+ear,0,1))+det*np.clip(hole+ear,0,1))[...,None]
@@ -59,14 +73,12 @@ def head():
     ridge=1-abs(vn(p,.55,20)*2-1);ridge2=1-abs(vn(p,.3,40)*2-1);veins=ss(.93,.99,ridge)*.6+ss(.93,.99,ridge2)*.4
     col=red(col,.45*veins*np.clip(G(p,(4.8,167.8,.6),(2.,1.8,3))+G(p,(1.3,167.3,4),(1.5,1.6,2.5)),0,1),(170,52,48))
     col=red(col,.34*G(p,(3.1,169.8,1.2),(2.,.85,2.5))+.16*G(p,(3.2,172.9,1),(2.,.9,2.5)),(142,88,88))
-    lip=np.clip((o[...,0]/np.maximum(1,o[...,1])-1.42)*4.5,0,1)*(ax<3.3)*(y<166.1)*(y>163)*(z>-2);lip=blur(np.repeat((lip*255)[...,None],3,2),2)[...,0]/255
+    lip=np.clip((o[...,0]/np.maximum(1,o[...,1])-1.42)*4.5,0,1)*(ax<3.3)*(y<166.1)*(y>163)*(z>-2);lip=blur(np.repeat((lip*255)[...,None],3,2),3)[...,0]/255
     col=red(col,.72*lip,(176,104,96))
     # (seam to the chest: plain skin)
     # creases: colour and height
     h=np.zeros((N,N),np.float32)
     F=[]
-    for i,yy in enumerate((175.0,176.2,177.5,178.7)):
-        F.append(([(0,yy-.15),(2,yy+.12),(4,yy+.05),(6.2,yy-.55)],.16,.75-.1*i))
     F+=[([(.62,174.6),(.72,173.4),(.95,172.4)],.17,1.25),([(1.5,174.3),(1.55,173.5)],.13,.45),([(0,172.2),(.8,172.35)],.13,.6)]
     F+=[([(1.75,167.5),(2.55,166.6),(3.3,165.2),(3.75,163.7)],.24,1.1),([(2.75,164.2),(3.15,163.1),(3.3,161.7)],.19,.9)]
     F+=[([(1.9,169.6),(3.1,168.85),(4.5,169.2),(5.4,170.1)],.17,.8),([(1.8,170.2),(3.,169.6),(4.4,169.9)],.12,.5),([(5.0,166.7),(5.5,165.2),(5.6,163.6)],.14,.4)]
@@ -75,16 +87,35 @@ def head():
     F+=[([(1.6,173.),(3.2,173.35),(4.9,172.8)],.12,.5),([(0,162.55),(1.6,162.8)],.25,.6)]
     crease=np.zeros((N,N),np.float32)
     front=(z>-9)&(ax<8.5)&~(ear>.3)
-    for pts,w,d in F:g=seg(u,v,pts,w)*d*front;crease+=g;h-=g*1.0
-    for yy,d in ((157.2,.7),(155.6,.8),(153.9,.6)):
-        g=np.exp(-((y+.25*ax*.35+.3*(vn(p,2.,5)-.5)-yy)/.16)**2)*d*ss(9,4,ax)*ss(-8,-5,z);crease+=g;h-=g
-    col=col*(1-.20*np.clip(crease,0,1.3))[...,None]
-    pores=(vn(p,.13)-.5)*.35+(vn(p,.24,7)-.5)*.35;scal=ss(176,180,y);h+=pores*(1-.6*scal)*(1-lip)+lip*(np.sin(x*22)*.25)
+    # heights are real centimetres from here on
+    fade=.55+.9*(vn(p,.9,51)-.25)
+    for pts,w,d in F:g=seg(u,v,pts,w)*d*front*np.clip(fade,.3,1.2);crease+=.45*g;h-=g*.045
+    line=lambda a,i,sc,o:vn(np.stack([a,np.full_like(a,i*7.31),np.zeros_like(a)],-1),sc,o)
+    s=np.arctan2(x,z+7)*8.6;S=abs(s)
+    # forehead: soft furrows that arch over each brow, dip in the middle, break off and start again, each with a rounded roll of skin beside it
+    arch=.42*np.exp(-((S-3.1)/1.7)**2)-.22*np.exp(-(s/1.1)**2)-.10*np.maximum(S-4.2,0)**2
+    yw=y+.26*(vn(p,2.3,31)-.5)+.09*(vn(p,.7,32)-.5);side=ss(6.4,4.4,S)*(z>-6)
+    for i,(t,a) in enumerate(((174.75,.75),(175.5,1.),(176.45,1.1),(177.3,.8),(178.35,.5))):
+        d=yw-t-arch*(1-.13*i)-.42*(line(s,i,2.4,33)-.5);am=a*side*(.25+.75*ss(.20,.50,line(s,i,1.9,34)))*(.7+.6*line(s,i,.5,35));w=.085+.10*line(s,i,1.1,36)
+        val=np.exp(-(np.abs(d)/w)**1.35);roll=np.exp(-((np.abs(d)-.36)/.22)**2);h+=am*(-.066*val+.028*roll);crease+=.36*am*val
+    for i in range(20):
+        t=174.4+i*.24;d=yw-t-arch*(1-.03*i)-.35*(line(s,i,1.2,43)-.5);am=side*ss(.52,.75,line(s,i,1.0,44))*ss(179.4,178,y);val=np.exp(-(np.abs(d)/.045)**1.5);h-=.010*am*val;crease+=.06*am*val
+    # neck: two or three soft folds round it, the thin loose skin over them crossed by fine lines, and the two cords under the jaw
+    n2=np.arctan2(x,z+10)*6.2;A2=abs(n2);nk=ss(159.6,157.8,y-.25*np.maximum(-z,0)*.4)*ss(-10.5,-6.5,z)
+    yn=y+.05*n2**2*.35+.5*(vn(p,2.4,61)-.5)+.16*(vn(p,.6,62)-.5)
+    for i,(t,a) in enumerate(((157.0,.8),(155.2,1.),(153.1,.75))):
+        d=yn-t-.7*(line(n2,i,2.6,63)-.5);am=a*nk*(.25+.75*ss(.28,.6,line(n2,i,2.0,64)))*ss(9.5,5.5,A2);w=.13+.16*line(n2,i,1.2,65);val=np.exp(-(np.abs(d)/w)**1.25);h+=am*(-.075*val+.030*np.exp(-((np.abs(d)-.55)/.32)**2));crease+=.30*am*val
+    for sg,o in ((1,71),(-1,72)):
+        a,b=n2*.80+sg*y*.60,-sg*n2*.60+y*.80;q=vn(np.stack([a*.30,b*1.5,np.full_like(a,sg*3.)],-1),.42,o);rg=ss(.45,1.,1-abs(q*2-1));k=nk*(.35+.65*ss(.35,.65,vn(p,1.6,73)));k=k*ss(150.5,153.5,y);h-=.006*rg*k;crease+=.05*rg*k
+    h+=.05*nk*np.exp(-((A2-1.75-.12*(157-y))/.42)**2)*ss(159,157,y)
+    col=red(col,nk*(.10+.16*ss(.4,.75,vn(p,1.3,74))),(186,104,84))
+    col=col*(1-np.array([.16,.24,.27],np.float32)*np.clip(crease,0,1.3)[...,None])
+    pores=(vn(p,.13)-.5)*.35+(vn(p,.24,7)-.5)*.35;scal=ss(176,180,y);h+=.014*pores*(1-.6*scal)*(1-lip)+.010*lip*np.sin(x*22)
     col*=(1+.10*pores*(1-.5*scal))[...,None]
     r=np.random.default_rng(3);V=M['1']['POSITION'];cand=V[(V[:,1]>173.5)|((abs(V[:,0])>4.5)&(V[:,1]>164))]
     for i in range(46):
         c=cand[r.integers(len(cand))];rr=.1+r.random()**2*.32;d=np.sqrt(((p-c)**2).sum(-1));k=(.12+.25*r.random())*ss(rr*1.25,rr*.7,d+.2*rr*(vn(p,.15,11)-.5));col=red(col,k,(140,88,60))
-    save(col,h,ok,'head',N)
+    save(col,None,ok,'head',N);normal(h,p,ok0,N)
 def part(m,t,n,N=1024):
     p,ok,ok0=raster(M[m],N);p=np.nan_to_num(p);col=tone(p);o=old(t,N);det=np.clip(o.mean(-1)/np.maximum(20,mblur(o,ok0,22)),.7,1.1);ax=abs(p[...,0]);x,y,z=p[...,0],p[...,1],p[...,2]
     det=np.where(ok0,det,1)

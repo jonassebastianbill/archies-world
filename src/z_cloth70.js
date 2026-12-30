@@ -134,7 +134,7 @@ function cl70Geo(buf){const h=new Uint32Array(buf,0,2),n=h[0],t=h[1];let o=8;con
   A('skinIndex',Uint16Array.from(si),4);A('skinWeight',Float32Array.from(sw,v=>v/255),4);g.setIndex(new THREE.BufferAttribute(ix.slice(),1));return g}
 // fatter and thinner: the cloth moves with the body inside it, and hangs straight down from the belly
 function cl70Morph(m,kind){const hang=kind==='robe';const g=m.geometry,P=g.attributes.position,M=g.attributes.aMid,T=g.attributes.aPart,N=g.attributes.normal,n=P.count;g.morphAttributes.position=[];g.morphAttributes.normal=[];g.morphTargetsRelative=true;
-  for(const f of [0,1]){const d=new Float32Array(n*3),dn=new Float32Array(n*3);const fn=(x,y,z,p)=>f?lz70Thin(x,y,z):(!hang&&(p>1.5&&p<2.5||p>13.5)?lz70Fat:lz70Drape)(x,y,z);
+  for(const f of [0,1,2]){const d=new Float32Array(n*3),dn=new Float32Array(n*3);const fn=(x,y,z,p)=>f>1?lz70Gaunt(x,y,z,1):f?lz70Thin(x,y,z):(!hang&&(p>1.5&&p<2.5||p>13.5)?lz70Fat:lz70Drape)(x,y,z);
     for(let i=0;i<n;i++){const x=M.getX(i),y=M.getY(i),z=M.getZ(i),p=T.getX(i),q=fn(x,y,z,p);d.set(q,3*i);
       // turn the normal the way the shape turns, so folds keep their shading
       const a=N.getX(i),b=N.getY(i),c=N.getZ(i),e=0.8;const ux=Math.abs(b)<0.9?-c:1,uy=0,uz=Math.abs(b)<0.9?a:0,l=Math.hypot(ux,uz)||1;const t=[ux/l,uy,uz/l],s=[b*t[2]-c*t[1],c*t[0]-a*t[2],a*t[1]-b*t[0]];
