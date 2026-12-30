@@ -1516,9 +1516,6 @@ function updateSwans(dt){if(!SWANS.length){if(BADH.px!=null&&Math.hypot(P.x-BADH
 
 // ===== v37: grass and flowers no longer poke up through the floors of cars and buses (the vertex shader folds tufts inside a vehicle's outline away) =====
 const GRASS_CARS={uC:{value:Array.from({length:6},()=>new THREE.Vector4(1e6,1e6,1,0))},uH:{value:Array.from({length:6},()=>new THREE.Vector4(0,0,0,0))}};
-{const _ig=initGrass;initGrass=function(){_ig();const m=GRASS.material,_ob=m.onBeforeCompile;m.onBeforeCompile=sh=>{_ob(sh);sh.uniforms.uC=GRASS_CARS.uC;sh.uniforms.uH=GRASS_CARS.uH;
-  sh.vertexShader='uniform vec4 uC[6];uniform vec4 uH[6];\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-    {vec4 o0=instanceMatrix*vec4(0.,0.,0.,1.);for(int i=0;i<6;i++){vec2 d=o0.xz-uC[i].xy;vec2 l=vec2(d.x*uC[i].z+d.y*uC[i].w,-d.x*uC[i].w+d.y*uC[i].z)-uH[i].zw;if(abs(l.x)<uH[i].x&&abs(l.y)<uH[i].y)transformed*=0.;}}`)};m.customProgramCacheKey=()=>'grass37';m.needsUpdate=true}}
 function updateGrassCars(){const L=[];for(const v of vNear(P.x,P.y,45)){if(!(v.type==='car'||v.big||v.kind2==='quad'||v.kind2==='heli'||v.type==='heli')||!v.mesh)continue;L.push([Math.hypot(v.x-P.x,v.y-P.y),v])}
   if(P.veh&&P.veh.mesh&&!L.some(e=>e[1]===P.veh))L.push([0,P.veh]);L.sort((a,b)=>a[0]-b[0]);
   for(let i=0;i<6;i++){const C=GRASS_CARS.uC.value[i],H=GRASS_CARS.uH.value[i];const e=L[i];if(!e){C.set(1e6,1e6,1,0);continue}const v=e[1],B=vehBox(v);if(!B){C.set(1e6,1e6,1,0);continue}
@@ -1901,13 +1898,13 @@ function finishTex40(T,N,noise,nAmp,hNoise){const im=T.c.getImageData(0,0,N,N),h
   const t=new THREE.DataTexture(new Uint8Array(D.buffer.slice(0)),N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=ANISO;t.colorSpace=THREE.NoColorSpace;t.needsUpdate=true;
   return {t,mean:new THREE.Vector3(mr/N/N/255,mg/N/N/255,mb/N/N/255)}}
 const GROUND40=(()=>{const N=512,O={};
-  // grass: thousands of blades, light and dark, a little straw and clover, dark soil between
-  {const r=mulberry32(11);const T=tileCanvas40(N,'#5a7436',(rep)=>{for(let i=0;i<16000;i++){const x=r()*N,y=r()*N,L=3+r()*9,a=r()*TAU,cu=(r()-0.5)*0.6;const t=r();
-      const col=t<0.05?[150,146,92]:t<0.45?[74+r()*22,106+r()*26,44+r()*12]:[96+r()*30,132+r()*30,58+r()*16];const w=0.7+r()*1.1;const hl=Math.round(110+r()*140);
-      rep((c,h)=>{c.strokeStyle=`rgb(${col[0]|0},${col[1]|0},${col[2]|0})`;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(a+cu)*L*0.5,y+Math.sin(a+cu)*L*0.5,x+Math.cos(a+cu*2)*L,y+Math.sin(a+cu*2)*L);c.stroke();
-        h.strokeStyle=`rgb(${hl},${hl},${hl})`;h.lineWidth=w;h.beginPath();h.moveTo(x,y);h.quadraticCurveTo(x+Math.cos(a+cu)*L*0.5,y+Math.sin(a+cu)*L*0.5,x+Math.cos(a+cu*2)*L,y+Math.sin(a+cu*2)*L);h.stroke()})}
-    for(let i=0;i<120;i++){const x=r()*N,y=r()*N;rep((c,h)=>{for(let k=0;k<3;k++){const a=k*TAU/3+r();c.fillStyle='#5c8a3a';c.beginPath();c.ellipse(x+Math.cos(a)*3,y+Math.sin(a)*3,3.4,2.6,a,0,TAU);c.fill();h.fillStyle='#d0d0d0';h.beginPath();h.ellipse(x+Math.cos(a)*3,y+Math.sin(a)*3,3.4,2.6,a,0,TAU);h.fill()}})}});
-    O.grass=finishTex40(T,N,fbm40(N,21,4),0.35,null);O.grass.scale=2.6}
+  // grass seen from above (v67): dark soil and old straw at the bottom, then layer on layer of bent blades, each layer lighter; a few clover leaves
+  {const r=mulberry32(11),cv=document.createElement('canvas'),hv=document.createElement('canvas');cv.width=cv.height=hv.width=hv.height=N;const c=cv.getContext('2d'),h=hv.getContext('2d');c.fillStyle='#2c3016';c.fillRect(0,0,N,N);h.fillStyle='#202020';h.fillRect(0,0,N,N);
+    const blade=(x,y,L,a,w,col,hl)=>{const cu=(r()-0.5)*1.1,x1=Math.cos(a)*L*0.5,y1=Math.sin(a)*L*0.5,x2=x1+Math.cos(a+cu)*L*0.5,y2=y1+Math.sin(a+cu)*L*0.5,px=-Math.sin(a)*w,py=Math.cos(a)*w;
+      for(const dx of x<L?[0,N]:x>N-L?[0,-N]:[0])for(const dy of y<L?[0,N]:y>N-L?[0,-N]:[0])for(const [g,f] of [[c,col],[h,hl]]){const X=x+dx,Y=y+dy;g.fillStyle=f;g.beginPath();g.moveTo(X-px,Y-py);g.quadraticCurveTo(X+x1-px,Y+y1-py,X+x2,Y+y2);g.quadraticCurveTo(X+x1+px,Y+y1+py,X+px,Y+py);g.fill()}};
+    for(let i=0;i<8200;i++){const k=i/8200,t=r(),straw=t<0.16*(1-k)+0.03,l=0.34+0.66*k*(0.75+r()*0.5),b=straw?[150,134,84]:t<0.55?[82,122,42]:t<0.85?[112,150,54]:[66,112,50],v=Math.round(40+190*k*(0.8+r()*0.3));
+      blade(r()*N,r()*N,12+r()*26,r()*TAU,0.8+r()*1.1,`rgb(${b[0]*l|0},${b[1]*l|0},${b[2]*l|0})`,`rgb(${v},${v},${v})`)}
+    O.grass=finishTex40({c,h},N,fbm40(N,21,4),0.3,null);O.grass.scale=1.5}
   // granite: pink feldspar, white quartz and black mica grains, cracks, grey and black crust lichen
   {const r=mulberry32(12);const T=tileCanvas40(N,'#8c867e',(rep)=>{
     // broad tonal drift: pinkish feldspar-rich zones and darker weathered patches
@@ -1960,9 +1957,9 @@ function groundMat40(mat,wt){const G=GROUND40;mat.normalMap=null;
   vec4 dG=mix(texture2D(tG40,p40*uSc40.x),texture2D(tG40,q40*uSc40.x*0.79),b40),dR=mix(texture2D(tR40,p40*uSc40.y),texture2D(tR40,q40*uSc40.y*0.83),b40);
   vec4 dA=mix(texture2D(tA40,p40*uSc40.z),texture2D(tA40,q40*uSc40.z*0.87),b40),dV=mix(texture2D(tV40,p40*uSc40.w),texture2D(tV40,q40*uSc40.w*0.81),b40);
   float cd40=length(vW40-cameraPosition);float fd40=1.-smoothstep(35.,150.,cd40);float fb40=1.-smoothstep(6.,30.,cd40);
-  vec3 det40=wg*mix(vec3(1.),dG.rgb/uM40[0],0.3)+wr*mix(vec3(1.),dR.rgb/uM40[1],0.75)+wa*mix(vec3(1.),dA.rgb/uM40[2],0.4)+wv*mix(vec3(1.),dV.rgb/uM40[3],0.55+0.25*fb40);
+  vec3 det40=wg*mix(vec3(1.),dG.rgb/uM40[0],0.45+0.45*(1.-smoothstep(5.,40.,cd40)))+wr*mix(vec3(1.),dR.rgb/uM40[1],0.75)+wa*mix(vec3(1.),dA.rgb/uM40[2],0.4)+wv*mix(vec3(1.),dV.rgb/uM40[3],0.55+0.25*fb40);
   diffuseColor.rgb*=mix(vec3(1.),clamp(det40,0.,2.2),fd40*0.85);diffuseColor.rgb*=0.9+0.2*m40*(1.-wa*0.6);
-  float h40=(wg*dG.a*0.08+wr*dR.a*0.55+wa*dA.a*0.08+wv*dV.a*0.35)*fb40;`)
+  float h40=(wg*dG.a*0.02+wr*dR.a*0.55+wa*dA.a*0.08+wv*dV.a*0.35)*fb40;`)
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   {vec2 dH=vec2(dFdx(h40),dFdy(h40))*uBump40;vec3 sX=dFdx(-vViewPosition),sY=dFdy(-vViewPosition);vec3 R1=cross(sY,normal),R2=cross(normal,sX);float fDet=dot(sX,R1)*faceDirection;vec3 gr=sign(fDet)*(dH.x*R1+dH.y*R2);normal=normalize(abs(fDet)*normal-gr);}`)};
   mat.customProgramCacheKey=()=>'ground58';mat.needsUpdate=true}
@@ -5738,7 +5735,6 @@ fmtMin=function(abs){const d=Math.floor(abs/1440),m=Math.floor(((abs%1440)+1440)
 {const _sa=surfAt;surfAt=function(x,y,h){const r=_sa(x,y,h);if(r<0.08&&groundAt(x,y)<0.08&&iceAt55(x,y)&&!onPier(x,y))return 0.08;return r}}
 function applySeason50(){const s=season50();if(SEAS50.cur===s)return;SEAS50.cur=s;S.season50=s;const w=s==='winter';
   U50.uSnow50.value=w?0.88:0;U50.uIce50.value=w?1:0;for(const m of [M_ROOF,M_LEAF])snowMat50(m,m===M_ROOF?0.85:0.55);
-  try{if(typeof GRASS!=='undefined'&&GRASS)GRASS.visible=!w}catch(e){}
   if(s==='midsummer')maypole50();if(s==='august')lanterns50();try{applyTime()}catch(e){}}
 function maypole50(){if(SEAS50.pole)return;const h=POIS.find(q=>q.kind==='home'&&!q.big);if(!h)return;const sp=spot48(h.x,h.y,34)||[h.x+30,h.y];const g=new THREE.Group();
   const leaf=new THREE.MeshStandardMaterial({color:0x3f7a2a,roughness:0.9});const wood=new THREE.MeshStandardMaterial({color:0xc8b48a,roughness:0.8});
@@ -6008,11 +6004,10 @@ try{const o=JSON.parse(localStorage.getItem('lazyboy:settings')||'null');if(o&&t
 function saveSet52(){try{localStorage.setItem('lazyboy:settings',JSON.stringify(SET52))}catch(e){}}
 
 // ---- applying them ----
-function applySet52(){try{if(typeof sunL!=='undefined')sunL.castShadow=!!SET52.shadows&&GFX.high;if(GRASS)GRASS.visible=!!SET52.grass;
+function applySet52(){try{if(typeof sunL!=='undefined')sunL.castShadow=!!SET52.shadows&&GFX.high;
   if(AC&&master)master.gain.setTargetAtTime(0.85*SET52.vol,AC.currentTime,0.05);camera.far=14000*Math.max(0.5,SET52.view);camera.updateProjectionMatrix()}catch(e){console.error('set52',e)}}
 // view distance: the fog is set fresh by the weather every frame, so it is scaled just for the draw
 {const _r=renderScene;renderScene=function(){const f=scene.fog,d=f?f.density:0;if(f)f.density=d/Math.max(0.35,SET52.view);try{return _r.apply(this,arguments)}finally{if(f)f.density=d}}}
-{const _g=updateGrass;updateGrass=function(){if(!SET52.grass){if(GRASS)GRASS.visible=false;return}const r=_g.apply(this,arguments);if(GRASS)GRASS.visible=true;return r}}
 {const _t=toggleGfx;toggleGfx=function(){_t.apply(this,arguments);applySet52()}}
 // the radio volume rides on the gain the radio code sets
 function radioVol52(){if(!radioBus||radioBus.gain._set52)return;const g=radioBus.gain,orig=g.setTargetAtTime.bind(g);g._set52=1;g.setTargetAtTime=(v,t,c)=>orig(v*SET52.radio,t,c);g.value=g.value*SET52.radio}
@@ -6051,7 +6046,7 @@ function settings52(){const on=v=>v?tr('På','On'):tr('Av','Off'),pct=v=>Math.ro
   openMenu({page:'LAZY-TEXT 190',title:tr('INSTÄLLNINGAR','SETTINGS'),set52:true,lines:[{t:tr('Sparas på den här datorn.','Kept on this computer.'),sub:true}],
     opts:[{t:tr('Siktsträcka: ','View distance: ')+view,f:()=>{SET52.view=SET52.view<0.8?1:SET52.view<1.3?1.6:SET52.view<2?2.4:0.6;saveSet52();applySet52();settings52()}},
       {t:tr('Skuggor: ','Shadows: ')+on(SET52.shadows),f:()=>{SET52.shadows=!SET52.shadows;saveSet52();applySet52();settings52()}},
-      {t:tr('Gräs: ','Grass: ')+on(SET52.grass),f:()=>{SET52.grass=!SET52.grass;if(SET52.grass)grassAt={x:1e9,y:1e9};saveSet52();applySet52();settings52()}},
+      {t:tr('Gräs: ','Grass: ')+on(SET52.grass),f:()=>{SET52.grass=!SET52.grass;saveSet52();applySet52();settings52()}},
       {t:tr('Grafik: ','Graphics: ')+(GFX.high?tr('Hög','High'):tr('Låg','Low'))+tr(' (G)',' (G)'),f:()=>{toggleGfx();settings52()}},
       {t:tr('Upplösning: ','Resolution: ')+(resMode62()==='auto'?tr('Auto','Auto')+' ('+Math.round(RS62.s*100)+' %)':Math.round(resMode62()*100)+' %'),f:()=>{const L=['auto',1,0.75,0.5];SET52.res=L[(L.indexOf(resMode62())+1)%L.length];saveSet52();rsReady62();settings52()}},
       {t:tr('Sänk grafiken av sig själv när det går trögt: ','Lower the graphics by itself when it gets slow: ')+on(SET52.auto),f:()=>{SET52.auto=!SET52.auto;saveSet52();settings52()}},

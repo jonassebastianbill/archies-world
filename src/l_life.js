@@ -325,33 +325,11 @@ function updateDrunk(dt){S.alc=Math.max(0,(S.alc||0)-dt/90);if(S.drunkT>0){S.dru
 function drunkK(){return S.drunkT>0?Math.min(1,S.drunkT/150,(DRUNK_S-S.drunkT+3)/3)*(S.drunkLv||1):0}
 const _dqB=new THREE.Quaternion(),_dqS=new THREE.Quaternion();let _dqHas=false;
 function drunkCam(){if(_dqHas&&camera.quaternion.equals(_dqS))camera.quaternion.copy(_dqB);_dqHas=false;const k=drunkK();if(k<=0)return;_dqB.copy(camera.quaternion);camera.rotateZ(Math.sin(CLOCK.t*0.9)*0.05*k);camera.rotateX(Math.sin(CLOCK.t*0.61+0.5)*0.018*k);camera.rotateY(Math.sin(CLOCK.t*0.47)*0.02*k+(k>3?Math.sin(CLOCK.t*2.3)*0.012*(k-3):0));_dqS.copy(camera.quaternion);_dqHas=true}
-function updateLife(dt){updateDrunk(dt);updateGrass();updateRocks();updateReeds();updateBerries();updateBarriers();updateEggs(dt);updateHeaven(dt);updateWildlife(dt);updateBirds(dt);updateFish(dt);updateAmbience(dt);updateTorch();updateSauna(dt);if(typeof updateVegaSmoke==='function')updateVegaSmoke(dt);if(typeof updateGardens==='function')updateGardens();if(typeof updateShip==='function')updateShip();if(typeof updateTreasure==='function')updateTreasure(dt);if(typeof updateBall==='function')updateBall(dt);if(typeof updateCemetery==='function')updateCemetery(dt);updateChinese();updateShopfronts(dt);updateRifle(dt);updateBadholmen();if(typeof updateItems==='function')updateItems(dt)}
+function updateLife(dt){updateDrunk(dt);updateRocks();updateReeds();updateBerries();updateBarriers();updateEggs(dt);updateHeaven(dt);updateWildlife(dt);updateBirds(dt);updateFish(dt);updateAmbience(dt);updateTorch();updateSauna(dt);if(typeof updateVegaSmoke==='function')updateVegaSmoke(dt);if(typeof updateGardens==='function')updateGardens();if(typeof updateShip==='function')updateShip();if(typeof updateTreasure==='function')updateTreasure(dt);if(typeof updateBall==='function')updateBall(dt);if(typeof updateCemetery==='function')updateCemetery(dt);updateChinese();updateShopfronts(dt);updateRifle(dt);updateBadholmen();if(typeof updateItems==='function')updateItems(dt)}
 
-// ---------- grass tufts and wildflowers around the player ----------
-// a field of alpha-tested tufts within ~42 m, laid on a fixed 1.1 m world grid so nothing pops as you move
-let GRASS=null,grassAt={x:1e9,y:1e9};
-function grassTexture(){const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');g.clearRect(0,0,128,128);const r=mulberry32(77);
-  for(let i=0;i<46;i++){const x=10+r()*108,h=50+r()*74,lean=(r()-0.5)*34,w=2+r()*3;const sh=0.55+r()*0.45;g.fillStyle=`rgb(${(70+r()*50)*sh|0},${(110+r()*60)*sh|0},${(40+r()*30)*sh|0})`;
-    g.beginPath();g.moveTo(x-w,128);g.quadraticCurveTo(x+lean*0.3,128-h*0.6,x+lean,128-h);g.quadraticCurveTo(x+lean*0.3+1,128-h*0.6,x+w,128);g.fill()}
-  for(let i=0;i<5;i++){const x=20+r()*88,y=30+r()*50;const col=['#f4f0e0','#e8d040','#c86ad0','#f8f8f8','#4a70d0'][i];g.fillStyle=col;for(let k=0;k<5;k++){g.beginPath();g.arc(x+Math.cos(k*1.26)*3,y+Math.sin(k*1.26)*3,2.6,0,TAU);g.fill()}g.fillStyle='#e8c020';g.beginPath();g.arc(x,y,1.8,0,TAU);g.fill()}
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;return t}
-function initGrass(){const geo=new THREE.BufferGeometry();const P_=[],U=[],N_=[];
-  for(let k=0;k<3;k++){const a=k*Math.PI/3,ca=Math.cos(a)*0.55,sa=Math.sin(a)*0.55;const v=[[-ca,0,-sa,0,0],[ca,0,sa,1,0],[ca,1,sa,1,1],[-ca,0,-sa,0,0],[ca,1,sa,1,1],[-ca,1,-sa,0,1]];for(const q of v){P_.push(q[0],q[1],q[2]);U.push(q[3],q[4]);N_.push(0,1,0)}}
-  geo.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));geo.setAttribute('normal',new THREE.Float32BufferAttribute(N_,3));
-  const m=new THREE.MeshStandardMaterial({map:grassTexture(),alphaTest:0.4,side:THREE.DoubleSide,roughness:0.95});
-  m.onBeforeCompile=sh=>{sh.uniforms.uTime=TREE_UNI.uTime;sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-      vec4 wp0=instanceMatrix*vec4(0.,0.,0.,1.);float sway=sin(uTime*1.7+wp0.x*0.35+wp0.z*0.27)*0.12+sin(uTime*3.1+wp0.x*0.9)*0.04;transformed.x+=sway*position.y;transformed.z+=sway*0.6*position.y;`)};
-  const MAXN=16000;GRASS=new THREE.InstancedMesh(geo,m,MAXN);GRASS.instanceMatrix.setUsage(THREE.DynamicDrawUsage);GRASS.count=0;GRASS.frustumCulled=false;GRASS.receiveShadow=true;
-  GRASS.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(MAXN*3),3);scene.add(GRASS)}
+// ---------- grass: see z_grass67.js ----------
+let initGrass=null,updateGrass=null;
 const _gm=new THREE.Matrix4(),_gq=new THREE.Quaternion(),_gs=new THREE.Vector3(),_gp=new THREE.Vector3(),_gc=new THREE.Color(),_gy=new THREE.Vector3(0,1,0);
-function updateGrass(){if(!GRASS)initGrass();if(Math.hypot(P.x-grassAt.x,P.y-grassAt.y)<6)return;grassAt={x:P.x,y:P.y};
-  const G=0.85,R=42,cx=Math.round(P.x/G),cy=Math.round(P.y/G),n=Math.ceil(R/G);let c=0;
-  for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){if(i*i+j*j>n*n)continue;const gx=cx+i,gy=cy+j;let h=(gx*73856093^gy*19349663)>>>0;h=(h^(h>>>13))*1274126177>>>0;const r1=(h&1023)/1024,r2=((h>>>10)&1023)/1024,r3=((h>>>20)&1023)/1024;
-    const x=(gx+r1-0.5)*G,y=(gy+r2-0.5)*G;const cv=covAt(x,y);const dens=cv===C_GRASS?0.95:cv===C_FARM?0.9:cv===C_NAT?0.8:cv===C_FOREST?0.42:cv===C_RES?0.5:cv===C_SCRUB?0.6:cv===C_WET?0.85:0;if(r3>dens)continue;
-    const gh=groundAt(x,y);if(gh<0.5||inField(x,y)||inGarden(x,y)||inCem(x,y)||rdistAt(x,y)<6||bmaskAt(x,y)||onPier(x,y))continue;
-    const s=(0.35+r1*0.5)*(cv===C_RES?0.6:cv===C_FOREST?0.8:1)*(cv===C_WET?1.4:1);_gq.setFromAxisAngle(_gy,r2*TAU);_gs.set(s*1.3,s*1.8,s*1.3);_gp.set(x,gh-0.03,y);_gm.compose(_gp,_gq,_gs);GRASS.setMatrixAt(c,_gm);
-    _gc.setRGB(0.78+r3*0.3,0.82+r1*0.25,0.62+r2*0.2);if(cv===C_FARM||cv===C_NAT)_gc.multiplyScalar(1.05).offsetHSL(-0.02,0,0.02);GRASS.setColorAt(c,_gc);if(++c>=GRASS.instanceMatrix.count)break}
-  GRASS.count=c;GRASS.instanceMatrix.needsUpdate=true;GRASS.instanceColor.needsUpdate=true}
 
 // ---------- Jonas's place on Skarpö: gazebo, pontoon sauna, boats, the big house ----------
 const JP={house:{x:1200,y:-733},gazebo:{x:1196,y:-710.5},sauna:(()=>{const S1=JPIER.S1,f=JPIER.f,r=JPIER.r;return {x:S1[0]-f[0]*0.1-r[0]*3.65,y:S1[1]-f[1]*0.1-r[1]*3.65,a:Math.atan2(f[0],f[1])}})()};
