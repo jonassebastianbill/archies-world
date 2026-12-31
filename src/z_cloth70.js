@@ -284,7 +284,8 @@ function sw70Net(dt,m,sk){const V=SW70V,Q=m.userData.net70,N=SW70.N,R=SW70.R,C=N
   const J1=S.J&&!far?S.J:J;S.J=J;const co=Q.co||(Q.co=Float32Array.from({length:N*2},(_,i)=>{const a=((i>>1)+0.5)/N*TAU-Math.PI;return i&1?Math.cos(a):Math.sin(a)})),e0=Math.hypot(E[0],E[1],E[2]),out=S.o||(S.o=new Float32Array(N*3));for(let k=0;k<N;k++)for(let i=0;i<3;i++)out[3*k+i]=(E[i]*co[2*k]+E[8+i]*co[2*k+1])/e0;
   const s1=Math.hypot(E[4],E[5],E[6])||1,gx=-E[4]/s1,gy=-E[5]/s1,gz=-E[6]/s1;// the way down in his resting hips
   const fo=Q.kind==='suit'?1:sit,mg=Q.kind==='suit'?0.5*sc:0;// a jacket lies on the seat and the thighs
-  const F=S.f,T=S.T,x=S.x,q=S.q,H=S.H;for(let c=0;c<C;c++){const a=3*c;const X=p[a],Y=p[a+1],Z=p[a+2];const hx=E[0]*X+E[4]*Y+E[8]*Z+E[12]-ox,hy=E[1]*X+E[5]*Y+E[9]*Z+E[13]-oy,hz=E[2]*X+E[6]*Y+E[10]*Z+E[14]-oz;H[a]=hx+(T[a]-hx)*fo;H[a+1]=hy+(T[a+1]-hy)*fo;H[a+2]=hz+(T[a+2]-hz)*fo}
+  const F=S.f,T=S.T,x=S.x,q=S.q,H=S.H;for(let c=0;c<C;c++){const a=3*c;const X=p[a],Y=p[a+1],Z=p[a+2];const hx=E[0]*X+E[4]*Y+E[8]*Z+E[12]-ox,hy=E[1]*X+E[5]*Y+E[9]*Z+E[13]-oy,hz=E[2]*X+E[6]*Y+E[10]*Z+E[14]-oz;if(Q.kind==='suit'){const o=3*(c%N),k=(hx-T[a])*out[o]+(hy-T[a+1])*out[o+1]+(hz-T[a+2])*out[o+2]-0.004;if(k>0){T[a]+=out[o]*k;T[a+1]+=out[o+1]*k;T[a+2]+=out[o+2]*k}}// a leg that swings away does not take the jacket with it in between the legs
+    H[a]=hx+(T[a]-hx)*fo;H[a+1]=hy+(T[a+1]-hy)*fo;H[a+2]=hz+(T[a+2]-hz)*fo}
   const t=SW70.t,hold=Q.net[2],cap=Q.net[3];const steps=clamp(Math.ceil(dt/0.0095),1,4),h=Math.min(dt,0.05)/steps,L=S.L;
   // the push of the air on every point, by the way the cloth faces
   for(let r=2;r<R;r++)for(let k=0;k<N;k++){const c=r*N+k,a=3*c,l=3*(r*N+(k+1)%N),n=3*(r*N+(k+N-1)%N),u=3*(c-N),d=3*(r<R-1?c+N:c);const ax=x[l]-x[n],ay=x[l+1]-x[n+1],az=x[l+2]-x[n+2],bx=x[d]-x[u],by=x[d+1]-x[u+1],bz=x[d+2]-x[u+2];let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;const nl=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;nx/=nl;ny/=nl;nz/=nl;
