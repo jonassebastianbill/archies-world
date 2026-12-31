@@ -19285,7 +19285,7 @@ function lz70Muscle(x,y,z){const ax=Math.abs(x),sg=x<0?-1:1;let dx=0,dy=0,dz=0;c
     const T=LZ70TORSO(x,y,z,1),n=-0.34*(1-sstep(122,130,y));dx+=T[0]*n*w;dy+=T[1]*n*w;dz+=T[2]*n*w;
     const g=(Math.min(1,fr*1.6)*(1.5*E(ax,9,7.5)*E(y,139.5,7.5)*sstep(126.5,130.5,y)-1.3*E(ax,8,6)*E(y,126.5,4.5))+s*(2.2*E(y,135,y<135?17:9)*(1-0.5*sstep(-6,0,z))-0.5*E(y,106,7))+bk*(1.5*E(ax,9,6)*E(y,134,11)+1.7*E(ax,7,5)*E(y,89,7)))*sstep(78,86,y)*(1-sstep(146,154,y))*w/r;dx+=x*g;dz+=q*g}
   return [dx,dy,dz]}
-const CHIN70=[1.3,0.22];
+const CHIN70=[1.3,0.22],JAW70=[3.0,0.85,0.20,0.9];
 function lz70Sculpt(x,y,z,isEye){if(isEye)return [x,y,z];const sg=x<0?-1:1;let ax=Math.abs(x);
   if(y>150&&ax<14){let px=ax,py=y,pz=z;
     // the nose keeps its full length forwards; it is only lifted a little, so there is an upper lip under it
@@ -19300,9 +19300,12 @@ function lz70Sculpt(x,y,z,isEye){if(isEye)return [x,y,z];const sg=x<0?-1:1;let a
     // Jonas (31 Dec): a smaller chin: shorter, narrower and further back
     {const w=lz70g(px,py,pz,[0,161.1,2.6],[3.6,2.7,3.4]);px*=1-0.03*w;py+=(163.4-py)*0.10*w*(py<163.4?1:0);pz-=(0.7+0.2*sstep(162.9,161.4,py))*w}
     // Jonas (31 Dec, later): the jaw tapers down to a narrow chin; no corners that stand out at the sides
-    {const h=sstep(166.6,161.2,py)*sstep(152,158,py),f=sstep(-9.5,-1,pz),k=h*(0.10+0.90*f),e=sstep(1.3,3.9,px);px*=1-k*(0.03+0.26*sstep(0.9,4.6,px));py+=1.1*k*e*sstep(163.3,160.6,py)*sstep(155.5,158.5,py);pz-=0.6*k*e*e*sstep(-1,1.5,pz)*sstep(164.6,162.6,py)}
+    {const h=sstep(166.6,161.2,py)*sstep(152,158,py),f=sstep(-9.5,-1,pz),k=h*(0.10+0.90*f)*(0.4+0.6*sstep(-1,2,pz)),e=sstep(1.3,3.9,px);px*=1-k*(0.03+0.26*sstep(0.9,4.6,px));py+=1.1*k*e*sstep(163.3,160.6,py)*sstep(155.5,158.5,py);pz-=0.6*k*e*e*sstep(-1,1.5,pz)*sstep(164.6,162.6,py)}
     // Jonas (31 Dec, afternoon): a normal chin, full in the middle, with no more than a hint of a dimple
     {const f=sstep(-0.5,1.2,pz)*sstep(158.6,160.2,py)*sstep(163.2,162.2,py),q=px/1.35;pz+=CHIN70[0]*f*Math.exp(-q*q)-CHIN70[1]*f*Math.exp(-(px*px/0.2)-((py-161)*(py-161)/0.8))}
+    // Jonas (31 Dec, 15:00): the jaw is one clear edge that runs from under the ear and flows into the chin
+    {const t=clamp((pz+7.2)/9.4,0,1),yj=163.6-JAW70[0]*t+0.5*Math.sin(t*3.1416)*-1,xj=6.15-3.75*Math.pow(t,1.25),d=py-yj,fz=sstep(-10,-7,pz)*(1-sstep(1.6,3,pz)),s=sstep(0.45*xj,0.8*xj,px)*fz,w=Math.exp(-(d*d)/(d>0?2.6:1.1))*s;px+=(xj-px)*JAW70[1]*w;py+=(yj-py)*0.35*w;
+      const u=sstep(-0.7,-2.4,d)*sstep(-7,-4,d)*fz;px*=1-JAW70[2]*u;py+=JAW70[3]*u*(1-t*0.4)}
     // and a slightly smaller nose
     {const w=sstep(1.4,3.2,pz)*sstep(164.7,165.7,py)*(1-sstep(169.6,172.2,py))*(1-sstep(2.5,3.6,px));px*=1-0.12*w;pz-=Math.max(0,pz-1.6)*0.13*w;py+=(167.6-py)*0.10*w}
     return [px*sg,py,pz]}
@@ -19687,7 +19690,7 @@ void garment(){float x=vR.x,y=vR.y,z=vR.z,ax=abs(x),k=uKind,p=vPart;float fr=ste
       gC=mix(gC,gC*vec3(.70,.655,.575),clamp(g*n,0.,.85)*uFro.y);
       float ne=smoothstep(149.,157.,y)*smoothstep(16.,9.,ax);gC=mix(gC,gC*vec3(.86,.76,.55),clamp(ne*n,0.,.8)*uFro.y);
       float s1=length(vec2(x-9.6,(y-124.)*.8))+1.5*(n2-.5),s2=length(vec2(x+6.8,(y-113.)*.7))+1.2*(n1-.5),s3=length(vec2(x-5.5,(y-70.)*.6))+1.6*(n2-.5);
-      float st=(smoothstep(2.1,1.5,s1)*(.7+.3*smoothstep(1.,1.8,s1))+.7*smoothstep(1.3,.8,s2)*(.5+.5*smoothstep(.4,1.,s2))+.8*smoothstep(2.6,1.9,s3)*(.7+.3*smoothstep(1.3,2.3,s3)))*fr;
+      float st=(smoothstep(2.5,.7,s1)*(.7+.3*smoothstep(1.,1.8,s1))+.7*smoothstep(1.7,.3,s2)*(.5+.5*smoothstep(.4,1.,s2))+.8*smoothstep(3.1,.8,s3)*(.7+.3*smoothstep(1.3,2.3,s3)))*fr;
       gC=mix(gC,gC*vec3(.74,.60,.42),clamp(st,0.,1.)*.85*uFro.y);}
     if(band&&vEdge>.45){gC*=.97+.06*sin(vEdge*40.);gH-=.03;}}
   if(p<.5){seam(z+7.5,.7*step(ax,20.));if(fr<.5)seam(x,step(y,100.)*.5);topst(vEdge-1.6,x+y,gC*.6,step(1.,vEdge)*.9);}
@@ -19890,7 +19893,7 @@ function sw70Net(dt,m,sk){const V=SW70V,Q=m.userData.net70,N=SW70.N,R=SW70.R,C=N
   if(!S.B)S.B=new Float32Array(C*3);skin(Q.W1,S.B);skin(Q.W,S.T);
   // joints of the legs, seen from the hips
   const J=SW70LEG.map(L=>L.map(b=>{const e=sk.bones[b].matrixWorld.elements;return [e[12]-ox,e[13]-oy,e[14]-oz]}));const I=m.userData.mi70?LZ70.v:0,rk=sc*(1+0.16*Math.max(0,I)-0.10*Math.max(0,Math.min(1,-I))+0.08*(LZ70.m||0));
-  if(fresh||!S.L){const L=[],d=(a,b)=>Math.hypot(p[3*a]-p[3*b],p[3*a+1]-p[3*b+1],p[3*a+2]-p[3*b+2])*sc;for(let r=0;r<R;r++)for(let k=0;k<N;k++){const c=r*N+k,e=r*N+(k+1)%N;const wd=1+Q.net[4]*Math.min(1,r/(R-1));if(r>1)L.push(c,e,d(c,e),0.12,0.12,c,e,d(c,e)*wd,0.6,0);if(r<R-1&&r>0){const b=c+N;L.push(c,b,d(c,b),1,0.8);L.push(c,(r+1)*N+(k+1)%N,d(c,(r+1)*N+(k+1)%N)*Math.sqrt(wd),0.25,0);L.push(c,(r+1)*N+(k+N-1)%N,d(c,(r+1)*N+(k+N-1)%N)*Math.sqrt(wd),0.25,0)}if(r<R-2&&r>0)L.push(c,c+2*N,d(c,c+2*N),0.3,0.22);if(r>1)L.push(c,r*N+(k+2)%N,d(c,r*N+(k+2)%N)*wd,0.2,0.08/wd)}S.L=Float32Array.from(L);
+  if(fresh||!S.L){const L=[],d=(a,b)=>Math.hypot(p[3*a]-p[3*b],p[3*a+1]-p[3*b+1],p[3*a+2]-p[3*b+2])*sc;for(let r=0;r<R;r++)for(let k=0;k<N;k++){const c=r*N+k,e=r*N+(k+1)%N;const wd=1+Q.net[4]*Math.min(1,r/(R-1));if(r>1)L.push(c,e,d(c,e),0.12,0.12,c,e,d(c,e)*wd,0.6,0);if(r<R-1&&r>0){const b=c+N;L.push(c,b,d(c,b),1,0.8);L.push(c,(r+1)*N+(k+1)%N,d(c,(r+1)*N+(k+1)%N)*Math.sqrt(wd),0.25,0);L.push(c,(r+1)*N+(k+N-1)%N,d(c,(r+1)*N+(k+N-1)%N)*Math.sqrt(wd),0.25,0)}if(r<R-2&&r>0)L.push(c,c+2*N,d(c,c+2*N),0.3,0.22);if(r>1){const j=r*N+(k+2)%N,l=d(c,j);if(Q.kind==='robe')L.push(c,j,l*wd,0.2,0,c,j,l,0,0.08);/* the gown hangs straight down when he stands still; only wind and legs open it */else L.push(c,j,l*wd,0.2,0.08/wd)}}S.L=Float32Array.from(L);
     // no leg may push harder than the cloth lies when he stands still
     S.cl=new Float32Array(C*4);const cap=(x,y,z,A,B)=>{const ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],t=clamp(((x-A[0])*ux+(y-A[1])*uy+(z-A[2])*uz)/(ux*ux+uy*uy+uz*uz),0,1);return Math.hypot(x-A[0]-ux*t,y-A[1]-uy*t,z-A[2]-uz*t)};const K=[[9.3,101.4,-5.8],[8.6,62.2,-6.8],[7.8,21.4,-8]];
     for(let c=0;c<C;c++)for(let s=0;s<2;s++)for(let j=0;j<2;j++){const f=q=>[q[0]*(s?-1:1),q[1],q[2]];S.cl[4*c+2*s+j]=(cap(p[3*c],p[3*c+1],p[3*c+2],f(K[j]),f(K[j+1]))+(Q.kind==='dress'?1.6:-0.2))*sc}}
@@ -19909,7 +19912,7 @@ function sw70Net(dt,m,sk){const V=SW70V,Q=m.userData.net70,N=SW70.N,R=SW70.R,C=N
   for(let r=2;r<R;r++)for(let k=0;k<N;k++){const c=r*N+k,a=3*c,l=3*(r*N+(k+1)%N),n=3*(r*N+(k+N-1)%N),u=3*(c-N),d=3*(r<R-1?c+N:c);const ax=x[l]-x[n],ay=x[l+1]-x[n+1],az=x[l+2]-x[n+2],bx=x[d]-x[u],by=x[d+1]-x[u+1],bz=x[d+2]-x[u+2];let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;const nl=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;nx/=nl;ny/=nl;nz/=nl;
     const gu=1+0.45*Math.sin(t*5.1+r*0.55+k*0.42)+0.35*Math.sin(t*8.7-r*0.9+k*0.95),rx=wx-S.v[a],ry=wy-S.v[a+1],rz=wz-S.v[a+2],sp=Math.sqrt(rx*rx+ry*ry+rz*rz),dn=rx*nx+ry*ny+rz*nz,kk=hold*sp/(1+hold*sp*sp/cap)*gu;
     const fl=Math.min(3.2,0.16*sp*sp)*Math.sin(t*(6+sp*0.5)-r*0.8+k*0.7)*(r/R);F[a]=kk*(nx*dn*0.75+rx*0.35)+nx*fl;F[a+1]=kk*(ny*dn*0.75+ry*0.35)+ny*fl*0.4;F[a+2]=kk*(nz*dn*0.75+rz*0.35)+nz*fl}
-  const G=9.8*(1-0.75*sit),pull=42+190*sit,damp=Math.exp(-h*(2.4+5*sit));
+  const G=9.8*(1-0.75*sit),calm=Q.kind==='robe'?(1-sit)*(1-sstep(1.2,3.4,V.w.length()))*(1-sstep(0.15,0.8,S.vO.length())):0,pull=42+190*sit+260*calm,damp=Math.exp(-h*(2.4+5*sit));
   for(let s=0;s<steps;s++){const f=(s+1)/steps;for(let c=N*2;c<C;c++){const a=3*c;for(let i=0;i<3;i++){const g=i===0?-gx:i===1?-1-gy:-gz,A=F[a+i]+G*g-(i===0?S.aO.x:i===1?S.aO.y:S.aO.z)*0.45+(H[a+i]-x[a+i])*pull;const v=(x[a+i]-q[a+i])*damp;q[a+i]=x[a+i];x[a+i]+=clamp(v+A*h*h,-0.09,0.09)}}
     for(let c=0;c<N*2;c++)for(let i=0;i<3;i++){const a=3*c+i;x[a]=S.H0[a]+(S.B[a]-S.H0[a])*f;q[a]=x[a]}
     // the folds open evenly round the hem, not all in one place

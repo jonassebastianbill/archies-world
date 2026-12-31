@@ -2,13 +2,13 @@ from garm import *
 P=[];Y=XG[...,1];AX=abs(XG[...,0]);CL=125.# he closes it well above the belly: the fronts cross here, under the breastbone
 vw=lambda y:np.maximum(0,y-CL)*.22
 eL=lambda y:np.where(y<CL,-5.2*np.clip((CL-y)/(CL-103.2),0,1),vw(y))# the edge of the left front, which lies on top
-G=skirtgrid(98,.085)
+G=skirtgrid(98,.012)
 def keep(p):ax=abs(p[:,0]);y=p[:,1];return mn(y-58,55.5-ax,lim(p)-.2-y,np.where(fr(p)&(y>CL),ax-vw(y),9))
-V,F=region(G-2.1-.5*ss(100,90,Y)-.7*ss(20,45,AX)*(Y>105),keep,1.3)
+V,F=region(G-2.1-.5*ss(100,90,Y)-(.7*ss(18,32,AX)-1.55*ss(34,50,AX))*(Y>105),keep,1.3)
 def post(X,V):k=abs(V[:,0])>46;X[k,0]=np.sign(X[k,0])*np.minimum(abs(X[k,0]),58.5);return X
 pin=np.maximum(ss(152,155.5,V[:,1]),(ss(100,101.5,V[:,1])*ss(107,105,V[:,1]))*(abs(V[:,0])<20))
 def th(p):return 1.35-.35*np.exp(-((p[:,1]-103)/3)**2)
-X=sim(V,F,lambda p:1.02+.02*ss(20,30,abs(p[:,0]))+.05*ss(122,108,p[:,1])*(abs(p[:,0])<20),lambda p:1.03+.05*ss(20,30,abs(p[:,0]))+.09*ss(100,70,p[:,1]),th,pin,post,grid=np.minimum(G,D),bend=.12,noise=.45,steps=230,grav=.008)
+X=sim(V,F,lambda p:1.02+.02*ss(20,30,abs(p[:,0]))+.05*ss(122,108,p[:,1])*(abs(p[:,0])<20),lambda p:1.03+.04*ss(20,30,abs(p[:,0]))-.07*ss(36,48,abs(p[:,0]))+.035*ss(100,70,p[:,1]),th,pin,post,grid=np.minimum(G,D),bend=.12,noise=.45,steps=230,grav=.008)
 S=shell(V,F,X);sl,to=split(S,arm_f);P+=[(0,to),(1,sl),(0,hem(S,depth=.55,back=3.))]
 # the left front lies over the right
 P+=[(0,q) for q in overlay(S,lambda p:np.where(fr(p),mn(p[:,0]-eL(p[:,1]),15.5-p[:,0],CL+1.5-p[:,1],99),-9),lambda p:.12+.5*ss(14,5,p[:,0]))]

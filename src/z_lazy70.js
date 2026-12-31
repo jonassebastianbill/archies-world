@@ -71,7 +71,7 @@ function lz70Muscle(x,y,z){const ax=Math.abs(x),sg=x<0?-1:1;let dx=0,dy=0,dz=0;c
     const T=LZ70TORSO(x,y,z,1),n=-0.34*(1-sstep(122,130,y));dx+=T[0]*n*w;dy+=T[1]*n*w;dz+=T[2]*n*w;
     const g=(Math.min(1,fr*1.6)*(1.5*E(ax,9,7.5)*E(y,139.5,7.5)*sstep(126.5,130.5,y)-1.3*E(ax,8,6)*E(y,126.5,4.5))+s*(2.2*E(y,135,y<135?17:9)*(1-0.5*sstep(-6,0,z))-0.5*E(y,106,7))+bk*(1.5*E(ax,9,6)*E(y,134,11)+1.7*E(ax,7,5)*E(y,89,7)))*sstep(78,86,y)*(1-sstep(146,154,y))*w/r;dx+=x*g;dz+=q*g}
   return [dx,dy,dz]}
-const CHIN70=[1.3,0.22];
+const CHIN70=[1.3,0.22],JAW70=[3.0,0.85,0.20,0.9];
 function lz70Sculpt(x,y,z,isEye){if(isEye)return [x,y,z];const sg=x<0?-1:1;let ax=Math.abs(x);
   if(y>150&&ax<14){let px=ax,py=y,pz=z;
     // the nose keeps its full length forwards; it is only lifted a little, so there is an upper lip under it
@@ -86,9 +86,12 @@ function lz70Sculpt(x,y,z,isEye){if(isEye)return [x,y,z];const sg=x<0?-1:1;let a
     // Jonas (31 Dec): a smaller chin: shorter, narrower and further back
     {const w=lz70g(px,py,pz,[0,161.1,2.6],[3.6,2.7,3.4]);px*=1-0.03*w;py+=(163.4-py)*0.10*w*(py<163.4?1:0);pz-=(0.7+0.2*sstep(162.9,161.4,py))*w}
     // Jonas (31 Dec, later): the jaw tapers down to a narrow chin; no corners that stand out at the sides
-    {const h=sstep(166.6,161.2,py)*sstep(152,158,py),f=sstep(-9.5,-1,pz),k=h*(0.10+0.90*f),e=sstep(1.3,3.9,px);px*=1-k*(0.03+0.26*sstep(0.9,4.6,px));py+=1.1*k*e*sstep(163.3,160.6,py)*sstep(155.5,158.5,py);pz-=0.6*k*e*e*sstep(-1,1.5,pz)*sstep(164.6,162.6,py)}
+    {const h=sstep(166.6,161.2,py)*sstep(152,158,py),f=sstep(-9.5,-1,pz),k=h*(0.10+0.90*f)*(0.4+0.6*sstep(-1,2,pz)),e=sstep(1.3,3.9,px);px*=1-k*(0.03+0.26*sstep(0.9,4.6,px));py+=1.1*k*e*sstep(163.3,160.6,py)*sstep(155.5,158.5,py);pz-=0.6*k*e*e*sstep(-1,1.5,pz)*sstep(164.6,162.6,py)}
     // Jonas (31 Dec, afternoon): a normal chin, full in the middle, with no more than a hint of a dimple
     {const f=sstep(-0.5,1.2,pz)*sstep(158.6,160.2,py)*sstep(163.2,162.2,py),q=px/1.35;pz+=CHIN70[0]*f*Math.exp(-q*q)-CHIN70[1]*f*Math.exp(-(px*px/0.2)-((py-161)*(py-161)/0.8))}
+    // Jonas (31 Dec, 15:00): the jaw is one clear edge that runs from under the ear and flows into the chin
+    {const t=clamp((pz+7.2)/9.4,0,1),yj=163.6-JAW70[0]*t+0.5*Math.sin(t*3.1416)*-1,xj=6.15-3.75*Math.pow(t,1.25),d=py-yj,fz=sstep(-10,-7,pz)*(1-sstep(1.6,3,pz)),s=sstep(0.45*xj,0.8*xj,px)*fz,w=Math.exp(-(d*d)/(d>0?2.6:1.1))*s;px+=(xj-px)*JAW70[1]*w;py+=(yj-py)*0.35*w;
+      const u=sstep(-0.7,-2.4,d)*sstep(-7,-4,d)*fz;px*=1-JAW70[2]*u;py+=JAW70[3]*u*(1-t*0.4)}
     // and a slightly smaller nose
     {const w=sstep(1.4,3.2,pz)*sstep(164.7,165.7,py)*(1-sstep(169.6,172.2,py))*(1-sstep(2.5,3.6,px));px*=1-0.12*w;pz-=Math.max(0,pz-1.6)*0.13*w;py+=(167.6-py)*0.10*w}
     return [px*sg,py,pz]}
