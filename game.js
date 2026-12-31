@@ -19680,7 +19680,7 @@ void garment(){float x=vR.x,y=vR.y,z=vR.z,ax=abs(x),k=uKind,p=vPart;float fr=ste
   gC=uRb*(.84+.18*t.b)*(1.+(uPatOn>.5?.08:.26)*(hb-.5));gH+=.012*hb;gRo=.96;gWv=.9;gCr=.75;gSh=.75;
   float ed=.42,be=.55;if(uFro.x>.5){// frotte: loops instead of a weave, flat woven bands at the edges
     float far=smoothstep(.10,.34,fwidth(x)+fwidth(y)+fwidth(z)),sm=texture2D(uTx,vec2(x+z,y)*.011).b;vec2 l=mix(terry70(vR),vec2(.75,.55),far);bool band=p>5.5&&vEdge<1.;
-    gC=uRb*(uPatOn>.5?1.:.93+.12*(sm-.5));gC*=.70+.22*l.x+.20*l.y;gC*=1.+.10*far*(t.b-.5);gH+=.075*l.y+.05*sm;gRo=1.;gSh=1.;ed=.86;be=.93;
+    gC=uRb*(uPatOn>.5?1.:.93+.12*(sm-.5));gC*=.70+.22*l.x+.20*l.y;gC*=1.+.10*far*(t.b-.5);gH+=(.075*l.y+.05*sm)*(1.-far);gRo=1.;gSh=1.;ed=.86;be=.93;
     if(uFro.y>.0){// worn for years: greyed at the hem, cuffs, pockets and seat, yellowed at the neck, and a few old spills
       float n1=texture2D(uTx,vec2(x*.9+z*.6,y)*.019+.31).b,n2=texture2D(uTx,vec2(x-z,y*1.1)*.047+.7).b,n=.45+1.1*(n1*.65+n2*.35);
       float g=.55*smoothstep(72.,50.,y)+.75*smoothstep(43.,51.,ax)+.34*fr*smoothstep(7.,0.,length(vec2(ax-11.4,(y-92.)*.9)))+.30*(1.-fr)*smoothstep(17.,3.,length(vec2(x,(y-84.)*.8)))+.16;
