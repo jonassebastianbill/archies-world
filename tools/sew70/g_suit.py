@@ -45,4 +45,4 @@ P+=[(8,q) for q in overlay(Ss,lambda p:np.where(p[:,2]>-7,np.minimum(tw(p[:,1])-
 P+=[(8,q) for q in overlay(Ss,lambda p:np.where(p[:,2]>-7,np.minimum(tw(p[:,1])-abs(p[:,0]),np.minimum(p[:,1]-152.5,156.6-p[:,1])),-9),lambda p:.7+.9*np.sqrt(np.clip(1-(p[:,0]/tw(p[:,1]))**2,0,1)),flat=5)]
 # cuffs of the shirt
 Vc,Fc=region(D-.75,lambda p:np.minimum(abs(p[:,0])-55,62.-abs(p[:,0])),1.3);Sc=shell(Vc,Fc,Vc);P+=[(7,Sc),(7,hem(Sc,back=.8))]
-trousers(P,axl=1.045);write('suit',P)
+trousers(P,axl=1.045);write('suit',P,4.2,(2,))

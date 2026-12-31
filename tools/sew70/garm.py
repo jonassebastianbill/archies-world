@@ -69,10 +69,16 @@ def button(S,c,front=1,r=.75,h=.28,axis=None):
     if (nn[0]*n).sum()<0:FF=FF[:,::-1];nn=-nn
     U=np.array(U);Rr=np.c_[U,np.zeros(len(U))]+0.;Rr=np.c_[U[:,0]*1.0,U[:,1]*1.0,np.zeros(len(U))]
     return V,FF,Rr,np.repeat(ix[i:i+1],len(V),0),np.repeat(w[i:i+1],len(V),0),np.full(len(V),5.),np.ones(len(V)),nn,np.repeat(S[8][i][None],len(V),0)
-def write(name,pieces):
+def raised(S,up,top,lo=58,hi=92):
+    """trousers worn higher: the waist goes up by `up` cm, the crotch a little less, the legs stay; the cloth keeps its distance from the skin"""
+    X,M=S[0],S[8];f0=samp(D,X);a=1-ss(19,23,abs(M[:,0]))*ss(99,104,X[:,1]);g=lambda y:up*ss(lo,hi,y)*(1-ss(top,top+18,y))*a;X1=X+np.c_[0*X[:,0],g(X[:,1]),0*X[:,0]];k=(a*ss(80,94,X[:,1])*(1-ss(top+8,top+18,X[:,1])))[:,None]
+    for _ in range(3):X1=X1-grad(X1)*[1,0,1]*(samp(D,X1)-f0)[:,None]*k
+    return (X1,)+tuple(S[1:8])+(M+np.c_[0*M[:,0],g(M[:,1]),0*M[:,0]],)
+def write(name,pieces,up=0,parts=(2,10,11,14,15),top=103,**kw):
     """pieces: list of (part code, tuple). One mesh for each outfit."""
     A=[[] for _ in range(9)];o=0
     for part,S in pieces:
+        if up and part in parts:S=raised(S,up,top,**kw)
         X,F,R,ix,w,ed,sh,nm,M=S
         for j,v in enumerate((X,F+o,R,ix,w,ed,sh,nm)):A[j].append(v)
         A[8].append(np.c_[M,np.full(len(X),part)]);o+=len(X)

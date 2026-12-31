@@ -134,13 +134,13 @@ function cl70Geo(buf){const h=new Uint32Array(buf,0,2),n=h[0],t=h[1];let o=8;con
   A('skinIndex',Uint16Array.from(si),4);A('skinWeight',Float32Array.from(sw,v=>v/255),4);g.setIndex(new THREE.BufferAttribute(ix.slice(),1));return g}
 // fatter and thinner: the cloth moves with the body inside it, and hangs straight down from the belly
 function cl70Morph(m,kind){const hang=kind==='robe';const g=m.geometry,P=g.attributes.position,M=g.attributes.aMid,T=g.attributes.aPart,N=g.attributes.normal,n=P.count;g.morphAttributes.position=[];g.morphAttributes.normal=[];g.morphTargetsRelative=true;
-  for(const f of [0,1,2]){const d=new Float32Array(n*3),dn=new Float32Array(n*3);const fn=(x,y,z,p)=>f>1?lz70Gaunt(x,y,z,1):f?lz70Thin(x,y,z):(!hang&&(p>1.5&&p<2.5||p>13.5)?lz70Fat:lz70Drape)(x,y,z);
+  const shape=f=>{const d=new Float32Array(n*3),dn=new Float32Array(n*3);const fn=(x,y,z,p)=>f>2?((hang||p===3)&&y<99?lz70Muscle(x*0.92,99,z).map((v,i)=>i===1?0:v):kind==='ski'&&y<66?lz70Muscle(x,y,z).map(v=>v*sstep(42,66,y)):lz70Muscle(x,y,z)):f>1?lz70Gaunt(x,y,z,1):f?lz70Thin(x,y,z):(!hang&&(p>1.5&&p<2.5||p>13.5)?lz70Fat:lz70Drape)(x,y,z);
     for(let i=0;i<n;i++){const x=M.getX(i),y=M.getY(i),z=M.getZ(i),p=T.getX(i),q=fn(x,y,z,p);d.set(q,3*i);
       // turn the normal the way the shape turns, so folds keep their shading
       const a=N.getX(i),b=N.getY(i),c=N.getZ(i),e=0.8;const ux=Math.abs(b)<0.9?-c:1,uy=0,uz=Math.abs(b)<0.9?a:0,l=Math.hypot(ux,uz)||1;const t=[ux/l,uy,uz/l],s=[b*t[2]-c*t[1],c*t[0]-a*t[2],a*t[1]-b*t[0]];
       const k=(v)=>{const w=fn(x+v[0]*e,y+v[1]*e,z+v[2]*e,p);return [v[0]+(w[0]-q[0])/e,v[1]+(w[1]-q[1])/e,v[2]+(w[2]-q[2])/e]};const A=k(t),B=k(s);let nx=A[1]*B[2]-A[2]*B[1],ny=A[2]*B[0]-A[0]*B[2],nz=A[0]*B[1]-A[1]*B[0];const sg=nx*a+ny*b+nz*c<0?-1:1,L=Math.hypot(nx,ny,nz)||1;dn[3*i]=sg*nx/L-a;dn[3*i+1]=sg*ny/L-b;dn[3*i+2]=sg*nz/L-c}
-    g.morphAttributes.position.push(new THREE.BufferAttribute(d,3));g.morphAttributes.normal.push(new THREE.BufferAttribute(dn,3))}
-  m.updateMorphTargets();LZ70.skin.push(m)}
+    g.morphAttributes.position.push(new THREE.BufferAttribute(d,3));g.morphAttributes.normal.push(new THREE.BufferAttribute(dn,3))};
+  lz70Shapes([m],shape)}
 function cl70Load(k){if(CL70.tried[k])return;CL70.tried[k]=1;fetch('cloth70/'+k+'.bin').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>{CL70.bin[k]=b;const old=GAR.cache[k];delete GAR.cache[k];if(old&&old.parent)old.parent.remove(old);if(GAR.shoes&&GAR.shoes[k]&&!GAR.shoes[k].userData.feet55.length)delete GAR.shoes[k];if(k==='bootleg'&&GAR.shoes)delete GAR.shoes.boots;if(S.look.outfit===k||S.look.shoes===k||k==='bootleg'&&S.look.shoes==='boots')applyLook()}).catch(e=>{CL70.tried[k]=2;delete GAR.cache[k];if(GAR.shoes)delete GAR.shoes[k];console.warn('cloth70',k,e);if(S.look.outfit===k)applyLook()})}
 {const _bo=buildOutfit;buildOutfit=function(k){const s=garSrc();if(!CL70KIND[k]||!s.body)return _bo(k);if(!CL70.bin[k]){cl70Load(k);return CL70.tried[k]>1?_bo(k):new THREE.Group()}
   const g=new THREE.Group(),m=new THREE.SkinnedMesh(cl70Geo(CL70.bin[k]),cl70Mat(k));m.bind(s.body.skeleton,s.body.bindMatrix);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.userData.outfit=k;cl70Morph(m,k);g.add(m);return g}}

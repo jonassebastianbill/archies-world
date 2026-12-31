@@ -14,4 +14,4 @@ P+=[(6,q) for q in overlay(S,lambda p:np.where(fr(p),mn(p[:,0]-6.6,14.2-p[:,0],1
 cuff(P,S,6,53.6,.35);R=S[2]
 for sg in(1,-1):
     k=R[:,0]*sg>54;q=R[k];P.append((9,button(S,q[np.argmin(abs(q[:,0]*sg-57)*2+abs(q[:,2]+8)+(q[:,1]))],axis=1,r=.55,h=.62)))
-T=trousers(P,top=101.4,hemy=20,flare=2.3,o=1.25,crease=0,axl=1.10,crl=1.03,h=1.3);waistband(P,T);write('disco',P)
+T=trousers(P,top=101.4,hemy=20,flare=2.3,o=1.25,crease=0,axl=1.10,crl=1.03,h=1.3);waistband(P,T);write('disco',P,4.2,(0,2,6,9,10,11,14,15))

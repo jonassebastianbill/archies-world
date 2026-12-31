@@ -18,4 +18,4 @@ for sg in(1,-1):
     R=S[2];k=R[:,0]*sg>54;q=R[k];P.append((9,button(S,q[np.argmin(abs(q[:,0]*sg-57)*2+abs(q[:,2]+8)+(q[:,1]))],axis=1,r=.65,h=.65)))
 for y in(144,135,126,117,108):P.append((9,button(S,(op(y)+1.3,y),r=.7,h=.5)))
 P.append((9,button(S,(op(95.6)+1.3,95.6),r=.7,h=.6)))
-T=trousers(P,top=101.4,hemy=20,flare=2.3,o=1.25,crease=0,axl=1.10,crl=1.03,h=1.3);waistband(P,T);write('denim',P)
+T=trousers(P,top=101.4,hemy=20,flare=2.3,o=1.25,crease=0,axl=1.10,crl=1.03,h=1.3);waistband(P,T);write('denim',P,4.2,(2,7,10,11,14,15))
