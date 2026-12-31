@@ -215,7 +215,7 @@ body{background:var(--mist);color:var(--tt-white);font-family:var(--font-tt);fon
 // through the map download and the world build. The game reports its own steps through LZL.
 (function(){'use strict';
 const SIZES={"three.min.js":651651,"game.js":2430434,"vax3.json":1677810,"archie.json":4074743};// bytes of each file after unpacking, written by build.sh
-const VER='2031371107';
+const VER='3029589317';
 const $=s=>document.querySelector(s);
 const lang=()=>{try{if(typeof LANG!=='undefined')return LANG}catch(e){}try{const l=localStorage.getItem('lazy-lang');if(l==='sv'||l==='en')return l}catch(e){}return 'en'};
 const T=(sv,en)=>lang()==='sv'?sv:en;

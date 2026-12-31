@@ -3,7 +3,7 @@ t0=time.time();P=[]
 yv=112.;vw=lambda y:np.maximum(0,(y-yv))*.2  # half width of the opening
 fr=lambda p:p[:,2]>-7.5
 def jopen(p): # <0 inside the front opening
-    ax=abs(p[:,0]);y=p[:,1];a=ax-vw(y);b=ax-(np.clip((97-y)/18,0,1)**1.6*6.5);f=np.where(y>yv,a,np.where(y<97,b,9.));return np.where(fr(p),f,np.where(y>140,9,9.))
+    ax=abs(p[:,0]);y=p[:,1];a=ax-vw(y);b=ax-(np.clip((97-y)/9,0,1)**1.5*9.5);f=np.where(y>yv,a,np.where(y<97,b,9.));return np.where(fr(p),f,np.where(y>140,9,9.))
 neck=lambda p:158.2-ss(-12,-6,p[:,2])*.8-p[:,1]
 G=skirtgrid(97,.02);off=np.where(XG[...,1]>97,2.0,2.3)
 Va,F=region(G-off,lambda p:np.minimum(np.minimum(p[:,1]-88,60.2-abs(p[:,0])),np.minimum(neck(p),jopen(p))),1.2)
@@ -48,4 +48,4 @@ P+=[(8,q) for q in overlay(Ss,lambda p:np.where(p[:,2]>-7,np.minimum(tw(p[:,1])-
 P+=[(8,q) for q in overlay(Ss,lambda p:np.where(p[:,2]>-7,np.minimum(tw(p[:,1])-abs(p[:,0]),np.minimum(p[:,1]-152.5,156.6-p[:,1])),-9),lambda p:.7+.9*np.sqrt(np.clip(1-(p[:,0]/tw(p[:,1]))**2,0,1)),flat=5)]
 # cuffs of the shirt
 Vc,Fc=region(D-.75,lambda p:np.minimum(abs(p[:,0])-55,62.-abs(p[:,0])),1.3);Sc=shell(Vc,Fc,Vc);P+=[(7,Sc),(7,hem(Sc,back=.8))]
-T=trousers(P,top=101.4,axl=1.045);waistband(P,T,belt=False);write('suit',P,4.2,(2,14))
+T=trousers(P,top=101.4,axl=1.045);waistband(P,T,belt=False,pockets=False);write('suit',P,4.2,(2,14))
