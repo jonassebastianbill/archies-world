@@ -246,14 +246,20 @@ function makeBicycle(col,seed){const g=new THREE.Group(),st=new THREE.Group();g.
   {const mgm=mat(col,{roughness:0.35,metalness:0.25,side:THREE.DoubleSide});mudguard40(st,xf,R,R+0.022,0.5,3.72,0.054,0.022,mgm,{bead:0.0032,stays:[3.3],sz:0.042,flap:1});mudguard40(st,xr,R,R+0.022,0.42,3.55,0.058,0.022,mgm,{bead:0.0032,stays:[2.75],sz:0.05,flap:1})}
   // chainring, cranks, pedals, chain and chain guard
   {const cr=new THREE.Mesh(new THREE.TorusGeometry(0.095,0.006,4,24),chr);cr.position.set(BB[0],BB[1],0.05);st.add(cr);C2(st,0.03,0.03,0.12,VM.alu(),BB[0],BB[1],0,Math.PI/2);
-    for(const s of [-1,1]){const a=s>0?0.9:0.9+Math.PI;const px=BB[0]+Math.cos(a)*0.17,py=BB[1]+Math.sin(a)*0.17;T2(st,[[BB[0],BB[1],s*0.06],[px,py,s*0.07]],0.009,VM.alu(),2);B2(st,0.09,0.02,0.1,0.006,blk,px,py,s*0.12)}
     T2(st,[[BB[0],BB[1]+0.095,0.05],[xr,R+0.04,0.05]],0.004,blk,2);T2(st,[[BB[0],BB[1]-0.095,0.05],[xr,R-0.04,0.05]],0.004,blk,2);
     const cg=B2(st,0.6,0.11,0.012,0.04,fm,-0.27,0.32,0.075);cg.rotation.z=-0.02}
   // rear rack, reflector, kickstand, dynamo and headlamp
   T2(st,[[-0.2,0.84,-0.06],[xr-0.05,0.74,-0.06],[xr-0.12,0.73,-0.06]],0.007,chr,6);T2(st,[[-0.2,0.84,0.06],[xr-0.05,0.74,0.06],[xr-0.12,0.73,0.06]],0.007,chr,6);for(let i=0;i<4;i++)T2(st,[[-0.3-i*0.1,0.785-i*0.012,-0.07],[-0.3-i*0.1,0.785-i*0.012,0.07]],0.005,chr,2);
   for(const z of [-0.06,0.06])T2(st,[[xr-0.1,0.73,z],[xr+0.01,R+0.02,z*0.9]],0.006,chr,2);B2(st,0.012,0.05,0.08,0.01,M_TAIL,xr-0.13,0.7,0);
-  T2(st,[[-0.08,0.3,-0.06],[-0.25,0.03,-0.14]],0.009,VM.alu(),2);C2(st,0.018,0.016,0.06,VM.alu(),0.5,0.58,0.075,0,0,0.3);lamp2(st,0.045,0.52,0.82,0,chr);
+  C2(st,0.018,0.016,0.06,VM.alu(),0.5,0.58,0.075,0,0,0.3);lamp2(st,0.045,0.52,0.82,0,chr);
   const wf=makeWheel2(R,0.032,'spoke',36),wr=makeWheel2(R,0.034,'spoke',36);wf.position.set(xf,R,0);wr.position.set(xr,R,0);g.add(wf,wr);g.userData.wheels=[wf,wr];
+  // cranks, pedals and kickstand: one fixed piece on a parked bicycle, turning cranks and the stand folded up on the one he rides (pedal70)
+  const crank=(to,s)=>T2(to,[[0,0,s*0.06],[s*0.17,0,s*0.07]],0.009,VM.alu(),2),pedal=(to,x,y,z)=>B2(to,0.09,0.02,0.1,0.006,blk,x,y,z);
+  const stand=to=>T2(to,[[-0.08,0.3,-0.06],[-0.25,0.03,-0.14]],0.009,VM.alu(),2);
+  const pk=new THREE.Group();stand(pk);{const c=new THREE.Group();c.position.set(BB[0],BB[1],0);c.rotation.z=0.9;for(const s of [-1,1])crank(c,s);pk.add(c);for(const s of [-1,1])pedal(pk,BB[0]+s*Math.cos(0.9)*0.17,BB[1]+s*Math.sin(0.9)*0.17,s*0.12)}
+  const pkm=mergeStatic(pk);g.add(pkm);
+  g.userData.bike70={parked:pkm,bb:BB,cr:0.17,make(){const B=this;if(B.crank)return B;const c=B.crank=new THREE.Group();c.position.set(BB[0],BB[1],0);const a=new THREE.Group();for(const s of [-1,1])crank(a,s);c.add(mergeStatic(a));
+    B.ped=[-1,1].map(s=>{const q=pedal(c,s*0.17,0,s*0.12);return q});B.fold=new THREE.Group();{const f=new THREE.Group();T2(f,[[0,0,0],[-0.3,-0.02,-0.03]],0.009,VM.alu(),2);const m=mergeStatic(f);B.fold.add(m)}B.fold.position.set(-0.08,0.3,-0.06);g.add(c,B.fold);return B}};
   const m=mergeStatic(st);g.remove(st);g.add(m);return g}
 // mopeds: Puch Maxi (step-through), Puch Dakota and Yamaha FS1 (tank and twin shocks), Honda MT5 (trail style)
 function makeMoped(col,model,seed){const g=new THREE.Group(),st=new THREE.Group();g.add(st);const fm=mat(col,{roughness:0.3,metalness:0.2});const blk=VM.blackP(),chr=VM.chrome(),alu=VM.alu();const eng=vmat('engAlu',()=>new THREE.MeshStandardMaterial({color:0x9a9ea2,roughness:0.45,metalness:0.7}));

@@ -112,8 +112,8 @@ def evenhem(V,X,y0,span=9.):
         Y=np.stack([x,X[m,1],z],1);W=np.linalg.solve(B.T@B+1e-3*np.eye(B.shape[1]),B.T@Y);N=B@W;N[:,0]+=c[0];N[:,2]+=c[1];k=ss(y0+span-1,y0+span*.45,V[m,1])[:,None];X[m]=X[m]*(1-k)+N*k
     return X
 
-def trousers(P,top=96,hemy=20.5,flare=1.8,o=1.5,crease=1,axl=1.07,crl=1.01,elastic=0,h=1.35,g=.005):
-    z=np.clip((XG[...,1]-22)/40,0,1);of=o+(1-z)*(flare)
+def trousers(P,top=96,hemy=20.5,flare=1.8,o=1.5,crease=1,axl=1.07,crl=1.01,elastic=0,h=1.35,g=.005,tuck=0):
+    z=np.clip((XG[...,1]-22)/40,0,1);of=o+(1-z)*(flare)-tuck*ss(93.5,97,XG[...,1])# tuck: the waist lies close to him under a jacket
     fld=np.where(XG[...,1]<30,samp(D,np.stack([XG[...,0],np.maximum(XG[...,1],30.),XG[...,2]],-1).reshape(-1,3)).reshape(D.shape),D)-of
     if elastic:fld=fld+(o+flare-1.1)*ss(33,hemy+1,XG[...,1])
     fld=np.where(XG[...,1]<77,np.maximum(fld,.45-abs(XG[...,0])),fld)

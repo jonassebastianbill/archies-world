@@ -148,7 +148,7 @@ function tennisFire(){const T=TENNIS;const k=Math.min(T.rally,12);const s0=-12.5
 function tennisSay(m){TENNIS.msg=m;TENNIS.msgT=1.4}
 function tennisSwing(){const T=TENNIS;if(T.sw>=0&&T.sw<0.38)return;T.sw=0;T.hitThis=false;const b=T.b;T.swSide=b&&b.t>T.pt?-1:1;woosh()}
 function tennisStep(dt){const T=TENNIS;const mx=(keys.right?1:0)-(keys.left?1:0),my=(keys.up?1:0)-(keys.down?1:0);const sp=keys.shift?7:4.8;
-  T.pt=clamp(T.pt-mx*sp*dt,-7,7);T.ps=clamp(T.ps-my*sp*dt,1.2,16.5);tennisPlace(mx||my?sp:0);if(mx||my)P.ph+=dt*sp/(1.5+sp*0.28)*TAU;
+  T.pt=clamp(T.pt-mx*sp*dt,-7,7);T.ps=clamp(T.ps-my*sp*dt,1.2,16.5);tennisPlace(mx||my?sp:0);if(mx||my)P.ph+=dt*sp/stride70(sp)*TAU;
   if(T.sw>=0){T.sw+=dt;if(T.sw>0.5)T.sw=-1}
   if(T.msgT>0)T.msgT-=dt;
   if(!T.b){T.wait-=dt;if(T.wait<=0)tennisFire()}

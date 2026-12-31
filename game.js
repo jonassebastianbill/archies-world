@@ -6425,14 +6425,20 @@ function makeBicycle(col,seed){const g=new THREE.Group(),st=new THREE.Group();g.
   {const mgm=mat(col,{roughness:0.35,metalness:0.25,side:THREE.DoubleSide});mudguard40(st,xf,R,R+0.022,0.5,3.72,0.054,0.022,mgm,{bead:0.0032,stays:[3.3],sz:0.042,flap:1});mudguard40(st,xr,R,R+0.022,0.42,3.55,0.058,0.022,mgm,{bead:0.0032,stays:[2.75],sz:0.05,flap:1})}
   // chainring, cranks, pedals, chain and chain guard
   {const cr=new THREE.Mesh(new THREE.TorusGeometry(0.095,0.006,4,24),chr);cr.position.set(BB[0],BB[1],0.05);st.add(cr);C2(st,0.03,0.03,0.12,VM.alu(),BB[0],BB[1],0,Math.PI/2);
-    for(const s of [-1,1]){const a=s>0?0.9:0.9+Math.PI;const px=BB[0]+Math.cos(a)*0.17,py=BB[1]+Math.sin(a)*0.17;T2(st,[[BB[0],BB[1],s*0.06],[px,py,s*0.07]],0.009,VM.alu(),2);B2(st,0.09,0.02,0.1,0.006,blk,px,py,s*0.12)}
     T2(st,[[BB[0],BB[1]+0.095,0.05],[xr,R+0.04,0.05]],0.004,blk,2);T2(st,[[BB[0],BB[1]-0.095,0.05],[xr,R-0.04,0.05]],0.004,blk,2);
     const cg=B2(st,0.6,0.11,0.012,0.04,fm,-0.27,0.32,0.075);cg.rotation.z=-0.02}
   // rear rack, reflector, kickstand, dynamo and headlamp
   T2(st,[[-0.2,0.84,-0.06],[xr-0.05,0.74,-0.06],[xr-0.12,0.73,-0.06]],0.007,chr,6);T2(st,[[-0.2,0.84,0.06],[xr-0.05,0.74,0.06],[xr-0.12,0.73,0.06]],0.007,chr,6);for(let i=0;i<4;i++)T2(st,[[-0.3-i*0.1,0.785-i*0.012,-0.07],[-0.3-i*0.1,0.785-i*0.012,0.07]],0.005,chr,2);
   for(const z of [-0.06,0.06])T2(st,[[xr-0.1,0.73,z],[xr+0.01,R+0.02,z*0.9]],0.006,chr,2);B2(st,0.012,0.05,0.08,0.01,M_TAIL,xr-0.13,0.7,0);
-  T2(st,[[-0.08,0.3,-0.06],[-0.25,0.03,-0.14]],0.009,VM.alu(),2);C2(st,0.018,0.016,0.06,VM.alu(),0.5,0.58,0.075,0,0,0.3);lamp2(st,0.045,0.52,0.82,0,chr);
+  C2(st,0.018,0.016,0.06,VM.alu(),0.5,0.58,0.075,0,0,0.3);lamp2(st,0.045,0.52,0.82,0,chr);
   const wf=makeWheel2(R,0.032,'spoke',36),wr=makeWheel2(R,0.034,'spoke',36);wf.position.set(xf,R,0);wr.position.set(xr,R,0);g.add(wf,wr);g.userData.wheels=[wf,wr];
+  // cranks, pedals and kickstand: one fixed piece on a parked bicycle, turning cranks and the stand folded up on the one he rides (pedal70)
+  const crank=(to,s)=>T2(to,[[0,0,s*0.06],[s*0.17,0,s*0.07]],0.009,VM.alu(),2),pedal=(to,x,y,z)=>B2(to,0.09,0.02,0.1,0.006,blk,x,y,z);
+  const stand=to=>T2(to,[[-0.08,0.3,-0.06],[-0.25,0.03,-0.14]],0.009,VM.alu(),2);
+  const pk=new THREE.Group();stand(pk);{const c=new THREE.Group();c.position.set(BB[0],BB[1],0);c.rotation.z=0.9;for(const s of [-1,1])crank(c,s);pk.add(c);for(const s of [-1,1])pedal(pk,BB[0]+s*Math.cos(0.9)*0.17,BB[1]+s*Math.sin(0.9)*0.17,s*0.12)}
+  const pkm=mergeStatic(pk);g.add(pkm);
+  g.userData.bike70={parked:pkm,bb:BB,cr:0.17,make(){const B=this;if(B.crank)return B;const c=B.crank=new THREE.Group();c.position.set(BB[0],BB[1],0);const a=new THREE.Group();for(const s of [-1,1])crank(a,s);c.add(mergeStatic(a));
+    B.ped=[-1,1].map(s=>{const q=pedal(c,s*0.17,0,s*0.12);return q});B.fold=new THREE.Group();{const f=new THREE.Group();T2(f,[[0,0,0],[-0.3,-0.02,-0.03]],0.009,VM.alu(),2);const m=mergeStatic(f);B.fold.add(m)}B.fold.position.set(-0.08,0.3,-0.06);g.add(c,B.fold);return B}};
   const m=mergeStatic(st);g.remove(st);g.add(m);return g}
 // mopeds: Puch Maxi (step-through), Puch Dakota and Yamaha FS1 (tank and twin shocks), Honda MT5 (trail style)
 function makeMoped(col,model,seed){const g=new THREE.Group(),st=new THREE.Group();g.add(st);const fm=mat(col,{roughness:0.3,metalness:0.2});const blk=VM.blackP(),chr=VM.chrome(),alu=VM.alu();const eng=vmat('engAlu',()=>new THREE.MeshStandardMaterial({color:0x9a9ea2,roughness:0.45,metalness:0.7}));
@@ -7141,7 +7147,7 @@ function step(dt){updateFerries(dt);updateWax(dt);
   if(S.ride){updateRide(dt);return}
   const m=P.mode;const up=keys.up?1:0,dn=keys.down?1:0,st=(keys.right?1:0)-(keys.left?1:0);
   if(m==='foot'||m==='swim'){const sp=m==='swim'?(keys.shift?4.4:1.7):keys.shift?SPEC.foot.run:SPEC.foot.walk;const tgt=up?sp:dn?-1.0:0;P.spd+=clamp(tgt-P.spd,-10*dt,9*dt);P.a+=st*SPEC.foot.turn*dt*(m==='swim'?0.8:1);
-    moveTry(P.spd*dt,0.32,m);const as=Math.abs(P.spd);P.ph+=dt*(m==='swim'?(keys.shift&&as>2?3.9:2.2):as/(1.5+as*0.28)*TAU)}
+    moveTry(P.spd*dt,0.32,m);const as=Math.abs(P.spd);P.ph+=dt*(m==='swim'?(keys.shift&&as>2?3.9:2.2):as/stride70(as)*TAU)}
   else{const v=P.veh,S0=v&&v.big?SPEC.bus:v&&v.spec?v.spec:SPEC[m];const S2=(m==='bike'||m==='skate')&&keys.shift?Object.assign({},S0,{max:S0.max*1.55,acc:S0.acc*1.7}):S0;const motor=m==='car'||m==='mc'||m==='moped'||m==='boat';const dead=motor&&!!v.wreck&&!(m==='boat'&&v.model==='Eka');const dry=motor&&(v.fuel<=0||dead);
     const roll=m==='bike'||m==='skate';const sp0=P.spd;
     if(up&&!dry)P.spd+=S2.acc*dt*Math.max(0,1-Math.max(0,P.spd)/S2.max)*(P.spd<0?3:1);else if(dn){if(P.spd>0.3)P.spd-=S2.brk*dt;else if(!dry)P.spd=Math.max(-S2.max*0.25,P.spd-S2.acc*0.5*dt);else P.spd*=1-Math.min(1,1.5*dt)}else if(!roll||P.spd<0)P.spd*=1-(m==='boat'?0.35:m==='skate'?0.15:0.25)*dt;
@@ -7204,10 +7210,12 @@ function updateCamera(dt){const R=S.ride;const m=R?R.kind:P.mode;
 
 // ================= character & vehicle visuals =================
 let karl=null;
+// metres per two steps: longer strides instead of quicker steps when he runs
+function stride70(s){return 1.5+s*0.28+Math.min(1.2,0.2*Math.max(0,s-2))}
 function updateKarl(dt){if(!karl)return;const m=P.mode;karl.position.set(P.x,P.h,P.y);karl.rotation.y=-P.a;
   if(m==='foot'){const air=P.h>surfAt(P.x,P.y,P.h)+0.15;karl.position.y+=poseKarl(karl,air?'jump':Math.abs(P.spd)>0.1?'walk':'idle',P.ph,Math.abs(P.spd))}
   else if(m==='swim'){poseKarl(karl,'swim',P.ph,0);karl.position.y=-0.2}
-  else if(m==='bike'){poseKarl(karl,'pedal',P.ph*1.6,0);karl.position.y=P.h+0.12}
+  else if(m==='bike'){poseKarl(karl,'pedal',P.ph*1.6,0);karl.position.y=P.h+0.12;if(typeof pedal70==='function')pedal70(dt)}
   else if(m==='moped'||m==='mc'){poseKarl(karl,'ride',0,0);karl.position.y=P.h+(m==='mc'?0.12:0.02);karl.position.x-=Math.cos(P.a)*0.15;karl.position.z-=Math.sin(P.a)*0.15}
   else if(m==='skate'){const fl=FLIP.t>=0;poseKarl(karl,fl?'jump':'skate',P.ph,0);karl.position.y=P.h+0.12+(fl?Math.sin(Math.PI*Math.min(1,FLIP.t/0.55))*0.25:0)}
   else if(m==='boat'){const k2=P.veh&&P.veh.kind2;const HP=P.veh&&P.veh.helm;const back=HP?HP.back:k2==='jetski'?0.35:k2==='speed'?1.0:0.8;poseKarl(karl,'ride',0,0);{const A=karl.userData.arms,L=karl.userData.legs;if(k2==='jetski'){for(let i=0;i<2;i++){L[i].hip.rotation.x=(i?-1:1)*0.5}}else if(k2!=='cb90')for(let i=0;i<2;i++)A[i].sh.rotation.x=(i?1:-1)*0.3}karl.position.y=P.h+(HP?HP.y:k2==='jetski'?-0.14:k2==='speed'?-0.32:-0.35);if(HP&&HP.side){karl.position.x-=Math.sin(P.a)*HP.side;karl.position.z+=Math.cos(P.a)*HP.side}karl.position.x-=Math.cos(P.a)*back;karl.position.z-=Math.sin(P.a)*back;if(k2==='cb90')karl.visible=false}
@@ -9987,7 +9995,7 @@ function tennisFire(){const T=TENNIS;const k=Math.min(T.rally,12);const s0=-12.5
 function tennisSay(m){TENNIS.msg=m;TENNIS.msgT=1.4}
 function tennisSwing(){const T=TENNIS;if(T.sw>=0&&T.sw<0.38)return;T.sw=0;T.hitThis=false;const b=T.b;T.swSide=b&&b.t>T.pt?-1:1;woosh()}
 function tennisStep(dt){const T=TENNIS;const mx=(keys.right?1:0)-(keys.left?1:0),my=(keys.up?1:0)-(keys.down?1:0);const sp=keys.shift?7:4.8;
-  T.pt=clamp(T.pt-mx*sp*dt,-7,7);T.ps=clamp(T.ps-my*sp*dt,1.2,16.5);tennisPlace(mx||my?sp:0);if(mx||my)P.ph+=dt*sp/(1.5+sp*0.28)*TAU;
+  T.pt=clamp(T.pt-mx*sp*dt,-7,7);T.ps=clamp(T.ps-my*sp*dt,1.2,16.5);tennisPlace(mx||my?sp:0);if(mx||my)P.ph+=dt*sp/stride70(sp)*TAU;
   if(T.sw>=0){T.sw+=dt;if(T.sw>0.5)T.sw=-1}
   if(T.msgT>0)T.msgT-=dt;
   if(!T.b){T.wait-=dt;if(T.wait<=0)tennisFire()}
@@ -19395,6 +19403,9 @@ function lz70Cards(head,mask,o){const P=head.geometry.attributes.position,N=head
   const m=new THREE.SkinnedMesh(g,mt);m.bind(head.skeleton,head.bindMatrix);m.castShadow=!o.brow;m.receiveShadow=false;m.frustumCulled=false;m.name=o.name;head.parent.add(m);return m}
 const LZ70BROW=[[1.05,172.75],[2.0,173.45],[3.3,173.95],[4.6,173.75],[5.6,173.0]];
 function lz70Brow(x,y,z){const ax=Math.abs(x);if(z<-1.5||y<171.5||y>176)return 0;let d=9;for(let i=0;i+1<LZ70BROW.length;i++)d=Math.min(d,segDist(ax,y,...LZ70BROW[i],...LZ70BROW[i+1])[0]);const k=1-0.72*sstep(1.7,5.5,ax);return 1-sstep(0.24*k,0.58*k,d)}
+// under the dressing gown and the dress his hips are drawn a little slimmer, in white underpants, so there is no hole when the skirt flies up in a flip
+const TRUNKS70=`void trunks70(inout vec3 c,vec3 r){float y=r.y,lo=82.+.12*abs(r.x);if(y<lo||y>102.)return;c=vec3(.80,.79,.75);float b=step(98.6,y);c*=mix(.95+.05*sin(atan(r.x,r.z+7.)*170.),.90+.10*sin(y*9.),b);c*=1.-.25*(smoothstep(.35,.0,abs(y-98.6))+smoothstep(.3,.0,abs(y-lo-1.1)));}
+`;
 function lz70Tex(n,srgb){const t=new THREE.TextureLoader().load('lazy_tex/'+n+'.jpg');t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t}
 // the dressing gown came with a tear: the two front edges had slid 20 cm away from their own cloth between knee and waist. They are laid back beside the cloth they belong to.
 function lz70MendRobe(ms){const all=[];for(const m of ms){const P=m.geometry.attributes.position,U=m.geometry.attributes.uv;if(U)for(let i=0;i<P.count;i++)all.push([U.getX(i),U.getY(i),P.getX(i),P.getY(i),P.getZ(i),m,i])}
@@ -19446,14 +19457,14 @@ function lz70Build(gl){const by={};gl.scene.traverse(o=>{if(o.isSkinnedMesh&&o.g
   lz70Morph(skin);try{LZ70.mend=lz70MendRobe(by.belt||[])}catch(e){console.error('mend70',e)}const robe=(by.belt||[]).concat(by.Std_Nails||[]);robe.forEach(move);lz70Morph(robe,null,lz70Drape);
   const T={Std_Skin_Head:'head',Std_Skin_Body:'body',Std_Skin_Arm:'arm',Std_Skin_Leg:'leg'};for(const m of skin){const n=T[m.material.name],mt=m.material;mt.map=lz70Tex(n,true);mt.side=THREE.FrontSide;/* the inside of the skin shone through as thin pale lines */if(n==='head'){mt.bumpMap=null;mt.normalMap=lz70Tex('head_n')}else{mt.bumpMap=lz70Tex(n+'_b');mt.bumpScale=1.0}mt.roughness=0.58;mt.needsUpdate=true}
   {const mt=leg.material,U=LZ70.leg={uSock70:{value:0},uTrou70:{value:0}};mt.onBeforeCompile=sh=>{sh.uniforms.uSock70=U.uSock70;sh.uniforms.uTrou70=U.uTrou70;sh.uniforms.uBoo70=BOOT70;
-    sh.vertexShader='uniform float uSock70;uniform float uTrou70;varying vec3 vL70;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL70=position;if(uSock70>0.5)transformed+=normal*(uTrou70>0.5&&uTrou70<1.5?0.:0.45)*(1.-smoothstep(29.6,30.4,position.y));\nif(uSock70>1.5&&position.y<28.){vec2 c=vec2(sign(position.x)*7.25,-7.3),d=(transformed.xz-c)/vec2(2.8,4.1);float l=length(d),w=1.-smoothstep(24.,28.,position.y);if(l>1.)transformed.xz=mix(transformed.xz,c+d/l*vec2(2.8,4.1),w);}');
-    sh.fragmentShader='uniform float uSock70;uniform float uTrou70;uniform float uBoo70;varying vec3 vL70;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(uTrou70>0.5&&vL70.y>(uTrou70>1.5?80.:28.)&&(vL70.y<92.||uTrou70>1.5))discard;\nif(uBoo70>0.&&vL70.y<uBoo70)discard;\nif(uSock70>0.5&&vL70.y<30.){float a=atan(vL70.x-sign(vL70.x)*8.6,vL70.z+9.);float rib=0.88+0.12*sin(a*46.);vec3 sk=uSock70>1.5?vec3(0.012,0.012,0.016):vec3(0.8,0.79,0.76);if(uSock70<1.5&&(abs(vL70.y-28.3)<0.45||abs(vL70.y-26.6)<0.45))sk=vec3(0.02,0.07,0.34);diffuseColor.rgb=sk*rib;}')};mt.customProgramCacheKey=()=>'lz70leg'}
+    sh.vertexShader='uniform float uSock70;uniform float uTrou70;varying vec3 vL70;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL70=position;if(uTrou70>1.5)transformed-=normal*1.5*smoothstep(58.,82.,position.y);if(uSock70>0.5)transformed+=normal*(uTrou70>0.5&&uTrou70<1.5?0.:0.45)*(1.-smoothstep(29.6,30.4,position.y));\nif(uSock70>1.5&&position.y<28.){vec2 c=vec2(sign(position.x)*7.25,-7.3),d=(transformed.xz-c)/vec2(2.8,4.1);float l=length(d),w=1.-smoothstep(24.,28.,position.y);if(l>1.)transformed.xz=mix(transformed.xz,c+d/l*vec2(2.8,4.1),w);}');
+    sh.fragmentShader=TRUNKS70+'uniform float uSock70;uniform float uTrou70;uniform float uBoo70;varying vec3 vL70;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(uTrou70>0.5&&uTrou70<1.5&&vL70.y>28.&&vL70.y<92.)discard;\nif(uTrou70>1.5)trunks70(diffuseColor.rgb,vL70);\nif(uBoo70>0.&&vL70.y<uBoo70)discard;\nif(uSock70>0.5&&vL70.y<30.){float a=atan(vL70.x-sign(vL70.x)*8.6,vL70.z+9.);float rib=0.88+0.12*sin(a*46.);vec3 sk=uSock70>1.5?vec3(0.012,0.012,0.016):vec3(0.8,0.79,0.76);if(uSock70<1.5&&(abs(vL70.y-28.3)<0.45||abs(vL70.y-26.6)<0.45))sk=vec3(0.02,0.07,0.34);diffuseColor.rgb=sk*rib;}')};mt.customProgramCacheKey=()=>'lz70leg'}
   // skin that long sleeves cover is not drawn, so a sharply bent elbow cannot come out through the cloth
   {const mt=arm.material,U=LZ70.arm={uSlv70:{value:0}};mt.onBeforeCompile=sh=>{sh.uniforms.uSlv70=U.uSlv70;sh.vertexShader='varying float vA70;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvA70=abs(position.x);');
     sh.fragmentShader='uniform float uSlv70;varying float vA70;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(uSlv70>0.5&&vA70<53.)discard;')};mt.customProgramCacheKey=()=>'lz70arm'}
   // the same for the trunk: a covered back or belly cannot come through the clothes when he bends
-  {const mt=body.material,U=LZ70.body={uBod70:{value:0}};mt.onBeforeCompile=sh=>{sh.uniforms.uBod70=U.uBod70;sh.uniforms.uBone70=LZ70BONE;sh.uniforms.uMus70=LZ70MUS;sh.vertexShader='varying vec3 vB70;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB70=position;');
-    sh.fragmentShader=LZ70RIBS+'uniform float uBod70;varying vec3 vB70;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(uBone70+uMus70>.01){float h=0.;if(uBone70>.01)h+=ribs70(vB70)*uBone70;if(uMus70>.01)h+=musc70(vB70)*uMus70;vec3 sx=dFdx(-vViewPosition)*100.,sy=dFdy(-vViewPosition)*100.;vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2);normal=normalize(abs(dt)*normal-gr);}').replace('#include <map_fragment>','#include <map_fragment>\nif(uMus70>.01)diffuseColor.rgb*=1.+uMus70*.45*clamp(musc70(vB70),-.5,0.);\nif(uBod70>0.5){float bx=abs(vB70.x),by=vB70.y;bool nk=length(vec2(vB70.x,vB70.z+10.3))<8.5&&by>148.;bool op=vB70.z>-9.&&(uBod70<1.4?by>132.&&bx<(by-136.)*.4+3.:uBod70>1.9&&uBod70<2.1?by>122.&&bx<(by-125.)*.22+2.5:false);if(uBod70>2.5?by<(uBod70>2.9?123.:99.):!nk&&!op)discard;}')};mt.customProgramCacheKey=()=>'lz70body'}
+  {const mt=body.material,U=LZ70.body={uBod70:{value:0}};mt.onBeforeCompile=sh=>{sh.uniforms.uBod70=U.uBod70;sh.uniforms.uBone70=LZ70BONE;sh.uniforms.uMus70=LZ70MUS;sh.vertexShader='uniform float uBod70;varying vec3 vB70;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB70=position;if(uBod70>1.9&&(uBod70<2.1||uBod70>2.9))transformed-=normal*1.5*(1.-smoothstep(106.,112.,position.y));');
+    sh.fragmentShader=TRUNKS70+LZ70RIBS+'uniform float uBod70;varying vec3 vB70;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(uBone70+uMus70>.01){float h=0.;if(uBone70>.01)h+=ribs70(vB70)*uBone70;if(uMus70>.01)h+=musc70(vB70)*uMus70;vec3 sx=dFdx(-vViewPosition)*100.,sy=dFdy(-vViewPosition)*100.;vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2);normal=normalize(abs(dt)*normal-gr);}').replace('#include <map_fragment>','#include <map_fragment>\nif(uMus70>.01)diffuseColor.rgb*=1.+uMus70*.45*clamp(musc70(vB70),-.5,0.);\nif(uBod70>0.5){float bx=abs(vB70.x),by=vB70.y;bool nk=length(vec2(vB70.x,vB70.z+10.3))<8.5&&by>148.;bool op=vB70.z>-9.&&(uBod70<1.4?by>132.&&bx<(by-136.)*.4+3.:uBod70>1.9&&uBod70<2.1?by>122.&&bx<(by-125.)*.22+2.5:false);bool sk=uBod70>1.9&&(uBod70<2.1||uBod70>2.9)&&by<110.;if(sk)trunks70(diffuseColor.rgb,vB70);else if(uBod70>2.5?by<(uBod70>2.9?123.:99.):!nk&&!op)discard;}')};mt.customProgramCacheKey=()=>'lz70body'}
   if(one('Slippers_Socks')){one('Slippers_Socks').material.map=lz70Tex('slip',true)}
   for(const m of by.Std_Nails||[]){const g=m.geometry,P=g.attributes.position,I=g.index&&g.index.array;if(I){const o=[];for(let k=0;k<I.length;k+=3)if(P.getY(I[k])>60)o.push(I[k],I[k+1],I[k+2]);g.setIndex(o)}}// toenails came out through the shoes
   if(one('Std_Nails'))one('Std_Nails').material.color.setRGB(1.12,0.98,0.94);
@@ -19548,22 +19559,45 @@ function lz70Joints(k){const u=k.userData,R=u.archie,J=R&&R.j70;if(!J)return;con
   if(mode==='jump'){for(let i=0;i<2;i++){G.ank[i]=-0.45;G.toe[i]=0.1}return bob}
   if(mode==='idle'){const t=CLOCK.t;G.bend=-0.03+0.008*Math.sin(t*1.5);u.head.rotation.z-=0.05;for(let i=0;i<2;i++){A[i].sh.rotation.z+=0.03+0.008*Math.sin(t*1.5);A[i].el.rotation.z=Math.max(A[i].el.rotation.z,0.2)}G.roll=0.012*Math.sin(t*0.4);return bob}
   // up to about 2 m/s he walks, with one foot always on the ground; his normal pace is a jog and Shift is a sprint, with both feet off the ground for a moment
-  const r2=clamp((spd-4.6)/4,0,1),j=sstep(1.8,3.8,spd),amp=clamp(spd/1.1,0,1),s=Math.sin(ph),c=Math.cos(ph),D=1.5+spd*0.28,H=J.A+J.B,mix=(a,b,t)=>a+(b-a)*t;
+  const r2=clamp((spd-4.6)/4,0,1),j=sstep(1.8,3.8,spd),amp=clamp(spd/1.1,0,1),s=Math.sin(ph),c=Math.cos(ph),D=stride70(spd),H=J.A+J.B,mix=(a,b,t)=>a+(b-a)*t;
   const reach=Math.asin(clamp(D/4/H,0,0.6))*1.02;let need=0;
+  // running: the hips move in one soft wave per step, lowest over the foot that carries him, and while a foot is down it stays on one spot of the ground
+  const qa=-0.42+0.12*r2,qb=0.92-0.3*r2,run=q=>-0.066+0.055*Math.pow(Math.sin(q-0.12),2),rb=run(ph);
   for(let i=0;i<2;i++){const sg=i?-1:1,si=s*sg,ci=c*sg,l=L[i],st=ci<0,p=(si+1)/2;
     const wH=si*reach+0.05*Math.max(0,ci);const wK=st?-(0.06+0.2*Math.exp(-Math.pow((si-0.55)/0.35,2))+0.31*sstep(-0.62,-1,si)):Math.max(-1.2,-(0.37*(1-sstep(0,0.55,p))+1.08*Math.exp(-Math.pow((p-0.36)/0.26,2))*sstep(0,0.12,p)+0.06));
-    const jH=si*(0.5+0.3*r2)+0.12+0.1*Math.max(0,ci),jK=st?-(0.27+0.2*(1-si*si)):-(0.27+(1.05+0.8*r2)*Math.pow(Math.max(0,Math.sin(Math.PI*p)),1.2));
+    const jH=si*(0.6+0.18*r2)+0.12+0.1*Math.max(0,ci),jK=st?-(0.27+0.2*(1-si*si)):-(0.27+(1.05+0.8*r2)*Math.pow(Math.max(0,Math.sin(Math.PI*p)),1.2));
     const h=mix(wH,jH,j)*amp,n=mix(wK,jK,j)*amp;l.hip.rotation.z=h;l.knee.rotation.z=n;
     // how the sole is tilted against the ground (toes up is positive): walking lands on the heel, running more on the whole foot
-    const hs=mix(0.3,0.1,j);let pt=st?hs*sstep(0.72,1,si)-0.62*sstep(-0.35,-1,si):-0.62*(1-sstep(-1,-0.1,si))+hs*sstep(0.2,1,si);pt-=j*(st?0:0.5*Math.sin(Math.PI*clamp(p*1.3,0,1)));pt*=amp;
-    G.ank[i]=clamp(pt-(h+n),-0.75,0.5);const tilt=h+n+G.ank[i];G.toe[i]=st||si<-0.6?clamp(-tilt*0.85,0,0.55):0;
+    const hs=mix(0.3,0.1,j);let pt=st?hs*sstep(0.72,1,si)-0.62*sstep(-0.35,-1,si):-0.62*(1-sstep(-1,-0.1,si))+hs*sstep(0.2,1,si);pt-=j*(st?0:0.5*Math.sin(Math.PI*clamp(p*1.3,0,1)));pt*=amp;let h2=h,n2=n;
+    if(j>0){let q=((ph+(i?Math.PI:0)-Math.PI)%TAU+TAU)%TAU;if(q>Math.PI)q-=TAU;const w=j*sstep(qa-0.55,qa,q)*(1-sstep(qb,qb+0.6,q));
+      if(w>0){const t=-0.8*sstep(0.05,qb+0.25,q)+0.08*(1-sstep(qa-0.1,qa+0.2,q)),qc=q<qa?qa+(q-qa)*0.25:q>qb?qb+(q-qb)*0.5:q,bx=0.16-qc*D/TAU,by=0.041+0.25*Math.max(0,qa-q)+0.12*Math.max(0,q-qb),ct=Math.cos(t),st=Math.sin(t),x=bx-(0.145*ct+0.041*st),y=by-(0.145*st-0.041*ct)-0.943-rb;
+        const d=Math.min(Math.hypot(x,y),H-0.004),k=Math.PI-Math.acos(clamp((J.A*J.A+J.B*J.B-d*d)/(2*J.A*J.B),-1,1)),a=Math.atan2(x,-y)+Math.asin(clamp(J.B*Math.sin(k)/d,-1,1));
+        h2=mix(h,a,w);n2=mix(n,-k,w);pt=mix(pt,t,w);l.hip.rotation.z=h2;l.knee.rotation.z=n2}}
+    G.ank[i]=clamp(pt-(h2+n2),-0.85,0.55);const tilt=h2+n2+G.ank[i];G.toe[i]=st||si<-0.6?clamp(-tilt*0.85,0,0.55):0;
     // how high the hip must be for this foot to stand on the ground
     const lift=tilt<0?0.135*Math.sin(-tilt):0.055*Math.sin(tilt);const y=J.A*Math.cos(h)+J.B*Math.cos(h+n)+lift;if(st||si>0.9||si<-0.9)need=Math.max(need,y)}
-  const ground=need-H,fl=sstep(0.6,1,Math.abs(s))*j;bob=mix(ground,Math.max(ground,-0.045+0.05*r2),fl);
+  bob=mix(need-H,rb,j);
   G.yaw=-0.11*s*amp*(1+0.5*r2);G.roll=0.045*c*amp*(1-r2*0.4);G.bend=-(0.03+0.05*j+0.05*r2)*amp;u.torso.rotation.z=-(0.04+0.07*j+0.12*r2)*amp;
   // arms swing from the shoulder: loose when walking, elbows bent when running, always opposite the legs
   for(let i=0;i<2;i++){const sw=-(i?-1:1)*s,o=i?1:-1,R=A[i].sh.rotation;R.z=mix(sw*0.36+0.03,sw*(0.42+0.12*r2)+0.02,j)*amp;R.x=-o*(0.08+0.22*fat);R.y=-o*0.3*j;A[i].el.rotation.z=mix(0.2+0.14*(1+sw),1.0+0.25*r2+0.18*sw,j)*amp+0.1*(1-amp)}
   u.head.rotation.z=(0.03+0.12*j)*amp-0.05;return bob}}
+
+// ================= on a bicycle (Jonas: he sat weirdly): on the saddle, with his feet on pedals that turn =================
+// Each leg is solved from the hip joint to its pedal. He pedals while he drives and coasts, cranks still, when he lets go or is in the air.
+const PD70={a:0.6,w:0,v:null,seat:[-0.215,1.1]};
+function pedal70(dt){const v=P.veh,M=v&&v.mesh,B=M&&M.userData.bike70,u=karl.userData,J=u.archie&&u.archie.j70;if(!B||!J)return;
+  if(PD70.v!==v){park70();PD70.v=v;B.make();B.parked.visible=false;B.crank.visible=B.fold.visible=true}
+  const sp=P.spd||0,go=(keys.up||keys.down&&sp<0)&&!VP29.air,want=go?clamp(sp/0.95,-3,8.2):0;PD70.w+=(want-PD70.w)*Math.min(1,dt*5);PD70.a=(PD70.a+PD70.w*dt)%TAU;
+  B.crank.rotation.z=-PD70.a;for(const q of B.ped)q.rotation.z=PD70.a;
+  const G=u.g70,L=u.legs,h0=[-0.052,0.943],[sx,sy]=PD70.seat,fat=Math.max(0,LZ70.v),run=clamp(sp/9,0,1);G.on=true;G.yaw=0;G.roll=0.018*Math.sin(PD70.a)*Math.min(1,Math.abs(PD70.w)/3);G.bend=-0.1-0.05*run;
+  const c=Math.cos(P.a),s=Math.sin(P.a),dx=sx-h0[0];karl.position.x+=c*dx;karl.position.z+=s*dx;karl.position.y=P.h+sy-h0[1];
+  for(let i=0;i<2;i++){const an=-PD70.a+(i?0:Math.PI),up=Math.sin(an),t=-0.24+0.13*up;// t: the tilt of the foot, toes lowest at the bottom of the stroke
+    const px=B.bb[0]+Math.cos(an)*B.cr-0.012,py=B.bb[1]+up*B.cr+0.065,ct=Math.cos(t),st=Math.sin(t),ax=px-(0.145*ct+0.041*st),ay=py-(0.145*st-0.041*ct);
+    const x=ax-sx,y=ay-sy,d=Math.min(Math.hypot(x,y),J.A+J.B-0.003),k=Math.PI-Math.acos(clamp((J.A*J.A+J.B*J.B-d*d)/(2*J.A*J.B),-1,1)),h=Math.atan2(x,-y)+Math.asin(clamp(J.B*Math.sin(k)/d,-1,1));
+    L[i].hip.rotation.z=h;L[i].hip.rotation.x=(i?-1:1)*(0.02+0.03*fat);L[i].knee.rotation.z=-k;G.ank[i]=clamp(t-(h-k),-0.8,0.6);G.toe[i]=0.1}
+  u.torso.rotation.z=-0.1-0.12*run;u.head.rotation.z=0.12+0.14*run}
+function park70(){const o=PD70.v,B=o&&o.mesh&&o.mesh.userData.bike70;PD70.v=null;PD70.w=0;if(B&&B.crank){B.parked.visible=true;B.crank.visible=B.fold.visible=false}}
+{const _uk=updateKarl;updateKarl=function(dt){_uk(dt);if(PD70.v&&(P.veh!==PD70.v||P.mode!=='bike'))park70()}}
 
 // ================= eating and weight (Jonas): too much within ten minutes of play makes him fatter, no food makes him thinner =================
 // S.lz70 = {w: weight -1 thin … 0 normal … 1 fat, g: where the weight is heading, t: seconds played, last: when he last ate, log: [[t, portion], …]}
@@ -19851,7 +19885,7 @@ function sw70Depth(){if(SW70.dm)return SW70.dm;const m=new THREE.MeshDepthMateri
 function sw70Bind(m,kind){const g=m.geometry,M=g.attributes.aMid,T=g.attributes.aPart,n=M.count,D=new Float32Array(n*4),net=SW70NET[kind],A=SW70AMP[kind];if(!A||!renderer.capabilities.isWebGL2)return;const H=net?(net[0]-net[1])/SW70.R:1;
   for(let i=0;i<n;i++){const p=T.getX(i),O=g.attributes.position,b0=kind==='dress'?1:net&&p!==9&&Math.abs(O.getX(i))<27?sstep(net[1]+34,net[1]+20,O.getY(i)):0,at=f=>M[f](i)+(O[f](i)-M[f](i))*b0,x=at('getX'),y=at('getY'),z=at('getZ'),ax=Math.abs(x);D[4*i+3]=1;
     const leg=p>1.5&&p<2.5||p>13.5||p>9.5&&p<11.5;
-    if(net&&ax<27&&y<net[0]&&!(kind==='suit'&&p===2)){D[4*i]=(Math.atan2(x,z+7)/TAU+0.5)*SW70.N;D[4*i+1]=(net[0]-y)/H+0.0001;
+    if(net&&ax<27&&y<net[0]&&!(kind==='suit'&&(p===2||p===7||p===8||p===14))){D[4*i]=(Math.atan2(x,z+7)/TAU+0.5)*SW70.N;D[4*i+1]=(net[0]-y)/H+0.0001;
       if(p===14&&kind==='robe'&&z>2&&y<97){D[4*i+3]=1+6.5*sstep(97,72,y)}continue}
     let zo=0,a=0;if(leg&&kind!=='robe'){zo=x>0?3:4;a=A[1]*sstep(92,kind==='swim'?68:50,y)*(kind==='ski'||kind==='shell'?sstep(23,34,y):1)*(p===2||p===15?1:0)}
     else if(ax>22){zo=x>0?1:2;a=A[0]*sstep(22,kind==='robe'?54:46,ax)*(kind==='robe'?1:sstep(61,54,ax))}

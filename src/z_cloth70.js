@@ -229,7 +229,7 @@ function sw70Depth(){if(SW70.dm)return SW70.dm;const m=new THREE.MeshDepthMateri
 function sw70Bind(m,kind){const g=m.geometry,M=g.attributes.aMid,T=g.attributes.aPart,n=M.count,D=new Float32Array(n*4),net=SW70NET[kind],A=SW70AMP[kind];if(!A||!renderer.capabilities.isWebGL2)return;const H=net?(net[0]-net[1])/SW70.R:1;
   for(let i=0;i<n;i++){const p=T.getX(i),O=g.attributes.position,b0=kind==='dress'?1:net&&p!==9&&Math.abs(O.getX(i))<27?sstep(net[1]+34,net[1]+20,O.getY(i)):0,at=f=>M[f](i)+(O[f](i)-M[f](i))*b0,x=at('getX'),y=at('getY'),z=at('getZ'),ax=Math.abs(x);D[4*i+3]=1;
     const leg=p>1.5&&p<2.5||p>13.5||p>9.5&&p<11.5;
-    if(net&&ax<27&&y<net[0]&&!(kind==='suit'&&p===2)){D[4*i]=(Math.atan2(x,z+7)/TAU+0.5)*SW70.N;D[4*i+1]=(net[0]-y)/H+0.0001;
+    if(net&&ax<27&&y<net[0]&&!(kind==='suit'&&(p===2||p===7||p===8||p===14))){D[4*i]=(Math.atan2(x,z+7)/TAU+0.5)*SW70.N;D[4*i+1]=(net[0]-y)/H+0.0001;
       if(p===14&&kind==='robe'&&z>2&&y<97){D[4*i+3]=1+6.5*sstep(97,72,y)}continue}
     let zo=0,a=0;if(leg&&kind!=='robe'){zo=x>0?3:4;a=A[1]*sstep(92,kind==='swim'?68:50,y)*(kind==='ski'||kind==='shell'?sstep(23,34,y):1)*(p===2||p===15?1:0)}
     else if(ax>22){zo=x>0?1:2;a=A[0]*sstep(22,kind==='robe'?54:46,ax)*(kind==='robe'?1:sstep(61,54,ax))}
