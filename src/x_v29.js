@@ -283,9 +283,9 @@ M_FACADE_UNI.tFacade.value=facadeTex29();
   sh.fragmentShader=f};M_WALL.needsUpdate=true}
 
 // ---------- more clothes: dressing gowns in new colours and patterns, hats, glasses; bought in the clothes shops and the optician's, or found out in the world ----------
-S.owned=new Set(['robe:blue','shoe:slippers']);S.look.hat=null;S.look.glasses='aviator';
+S.owned=new Set(['robe:frotte','shoe:slippers']);S.look.hat=null;S.look.glasses='aviator';
 // gowns: plain colours and patterns are painted over the gown's own cloth texture, so the folds and shading stay
-const ROBE29={white:{sv:'vit hotell',en:'white hotel',c:'#eeebe2'},yellow:{sv:'citrongul',en:'lemon yellow',c:'#e8c83a'},turq:{sv:'turkos',en:'turquoise',c:'#2aa6a0'},purple:{sv:'lila',en:'purple',c:'#6a3a8a'},
+const ROBE29={frotte:{sv:'smutsvit frotté',en:'off-white terry',c:'#d9d3c4'},white:{sv:'vit hotell',en:'white hotel',c:'#eeebe2'},yellow:{sv:'citrongul',en:'lemon yellow',c:'#e8c83a'},turq:{sv:'turkos',en:'turquoise',c:'#2aa6a0'},purple:{sv:'lila',en:'purple',c:'#6a3a8a'},
   tartan:{sv:'rutig skotsk',en:'tartan',p:'tartan'},stripes:{sv:'randig frotté',en:'striped terry',p:'stripes'},tiger:{sv:'tigermönstrad',en:'tiger print',p:'tiger'},leopard:{sv:'leopardmönstrad',en:'leopard print',p:'leopard'},hawaii:{sv:'hawaiiblommig',en:'Hawaiian flower',p:'hawaii'}};
 const ROBE_NAME={blue:['blå','blue'],red:['vinröd','wine red'],green:['skogsgrön','forest green'],brown:['kamelbrun','camel brown'],black:['svart','black'],pink:['laxrosa','salmon pink'],gold:['guld','gold']};
 for(const k in ROBE29)ROBE_NAME[k]=[ROBE29[k].sv,ROBE29[k].en];
@@ -7059,6 +7059,7 @@ const BEARD_OPTS56=[
   ['strap',3,80,'Hakbandsskägg','Chin strap','En smal rand längs käken.','A thin line along the jaw.']];
 {const _sm=shopMenu;shopMenu=function(p){BEARD56.hd=(p&&p.type)==='hairdresser';try{return _sm.apply(this,arguments)}finally{BEARD56.hd=false}}}
 {const _om=openMenu;openMenu=function(cfg){try{if(BEARD56.hd&&cfg&&cfg.opts){const days=beardDays56(),B=beardState56();const add=[];
+    if(S.look.hair!=='afro')add.push({t:tr('— Håret: ','— Hair: ')+lz70HairDesc(lz70HairLen()),sub:1,dis:true,f:()=>{}});
     add.push({t:tr('— Skägget: ','— Beard: ')+beardDesc56(days),sub:1,dis:true,f:()=>{}});
     for(const [st,need,price,sv,en,tsv,ten] of BEARD_OPTS56){const ok=days>=need;add.push({t:tr(sv,en)+` (${price} kr)`+(ok?'':tr(' – växer inte så mycket än',' – not grown enough yet')),dis:!ok||S.money<price,f:()=>{if(!pay(price))return;const now=gameMin56();
         if(st==='none'){B.t0=now;B.ts=now;B.style='none'}else if(st==='stubble'){B.t0=now-1440*2.5;B.ts=B.t0;B.style='none'}

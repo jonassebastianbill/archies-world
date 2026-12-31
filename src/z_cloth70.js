@@ -1,6 +1,6 @@
 // ===== Version 70: real clothes. The garments are sewn and draped over his body beforehand (tools/sew70/), so folds, collars, lapels, hems,
 // pockets and buttons are shapes and not paint. cloth70/*.bin holds one mesh for each outfit, bound to the same bones as his skin. =====
-const CL70={bin:{},tried:{},mats:{},tex:null,uPat:{value:null},uPatOn:{value:0},uRb:{value:new THREE.Color(0.05,0.11,0.28)},pat:{}};
+const CL70={bin:{},tried:{},mats:{},tex:null,uPat:{value:null},uPatOn:{value:0},uRb:{value:new THREE.Color(0.05,0.11,0.28)},uFro:{value:new THREE.Vector2()},pat:{}};
 const CL70KIND={suit:1,swim:2,dress:3,ski:4,shell:5,denim:6,disco:7,sneakers:11,leather:12,boots:13,robe:20};
 // threads (red), a loose crumple of soft creases (green) and slow unevenness in the dye (blue); the picture repeats without seams
 function cl70Tex(){if(CL70.tex)return CL70.tex;const N=512,r=mulberry32(701),d=new Uint8Array(N*N*4),cr=new Float32Array(N*N),cl=new Float32Array(N*N);
@@ -15,7 +15,7 @@ function cl70Tex(){if(CL70.tex)return CL70.tex;const N=512,r=mulberry32(701),d=n
     d[k]=clamp(90+t*(over?120:62)+(fine(x,y)-0.5)*70,0,255);d[k+1]=clamp(cr[y*N+x]*235,0,255);d[k+2]=clamp(cl[y*N+x]*255,0,255);d[k+3]=255}
   const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=ANISO;t.needsUpdate=true;return CL70.tex=t}
 const CL70_GLSL=`
-uniform float uKind;uniform float uBoot70;uniform sampler2D uTx;uniform sampler2D uPat;uniform float uPatOn;uniform vec3 uRb;varying vec3 vR;varying vec3 vM;varying float vPart;varying float vEdge;varying float vAo;
+uniform float uKind;uniform float uBoot70;uniform sampler2D uTx;uniform sampler2D uPat;uniform float uPatOn;uniform vec3 uRb;uniform vec2 uFro;varying vec3 vR;varying vec3 vM;varying float vPart;varying float vEdge;varying float vAo;
 float gH,gRo,gMe,gWv,gCr,gSh;vec3 gC;
 vec3 g2(float a,float b,float c){return pow(vec3(a,b,c),vec3(2.2));}
 float aa(float d){float w=max(fwidth(d),1e-4);return smoothstep(-w,w,d);}
@@ -53,12 +53,27 @@ void shoe(){float x=vR.x,y=vR.y,z=vR.z,k=uKind,p=vPart;vec4 t=texture2D(uTx,vec2
   return;}
  gC=g2(.13,.21,.10)*(.9+.2*t.b);gRo=.36;gCr=.12;gWv=0.;gC=mix(gC,g2(.33,.30,.22),.35*smoothstep(7.,1.5,y)*t.b);if(p>.5&&p<1.5){gC*=.8;gRo=.42;lay(.25-vEdge);}if(p>5.5){gC=g2(.30,.22,.11)*(.8+.3*t.b);gRo=.7;gC=mix(gC,g2(.10,.09,.07),step(y,.9));if(y<1.)gH+=.06*sin(x*4.);}else if(p<.5&&y<14.)seam(z*.5+.0,step(x,1.8)*.6);
 }
+float hs70(vec3 q){return fract(sin(dot(q,vec3(127.1,311.7,74.7)))*43758.5453);}
+// terry cloth: small loops standing close together, every one leaning its own way (x: how light, y: how high)
+vec2 terry70(vec3 q){q/=.21;vec3 c=floor(q);float b=9.,h=0.;for(int i=0;i<8;i++){vec3 o=vec3(float(i&1),float((i>>1)&1),float((i>>2)&1)),n=floor(q-.5)+o;float r=hs70(n);vec3 e=q-n-.5-(vec3(r,fract(r*7.3),fract(r*17.7))-.5)*.7;float d=dot(e,e);if(d<b){b=d;h=fract(r*31.);}}return vec2(.5+.5*h,1.-min(1.,b*1.5));}
 void garment(){float x=vR.x,y=vR.y,z=vR.z,ax=abs(x),k=uKind,p=vPart;float fr=step(-7.,z);gH=0.;gRo=.85;gMe=0.;gWv=1.;gCr=.4;gSh=.2;gC=vec3(.5);vec4 t=texture2D(uTx,vec2(x+z,y)*.027);if(k>19.5){// the dressing gown: thick brushed cotton in a herringbone weave, darker cord along the edges
   float s=p>.5&&p<1.5?atan(z+11.,y-(161.6-ax*.58))*7.:x+z*.8,c=floor(s/1.7),q=fract((y*1.0+(mod(c,2.)<.5?1.:-1.)*fract(s/1.7)*1.7)*1.15);float hb=mix(aa(q-.5),.5,smoothstep(.2,.8,fwidth(y+s)*1.15));
   gC=uRb*(.84+.18*t.b)*(1.+(uPatOn>.5?.08:.26)*(hb-.5));gH+=.012*hb;gRo=.96;gWv=.9;gCr=.75;gSh=.75;
+  float ed=.42,be=.55;if(uFro.x>.5){// frotte: loops instead of a weave, flat woven bands at the edges
+    float far=smoothstep(.10,.34,fwidth(x)+fwidth(y)+fwidth(z)),sm=texture2D(uTx,vec2(x+z,y)*.011).b;vec2 l=mix(terry70(vR),vec2(.75,.55),far);bool band=p>5.5&&vEdge<1.;
+    gC=uRb*(uPatOn>.5?1.:.93+.12*(sm-.5));gC*=.70+.22*l.x+.20*l.y;gC*=1.+.10*far*(t.b-.5);gH+=.075*l.y+.05*sm;gRo=1.;gSh=1.;ed=.86;be=.93;
+    if(uFro.y>.0){// worn for years: greyed at the hem, cuffs, pockets and seat, yellowed at the neck, and a few old spills
+      float n1=texture2D(uTx,vec2(x*.9+z*.6,y)*.019+.31).b,n2=texture2D(uTx,vec2(x-z,y*1.1)*.047+.7).b,n=.45+1.1*(n1*.65+n2*.35);
+      float g=.55*smoothstep(72.,50.,y)+.75*smoothstep(43.,51.,ax)+.34*fr*smoothstep(7.,0.,length(vec2(ax-11.4,(y-92.)*.9)))+.30*(1.-fr)*smoothstep(17.,3.,length(vec2(x,(y-84.)*.8)))+.16;
+      gC=mix(gC,gC*vec3(.70,.655,.575),clamp(g*n,0.,.85)*uFro.y);
+      float ne=smoothstep(149.,157.,y)*smoothstep(16.,9.,ax);gC=mix(gC,gC*vec3(.86,.76,.55),clamp(ne*n,0.,.8)*uFro.y);
+      float s1=length(vec2(x-9.6,(y-124.)*.8))+1.5*(n2-.5),s2=length(vec2(x+6.8,(y-113.)*.7))+1.2*(n1-.5),s3=length(vec2(x-5.5,(y-70.)*.6))+1.6*(n2-.5);
+      float st=(smoothstep(2.1,1.5,s1)*(.7+.3*smoothstep(1.,1.8,s1))+.7*smoothstep(1.3,.8,s2)*(.5+.5*smoothstep(.4,1.,s2))+.8*smoothstep(2.6,1.9,s3)*(.7+.3*smoothstep(1.3,2.3,s3)))*fr;
+      gC=mix(gC,gC*vec3(.74,.60,.42),clamp(st,0.,1.)*.85*uFro.y);}
+    if(band&&vEdge>.45){gC*=.97+.06*sin(vEdge*40.);gH-=.03;}}
   if(p<.5){seam(z+7.5,.7*step(ax,20.));if(fr<.5)seam(x,step(y,100.)*.5);topst(vEdge-1.6,x+y,gC*.6,step(1.,vEdge)*.9);}
-  else if(p>5.5&&p<13.5){float e=1.-smoothstep(.32,.40,vEdge);gC=mix(gC,uRb*.42,e);gH+=.09*sqrt(max(0.,1.-pow((vEdge-.18)/.22,2.)));topst(vEdge-.75,x+y,gC*.6,1.);}
-  else if(p>13.5){gC*=.55;topst(vEdge-.35,x+y,gC*.6,1.);}
+  else if(p>5.5&&p<13.5){float e=1.-smoothstep(.32,.40,vEdge);gC=mix(gC,mix(uRb,gC,step(.5,uFro.x))*ed,e);gH+=.09*sqrt(max(0.,1.-pow((vEdge-.18)/.22,2.)));topst(vEdge-.75,x+y,gC*.6,1.);}
+  else if(p>13.5){gC*=be;topst(vEdge-.35,x+y,gC*.6,1.);}
   return;}
  if(k>10.5){shoe();return;}
  if(p>8.5&&p<9.5){// buttons: vR is the place on the button
@@ -115,7 +130,7 @@ float wv(vec2 u){return texture2D(uTx,u).r;}
 float hgt(vec2 u,float a){return a*.02*gWv*texture2D(uTx,u*.16).r+.20*gCr*texture2D(uTx,u*.030).g+.05*gCr*texture2D(uTx,u.yx*.085+.37).g;}
 `;
 function cl70Mat(kind){if(CL70.mats[kind])return CL70.mats[kind];const m=new THREE.MeshStandardMaterial({roughness:0.85,metalness:0,side:THREE.DoubleSide,name:'Cloth70_'+kind});
-  m.onBeforeCompile=sh=>{sh.uniforms.uKind={value:CL70KIND[kind]||1};sh.uniforms.uBoot70=BOOT70;sh.uniforms.uTx={value:cl70Tex()};sh.uniforms.uPat=CL70.uPat;sh.uniforms.uPatOn=CL70.uPatOn;sh.uniforms.uRb=CL70.uRb;
+  m.onBeforeCompile=sh=>{sh.uniforms.uKind={value:CL70KIND[kind]||1};sh.uniforms.uBoot70=BOOT70;sh.uniforms.uTx={value:cl70Tex()};sh.uniforms.uPat=CL70.uPat;sh.uniforms.uPatOn=CL70.uPatOn;sh.uniforms.uRb=CL70.uRb;sh.uniforms.uFro=CL70.uFro;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uKind;uniform float uBoot70;attribute vec3 aRest;attribute vec3 aMid;attribute float aPart;attribute float aEdge;attribute float aAo;varying vec3 vR;varying vec3 vM;varying float vPart;varying float vEdge;varying float vAo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvR=aRest;vM=aMid;vPart=aPart;if(uBoot70>0.&&uKind<10.&&aPart>1.5&&aPart<2.5)transformed-=objectNormal*(3.4*(1.-smoothstep(uBoot70-1.,uBoot70+13.,aRest.y)));vEdge=aEdge*5.;vAo=aAo;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+CL70_GLSL)
       .replace('#include <color_fragment>','#include <color_fragment>\nif(uKind<10.&&vPart>1.5&&vPart<2.5&&vR.y<uBoot70)discard;if(uKind>5.5&&uKind<6.5&&(vPart>9.5&&vPart<10.5||vPart>13.5&&vPart<14.5)&&(vM.z<-1.||abs(vM.x)>9.5))discard;garment();\nvec3 rn=abs(cross(dFdx(vR),dFdy(vR)));vec2 tu=rn.z>rn.x&&rn.z>rn.y?vR.xy:rn.x>rn.y?vR.zy+31.:vR.xz+57.;if(uKind<10.&&vPart>.5&&vPart<1.5){float al=abs(vR.x)*.867-(vR.y-151.)*.5,ac=(vR.y-151.)*.867+abs(vR.x)*.5;tu=rn.z>max(rn.x,rn.y)?vec2(ac,al):vec2(vR.z,al);}\nif(uKind>19.5&&uPatOn>.5)gC*=pow(texture2D(uPat,tu*.0105).rgb,vec3(2.2))*1.15;\nfloat th=texture2D(uTx,tu*.16).r;diffuseColor.rgb=gC*mix(1.,.72+.5*th,gWv*.75)*mix(1.,vAo,.85);')
@@ -164,10 +179,13 @@ function cl70Pat(k){if(CL70.pat[k])return CL70.pat[k];const N=512,d=new Uint8Arr
 {const _a0=applyOutfit;const has=k=>CL70.bin[k]||CL70.tried[k]>1;const _ao=function(){const L=S.look,w=L.outfit||'robe',q=L.shoes||'slippers';let o=w,h=q;
     if(!has(w)){cl70Load(w);o=CL70.on&&CL70.on!==w&&has(CL70.on)?CL70.on:'robe'}if(q!=='slippers'&&!(has(q)&&(q!=='boots'||has('bootleg')))){cl70Load(q);if(q==='boots')cl70Load('bootleg');h=CL70.sh&&CL70.sh!==q?CL70.sh:'slippers'}
     CL70.on=o;CL70.sh=h;L.outfit=o;L.shoes=h;try{_a0()}finally{L.outfit=w;L.shoes=q}};
-applyOutfit=function(){_ao();const s=garSrc();if(!s.body)return;const o=CL70.on,k=S.look.robe||'blue',h=karl.userData.hair;
+applyOutfit=function(){
+  // Jonas (31 Dec): he starts in a white, slightly dirty frotte gown. A saved game where he still wears the old blue one from the start gets it once; the blue one stays in his wardrobe.
+  {const L=S.look;if(!L.fro70){L.fro70=1;S.owned.add('robe:frotte');if((L.robe||'blue')==='blue')L.robe='frotte'}}
+  _ao();const s=garSrc();if(!s.body)return;const o=CL70.on,k=S.look.robe||'blue',h=karl.userData.hair;
   if(o==='robe'){if(!GAR.cache.robe){const g=buildOutfit('robe');if(g&&g.children.length){GAR.cache.robe=g;s.body.parent.add(g)}}
     if(GAR.cache.robe){GAR.cache.robe.visible=true;if(h&&h.robe)for(const m of h.robe)m.visible=false;tuck44(karl,false)}
-    const P=ROBE29[k]&&ROBE29[k].p;CL70.uPatOn.value=P?1:0;if(P){CL70.uPat.value=cl70Pat(k);CL70.uRb.value.setRGB(1,1,1)}else CL70.uRb.value.set(CL70ROBE[k]||ROBE29[k]&&ROBE29[k].c||CL70ROBE.blue)}
+    const P=ROBE29[k]&&ROBE29[k].p;CL70.uPatOn.value=P?1:0;if(P){CL70.uPat.value=cl70Pat(k);CL70.uRb.value.setRGB(1,1,1)}else CL70.uRb.value.set(CL70ROBE[k]||ROBE29[k]&&ROBE29[k].c||CL70ROBE.blue);CL70.uFro.value.set(/^(frotte|white|stripes)$/.test(k)?1:0,k==='frotte'?1:0)}
   if(LZ70.body)LZ70.body.uBod70.value=!GAR.cache[o]||!GAR.cache[o].children.length?0:o==='robe'?2:o==='disco'?1:o==='dress'?3:o==='swim'?2.8:1.45}}
 // ===== Jonas (31 Dec): the clothes dangle in the wind and when he moves =====
 // Skirts (dressing gown, dress, the lower part of the suit jacket) are a net of points that hangs from the waist: it has weight, cannot be

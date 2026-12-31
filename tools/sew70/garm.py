@@ -4,7 +4,7 @@ def arm_f(p):ax=abs(p[:,0]);return ax-17.2-(p[:,1]-146)*-.03      # >0: sleeve
 def region(field,keep,h=1.25):
     """base cloth from a level set, cut by keep(p)>0"""
     V,F=iso(field,h);k=keep(V);F=F[(k[F]>-3).any(1)];V,F=compact(V,F);V,F=clip(F,keep(V),V);F=big(V,F,200);return compact(V,F)
-def hem(S,depth=.35,back=1.6,only=None):
+def hem(S,depth=.35,back=1.6,only=None,follow=True):
     """turned-in edge, so that openings show thick cloth instead of paper"""
     X,F,R,ix,w=S[:5];M=S[8]
     e=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);k=np.sort(e,1);_,inv,c=np.unique(k,axis=0,return_inverse=True,return_counts=True);b=e[c[inv.ravel()]==1]
@@ -14,7 +14,9 @@ def hem(S,depth=.35,back=1.6,only=None):
     d=X[b[:,1]]-X[b[:,0]];inw=np.cross(n[b[:,0]],d);inw/=np.maximum(np.linalg.norm(inw,axis=1),1e-9)[:,None]
     for a in range(3):t[:,a]=np.bincount(iv[:,0],inw[:,a],m)+np.bincount(iv[:,1],inw[:,a],m)
     t/=np.maximum(np.linalg.norm(t,axis=1),1e-9)[:,None]
-    r0,r1,r2=X[u],X[u]-n[u]*depth-t*.02,X[u]-n[u]*depth+t*back;V=np.concatenate([r0,r1,r2]);R2=np.concatenate([R[u],R[u]-n[u]*depth,R[u]-n[u]*depth+t*back])
+    r0,r1,r2=X[u],X[u]-n[u]*depth-t*.02,X[u]-n[u]*depth+t*back;kd=cKDTree(X)
+    for _ in range(2 if follow else 0):q0=kd.query(r2,k=4)[1];h=((r2[:,None]-X[q0])*n[q0]).sum(2).max(1);r2=r2-n[q0[:,0]]*np.maximum(h+depth*.9,0)[:,None]# the fold follows the cloth it is sewn to and never comes out through it
+    V=np.concatenate([r0,r1,r2]);R2=np.concatenate([R[u],R[u]-n[u]*depth,R[u]-n[u]*depth+t*back])
     a,q=iv[:,0],iv[:,1];FF=np.concatenate([np.c_[q,a,a+m],np.c_[q,a+m,q+m],np.c_[q+m,a+m,a+2*m],np.c_[q+m,a+2*m,q+2*m]])
     nm=np.concatenate([n[u]*.6-t*.8,-n[u]*.5-t*.8,-n[u]]);nm/=np.linalg.norm(nm,axis=1)[:,None]
     return V,FF,R2,np.concatenate([ix[u]]*3),np.concatenate([w[u]]*3),np.r_[np.full(m,.0),np.full(m,.0),np.full(m,1.)],np.r_[np.full(m,.8),np.full(m,.5),np.full(m,.3)],nm,np.concatenate([M[u]]*3)
@@ -38,7 +40,16 @@ def merge(L):
         for j in range(8):r[j].append(t[j]+o if j==1 else t[j])
         o+=len(t[0])
     return [np.concatenate(q) for q in r]
+def untangle(X,F):
+    """single triangles that ended up folded over show as small dark specks: lay them flat again"""
+    X=X.copy();e=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);n=len(X)
+    for _ in range(40):
+        f=np.cross(X[F[:,1]]-X[F[:,0]],X[F[:,2]]-X[F[:,0]]);f/=np.maximum(np.linalg.norm(f,axis=1),1e-9)[:,None];N=smooth(vn(X,F),F,3,.6);bad=(f*N[F].sum(1)).sum(1)<.35
+        if not bad.any():break
+        m=np.zeros(n,bool);m[F[bad]]=True;c=np.bincount(e.ravel(),minlength=n);A=np.stack([np.bincount(e[:,0],X[e[:,1],a],n)+np.bincount(e[:,1],X[e[:,0],a],n) for a in range(3)],1)/np.maximum(c,1)[:,None];X[m]=X[m]*.4+A[m]*.6
+    return X
 def shell(V0,F,X,legs=False):
+    X=untangle(X,F)
     ix,w=weights(V0,F,legs=legs);e,c=edges(F);b=np.unique(e[c==1]);ed=np.minimum(cKDTree(V0[b]).query(V0)[0],5) if len(b) else np.full(len(V0),5.);return X,F,V0,ix,w,ed,ao(X,F),vn(X,F),skinpt(smooth(X,F,8,.6,True),F)
 def split(S,f,snap=.2):
     X,F,R,ix,w,ed,sh,nm,M=S;ww=np.zeros((len(X),102));np.put_along_axis(ww,ix,w,1);out=[]
@@ -91,6 +102,16 @@ def write(name,pieces,up=0,parts=(2,10,11,14,15),top=103,**kw):
 lim=lambda p:156.7+np.clip(-4.5-p[:,2],0,12)*.36   # where cloth ends round the neck
 fr=lambda p:p[:,2]>-7.5
 mn=lambda *a:np.minimum.reduce(np.broadcast_arrays(*a))
+def evenhem(V,X,y0,span=9.):
+    """the lowest part of a trouser leg falls as one even tube on the shoe: no ragged edge, only soft folds higher up"""
+    X=X.copy()
+    for sg in(1,-1):
+        m=(V[:,0]*sg>0)&(V[:,1]<y0+span);c=np.array([X[m&(V[:,1]<y0+3),0].mean(),X[m&(V[:,1]<y0+3),2].mean()])
+        a=np.arctan2(V[m,0]-c[0],V[m,2]-c[1]);t=(V[m,1]-y0)/span;x=X[m,0]-c[0];z=X[m,2]-c[1]
+        B=np.stack([f*t**q for q in range(3) for f in [np.ones(len(a))]+[g(n*a) for n in(1,2,3) for g in(np.sin,np.cos)]],1)
+        Y=np.stack([x,X[m,1],z],1);W=np.linalg.solve(B.T@B+1e-3*np.eye(B.shape[1]),B.T@Y);N=B@W;N[:,0]+=c[0];N[:,2]+=c[1];k=ss(y0+span-1,y0+span*.45,V[m,1])[:,None];X[m]=X[m]*(1-k)+N*k
+    return X
+
 def trousers(P,top=96,hemy=20.5,flare=1.8,o=1.5,crease=1,axl=1.07,crl=1.01,elastic=0,h=1.35,g=.005):
     z=np.clip((XG[...,1]-22)/40,0,1);of=o+(1-z)*(flare)
     fld=np.where(XG[...,1]<30,samp(D,np.stack([XG[...,0],np.maximum(XG[...,1],30.),XG[...,2]],-1).reshape(-1,3)).reshape(D.shape),D)-of
@@ -103,7 +124,8 @@ def trousers(P,top=96,hemy=20.5,flare=1.8,o=1.5,crease=1,axl=1.07,crl=1.01,elast
     def post(X,V):X[:,1]=np.where(V[:,1]<40,np.maximum(X[:,1],hemy-.6+ss(-7,0,V[:,2])*3.2),X[:,1]);return X
     X=sim(X,F,axl,crl,lambda p:.9+1.3*ss(27,22,p[:,1]),np.maximum(ss(90,96,V[:,1]),ss(27,25.5,V[:,1])*elastic),post,steps=170,bend=.3 if crease else .05,noise=.25,grav=g)
     k=ss(33,25,V[:,1])[:,None]*(0 if elastic else .85);X=X*(1-k)+smooth(X,F,25,.6)*k;m=V[:,1]<hemy+.3;X[m,1]=X[m,1]*.4+.6*smooth(X,F,40,.6)[m,1]
-    S=shell(V,F,X,True);P+=[(2,S),(2,hem(S,only=V[:,1]<40))];return S
+    if not elastic:X=evenhem(V,X,hemy)
+    S=shell(V,F,X,True);P+=[(2,S),(2,hem(S,only=V[:,1]<40,back=.6,follow=bool(elastic)))];return S
 
 def waistband(P,S,lo=97.3,hi=101.2,belt=True,pockets=True):
     P+=[(14,q) for q in overlay(S,lambda p:mn(p[:,1]-lo,hi-p[:,1]),.3)]
