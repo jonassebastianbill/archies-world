@@ -11,4 +11,4 @@ V,F=region(D-1.25,lambda p:mn(abs(p[:,0])-55.8,61.4-abs(p[:,0])),1.3);R=shell(V,
 P+=[(10,q) for q in overlay(S,lambda p:mn(p[:,1]-94.2,98-p[:,1]),.3,flat=8)]
 P+=[(11,q) for q in overlay(S,lambda p:np.where(fr(p),np.minimum(mn(2.6-abs(p[:,0]),p[:,1]-94,98.2-p[:,1]),-mn(1.8-abs(p[:,0]),p[:,1]-94.9,97.3-p[:,1])),-9),.6,flat=3)]
 P+=[(6,q) for q in overlay(S,lambda p:np.where(fr(p),mn(abs(p[:,0])-6.5,14.5-abs(p[:,0]),128-p[:,1],p[:,1]-124.8),-9),.3,flat=3)]
-trousers(P,top=95.5,hemy=21,flare=1.7,o=2.0,crease=0,axl=1.06,crl=1.03,h=1.35);write('ski',P)
+trousers(P,top=104,tuck=2.2,hemy=21,flare=1.7,o=2.0,crease=0,axl=1.06,crl=1.03,h=1.35);write('ski',P)

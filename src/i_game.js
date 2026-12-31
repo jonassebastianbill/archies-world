@@ -131,7 +131,7 @@ function step(dt){updateFerries(dt);updateWax(dt);
   if(S.ride){updateRide(dt);return}
   const m=P.mode;const up=keys.up?1:0,dn=keys.down?1:0,st=(keys.right?1:0)-(keys.left?1:0);
   if(m==='foot'||m==='swim'){const sp=m==='swim'?(keys.shift?4.4:1.7):keys.shift?SPEC.foot.run:SPEC.foot.walk;const tgt=up?sp:dn?-1.0:0;P.spd+=clamp(tgt-P.spd,-10*dt,9*dt);P.a+=st*SPEC.foot.turn*dt*(m==='swim'?0.8:1);
-    moveTry(P.spd*dt,0.32,m);const as=Math.abs(P.spd);P.ph+=dt*(m==='swim'?(keys.shift&&as>2?3.9:2.2):as/(1.5+as*0.28)*TAU)}
+    moveTry(P.spd*dt,0.32,m);const as=Math.abs(P.spd);P.ph+=dt*(m==='swim'?(keys.shift&&as>2?3.9:2.2):as/stride70(as)*TAU)}
   else{const v=P.veh,S0=v&&v.big?SPEC.bus:v&&v.spec?v.spec:SPEC[m];const S2=(m==='bike'||m==='skate')&&keys.shift?Object.assign({},S0,{max:S0.max*1.55,acc:S0.acc*1.7}):S0;const motor=m==='car'||m==='mc'||m==='moped'||m==='boat';const dead=motor&&!!v.wreck&&!(m==='boat'&&v.model==='Eka');const dry=motor&&(v.fuel<=0||dead);
     const roll=m==='bike'||m==='skate';const sp0=P.spd;
     if(up&&!dry)P.spd+=S2.acc*dt*Math.max(0,1-Math.max(0,P.spd)/S2.max)*(P.spd<0?3:1);else if(dn){if(P.spd>0.3)P.spd-=S2.brk*dt;else if(!dry)P.spd=Math.max(-S2.max*0.25,P.spd-S2.acc*0.5*dt);else P.spd*=1-Math.min(1,1.5*dt)}else if(!roll||P.spd<0)P.spd*=1-(m==='boat'?0.35:m==='skate'?0.15:0.25)*dt;
@@ -194,10 +194,12 @@ function updateCamera(dt){const R=S.ride;const m=R?R.kind:P.mode;
 
 // ================= character & vehicle visuals =================
 let karl=null;
+// metres per two steps: longer strides instead of quicker steps when he runs
+function stride70(s){return 1.5+s*0.28+Math.min(1.2,0.2*Math.max(0,s-2))}
 function updateKarl(dt){if(!karl)return;const m=P.mode;karl.position.set(P.x,P.h,P.y);karl.rotation.y=-P.a;
   if(m==='foot'){const air=P.h>surfAt(P.x,P.y,P.h)+0.15;karl.position.y+=poseKarl(karl,air?'jump':Math.abs(P.spd)>0.1?'walk':'idle',P.ph,Math.abs(P.spd))}
   else if(m==='swim'){poseKarl(karl,'swim',P.ph,0);karl.position.y=-0.2}
-  else if(m==='bike'){poseKarl(karl,'pedal',P.ph*1.6,0);karl.position.y=P.h+0.12}
+  else if(m==='bike'){poseKarl(karl,'pedal',P.ph*1.6,0);karl.position.y=P.h+0.12;if(typeof pedal70==='function')pedal70(dt)}
   else if(m==='moped'||m==='mc'){poseKarl(karl,'ride',0,0);karl.position.y=P.h+(m==='mc'?0.12:0.02);karl.position.x-=Math.cos(P.a)*0.15;karl.position.z-=Math.sin(P.a)*0.15}
   else if(m==='skate'){const fl=FLIP.t>=0;poseKarl(karl,fl?'jump':'skate',P.ph,0);karl.position.y=P.h+0.12+(fl?Math.sin(Math.PI*Math.min(1,FLIP.t/0.55))*0.25:0)}
   else if(m==='boat'){const k2=P.veh&&P.veh.kind2;const HP=P.veh&&P.veh.helm;const back=HP?HP.back:k2==='jetski'?0.35:k2==='speed'?1.0:0.8;poseKarl(karl,'ride',0,0);{const A=karl.userData.arms,L=karl.userData.legs;if(k2==='jetski'){for(let i=0;i<2;i++){L[i].hip.rotation.x=(i?-1:1)*0.5}}else if(k2!=='cb90')for(let i=0;i<2;i++)A[i].sh.rotation.x=(i?1:-1)*0.3}karl.position.y=P.h+(HP?HP.y:k2==='jetski'?-0.14:k2==='speed'?-0.32:-0.35);if(HP&&HP.side){karl.position.x-=Math.sin(P.a)*HP.side;karl.position.z+=Math.cos(P.a)*HP.side}karl.position.x-=Math.cos(P.a)*back;karl.position.z-=Math.sin(P.a)*back;if(k2==='cb90')karl.visible=false}

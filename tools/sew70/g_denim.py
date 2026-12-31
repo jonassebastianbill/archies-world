@@ -1,6 +1,6 @@
 from garm import *
 P=[];op=lambda y:5.2+.035*(y-95)
-tee=lambda p:mn(p[:,1]-100.2,155.6+np.clip(-4.5-p[:,2],0,12)*.3-p[:,1],np.where(fr(p),op(p[:,1])+4-abs(p[:,0]),mn(p[:,1]-147,14-abs(p[:,0]))))
+tee=lambda p:mn(p[:,1]-98.6,155.6+np.clip(-4.5-p[:,2],0,12)*.3-p[:,1],np.where(fr(p),op(p[:,1])+4-abs(p[:,0]),mn(p[:,1]-147,14-abs(p[:,0]))))
 V,F=region(D-(1.05-.5*ss(104,100.5,XG[...,1])),tee,1.25);X=sim(V,F,lambda p:1.03+.05*ss(120,108,p[:,1]),1.03,lambda p:.6-.2*ss(104,100.5,p[:,1]),np.maximum(ss(101.4,100.4,V[:,1]),np.maximum(ss(152,154,V[:,1]),ss(2.5,4,abs(V[:,0])-op(V[:,1])))),lambda X,V:np.c_[X[:,0],np.where(V[:,1]>101.6,np.maximum(X[:,1],101.7),X[:,1]),X[:,2]],bend=.04,noise=.3,steps=150);T=shell(V,F,X);P.append((7,T))
 P+=[(7,q) for q in overlay(T,lambda p:p[:,1]-(155.6+np.clip(-4.5-p[:,2],0,12)*.3-2.0),.14)]
 def keep(p):ax=abs(p[:,0]);y=p[:,1];return mn(y-93.5,59.8-ax,lim(p)+.6-y,np.where(fr(p),ax-op(y),9))

@@ -229,7 +229,7 @@ function sw70Depth(){if(SW70.dm)return SW70.dm;const m=new THREE.MeshDepthMateri
 function sw70Bind(m,kind){const g=m.geometry,M=g.attributes.aMid,T=g.attributes.aPart,n=M.count,D=new Float32Array(n*4),net=SW70NET[kind],A=SW70AMP[kind];if(!A||!renderer.capabilities.isWebGL2)return;const H=net?(net[0]-net[1])/SW70.R:1;
   for(let i=0;i<n;i++){const p=T.getX(i),O=g.attributes.position,b0=kind==='dress'?1:net&&p!==9&&Math.abs(O.getX(i))<27?sstep(net[1]+34,net[1]+20,O.getY(i)):0,at=f=>M[f](i)+(O[f](i)-M[f](i))*b0,x=at('getX'),y=at('getY'),z=at('getZ'),ax=Math.abs(x);D[4*i+3]=1;
     const leg=p>1.5&&p<2.5||p>13.5||p>9.5&&p<11.5;
-    if(net&&ax<27&&y<net[0]&&!(kind==='suit'&&p===2)){D[4*i]=(Math.atan2(x,z+7)/TAU+0.5)*SW70.N;D[4*i+1]=(net[0]-y)/H+0.0001;
+    if(net&&ax<27&&y<net[0]&&!(kind==='suit'&&(p===2||p===7||p===8||p===14))){D[4*i]=(Math.atan2(x,z+7)/TAU+0.5)*SW70.N;D[4*i+1]=(net[0]-y)/H+0.0001;
       if(p===14&&kind==='robe'&&z>2&&y<97){D[4*i+3]=1+6.5*sstep(97,72,y)}continue}
     let zo=0,a=0;if(leg&&kind!=='robe'){zo=x>0?3:4;a=A[1]*sstep(92,kind==='swim'?68:50,y)*(kind==='ski'||kind==='shell'?sstep(23,34,y):1)*(p===2||p===15?1:0)}
     else if(ax>22){zo=x>0?1:2;a=A[0]*sstep(22,kind==='robe'?54:46,ax)*(kind==='robe'?1:sstep(61,54,ax))}
@@ -283,8 +283,9 @@ function sw70Net(dt,m,sk){const V=SW70V,Q=m.userData.net70,N=SW70.N,R=SW70.R,C=N
   const up=J.map(j=>(j[1][1]-j[0][1])/(Math.hypot(j[1][0]-j[0][0],j[1][1]-j[0][1],j[1][2]-j[0][2])||1)),sit=sstep(-0.62,-0.30,Math.min(up[0],up[1]));
   const J1=S.J&&!far?S.J:J;S.J=J;const co=Q.co||(Q.co=Float32Array.from({length:N*2},(_,i)=>{const a=((i>>1)+0.5)/N*TAU-Math.PI;return i&1?Math.cos(a):Math.sin(a)})),e0=Math.hypot(E[0],E[1],E[2]),out=S.o||(S.o=new Float32Array(N*3));for(let k=0;k<N;k++)for(let i=0;i<3;i++)out[3*k+i]=(E[i]*co[2*k]+E[8+i]*co[2*k+1])/e0;
   const s1=Math.hypot(E[4],E[5],E[6])||1,gx=-E[4]/s1,gy=-E[5]/s1,gz=-E[6]/s1;// the way down in his resting hips
-  const fo=Q.kind==='suit'?1:sit,mg=Q.kind==='suit'?0.5*sc:0;// a jacket lies on the seat and the thighs
-  const F=S.f,T=S.T,x=S.x,q=S.q,H=S.H;for(let c=0;c<C;c++){const a=3*c;const X=p[a],Y=p[a+1],Z=p[a+2];const hx=E[0]*X+E[4]*Y+E[8]*Z+E[12]-ox,hy=E[1]*X+E[5]*Y+E[9]*Z+E[13]-oy,hz=E[2]*X+E[6]*Y+E[10]*Z+E[14]-oz;H[a]=hx+(T[a]-hx)*fo;H[a+1]=hy+(T[a+1]-hy)*fo;H[a+2]=hz+(T[a+2]-hz)*fo}
+  const fo=Q.kind==='suit'?1:sit,mg=Q.kind==='suit'?1.2*sc:0;// a jacket lies on the seat and the thighs
+  const F=S.f,T=S.T,x=S.x,q=S.q,H=S.H;for(let c=0;c<C;c++){const a=3*c;const X=p[a],Y=p[a+1],Z=p[a+2];const hx=E[0]*X+E[4]*Y+E[8]*Z+E[12]-ox,hy=E[1]*X+E[5]*Y+E[9]*Z+E[13]-oy,hz=E[2]*X+E[6]*Y+E[10]*Z+E[14]-oz;if(Q.kind==='suit'){const o=3*(c%N),k=(hx-T[a])*out[o]+(hy-T[a+1])*out[o+1]+(hz-T[a+2])*out[o+2]-0.004;if(k>0){T[a]+=out[o]*k;T[a+1]+=out[o+1]*k;T[a+2]+=out[o+2]*k}}// a leg that swings away does not take the jacket with it in between the legs
+    H[a]=hx+(T[a]-hx)*fo;H[a+1]=hy+(T[a+1]-hy)*fo;H[a+2]=hz+(T[a+2]-hz)*fo}
   const t=SW70.t,hold=Q.net[2],cap=Q.net[3];const steps=clamp(Math.ceil(dt/0.0095),1,4),h=Math.min(dt,0.05)/steps,L=S.L;
   // the push of the air on every point, by the way the cloth faces
   for(let r=2;r<R;r++)for(let k=0;k<N;k++){const c=r*N+k,a=3*c,l=3*(r*N+(k+1)%N),n=3*(r*N+(k+N-1)%N),u=3*(c-N),d=3*(r<R-1?c+N:c);const ax=x[l]-x[n],ay=x[l+1]-x[n+1],az=x[l+2]-x[n+2],bx=x[d]-x[u],by=x[d+1]-x[u+1],bz=x[d+2]-x[u+2];let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;const nl=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;nx/=nl;ny/=nl;nz/=nl;
