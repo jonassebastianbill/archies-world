@@ -8,7 +8,7 @@ neck=lambda p:158.2-ss(-12,-6,p[:,2])*.8-p[:,1]
 G=skirtgrid(97,.02);off=np.where(XG[...,1]>97,2.0,2.3)
 Va,F=region(G-off,lambda p:np.minimum(np.minimum(p[:,1]-88,60.2-abs(p[:,0])),np.minimum(neck(p),jopen(p))),1.2)
 hang=abs(Va[:,0])
-pin=np.clip(ss(149,152,Va[:,1])+.0,0,1)
+pin=np.maximum(ss(149,152,Va[:,1]),ss(56.5,59.,abs(Va[:,0])))
 axl=lambda p:1.02+.24*ss(20,30,abs(p[:,0]));cr=lambda p:1.035+.07*ss(18,30,abs(p[:,0]))
 def post(X,V):
     k=abs(V[:,0])>50;X[k,0]=np.sign(X[k,0])*np.minimum(abs(X[k,0]),60.4+.0*X[k,0]);return X
