@@ -19873,7 +19873,8 @@ function sw70Net(dt,m,sk){const V=SW70V,Q=m.userData.net70,N=SW70.N,R=SW70.R,C=N
   S.H0.set(S.B);for(let i=0;i<C*3;i++){S.v[i]=(x[i]-q[i])/h;if(!(Math.abs(x[i])<5)){S.on=false;return}}
   const D=SW70.tex.image.data,e=V.i.copy(mw).invert().elements;for(let c=0;c<C;c++){const a=3*c,b=4*c,g=4*(c+C);const X=S.B[a],Y=S.B[a+1],Z=S.B[a+2],dx=x[a]-X,dy=x[a+1]-Y,dz=x[a+2]-Z;D[b]=e[0]*X+e[4]*Y+e[8]*Z;D[b+1]=e[1]*X+e[5]*Y+e[9]*Z;D[b+2]=e[2]*X+e[6]*Y+e[10]*Z;D[g]=e[0]*dx+e[4]*dy+e[8]*dz;D[g+1]=e[1]*dx+e[5]*dy+e[9]*dz;D[g+2]=e[2]*dx+e[6]*dy+e[10]*dz}
   SW70.tex.needsUpdate=true}
-function sw70Step(dt){if(!(dt>0))return;const s=garSrc();if(!s.body||!karl.visible&&!window.KSS)return;SW70.body=s.body;SW70.t+=dt;karl.updateMatrixWorld();sw70Air(SW70V.w);sw70Zones(dt,s.body.skeleton);const g=GAR.cache[CL70.on];if(g&&g.visible&&g.children[0]&&g.children[0].userData.net70)sw70Net(dt,g.children[0],s.body.skeleton)}
+function sw70Step(dt){if(!(dt>0)||!GAR.src||!GAR.src.body)return;const s=GAR.src;// never look for his body here: before he is loaded there is none to find
+  if(!s.body||!karl.visible&&!window.KSS)return;SW70.body=s.body;SW70.t+=dt;karl.updateMatrixWorld();sw70Air(SW70V.w);sw70Zones(dt,s.body.skeleton);const g=GAR.cache[CL70.on];if(g&&g.visible&&g.children[0]&&g.children[0].userData.net70)sw70Net(dt,g.children[0],s.body.skeleton)}
 {const _k=updateKarl;updateKarl=function(dt){_k(dt);try{sw70Step(dt)}catch(e){if(!SW70.err++)console.error('sway70',e)}}}
 // ===== v70: hats for the new LazyBoy (Jonas: everything he wears and carries fits the new man and looks as real as his body) =====
 // Every hat is shaped on his own skull. Lengths are centimetres around the middle of the hat band: x forward, y up, z to his right.
